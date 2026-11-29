@@ -5868,3 +5868,14 @@ Python 3, `npm ci`, then `playwright install chromium`), uploading the Playwrigh
   It is CUT from gym-tracker.html by `tools/build-figure.mjs`, never hand-edited, and published beside the app.
   `test/figure.spec.mjs` fails when the renderer changed and the build was not rerun. It reads no app state and
   makes no requests. The movement format is not a public format: callers name a movement, they do not write one.
+- **Go takes the top match (feat 643):** Enter on the picker search clicks the exactly-named row, else the first row,
+  and does nothing but blur when the field is empty (unless one row is left).
+- **Reel keeps the head (feat 644):** after the close-up frame is centred on the work, `rsStageSvg` slides it the least
+  distance that puts the head 15 units inside the frame. The zoom is unchanged, so the work stays large.
+- **Cowork wording (feat 645):** "sync device", never "sync machine" or "hub"; the schedules are "Send requests to
+  the AI runner" and "Check for replies".
+- **Folder method removed (feat 646, house standard 30):** Auto-Save, Auto-Load, Biometrics Auto-Load and the Strava
+  auto-load file/folder are deleted, UI and code. `state.autoSave / autoLoad / bioAutoLoad / stravaAutoLoad` stay in
+  the stored shape, unused, so old exports still import. Kept: `autoLoadSupported` and the `bioIdb*` handle store
+  (the AI Brief export folder, the cloud token and the anatomy chart use them), `autoSaveSetStatus` (the status
+  badge), and every manual import and export.

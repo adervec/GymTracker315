@@ -1,5 +1,14 @@
 [
   {
+    "date": "2026-11-29",
+    "items": [
+      "Go on the exercise search now picks the top result and closes the picker. Results are ranked best match first, and a name you typed exactly always wins. With nothing typed, Go only puts the keyboard away.",
+      "The Reel camera keeps the head in the picture. A close-up on the legs or the trunk now slides up or across just enough that the face is never cut off.",
+      "The old file and folder options are gone from Settings: Auto-Save and Auto-Load to a file or folder, and the Biometrics and Strava auto-load folders. Cloud Sync and your AI runner do those jobs on every device, phone included. Export JSON, Import, and importing a Strava or biometrics file by hand are all still there. Nothing stored in the app was removed.",
+      "AI Cowork settings use plainer words: \"sync device\" for the one device that sends requests and checks replies, and \"Send requests to the AI runner\" and \"Check for replies\" for the two schedules."
+    ]
+  },
+  {
     "date": "2026-11-28",
     "items": [
       "One more animation flicker is gone, and it was the last one the full scan could find. The far side of the body is drawn a shade darker, and a whole arm and leg used to change shade in a single frame when the Reel camera passed the angle where the two sides swap. The shade now comes on gradually.",

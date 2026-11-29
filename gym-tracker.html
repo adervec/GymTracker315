@@ -9829,8 +9829,8 @@ const COWORK_SCHEDULES = [
   { id: 'daily',  label: 'daily',        ms: 24 * 3600e3 },
 ];
 const COWORK_TASKS = [
-  { id: 'push',  label: 'Write the hub export',    dflt: 'hourly' },
-  { id: 'check', label: 'Check for agent replies', dflt: '5m' },
+  { id: 'push',  label: 'Send requests to the AI runner', dflt: 'hourly' },
+  { id: 'check', label: 'Check for replies', dflt: '5m' },
   { id: 'cloud', label: 'Cloud sync (two-way)',    dflt: '30m' }, // feat 459 — was its own untracked timer
   { id: 'api',   label: 'Answer analysis via API',  dflt: 'off' }, // feat 459 — costs real money, so manual by default
 ];
@@ -10152,7 +10152,6 @@ function saveState() {
   if (_gtErasing || _coworkDryRun) return; // feat 558 — an erase is in flight: never write the old state back (or push it to the cloud); feat 561 — nor a review preview
   state.savedAt = new Date().toISOString(); // feat 95 — coarse settings last-write-wins on sync
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e) {}
-  autoSaveTrigger();
   cloudPushTrigger(); // feat 124 — debounced cloud push when a provider is connected
 }
 function savePending() {
@@ -10648,7 +10647,7 @@ function renderHelp(targetId) {
 
     <h3>Data, backup &amp; safety</h3>
     <ul>
-      <li>${t('Everything is stored locally in your browser. Export/Import JSON, or enable <b>Auto-Save</b>/<b>Auto-Load</b> to a file or folder (Chrome/Edge desktop).')}</li>
+      <li>${t('Everything is stored locally in your browser. Export/Import JSON for a backup, or turn on <b>Cloud Sync</b> to keep your devices in step.')}</li>
       <li>${t('Export a clean CSV of the exercise reference (UUIDs first).')}</li>
       <li>${t('<b>Hold-to-confirm</b> (Settings → Preferences) replaces yes/no popups with a press-and-hold on destructive buttons.')}</li>
       <li>An <b>activity &amp; error log</b> (Settings → Activity &amp; Error Log) records events and uncaught errors; export it to a text file. It is never written into your data JSON.</li>
@@ -10711,98 +10710,7 @@ function renderHelpPage(main) {
    Handles are stored in module-level variables (not serialisable,
    so they reset on page reload — user re-picks on next session).
    ============================================================ */
-let _autoSaveFileHandle   = null;  // FileSystemFileHandle  (file mode)
-let _autoSaveDirHandle    = null;  // FileSystemDirectoryHandle (folder mode)
-let _autoSaveInProgress   = false;
 let _autoSaveStatusTimer  = null;
-
-function autoSaveSupported() {
-  return typeof window !== 'undefined' && 'showSaveFilePicker' in window;
-}
-
-// Called from saveState() — debounced so rapid saves collapse into one write
-let _autoSaveDebounceTimer = null;
-function autoSaveTrigger() {
-  const cfg = state.autoSave;
-  if (!cfg || !cfg.enabled) return;
-  clearTimeout(_autoSaveDebounceTimer);
-  _autoSaveDebounceTimer = setTimeout(() => autoSaveWrite(), 1200);
-}
-
-async function autoSaveWrite() {
-  const cfg = state.autoSave;
-  if (!cfg || !cfg.enabled || _autoSaveInProgress) return;
-  _autoSaveInProgress = true;
-  try {
-    const json = JSON.stringify(state, null, 2);
-    const blob = new Blob([json], { type: 'application/json' });
-
-    if (cfg.mode === 'file') {
-      if (!_autoSaveFileHandle) { _autoSaveInProgress = false; return; }
-      const writable = await _autoSaveFileHandle.createWritable();
-      await writable.write(blob);
-      await writable.close();
-      autoSaveSetStatus('✓ Auto-saved');
-
-    } else {
-      // Folder mode — write new timestamped file
-      if (!_autoSaveDirHandle) { _autoSaveInProgress = false; return; }
-      const now = new Date();
-      const pad = n => String(n).padStart(2, '0');
-      const ts = `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}_${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
-      const fname = `overload-tracker_${ts}.json`;
-      const newFile = await _autoSaveDirHandle.getFileHandle(fname, { create: true });
-      const writable = await newFile.createWritable();
-      await writable.write(blob);
-      await writable.close();
-
-      // Apply circular deletion policy
-      await autoSavePrune(_autoSaveDirHandle, cfg);
-      autoSaveSetStatus('✓ Auto-saved to folder');
-    }
-  } catch(err) {
-    // Permission may have been revoked or handle is stale
-    if (err && err.name === 'NotAllowedError') {
-      autoSaveSetStatus('⚠ Permission denied — re-pick target');
-    } else {
-      autoSaveSetStatus('⚠ Auto-save failed');
-    }
-  }
-  _autoSaveInProgress = false;
-}
-
-// Prune old backup files from the directory based on the configured policy
-async function autoSavePrune(dirHandle, cfg) {
-  if (cfg.keepPolicy === 'all') return;
-  // Collect all overload-tracker_*.json files in the folder
-  const entries = [];
-  for await (const [name, handle] of dirHandle.entries()) {
-    if (handle.kind === 'file' && name.startsWith('overload-tracker_') && name.endsWith('.json')) {
-      entries.push({ name, handle });
-    }
-  }
-  // Sort oldest-first by filename (timestamps are ISO-formatted so lexicographic sort works)
-  entries.sort((a, b) => a.name.localeCompare(b.name));
-
-  let toDelete = [];
-  if (cfg.keepPolicy === 'count') {
-    const keep = Math.max(1, cfg.keepCount || 10);
-    if (entries.length > keep) toDelete = entries.slice(0, entries.length - keep);
-  } else if (cfg.keepPolicy === 'days') {
-    const cutoff = Date.now() - (cfg.keepDays || 30) * 86400000;
-    toDelete = entries.filter(e => {
-      // Parse timestamp from filename: overload-tracker_YYYY-MM-DD_HHMMSS.json
-      const m = e.name.match(/(\d{4}-\d{2}-\d{2})_(\d{2})(\d{2})(\d{2})/);
-      if (!m) return false;
-      const d = new Date(`${m[1]}T${m[2]}:${m[3]}:${m[4]}`);
-      return d.getTime() < cutoff;
-    });
-  }
-  for (const e of toDelete) {
-    try { await dirHandle.removeEntry(e.name); } catch(_) {}
-  }
-}
-
 // Show a transient auto-save status badge — fixed bottom-left (feat 53: decoupled from the top bar)
 function autoSaveSetStatus(msg) {
   let el = document.getElementById('autosave-status');
@@ -10818,209 +10726,10 @@ function autoSaveSetStatus(msg) {
   _autoSaveStatusTimer = setTimeout(() => { el.style.opacity = '0'; }, 4000);
 }
 
-// Pick a target file (create or overwrite an existing .json file)
-async function autoSavePickFile() {
-  if (!autoSaveSupported()) { toast(t('File System API not supported in this browser')); return; }
-  try {
-    const handle = await window.showSaveFilePicker({
-      suggestedName: 'overload-tracker-autosave.json',
-      types: [{ description: 'JSON file', accept: { 'application/json': ['.json'] } }],
-    });
-    _autoSaveFileHandle = handle;
-    _autoSaveDirHandle  = null;
-    // Disable auto-load (mutual exclusion)
-    state.autoLoad = { ...state.autoLoad, enabled: false };
-    _autoLoadFileHandle = null;
-    _autoLoadDirHandle  = null;
-    state.autoSave = { ...state.autoSave, enabled: true, mode: 'file' };
-    saveState();
-    renderSettingsDrawer();
-    autoSaveWrite(); // write immediately on pick
-    toast(t('Auto-save target set: {name}', { name: (handle.name) }));
-  } catch(e) {
-    if (e && e.name !== 'AbortError') toast(t('Could not pick file'));
-  }
-}
-
-// Pick a folder to save rotating backups into
-async function autoSavePickFolder() {
-  if (!autoSaveSupported() || !('showDirectoryPicker' in window)) {
-    toast(t('Directory picker not supported in this browser')); return;
-  }
-  try {
-    const handle = await window.showDirectoryPicker({ mode: 'readwrite' });
-    _autoSaveDirHandle  = handle;
-    _autoSaveFileHandle = null;
-    // Disable auto-load (mutual exclusion)
-    state.autoLoad = { ...state.autoLoad, enabled: false };
-    _autoLoadFileHandle = null;
-    _autoLoadDirHandle  = null;
-    state.autoSave = { ...state.autoSave, enabled: true, mode: 'folder' };
-    saveState();
-    renderSettingsDrawer();
-    autoSaveWrite(); // write immediately on pick
-    toast(t('Auto-save folder set: {name}', { name: (handle.name) }));
-  } catch(e) {
-    if (e && e.name !== 'AbortError') toast(t('Could not pick folder'));
-  }
-}
-
-function autoSaveDisable() {
-  _autoSaveFileHandle = null;
-  _autoSaveDirHandle  = null;
-  state.autoSave = { ...state.autoSave, enabled: false };
-  saveState();
-  renderSettingsDrawer();
-  toast(t('Auto-save disabled'));
-}
-
-/* ============================================================
-   AUTO-LOAD ENGINE
-   Reads from a picked file or the newest .json in a folder.
-   Runs once on page load and can be triggered manually.
-   Mutually exclusive with auto-save.
-   ============================================================ */
-let _autoLoadFileHandle = null;  // FileSystemFileHandle  (file mode)
-let _autoLoadDirHandle  = null;  // FileSystemDirectoryHandle (folder mode)
-
 function autoLoadSupported() {
   return typeof window !== 'undefined' && 'showOpenFilePicker' in window;
 }
 
-// Find the newest overload-tracker_*.json in a directory handle
-async function autoLoadNewestInDir(dirHandle) {
-  const entries = [];
-  for await (const [name, handle] of dirHandle.entries()) {
-    if (handle.kind === 'file' && name.startsWith('overload-tracker_') && name.endsWith('.json')) {
-      entries.push({ name, handle });
-    }
-  }
-  if (entries.length === 0) return null;
-  // Sort descending by filename (ISO timestamp = lexicographic)
-  entries.sort((a, b) => b.name.localeCompare(a.name));
-  return entries[0].handle;
-}
-
-// Core load: read a FileSystemFileHandle, parse, apply merge/overwrite
-async function autoLoadApply(fileHandle, mergeMode) {
-  const file = await fileHandle.getFile();
-  const text = await file.text();
-  const data = JSON.parse(text);
-  if (!data.sessions || !Array.isArray(data.sessions)) throw new Error('No sessions array');
-  applyImport(data, mergeMode);
-  if (mergeMode === 'overwrite') applyTheme(effectiveTheme());
-  // Don't call saveState() here — avoid triggering an auto-save loop
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e) {}
-  return data.sessions.length;
-}
-
-async function autoLoadNow(silent) {
-  const cfg = state.autoLoad;
-  if (!cfg || !cfg.enabled) return;
-  try {
-    let fileHandle = null;
-    if (cfg.mode === 'file') {
-      if (!_autoLoadFileHandle) {
-        if (!silent) autoSaveSetStatus('⚠ Auto-load: re-pick file');
-        return;
-      }
-      fileHandle = _autoLoadFileHandle;
-    } else {
-      if (!_autoLoadDirHandle) {
-        if (!silent) autoSaveSetStatus('⚠ Auto-load: re-pick folder');
-        return;
-      }
-      fileHandle = await autoLoadNewestInDir(_autoLoadDirHandle);
-      if (!fileHandle) {
-        if (!silent) autoSaveSetStatus('⚠ Auto-load: no files in folder');
-        return;
-      }
-    }
-    const count = await autoLoadApply(fileHandle, cfg.mergeMode || 'merge');
-    render();
-    if (!silent) {
-      const verb = cfg.mergeMode === 'overwrite' ? 'Loaded' : 'Merged';
-      autoSaveSetStatus(`✓ Auto-load: ${verb} ${count} session${count !== 1 ? 's' : ''}`);
-    }
-  } catch(err) {
-    if (!silent) autoSaveSetStatus('⚠ Auto-load failed');
-  }
-}
-
-async function autoLoadPickFile() {
-  if (!autoLoadSupported()) { toast(t('File System API not supported in this browser')); return; }
-  try {
-    const [handle] = await window.showOpenFilePicker({
-      types: [{ description: 'JSON file', accept: { 'application/json': ['.json'] } }],
-      multiple: false,
-    });
-    _autoLoadFileHandle = handle;
-    _autoLoadDirHandle  = null;
-    // Disable auto-save (mutual exclusion)
-    state.autoSave = { ...state.autoSave, enabled: false };
-    _autoSaveFileHandle = null;
-    _autoSaveDirHandle  = null;
-    state.autoLoad = { ...state.autoLoad, enabled: true, mode: 'file' };
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e) {}
-    renderSettingsDrawer();
-    // Load immediately on pick
-    const count = await autoLoadApply(handle, state.autoLoad.mergeMode || 'merge');
-    render();
-    const verb = state.autoLoad.mergeMode === 'overwrite' ? 'Loaded' : 'Merged';
-    toast(`${verb} ${count} session${count !== 1 ? 's' : ''} from ${handle.name}`);
-  } catch(e) {
-    if (e && e.name !== 'AbortError') toast(t('Could not pick file'));
-  }
-}
-
-async function autoLoadPickFolder() {
-  if (!autoLoadSupported() || !('showDirectoryPicker' in window)) {
-    toast(t('Directory picker not supported in this browser')); return;
-  }
-  try {
-    const handle = await window.showDirectoryPicker({ mode: 'read' });
-    _autoLoadDirHandle  = handle;
-    _autoLoadFileHandle = null;
-    // Disable auto-save (mutual exclusion)
-    state.autoSave = { ...state.autoSave, enabled: false };
-    _autoSaveFileHandle = null;
-    _autoSaveDirHandle  = null;
-    state.autoLoad = { ...state.autoLoad, enabled: true, mode: 'folder' };
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e) {}
-    renderSettingsDrawer();
-    // Load newest file immediately on pick
-    const fileHandle = await autoLoadNewestInDir(handle);
-    if (fileHandle) {
-      const count = await autoLoadApply(fileHandle, state.autoLoad.mergeMode || 'merge');
-      render();
-      const verb = state.autoLoad.mergeMode === 'overwrite' ? 'Loaded' : 'Merged';
-      toast(`${verb} ${count} session${count !== 1 ? 's' : ''} from ${fileHandle.name}`);
-    } else {
-      toast(t('Folder set: {name} (no .json files found yet)', { name: (handle.name) }));
-    }
-  } catch(e) {
-    if (e && e.name !== 'AbortError') toast(t('Could not pick folder'));
-  }
-}
-
-function autoLoadDisable() {
-  _autoLoadFileHandle = null;
-  _autoLoadDirHandle  = null;
-  state.autoLoad = { ...state.autoLoad, enabled: false };
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e) {}
-  renderSettingsDrawer();
-  toast(t('Auto-load disabled'));
-}
-
-/* ============================================================
-   BIOMETRICS AUTO-LOAD (feat 73) — auto-import a Garmin biometrics JSON/CSV from a
-   remembered file/folder. Unlike the main Auto-Load this ALWAYS merges (never overwrites
-   sessions) and is not mutually exclusive with Auto-Save/Auto-Load. The directory/file
-   handle is persisted in IndexedDB so it survives reloads (the main Auto-Load keeps handles
-   in memory only); on boot we silently re-import if read permission is still granted.
-   ============================================================ */
-let _bioLoadFileHandle = null;  // FileSystemFileHandle
-let _bioLoadDirHandle  = null;  // FileSystemDirectoryHandle
 let _bioIdb = null;
 function _bioIdbOpen() {
   return new Promise((res, rej) => {
@@ -11040,88 +10749,6 @@ async function bioIdbGet(key) {
 }
 async function bioIdbDel(key) {
   try { const db = await _bioIdbOpen(); await new Promise((res) => { const tx = db.transaction('handles', 'readwrite'); tx.objectStore('handles').delete(key); tx.oncomplete = () => res(); tx.onerror = () => res(); }); } catch(e) {}
-}
-
-// Newest biometrics-looking file in a directory (by last-modified); falls back to any .json
-async function bioLoadNewestInDir(dirHandle) {
-  const named = [], anyJson = [];
-  for await (const [name, handle] of dirHandle.entries()) {
-    if (handle.kind !== 'file') continue;
-    if (/\.(json|csv|txt)$/i.test(name) && /(bio|garmin|weight|gymtracker)/i.test(name)) named.push({ name, handle });
-    else if (/\.json$/i.test(name)) anyJson.push({ name, handle });
-  }
-  const pool = named.length ? named : anyJson;
-  if (!pool.length) return null;
-  let best = null, bestT = -1;
-  for (const e of pool) { try { const f = await e.handle.getFile(); if (f.lastModified > bestT) { bestT = f.lastModified; best = e.handle; } } catch(_) {} }
-  return best;
-}
-async function bioLoadApply(fileHandle, silent) {
-  const file = await fileHandle.getFile();
-  const text = await file.text();
-  return importBiometrics(text, { silent: !!silent });
-}
-// silent: no toast/status; interactive: allowed to prompt for permission (must be in a user gesture)
-async function bioLoadNow(silent, interactive) {
-  const cfg = state.bioAutoLoad;
-  if (!cfg || !cfg.enabled) return;
-  try {
-    let handle = cfg.mode === 'file' ? _bioLoadFileHandle : _bioLoadDirHandle;
-    if (!handle) {
-      const saved = await bioIdbGet(cfg.mode === 'file' ? 'bioFile' : 'bioDir');
-      if (saved) {
-        let perm = 'granted';
-        if (saved.queryPermission) perm = await (interactive && saved.requestPermission ? saved.requestPermission({ mode: 'read' }) : saved.queryPermission({ mode: 'read' }));
-        if (perm === 'granted') { if (cfg.mode === 'file') _bioLoadFileHandle = saved; else _bioLoadDirHandle = saved; handle = saved; }
-        else { if (!silent) autoSaveSetStatus('⚠ Biometrics: tap Sync now to allow access'); return; }
-      }
-    }
-    if (!handle) { if (!silent) autoSaveSetStatus('⚠ Biometrics: re-pick file/folder'); return; }
-    const fileHandle = cfg.mode === 'file' ? handle : await bioLoadNewestInDir(handle);
-    if (!fileHandle) { if (!silent) autoSaveSetStatus('⚠ Biometrics: no file found'); return; }
-    const res = await bioLoadApply(fileHandle, silent);
-    if (!silent && res) autoSaveSetStatus(`✓ Biometrics: ${res.added} measure${res.added !== 1 ? 's' : ''}${res.sleepN ? (' · ' + res.sleepN + ' sleep') : ''}`);
-  } catch(err) {
-    if (!silent) autoSaveSetStatus('⚠ Biometrics load failed');
-  }
-}
-async function bioLoadPickFolder() {
-  if (!autoLoadSupported() || !('showDirectoryPicker' in window)) { toast(t('Directory picker not supported in this browser')); return; }
-  try {
-    const handle = await window.showDirectoryPicker({ mode: 'read' });
-    _bioLoadDirHandle = handle; _bioLoadFileHandle = null;
-    await bioIdbSet('bioDir', handle); await bioIdbDel('bioFile');
-    state.bioAutoLoad = { ...state.bioAutoLoad, enabled: true, mode: 'folder' };
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e) {}
-    renderSettingsDrawer();
-    const fileHandle = await bioLoadNewestInDir(handle);
-    if (fileHandle) { const res = await bioLoadApply(fileHandle, false); if (res) toast(`Biometrics: ${res.added} measurement${res.added !== 1 ? 's' : ''}${res.sleepN ? (' + ' + res.sleepN + ' sleep') : ''} loaded`); }
-    else toast(t('Folder set: {name} (no biometrics file yet)', { name: (handle.name) }));
-  } catch(e) { if (e && e.name !== 'AbortError') toast(t('Could not pick folder')); }
-}
-async function bioLoadPickFile() {
-  if (!autoLoadSupported()) { toast(t('File System API not supported in this browser')); return; }
-  try {
-    const [handle] = await window.showOpenFilePicker({
-      types: [{ description: 'Biometrics JSON/CSV', accept: { 'application/json': ['.json'], 'text/csv': ['.csv'], 'text/plain': ['.txt'] } }],
-      multiple: false,
-    });
-    _bioLoadFileHandle = handle; _bioLoadDirHandle = null;
-    await bioIdbSet('bioFile', handle); await bioIdbDel('bioDir');
-    state.bioAutoLoad = { ...state.bioAutoLoad, enabled: true, mode: 'file' };
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e) {}
-    renderSettingsDrawer();
-    const res = await bioLoadApply(handle, false);
-    if (res) toast(`Biometrics: ${res.added} measurement${res.added !== 1 ? 's' : ''}${res.sleepN ? (' + ' + res.sleepN + ' sleep') : ''} loaded`);
-  } catch(e) { if (e && e.name !== 'AbortError') toast(t('Could not pick file')); }
-}
-function bioLoadDisable() {
-  _bioLoadFileHandle = null; _bioLoadDirHandle = null;
-  state.bioAutoLoad = { ...state.bioAutoLoad, enabled: false };
-  bioIdbDel('bioFile'); bioIdbDel('bioDir');
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e) {}
-  renderSettingsDrawer();
-  toast(t('Biometrics auto-load disabled'));
 }
 
 /* ============================================================
@@ -13010,13 +12637,13 @@ function coworkCloudLine() {
 function renderCoworkStatusBlock() {
   const role = coworkRole(state, state.deviceId), m = state.cowork.machine, now = Date.now();
   const roleLine = role === 'viewer'
-    ? `<div class="cowork-role viewer">${t('👁 Viewing only — <b>{name}</b> is the designated sync machine. Automatic writes and inbox checks run there.', { name: (escapeHtml(m.name)) })}</div>`
+    ? `<div class="cowork-role viewer">${t('👁 Viewing only — <b>{name}</b> is the sync device. Requests are sent and replies checked there.', { name: (escapeHtml(m.name)) })}</div>`
     : role === 'machine'
-      ? `<div class="cowork-role machine">${t('🖥 This device is the designated sync machine.')}</div>`
+      ? `<div class="cowork-role machine">${t('🖥 This device is the sync device.')}</div>`
       : `<div class="cowork-role open">${t('🖥 No sync device chosen: every signed-in device sends requests and checks for replies. Choose one if you use more than one.')}</div>`;
   const machineBtn = role === 'machine'
     ? `<button class="drawer-btn" id="cowork-machine-clear">${t('Release this device')}</button>`
-    : `<button class="drawer-btn" id="cowork-machine-claim">${role === 'viewer' ? 'Take over as sync machine' : 'Make this the sync machine'}</button>`;
+    : `<button class="drawer-btn" id="cowork-machine-claim">${role === 'viewer' ? t('Make this the sync device instead') : t('Make this the sync device')}</button>`;
   const schedRows = COWORK_TASKS.map(tv => {
     const cur = coworkTaskSchedule(tv.id), last = (state.coworkLocal.lastRuns || {})[tv.id];
     const opts = COWORK_SCHEDULES.map(s => `<option value="${s.id}" ${s.id === cur ? 'selected' : ''}>${escapeHtml(s.label)}</option>`).join('');
@@ -13044,7 +12671,7 @@ function renderCoworkStatusBlock() {
     ${renderCoworkReviewBlock(role)}
     <div class="cowork-log-title">${t('This month <span class="cowork-log-sub">runs per day · red = a failure</span>')}</div>
     ${calHtml}
-    <div class="cowork-log-title">${t('Recent hub activity <span class="cowork-log-sub">this device</span>')}</div>
+    <div class="cowork-log-title">${t('Recent cowork activity <span class="cowork-log-sub">this device</span>')}</div>
     <div class="cowork-log">${log}</div>
     ${renderAiApiBlock()}
   </div>`;
@@ -13092,83 +12719,6 @@ function renderPodOptionsForm() {
   </div>`;
 }
 
-/* ---- feat 89 — Strava activities auto-load (mirrors biometrics auto-load; reuses the bioIdb* handle store) ---- */
-let _stravaLoadFileHandle = null, _stravaLoadDirHandle = null;
-async function stravaLoadNewestInDir(dirHandle) {
-  const named = [], anyJson = [];
-  for await (const [name, handle] of dirHandle.entries()) {
-    if (handle.kind !== 'file') continue;
-    if (/\.(json|csv|txt)$/i.test(name) && /(strava|activit|gymtracker)/i.test(name)) named.push({ name, handle });
-    else if (/\.json$/i.test(name)) anyJson.push({ name, handle });
-  }
-  const pool = named.length ? named : anyJson;
-  if (!pool.length) return null;
-  let best = null, bestT = -1;
-  for (const e of pool) { try { const f = await e.handle.getFile(); if (f.lastModified > bestT) { bestT = f.lastModified; best = e.handle; } } catch(_) {} }
-  return best;
-}
-async function stravaLoadApply(fileHandle, silent) {
-  const file = await fileHandle.getFile();
-  const text = await file.text();
-  return importStravaActivities(text, { silent: !!silent });
-}
-async function stravaLoadNow(silent, interactive) {
-  const cfg = state.stravaAutoLoad;
-  if (!cfg || !cfg.enabled) return;
-  try {
-    let handle = cfg.mode === 'file' ? _stravaLoadFileHandle : _stravaLoadDirHandle;
-    if (!handle) {
-      const saved = await bioIdbGet(cfg.mode === 'file' ? 'stravaFile' : 'stravaDir');
-      if (saved) {
-        let perm = 'granted';
-        if (saved.queryPermission) perm = await (interactive && saved.requestPermission ? saved.requestPermission({ mode: 'read' }) : saved.queryPermission({ mode: 'read' }));
-        if (perm === 'granted') { if (cfg.mode === 'file') _stravaLoadFileHandle = saved; else _stravaLoadDirHandle = saved; handle = saved; }
-        else { if (!silent) autoSaveSetStatus('⚠ Strava: tap Sync now to allow access'); return; }
-      }
-    }
-    if (!handle) { if (!silent) autoSaveSetStatus('⚠ Strava: re-pick file/folder'); return; }
-    const fileHandle = cfg.mode === 'file' ? handle : await stravaLoadNewestInDir(handle);
-    if (!fileHandle) { if (!silent) autoSaveSetStatus('⚠ Strava: no file found'); return; }
-    const res = await stravaLoadApply(fileHandle, silent);
-    if (!silent && res) autoSaveSetStatus(`✓ Strava: ${res.added + res.updated} activit${res.added + res.updated === 1 ? 'y' : 'ies'}${res.strength ? (' · ' + res.strength + ' strength') : ''}`);
-  } catch(err) {
-    if (!silent) autoSaveSetStatus('⚠ Strava load failed');
-  }
-}
-async function stravaLoadPickFolder() {
-  if (!autoLoadSupported() || !('showDirectoryPicker' in window)) { toast(t('Directory picker not supported in this browser')); return; }
-  try {
-    const handle = await window.showDirectoryPicker({ mode: 'read' });
-    _stravaLoadDirHandle = handle; _stravaLoadFileHandle = null;
-    await bioIdbSet('stravaDir', handle); await bioIdbDel('stravaFile');
-    state.stravaAutoLoad = { ...state.stravaAutoLoad, enabled: true, mode: 'folder' };
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e) {}
-    renderSettingsDrawer();
-    const fileHandle = await stravaLoadNewestInDir(handle);
-    if (fileHandle) { const res = await stravaLoadApply(fileHandle, false); if (res) renderSettingsDrawer(); }
-    else toast(t('Folder set: {name} (no Strava file yet)', { name: (handle.name) }));
-  } catch(e) { if (e && e.name !== 'AbortError') toast(t('Could not pick folder')); }
-}
-async function stravaLoadPickFile() {
-  if (!autoLoadSupported()) { toast(t('File System API not supported in this browser')); return; }
-  try {
-    const [handle] = await window.showOpenFilePicker({ types: [{ description: 'Strava activities JSON/CSV', accept: { 'application/json': ['.json'], 'text/csv': ['.csv'], 'text/plain': ['.txt'] } }], multiple: false });
-    _stravaLoadFileHandle = handle; _stravaLoadDirHandle = null;
-    await bioIdbSet('stravaFile', handle); await bioIdbDel('stravaDir');
-    state.stravaAutoLoad = { ...state.stravaAutoLoad, enabled: true, mode: 'file' };
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e) {}
-    renderSettingsDrawer();
-    const res = await stravaLoadApply(handle, false); if (res) renderSettingsDrawer();
-  } catch(e) { if (e && e.name !== 'AbortError') toast(t('Could not pick file')); }
-}
-function stravaLoadDisable() {
-  _stravaLoadFileHandle = null; _stravaLoadDirHandle = null;
-  state.stravaAutoLoad = { ...state.stravaAutoLoad, enabled: false };
-  bioIdbDel('stravaFile'); bioIdbDel('stravaDir');
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e) {}
-  renderSettingsDrawer();
-  toast(t('Strava auto-load disabled'));
-}
 
 /* ============================================================
    CLOUD SYNC (feat 124, Phase 3) — provider-agnostic engine + Google Drive backend
@@ -15549,156 +15099,7 @@ function renderSettingsDrawer() {
       <button class="drawer-btn danger" id="log-clear-btn">${t('🗑 Clear Log')}</button>
     </div>
 
-    ${autoSaveSupported() ? `
-    ${((state.autoSave&&state.autoSave.enabled)||(state.autoLoad&&state.autoLoad.enabled)) ? `
-    <details class="drawer-archived" open style="margin-top:18px;border:1px solid var(--border2);border-radius:8px;padding:8px 11px;background:var(--bg3);">
-    <summary style="cursor:pointer;font-size:12px;font-weight:700;color:var(--text2);padding:2px 0;">${t('🗄️ Legacy file auto-save / load <span style="font-weight:400;color:var(--text3);">— archived; use ☁ Cloud Sync instead</span>')}</summary>
-    <div class="drawer-section-title" data-sec-id="auto-save" style="margin-top:10px;">${t('Auto-Save')}</div>
-    <div style="font-size:11px;color:var(--text3);margin-bottom:10px;line-height:1.5;">
-      ${t('Writes your data to a file or folder automatically after every save. File handles reset on page reload — re-pick after reopening the app. {p1}', { p1: (state.autoLoad && state.autoLoad.enabled ? t('<span style="color:var(--warn);">Disabled while Auto-Load is active.</span>') : '') })}
-    </div>
-    ${(state.autoLoad && state.autoLoad.enabled) ? `
-      <div style="font-size:11px;color:var(--text3);padding:8px 10px;background:var(--bg3);border-radius:7px;border:1px solid var(--border2);">
-        ${t('Auto-Load is active — disable it first to enable Auto-Save.')}
-      </div>
-    ` : state.autoSave && state.autoSave.enabled ? `
-      <div style="background:var(--accent-bg);border:1px solid var(--accent-border);border-radius:8px;padding:10px 12px;margin-bottom:10px;font-size:12px;">
-        <div style="color:var(--accent);font-weight:700;margin-bottom:3px;">
-          ${state.autoSave.mode === 'file' ? '📄 File mode' : '📁 Folder mode'}
-          ${(_autoSaveFileHandle || _autoSaveDirHandle) ? '' : ' <span style="color:var(--warn);font-size:10px;">(handle lost — re-pick)</span>'}
-        </div>
-        <div style="color:var(--text2);">
-          ${state.autoSave.mode === 'folder' ? (() => {
-            const p = state.autoSave.keepPolicy;
-            if (p === 'count') return `Keep last ${state.autoSave.keepCount} backups`;
-            if (p === 'days')  return `Keep backups from last ${state.autoSave.keepDays} days`;
-            return 'Keep all backups';
-          })() : 'Overwrites same file on every save'}
-        </div>
-      </div>
-      <div class="drawer-data-row">
-        <button class="drawer-btn" id="as-repick-btn">
-          ${state.autoSave.mode === 'file' ? '📄 Re-pick File' : '📁 Re-pick Folder'}
-        </button>
-        <button class="drawer-btn" id="as-save-now-btn">${t('💾 Save Now')}</button>
-        <button class="drawer-btn danger" id="as-disable-btn">${t('✕ Disable')}</button>
-      </div>
-    ` : `
-      <div class="drawer-data-row" style="flex-wrap:wrap;">
-        <button class="drawer-btn" id="as-pick-file-btn">${t('📄 Pick File')}</button>
-        <button class="drawer-btn" id="as-pick-folder-btn">${t('📁 Pick Folder')}</button>
-      </div>
-    `}
-    ${state.autoSave && state.autoSave.mode === 'folder' && state.autoSave.enabled ? `
-      <div style="margin-top:10px;">
-        <div style="font-size:11px;color:var(--text3);margin-bottom:6px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;">${t('Deletion Policy')}</div>
-        <div style="display:flex;flex-direction:column;gap:6px;">
-          <label class="as-policy-row ${(state.autoSave.keepPolicy||'count')==='count' ? 'as-policy-active' : ''}" data-policy="count">
-            <span class="as-radio">${(state.autoSave.keepPolicy||'count')==='count' ? '◉' : '○'}</span>
-            <span>${t('Keep last')}</span>
-            <input type="number" id="as-keep-count" value="${state.autoSave.keepCount||10}" min="1" max="999"
-              style="width:54px;padding:3px 6px;margin:0 4px;border-radius:5px;font-size:12px;text-align:center;font-family:inherit;
-                     background:var(--input-bg);border:1px solid var(--border2);color:var(--text);">
-            <span>${t('backups')}</span>
-          </label>
-          <label class="as-policy-row ${state.autoSave.keepPolicy==='days' ? 'as-policy-active' : ''}" data-policy="days">
-            <span class="as-radio">${state.autoSave.keepPolicy==='days' ? '◉' : '○'}</span>
-            <span>${t('Keep last')}</span>
-            <input type="number" id="as-keep-days" value="${state.autoSave.keepDays||30}" min="1" max="3650"
-              style="width:54px;padding:3px 6px;margin:0 4px;border-radius:5px;font-size:12px;text-align:center;font-family:inherit;
-                     background:var(--input-bg);border:1px solid var(--border2);color:var(--text);">
-            <span>${t('days')}</span>
-          </label>
-          <label class="as-policy-row ${state.autoSave.keepPolicy==='all' ? 'as-policy-active' : ''}" data-policy="all">
-            <span class="as-radio">${state.autoSave.keepPolicy==='all' ? '◉' : '○'}</span>
-            <span>${t('Keep all backups')}</span>
-          </label>
-        </div>
-      </div>
-    ` : ''}
-
-    <div class="drawer-section-title" data-sec-id="auto-load" style="margin-top:18px;">${t('Auto-Load')}</div>
-    <div style="font-size:11px;color:var(--text3);margin-bottom:10px;line-height:1.5;">
-      ${t('Reads from a file or the newest .json in a folder on page load. For folders, picks the lexicographically newest <code style="background:var(--bg4);padding:1px 4px;border-radius:3px;">overload-tracker_*.json</code> file. {p1}', { p1: (state.autoSave && state.autoSave.enabled ? t('<span style="color:var(--warn);">Disabled while Auto-Save is active.</span>') : '') })}
-    </div>
-    ${(state.autoSave && state.autoSave.enabled) ? `
-      <div style="font-size:11px;color:var(--text3);padding:8px 10px;background:var(--bg3);border-radius:7px;border:1px solid var(--border2);">
-        ${t('Auto-Save is active — disable it first to enable Auto-Load.')}
-      </div>
-    ` : state.autoLoad && state.autoLoad.enabled ? `
-      <div style="background:var(--accent-bg);border:1px solid var(--accent-border);border-radius:8px;padding:10px 12px;margin-bottom:10px;font-size:12px;">
-        <div style="color:var(--accent);font-weight:700;margin-bottom:3px;">
-          ${state.autoLoad.mode === 'file' ? '📄 File mode' : '📁 Folder mode'}
-          ${(_autoLoadFileHandle || _autoLoadDirHandle) ? '' : ' <span style="color:var(--warn);font-size:10px;">(handle lost — re-pick)</span>'}
-        </div>
-        <div style="color:var(--text2);">
-          ${state.autoLoad.mergeMode === 'overwrite' ? 'Overwrites local data on load' : 'Merges into local data on load'}
-        </div>
-      </div>
-      <div class="drawer-data-row" style="flex-wrap:wrap;">
-        <button class="drawer-btn" id="al-repick-btn">
-          ${state.autoLoad.mode === 'file' ? '📄 Re-pick File' : '📁 Re-pick Folder'}
-        </button>
-        <button class="drawer-btn" id="al-load-now-btn">${t('⬇ Load Now')}</button>
-        <button class="drawer-btn danger" id="al-disable-btn">${t('✕ Disable')}</button>
-      </div>
-      <div style="margin-top:10px;">
-        <div style="font-size:11px;color:var(--text3);margin-bottom:6px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;">${t('Load Mode')}</div>
-        <div style="display:flex;flex-direction:column;gap:6px;">
-          <label class="as-policy-row ${(state.autoLoad.mergeMode||'merge')==='merge' ? 'as-policy-active' : ''}" data-al-merge="merge">
-            <span class="as-radio">${(state.autoLoad.mergeMode||'merge')==='merge' ? '◉' : '○'}</span>
-            <div>
-              <div style="font-size:12px;color:var(--text);">${t('Merge')}</div>
-              <div style="font-size:10px;color:var(--text3);">${t('Adds new sessions; skips existing exercise combos')}</div>
-            </div>
-          </label>
-          <label class="as-policy-row ${state.autoLoad.mergeMode==='overwrite' ? 'as-policy-active' : ''}" data-al-merge="overwrite">
-            <span class="as-radio">${state.autoLoad.mergeMode==='overwrite' ? '◉' : '○'}</span>
-            <div>
-              <div style="font-size:12px;color:var(--text);">${t('Overwrite')}</div>
-              <div style="font-size:10px;color:var(--text3);">${t('Replaces all local data with loaded file')}</div>
-            </div>
-          </label>
-        </div>
-      </div>
-    ` : `
-      <div class="drawer-data-row" style="flex-wrap:wrap;">
-        <button class="drawer-btn" id="al-pick-file-btn">${t('📄 Pick File')}</button>
-        <button class="drawer-btn" id="al-pick-folder-btn">${t('📁 Pick Folder')}</button>
-      </div>
-    `}
-    </details>
-    ` : ''}
-
-    <div class="drawer-section-title" data-sec-id="biometrics-autoload" style="margin-top:18px;">${t('Biometrics Auto-Load (Garmin)')}</div>
-    <div style="font-size:11px;color:var(--text3);margin-bottom:10px;line-height:1.5;">
-      Auto-imports body composition + sleep from a biometrics JSON/CSV (e.g. written by
-      <code style="background:var(--bg4);padding:1px 4px;border-radius:3px;">tools/garmin-sync.py</code>)
-      on load &amp; on Sync Now. Always <b>merges</b> into your data (never overwrites). Independent of Auto-Save/Load;
-      the folder/file is remembered across reloads.
-    </div>
-    ${state.bioAutoLoad && state.bioAutoLoad.enabled ? `
-      <div style="background:var(--accent-bg);border:1px solid var(--accent-border);border-radius:8px;padding:10px 12px;margin-bottom:10px;font-size:12px;">
-        <div style="color:var(--accent);font-weight:700;margin-bottom:3px;">
-          ${state.bioAutoLoad.mode === 'file' ? '📄 File mode' : '📁 Folder mode'}
-          ${(_bioLoadFileHandle || _bioLoadDirHandle) ? '' : ' <span style="color:var(--warn);font-size:10px;">(tap Sync Now to allow access)</span>'}
-        </div>
-        <div style="color:var(--text2);">
-          ${state.bioAutoLoad.mode === 'folder' ? 'Reads the newest biometrics file in the folder' : 'Reads the chosen file'}
-        </div>
-      </div>
-      <div class="drawer-data-row" style="flex-wrap:wrap;">
-        <button class="drawer-btn" id="bio-repick-btn">${state.bioAutoLoad.mode === 'file' ? '📄 Re-pick File' : '📁 Re-pick Folder'}</button>
-        <button class="drawer-btn" id="bio-sync-now-btn">${t('⬇ Sync Now')}</button>
-        <button class="drawer-btn danger" id="bio-disable-btn">${t('✕ Disable')}</button>
-      </div>
-    ` : `
-      <div class="drawer-data-row" style="flex-wrap:wrap;">
-        <button class="drawer-btn" id="bio-pick-folder-btn">${t('📁 Pick Folder')}</button>
-        <button class="drawer-btn" id="bio-pick-file-btn">${t('📄 Pick File')}</button>
-      </div>
-    `}
-
+    ${autoLoadSupported() ? `
     <div class="drawer-section-title" data-sec-id="ai-brief" style="margin-top:18px;">${t('AI Brief Export (this device)')}</div>
     <div style="font-size:11px;color:var(--text3);margin-bottom:10px;line-height:1.5;">
       ${t('Writes the <b>AI-ready training digest</b> (the same content as “Copy for Claude”) to a folder on <b>this device</b> — so a desktop can drop the latest brief into e.g. an AI cowork folder for a morning strength-progress analysis. Fires on <b>workout end</b> and <b>once a day</b>. The folder is remembered across reloads; set it up only on the device(s) you want exporting.')}
@@ -15739,12 +15140,7 @@ function renderSettingsDrawer() {
       </div>
     `}
 
-    ` : `
-    <div class="drawer-section-title" data-sec-id="cowork-autoload-na" style="margin-top:18px;">${t('Auto-Save / Auto-Load')}</div>
-    <div style="font-size:11px;color:var(--text3);line-height:1.5;">
-      ${t('Not available — requires Chrome or Edge on desktop (File System Access API).')}
-    </div>
-    `}
+    ` : ''}
 
     <div class="drawer-section-title" data-sec-id="ai-cowork" style="margin-top:18px;">${t('🤝 AI Cowork')}</div>
     <div style="font-size:11px;color:var(--text3);margin-bottom:10px;line-height:1.5;">
@@ -15776,34 +15172,10 @@ function renderSettingsDrawer() {
       <button class="drawer-btn" id="strava-reconcile-btn">🔗 Reconcile${(state.stravaActivities && state.stravaActivities.filter(a => isStrengthType(a.sportType)).length) ? ` (${state.stravaActivities.filter(a => isStrengthType(a.sportType)).length})` : ''}</button>
       <input type="file" id="strava-import-file" accept=".json,.csv,.txt" style="display:none;">
     </div>
-    ${autoLoadSupported() ? `
-    <div style="font-size:11px;color:var(--text3);margin:10px 0 8px;line-height:1.5;">${t('Or <b>auto-load</b> on app open + Sync Now from a remembered file/folder (e.g. where <code style="background:var(--bg4);padding:1px 4px;border-radius:3px;">strava-sync.py</code> writes). Always merges.')}</div>
-    ${state.stravaAutoLoad && state.stravaAutoLoad.enabled ? `
-      <div style="background:var(--accent-bg);border:1px solid var(--accent-border);border-radius:8px;padding:10px 12px;margin-bottom:10px;font-size:12px;">
-        <div style="color:var(--accent);font-weight:700;margin-bottom:3px;">
-          ${state.stravaAutoLoad.mode === 'file' ? '📄 File mode' : '📁 Folder mode'}
-          ${(_stravaLoadFileHandle || _stravaLoadDirHandle) ? '' : ' <span style="color:var(--warn);font-size:10px;">(tap Sync Now to allow access)</span>'}
-        </div>
-        <div style="color:var(--text2);">${state.stravaAutoLoad.mode === 'folder' ? 'Reads the newest Strava file in the folder' : 'Reads the chosen file'}</div>
-      </div>
-      <div class="drawer-data-row" style="flex-wrap:wrap;">
-        <button class="drawer-btn" id="strava-repick-btn">${state.stravaAutoLoad.mode === 'file' ? '📄 Re-pick File' : '📁 Re-pick Folder'}</button>
-        <button class="drawer-btn" id="strava-sync-now-btn">${t('⬇ Sync Now')}</button>
-        <button class="drawer-btn danger" id="strava-al-disable-btn">${t('✕ Disable auto-load')}</button>
-      </div>
-    ` : `
-      <div class="drawer-data-row" style="flex-wrap:wrap;">
-        <button class="drawer-btn" id="strava-al-pick-folder-btn">${t('📁 Auto-load folder')}</button>
-        <button class="drawer-btn" id="strava-al-pick-file-btn">${t('📄 Auto-load file')}</button>
-      </div>
-    `}
-    ` : ''}
-
     <div class="drawer-section-title" data-sec-id="cloud-sync" style="margin-top:18px;">${t('☁ Cloud Sync')}</div>
     <div style="font-size:11px;color:var(--text3);margin-bottom:10px;line-height:1.5;">
       Sync your log across phone &amp; desktop automatically. Every change is <b>merged</b> (last-write-wins per
-      session, with delete tracking), so no device clobbers another — and it works on the phone, unlike the
-      desktop-only Auto-Save/Load above. <b>Export JSON</b> stays as a manual backup.
+      session, with delete tracking), so no device clobbers another. <b>Export JSON</b> stays as a manual backup.
     </div>
     ${cloudSyncCardHtml()}
 
@@ -16081,66 +15453,6 @@ function renderSettingsDrawer() {
       { title: t('Erase all data on this device'), danger: true, okLabel: t('Erase everything') }).then(ok => { if (ok) eraseAllAppData(); });
   });
 
-  // Auto-save buttons
-  body.querySelector('#as-pick-file-btn')?.addEventListener('click', autoSavePickFile);
-  body.querySelector('#as-pick-folder-btn')?.addEventListener('click', autoSavePickFolder);
-  body.querySelector('#as-repick-btn')?.addEventListener('click', () => {
-    state.autoSave.mode === 'file' ? autoSavePickFile() : autoSavePickFolder();
-  });
-  body.querySelector('#as-save-now-btn')?.addEventListener('click', () => {
-    autoSaveWrite().then(() => {}).catch(() => {});
-  });
-  body.querySelector('#as-disable-btn')?.addEventListener('click', autoSaveDisable);
-
-  // Deletion policy rows (folder mode)
-  body.querySelectorAll('.as-policy-row[data-policy]').forEach(row => {
-    row.addEventListener('click', e => {
-      if (e.target.tagName === 'INPUT') return;
-      const policy = row.dataset.policy;
-      state.autoSave = { ...state.autoSave, keepPolicy: policy };
-      saveState();
-      renderSettingsDrawer();
-    });
-  });
-  const keepCountInput = body.querySelector('#as-keep-count');
-  if (keepCountInput) keepCountInput.addEventListener('change', () => {
-    const v = parseInt(keepCountInput.value);
-    if (!isNaN(v) && v >= 1) {
-      state.autoSave = { ...state.autoSave, keepPolicy: 'count', keepCount: v };
-      saveState();
-      renderSettingsDrawer();
-    }
-  });
-  const keepDaysInput = body.querySelector('#as-keep-days');
-  if (keepDaysInput) keepDaysInput.addEventListener('change', () => {
-    const v = parseInt(keepDaysInput.value);
-    if (!isNaN(v) && v >= 1) {
-      state.autoSave = { ...state.autoSave, keepPolicy: 'days', keepDays: v };
-      saveState();
-      renderSettingsDrawer();
-    }
-  });
-
-  // Auto-load buttons
-  body.querySelector('#al-pick-file-btn')?.addEventListener('click', autoLoadPickFile);
-  body.querySelector('#al-pick-folder-btn')?.addEventListener('click', autoLoadPickFolder);
-  body.querySelector('#al-repick-btn')?.addEventListener('click', () => {
-    state.autoLoad.mode === 'file' ? autoLoadPickFile() : autoLoadPickFolder();
-  });
-  body.querySelector('#al-load-now-btn')?.addEventListener('click', () => {
-    autoLoadNow(false).catch(() => {});
-  });
-  body.querySelector('#al-disable-btn')?.addEventListener('click', autoLoadDisable);
-
-  // Biometrics auto-load buttons (feat 73)
-  body.querySelector('#bio-pick-folder-btn')?.addEventListener('click', bioLoadPickFolder);
-  body.querySelector('#bio-pick-file-btn')?.addEventListener('click', bioLoadPickFile);
-  body.querySelector('#bio-repick-btn')?.addEventListener('click', () => {
-    state.bioAutoLoad.mode === 'file' ? bioLoadPickFile() : bioLoadPickFolder();
-  });
-  body.querySelector('#bio-sync-now-btn')?.addEventListener('click', () => { bioLoadNow(false, true).catch(() => {}); });
-  body.querySelector('#bio-disable-btn')?.addEventListener('click', bioLoadDisable);
-
   // feat 272 — AI brief export (per-device folder)
   body.querySelector('#ai-pick-folder-btn')?.addEventListener('click', aiExportPickFolder);
   body.querySelector('#ai-repick-btn')?.addEventListener('click', aiExportPickFolder);
@@ -16151,10 +15463,10 @@ function renderSettingsDrawer() {
   body.querySelector('#cowork-check-now')?.addEventListener('click', () => coworkPollAll(true).then(() => renderSettingsDrawer()).catch(() => {}));
   body.querySelector('#cowork-machine-claim')?.addEventListener('click', () => {
     state.cowork.machine = { deviceId: state.deviceId, name: coworkThisDeviceName(), at: new Date().toISOString() };
-    saveState(); renderSettingsDrawer(); toast(t('🖥 This device now runs the cowork hub'));
+    saveState(); renderSettingsDrawer(); toast(t('🖥 This device is now the sync device'));
   });
   body.querySelector('#cowork-machine-clear')?.addEventListener('click', () => {
-    state.cowork.machine = null; saveState(); renderSettingsDrawer(); toast(t('🖥 Sync machine released — any desktop may run the hub'));
+    state.cowork.machine = null; saveState(); renderSettingsDrawer(); toast(t('🖥 Released: every signed-in device sends requests and checks for replies'));
   });
   body.querySelector('#cowork-log-clear')?.addEventListener('click', () => {
     state.coworkLocal.history = []; try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {} renderSettingsDrawer();
@@ -16225,13 +15537,6 @@ function renderSettingsDrawer() {
     const rd = new FileReader(); rd.onload = () => { const r = importStravaActivities(String(rd.result || '')); renderSettingsDrawer(); if (r && r.strength) openStravaModal(); }; rd.readAsText(f);
   });
   body.querySelector('#strava-reconcile-btn')?.addEventListener('click', openStravaModal);
-  // feat 89 — Strava activities auto-load
-  body.querySelector('#strava-al-pick-folder-btn')?.addEventListener('click', stravaLoadPickFolder);
-  body.querySelector('#strava-al-pick-file-btn')?.addEventListener('click', stravaLoadPickFile);
-  body.querySelector('#strava-repick-btn')?.addEventListener('click', () => { state.stravaAutoLoad.mode === 'file' ? stravaLoadPickFile() : stravaLoadPickFolder(); });
-  body.querySelector('#strava-sync-now-btn')?.addEventListener('click', () => { stravaLoadNow(false, true).catch(() => {}); });
-  body.querySelector('#strava-al-disable-btn')?.addEventListener('click', stravaLoadDisable);
-
   // feat 124/125 — cloud sync. Wired here (before #drawer-data-wrap is relocated) so listeners ride along.
   // Connect must run inside this user gesture so the OAuth popup/redirect is allowed.
   body.querySelector('#cloud-connect-google-btn')?.addEventListener('click', () => { cloudConnect('google'); });
@@ -16254,15 +15559,6 @@ function renderSettingsDrawer() {
     const rd = new FileReader(); rd.onload = () => { importMediaData(String(rd.result || '')); renderSettingsDrawer(); }; rd.readAsText(f); // feat 174 — JSON map OR markdown sheet
   });
 
-  // Auto-load merge mode rows
-  body.querySelectorAll('.as-policy-row[data-al-merge]').forEach(row => {
-    row.addEventListener('click', () => {
-      const m = row.dataset.alMerge;
-      state.autoLoad = { ...state.autoLoad, mergeMode: m };
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e) {}
-      renderSettingsDrawer();
-    });
-  });
 
   applySettingsFilter(_settingsSearch); // re-apply active search + collapse state after a full re-render
   _relocateSettingsPage(); // feat 187/405 — if a Settings sub-page is open (incl. Data / Cowork), project its sections into #trk-main
@@ -16291,8 +15587,8 @@ const SETTINGS_PAGE_SECS = {
   'set-device':   ['device'],                        // feat 402 — phone sensors + connected hardware (shake, HR monitor)
   'set-analytics':['analytics', 'live-dashboard'],   // feat 402 — live in-session analytics (pace, live score, dashboard cards)
   // feat 405 — Data is now a normal settings page (no more full-screen overlay); cowork + Strava reconciliation split off.
-  'set-data':     ['data', 'data-categories', 'info-pack', 'activity-log', 'biometrics-autoload', 'cloud-sync', 'exercise-media', 'danger-zone'],
-  'set-cowork':   ['ai-brief', 'ai-cowork', 'cowork-autoload-na', 'strava-reconcile'], // AI brief sits above AI Cowork so its "folder above" note holds
+  'set-data':     ['data', 'data-categories', 'info-pack', 'activity-log', 'cloud-sync', 'exercise-media', 'danger-zone'],
+  'set-cowork':   ['ai-brief', 'ai-cowork', 'strava-reconcile'], // AI brief sits above AI Cowork so its "folder above" note holds
 };
 function _relocateSettingsPage() {
   const secs = SETTINGS_PAGE_SECS[currentPage];
@@ -20129,7 +19425,10 @@ function rsStageSvg(spec, t, view, opts) {
   const body = rsSmoothOrder(spec, t, cam ? 'reel' : view, opts.fig || rsFigure(), sc.items, cam ? cam.run : undefined);   // a cut starts a new run: nothing fades across it
   let vb = wide ? '0 0 360 300' : '-6 0 330 300';
   if (cam && cam.z > 1) { const pl = rsReelPlan(spec), cur = rsReelFocus(J, pl.w), f = sc.P(cur.map((v, i) => (v + pl.mean[i]) / 2)), w = 330 / cam.z, h = 300 / cam.z;   /* the frame closes on the work, following the body half way so the picture neither swims nor loses it; it never leaves the full frame */
-    vb = [_rsClamp(f[0] - w / 2, -6, 324 - w), _rsClamp(f[1] - h / 2, 0, 300 - h), w, h].map(v => v.toFixed(1)).join(' '); }
+    let x = _rsClamp(f[0] - w / 2, -6, 324 - w), y = _rsClamp(f[1] - h / 2, 0, 300 - h);
+    if (J.head) { const hd = sc.P([J.head[0], J.head[1], J.head[2] || 0]), m = 15;   /* feat 644 — the head stays in the picture: the frame slides toward it (a frame this size always has room for the head and most of the work) */
+      x = _rsClamp(_rsClamp(x, hd[0] + m - w, hd[0] - m), -6, 324 - w); y = _rsClamp(_rsClamp(y, hd[1] + m - h, hd[1] - m), 0, 300 - h); }
+    vb = [x, y, w, h].map(v => v.toFixed(1)).join(' '); }
   return `<svg class="rs-svg" viewBox="${vb}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${escapeAttr(opts.label || '')}"><defs>${sc.defs.join('')}</defs>${body}
     ${path.length && !spec.pinned && !spec.noPath ? `<path class="rs-path" d="M${path.join(' L')}" fill="none"/><circle class="rs-path-now" cx="${now[0].toFixed(1)}" cy="${now[1].toFixed(1)}" r="2.6"/>` : ''}</svg>`;
 }
@@ -24827,7 +24126,7 @@ function planRequestsHtml() {
       <div class="preq-hint">${t('Describe the plan you want in as much detail as you like: the goal, the exercises, sets and reps, how long it should take, what to avoid. Your AI cowork writes it on its next sweep and it is added to your plans for good.')}</div>
       <textarea id="preq-input" rows="6" maxlength="6000" placeholder="${escapeAttr(t('e.g. A 60-minute upper-body pull day for the gym: heavy weighted pull-ups first (5 sets of 3-5), then a chest-supported row, face pulls and two biceps exercises, 3 sets of 8-12 each. No barbell rows — they bother my lower back.'))}">${escapeHtml(val || '')}</textarea>
       <div class="preq-actions"><button class="drawer-btn" id="preq-save">${t('Send request')}</button><button class="drawer-btn" id="preq-cancel">${t('Cancel')}</button></div>
-      ${hub ? '' : `<div class="preq-hint">${t('The Cowork hub is off. Turn it on under Settings › Cowork & Sync, or the request will wait.')}</div>`}
+      ${hub ? '' : `<div class="preq-hint">${t('AI Cowork is off. Turn it on under Settings › Cowork & Sync, or the request will wait.')}</div>`}
     </div>`;
   const card = (r) => {
     const plans = (r.planIds || []).map(id => getPlan(id)).filter(Boolean);
@@ -34679,7 +33978,7 @@ function sleepAnalysisHtml() {
     A.deep != null ? tile('Stages', `${A.deep}% deep · ${A.rem}% REM`, A.light != null ? A.light + '% light' + (A.awake != null ? ' · ' + A.awake + '% awake' : '') : '') : '',
   ].join('');
   const finds = A.findings.length ? `<ul class="slp-finds">${A.findings.map(x => `<li class="${x.tone}"><span>${x.icon}</span> ${escapeHtml(x.text)}</li>`).join('')}</ul>` : '';
-  const more = A.bed == null || A.deep == null ? `<div class="rcv-sub">${t('Bedtimes and sleep stages fill in once a biometrics import from your wearable includes them (Biometrics Auto-Load, under Cowork & Sync).')}</div>` : '';
+  const more = A.bed == null || A.deep == null ? `<div class="rcv-sub">${t('Bedtimes and sleep stages fill in once a biometrics import from your wearable includes them (your AI runner brings them in from Garmin).')}</div>` : '';
   return `<div class="slp-wrap"><div class="ns-f-head">${t('🛌 Sleep analysis · last {nights} nights', { nights: (A.nights) })}</div><div class="slp-tiles">${tiles}</div>${sleepChartHtml(A)}${finds}${more}${sleepReviewHtml()}</div>`;
 }
 // feat 566 — the cowork agent's own sleep write-up (Garmin channel), stored by date, newest shown
@@ -36111,11 +35410,12 @@ function renderPickerResults() {
 function bindPicker() {
   const input = document.getElementById('trk-picker-input');
   if (input) {
-    /* feat 630 — Go / Enter on the search field: the keyboard goes away so the results have the screen, and when what
-       you typed is exactly an exercise's name (or only one exercise is left) it is chosen, which closes the picker. */
+    /* feat 630, 643 — Go / Enter on the search field chooses an exercise and closes the picker: the one whose name is
+       exactly what was typed, else the first result (results are ranked, best match first). An empty field only puts
+       the keyboard away. */
     input.addEventListener('keydown', (e) => { if (e.key !== 'Enter' || e.isComposing) return; e.preventDefault(); input.blur();
       const rows = [...document.querySelectorAll('#trk-picker-results-wrap .picker-var')], ids = new Set(rows.map(r => r.dataset.varuuid)), q = input.value.trim().toLowerCase();
-      const exact = q && rows.find(r => { const i = VAR_INDEX.get(r.dataset.varuuid); return i && i.variation && String(i.variation.title || '').toLowerCase() === q; }); if (exact) exact.click(); else if (ids.size === 1) rows[0].click(); });
+      const exact = q && rows.find(r => { const i = VAR_INDEX.get(r.dataset.varuuid); return i && i.variation && String(i.variation.title || '').toLowerCase() === q; }); if (exact) exact.click(); else if (rows[0] && (q || ids.size === 1)) rows[0].click(); });
     input.addEventListener('input', () => {
       modalState.pickerSearch = input.value;
       document.getElementById('trk-picker-clear-search').classList.toggle('show', !!input.value);
@@ -39698,7 +38998,7 @@ document.addEventListener('keydown', e => {
 document.addEventListener('click', uiTapFeedback, true);
 
 // feat 53 — single source of truth for the build stamp; auto-rewritten by the .githooks pre-commit hook.
-const APP_BUILD = 'build 534 · 2026-11-28 22:58';
+const APP_BUILD = 'build 535 · 2026-11-29 07:16';
 
 /* ============================================================
    REST TIMER RUNTIME (feat 51) — global bar + 1s tick.
@@ -41926,19 +41226,6 @@ try {
 // Auto-load on startup — runs after initial render so UI is visible first
 // Uses setTimeout so handle permission prompt doesn't block page paint
 setTimeout(() => {
-  if (state.autoLoad && state.autoLoad.enabled) {
-    autoLoadNow(true).then(() => {
-      // Re-render silently after loading; status badge shown by autoLoadNow if not silent
-    }).catch(() => {});
-  }
-  // feat 73 — biometrics auto-load (separate channel, always merges); silent, no permission prompt on boot
-  if (state.bioAutoLoad && state.bioAutoLoad.enabled) {
-    bioLoadNow(true, false).catch(() => {});
-  }
-  // feat 89 — Strava activities auto-load (same pattern)
-  if (state.stravaAutoLoad && state.stravaAutoLoad.enabled) {
-    stravaLoadNow(true, false).catch(() => {});
-  }
   // feat 272 — AI-ready digest export: once-a-day write on load (the "EOD" path); silent, no prompt on boot
   if (typeof aiExportMaybeDaily === 'function') aiExportMaybeDaily();
   try { coworkStartPolling(); } catch (_) {} // feat 317 — desktop inbox poller (periodic + on focus)

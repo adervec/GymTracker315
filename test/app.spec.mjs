@@ -34,8 +34,8 @@ test('critical functions are exposed', async ({ page }) => {
     const names = [
       'normalizeState', 'saveState', 'loadState', 'render', 'parseMediaUrl', 'estimated1RM',
       'lbToKg', 'kgToLb', 'autoLoadSupported', 'solveSetupState', 'autoSetupKind', 'setupTotal',
-      'estimatePlanMinutes', 'intensityDots', 'importStravaActivities', 'stravaLoadNow',
-      'bioLoadNow', 'choiceDialog', 'confirmDialog', 'promptDialog', 'switchPanel',
+      'estimatePlanMinutes', 'intensityDots', 'importStravaActivities',
+      'choiceDialog', 'confirmDialog', 'promptDialog', 'switchPanel',
       'rpeMode', 'rpeEnabled', 'estimated1RMSet', 'rpeSelectHtml', 'commitSetRPE',
       'aiExportWriteNow', 'aiExportPickFolder', 'aiExportMaybeDaily', 'aiExportOnWorkoutEnd', 'aiExportScopeLabel',
       'markGlossRead', 'isGlossRead', 'toggleGlossRead', 'glossPodcastQueue', 'glossNarration', 'startGlossPodcast',

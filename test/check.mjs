@@ -72,8 +72,8 @@ section('Critical functions defined');
 const MUST = [
   'normalizeState', 'saveState', 'loadState', 'render', 'parseMediaUrl', 'estimated1RM',
   'lbToKg', 'kgToLb', 'autoLoadSupported', 'solveSetupState', 'autoSetupKind', 'setupTotal',
-  'estimatePlanMinutes', 'intensityDots', 'importStravaActivities', 'stravaLoadNow',
-  'bioLoadNow', 'choiceDialog', 'confirmDialog', 'promptDialog', 'switchPanel',
+  'estimatePlanMinutes', 'intensityDots', 'importStravaActivities',
+  'choiceDialog', 'confirmDialog', 'promptDialog', 'switchPanel',
 ];
 for (const name of MUST) {
   const declared = new RegExp(`(?:async\\s+)?function\\s+${name}\\s*\\(`).test(allCode)

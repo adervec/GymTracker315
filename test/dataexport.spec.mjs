@@ -110,24 +110,14 @@ test('feat 405 — the Data page (now a normal settings page) renders the catego
   expect(r.noOverlay).toBe(true);
 });
 
-test('feat 405 — archived legacy file auto-save/load is NOT exposed unless already in use', async ({ page }) => {
+test('feat 646 — the file and folder auto-save / auto-load options are gone, even for a device that had one on', async ({ page }) => {
   const r = await page.evaluate(() => {
-    // not enabled → the archived disclosure must not render at all
-    if (state.autoSave) state.autoSave.enabled = false;
-    if (state.autoLoad) state.autoLoad.enabled = false;
-    renderSettingsDrawer();
-    const bodyOff = document.getElementById('settings-drawer-body').innerHTML;
-    const hiddenWhenUnused = !/drawer-archived/.test(bodyOff);
-    // enabled → it renders so the user can still see / disable it
-    state.autoSave = { ...(state.autoSave || {}), enabled: true, mode: 'file' };
-    renderSettingsDrawer();
-    const shownWhenUsed = /drawer-archived/.test(document.getElementById('settings-drawer-body').innerHTML);
-    if (state.autoSave) state.autoSave.enabled = false;
-    return { openDataPageFn: typeof openDataPage === 'function', supported: typeof autoSaveSupported === 'function' ? autoSaveSupported() : false, hiddenWhenUnused, shownWhenUsed };
+    state.autoSave = { ...(state.autoSave || {}), enabled: true, mode: 'folder' }; state.bioAutoLoad = { enabled: true, mode: 'folder' }; state.stravaAutoLoad = { enabled: true, mode: 'file' };
+    renderSettingsDrawer(); saveState();
+    const html = document.getElementById('settings-drawer-body').innerHTML;
+    return { ui: /drawer-archived|as-pick-folder-btn|bio-pick-folder-btn|strava-al-pick-folder-btn|biometrics-autoload/.test(html),
+      fns: ['autoSaveWrite', 'autoLoadNow', 'bioLoadNow', 'stravaLoadNow', 'autoSaveTrigger'].filter(n => typeof window[n] === 'function'),
+      manual: !!document.getElementById('strava-import-btn') && typeof importBiometrics === 'function' && typeof exportData === 'function' };
   });
-  expect(r.openDataPageFn).toBe(true);
-  if (r.supported) {
-    expect(r.hiddenWhenUnused).toBe(true);   // archived setting not exposed to users who don't use it
-    expect(r.shownWhenUsed).toBe(true);      // …but still reachable to turn off if you had it on
-  }
+  expect(r.ui).toBe(false); expect(r.fns).toEqual([]); expect(r.manual).toBe(true);
 });

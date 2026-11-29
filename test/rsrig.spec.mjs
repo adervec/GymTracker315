@@ -287,3 +287,14 @@ test('feat 636 — the player has a Reel view, and reduced motion gets the still
     const strip = s => s.replace(/rs\d+g/g, 'G').replace(/rsc\d+/g, 'C'); return strip(rsStageSvg(spec, 1.8 * pl.L, 'reel', { noPath: true })) === strip(rsStageSvg(spec, 1.8 * pl.L, 'three', { noPath: true })); });
   expect(still).toBe(true);
 });
+
+test('feat 644 — a reel close-up never crops the head', async ({ page }) => {
+  const bad = await page.evaluate(() => { const out = []; let zoomed = 0;
+    Object.keys(RS_MOTIONS).forEach(id => { const s = RS_MOTIONS[id]('none', {}); s.rig = true; if (!s.equip) s.equip = 'none'; rsApplyMods(s, {});
+      const C = rsReelLen(s); for (let k = 0; k < 24; k++) { const t = (k + 0.5) / 24 * C, cam = rsReelCam(s, t); if (!(cam.z > 1.05)) continue; zoomed++;
+        const vb = /viewBox="([^"]+)"/.exec(rsStageSvg(s, t, 'reel', { fig: 'm' }))[1].split(' ').map(Number), J = rsFrameAt(s, t), h = rsProject(cam, s.cam)((J.xf || (x => x))([J.head[0], J.head[1], J.head[2] || 0]));
+        if (h[0] < vb[0] + 8 || h[0] > vb[0] + vb[2] - 8 || h[1] < vb[1] + 8 || h[1] > vb[1] + vb[3] - 8) out.push(id + '@' + k); } });
+    return { out, zoomed }; });
+  expect(bad.zoomed).toBeGreaterThan(300);
+  expect(bad.out).toEqual([]);
+});

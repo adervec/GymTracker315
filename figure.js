@@ -1838,7 +1838,10 @@ function rsStageSvg(spec, t, view, opts) {
   const body = rsSmoothOrder(spec, t, cam ? 'reel' : view, opts.fig || rsFigure(), sc.items, cam ? cam.run : undefined);   // a cut starts a new run: nothing fades across it
   let vb = wide ? '0 0 360 300' : '-6 0 330 300';
   if (cam && cam.z > 1) { const pl = rsReelPlan(spec), cur = rsReelFocus(J, pl.w), f = sc.P(cur.map((v, i) => (v + pl.mean[i]) / 2)), w = 330 / cam.z, h = 300 / cam.z;   /* the frame closes on the work, following the body half way so the picture neither swims nor loses it; it never leaves the full frame */
-    vb = [_rsClamp(f[0] - w / 2, -6, 324 - w), _rsClamp(f[1] - h / 2, 0, 300 - h), w, h].map(v => v.toFixed(1)).join(' '); }
+    let x = _rsClamp(f[0] - w / 2, -6, 324 - w), y = _rsClamp(f[1] - h / 2, 0, 300 - h);
+    if (J.head) { const hd = sc.P([J.head[0], J.head[1], J.head[2] || 0]), m = 15;   /* feat 644 — the head stays in the picture: the frame slides toward it (a frame this size always has room for the head and most of the work) */
+      x = _rsClamp(_rsClamp(x, hd[0] + m - w, hd[0] - m), -6, 324 - w); y = _rsClamp(_rsClamp(y, hd[1] + m - h, hd[1] - m), 0, 300 - h); }
+    vb = [x, y, w, h].map(v => v.toFixed(1)).join(' '); }
   return `<svg class="rs-svg" viewBox="${vb}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${escapeAttr(opts.label || '')}"><defs>${sc.defs.join('')}</defs>${body}
     ${path.length && !spec.pinned && !spec.noPath ? `<path class="rs-path" d="M${path.join(' L')}" fill="none"/><circle class="rs-path-now" cx="${now[0].toFixed(1)}" cy="${now[1].toFixed(1)}" r="2.6"/>` : ''}</svg>`;
 }
