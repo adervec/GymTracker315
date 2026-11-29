@@ -5977,3 +5977,15 @@ Python 3, `npm ci`, then `playwright install chromium`), uploading the Playwrigh
   A knee sleeve is NOT a cover: drawn as one it re-packed every detail round the knee and popped, and laid as a
   base over the skin limb it fought the skin for the same place. It replaces that stretch of the limb (the thigh
   base ends at 0.8, the sleeve runs to 0.2 down the shin). Anything spanning a joint must name its bone (`HB`).
+- **Polished metal (feat 664):** a material with `metal: true` (gold always; bronze and silver when derived) is
+  shaded by a metal profile in `stops` / `rstops` / `cstops` (a tight glint, the body colour, a dark reflection band,
+  a second reflection, the core shadow, a fresnel rim) and its bumps get a solid core and a short edge. Skin tones,
+  marble and cloth keep the soft profile. Flicker-scanned on 56 runs; the profile slides continuously like before.
+- **The face (feat 665):** `RS_FACE` lists the options (eyeShape, brows, nose, mouth, faceShape, ears, marks) and
+  `RS_EYE_TONES` the eye colours; each option is a different set of the same head-frame shapes, and the first of
+  each list is the face as it was. `M.iris` colours the eyes; brows keep the default dark. Round face is the key
+  `roundface` ("round" is the round glasses).
+- **Saved looks (feat 665):** `state.rsAvatars = [{ id, name, fig, look, updatedAt }]`, at most 24, shown on the
+  Saved page with a framed preview. `rsAvatar`, `rsFigure` and `rsAvatars` are now in SETTINGS_KEYS, so they sync.
+  Records come back from the cloud: `rsSavedList` drops malformed ones and every look goes through `rsLook` before
+  use; names are escaped. Actions go through the app's sheets (choiceDialog, promptDialog, confirmDialog).

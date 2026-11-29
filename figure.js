@@ -4,7 +4,8 @@
      figure.motions                              -> ['squat', 'row', …]
      figure.spec(motion, equip?, opts?)          -> a movement (equip: 'none' | 'barbell' | 'dumbbell' | …)
      figure.svg(spec, t, view, { figure, look }) -> '<svg…>'   view: side | three | front | back | reel; figure: 'm' | 'f'
-     look (optional): { skin, hair, style, beard, hat, hatColor, eyes, top, topColor, shorts, shoes, neck, bands }; figure.looks lists the names, and a colour may be '#rrggbb'
+     look (optional): { skin, hair, style, beard, hat, hatColor, eyes, top, topColor, shorts, shoes, neck, bands,
+       eyeShape, eyeColor, brows, nose, mouth, faceShape, ears, marks }; figure.looks lists the names, and a colour may be '#rrggbb'
      figure.total(spec)                          -> seconds in one rep
      figure.mount(el, { motion, equip, opts, view, figure, look, speed, loop, onPhase }) -> { play, pause, setView, destroy }
      figure.gif({ motion, equip, opts, views, figure, look }, { size, fps, speed, path, onProgress }) -> Promise<Blob>
@@ -1577,7 +1578,7 @@ const RS_MUSCLE_IDLE = '#b0584c', RS_MUSCLE_HOT = '#ff3b2f';
    tones exactly as before; every other skin is DERIVED from one colour (lit, mid, shadow, the far side, the soft
    variants, and its own warm shadow and rim light, which for gold are constants). A stored look is outside data (it
    syncs), so rsLook takes only names it knows and six-digit hex colours. */
-[RS_MAT.skin, RS_MAT.skinFar, RS_MAT.skinS, RS_MAT.skinFarS].forEach(m => { m.sk = true; });
+[RS_MAT.skin, RS_MAT.skinFar, RS_MAT.skinS, RS_MAT.skinFarS].forEach(m => { m.sk = true; m.metal = true; });   // feat 664 — gold is polished metal
 const RS_SKIN_TONES = { gold: null, bronze: '#b06a35', silver: '#aab1bb', marble: '#dcd6ca', porcelain: '#f0cdb4', fair: '#e2b08c', tan: '#c68a5c', brown: '#96603a', deep: '#6a4128', ebony: '#472c20' };
 const RS_HAIR_TONES = { gold: null, black: '#2a2523', brown: '#5b3a21', blonde: '#d8b266', red: '#a44420', grey: '#8f9296', white: '#e8e6e1', blue: '#3b6fc4', pink: '#d55c9a' };
 const RS_HAT_TONES = { red: '#c9302c', blue: '#2c6cc4', green: '#2f9a4e', black: '#2b2d33', white: '#e9e9e6', purple: '#7a4fc0' };
@@ -1713,6 +1714,9 @@ const RS_EYE_X = {
   monocle: _rim(9.4, 1.5, 3.6, 2.3, 'g', 'c').map(q => (q[7] = q[8] = 0.55, q)).concat([['c', 9.2, -0.7, 4.6, 6.0, -8.5, 7.6, 0.28, 0.28, 'g']]),
   threed: _box(9.3, 0.1, 3.0, 1.4, 5.9, 'w', 0.55).concat([['b', 9.2, 1.6, 3.6, 2.0, 'r'], ['b', 9.2, 1.6, -3.6, 2.0, 'u']], _arms('w')),
 };
+const RS_FACE = { eyeShape: ['normal', 'big', 'narrow', 'sleepy', 'closed', 'sparkle'], brows: ['normal', 'thick', 'thin', 'angry', 'worried', 'raised', 'none'], nose: ['normal', 'small', 'large', 'button', 'roman'],
+  mouth: ['neutral', 'smile', 'grin', 'frown', 'open', 'determined', 'smirk'], faceShape: ['normal', 'square', 'roundface', 'narrow', 'long'], ears: ['normal', 'small', 'large', 'elf'], marks: ['none', 'freckles', 'blush', 'scar', 'warpaint'] };
+const RS_EYE_TONES = { dark: null, brown: '#5a3a22', hazel: '#8a6a2c', amber: '#d8a020', green: '#3f8a4a', blue: '#3a6fc8', grey: '#8c939c', violet: '#7a52c4', red: '#c0392b' };
 const RS_EYES = Object.keys(RS_EYE_X), RS_TOPS = ['none', 'croptop', 'tank', 'tee'], RS_NECKS = ['none', 'chain', 'medal', 'whistle', 'towel'], RS_BANDS = ['none', 'wrist', 'knee', 'elbow', 'wristknee'];
 const RS_CLOTH_TONES = { navy: null, black: '#24262b', grey: '#7d8189', white: '#e6e6e2', red: '#b8312c', blue: '#2d63b8', green: '#2f8a4c', purple: '#6c47ad', pink: '#d0588f', orange: '#d9772a', gold: '#c99a2e' };
 const RS_SHOE_TONES = { grey: null, black: '#24262b', white: '#e6e6e2', red: '#b8312c', blue: '#2d63b8', green: '#2f8a4c', pink: '#d0588f', orange: '#d9772a', gold: '#c99a2e' };
@@ -1722,6 +1726,7 @@ const RS_HAIR_STYLES = ['mane', 'ponytail', 'crop', 'bun', 'bald'].concat(Object
 // i18n-keys: Buzz cut | Curly | Afro | Afro puffs | Twin buns | Top knot | Quiff | Flat top | Bowl cut | Fringe | Bob | Undercut | Bald on top | Mohawk | Liberty spikes | Spikes | Mullet | Long | Dreadlocks | Braid | Pigtails | Low ponytail | Side ponytail
 // i18n-keys: Mushroom cap | Flying saucer | Aviator cap | Tinfoil hat | Bucket | Feather band | Sprout | Earmuffs | Witch hat | Nightcap | Beehive | Side sweep | Ringlets | Walrus moustache
 // i18n-keys: Eyewear | Top | Neck | Bands | Kit colour | Shorts | Shoes | Glasses | Round glasses | Sunglasses | Aviators | Sports shades | Ski goggles | Eye patch | Monocle | 3D glasses | Crop top | Tank top | T-shirt | Gold chain | Medal | Whistle | Towel | Wristbands | Knee sleeves | Elbow sleeves | Wristbands and knee sleeves | Navy | Orange
+// i18n-keys: Face | Head | Clothes | Saved | Eyes | Eye colour | Brows | Nose | Mouth | Face shape | Ears | Marks | Normal | Big | Narrow | Sleepy | Closed | Sparkly | Dark | Hazel | Amber | Violet | Thick | Thin | Angry | Worried | Raised | Small | Large | Button | Roman | Neutral | Smile | Grin | Frown | Open | Determined | Smirk | Square | Round | Long | Elf | Freckles | Blush | Scar | War paint
 // i18n-keys: Moustache | Handlebar moustache | Soul patch | Goatee | Chinstrap | Mutton chops | Full beard | Long beard
 const RS_AV_LABEL = { gold: 'Gold', bronze: 'Bronze', silver: 'Silver', marble: 'Marble', porcelain: 'Porcelain', fair: 'Fair', tan: 'Tan', brown: 'Brown', deep: 'Deep', ebony: 'Ebony', black: 'Black', blonde: 'Blonde', red: 'Red', grey: 'Grey', white: 'White', blue: 'Blue', pink: 'Pink', green: 'Green', purple: 'Purple',
   mane: 'Mane', ponytail: 'Ponytail', crop: 'Short crop', bun: 'Bun', bald: 'Bald', none: 'None', cap: 'Cap', beanie: 'Beanie', headband: 'Headband', bandana: 'Bandana',
@@ -1731,6 +1736,9 @@ const RS_AV_LABEL = { gold: 'Gold', bronze: 'Bronze', silver: 'Silver', marble: 
   mushroom: 'Mushroom cap', ufo: 'Flying saucer', aviator: 'Aviator cap', tinfoil: 'Tinfoil hat', pail: 'Bucket', feather: 'Feather band', sprout: 'Sprout', earmuffs: 'Earmuffs', witch: 'Witch hat', nightcap: 'Nightcap', beehive: 'Beehive', sidesweep: 'Side sweep', ringlets: 'Ringlets', walrus: 'Walrus moustache',
   glasses: 'Glasses', round: 'Round glasses', sunglasses: 'Sunglasses', aviators: 'Aviators', sport: 'Sports shades', ski: 'Ski goggles', patch: 'Eye patch', monocle: 'Monocle', threed: '3D glasses',
   croptop: 'Crop top', tank: 'Tank top', tee: 'T-shirt', chain: 'Gold chain', medal: 'Medal', whistle: 'Whistle', towel: 'Towel', wrist: 'Wristbands', knee: 'Knee sleeves', elbow: 'Elbow sleeves', wristknee: 'Wristbands and knee sleeves', navy: 'Navy', orange: 'Orange',
+  normal: 'Normal', big: 'Big', narrow: 'Narrow', sleepy: 'Sleepy', closed: 'Closed', sparkle: 'Sparkly', dark: 'Dark', hazel: 'Hazel', amber: 'Amber', violet: 'Violet', thick: 'Thick', thin: 'Thin', angry: 'Angry', worried: 'Worried', raised: 'Raised',
+  small: 'Small', large: 'Large', button: 'Button', roman: 'Roman', neutral: 'Neutral', smile: 'Smile', grin: 'Grin', frown: 'Frown', open: 'Open', determined: 'Determined', smirk: 'Smirk', square: 'Square', roundface: 'Round', long: 'Long', elf: 'Elf',
+  freckles: 'Freckles', blush: 'Blush', scar: 'Scar', warpaint: 'War paint',
   moustache: 'Moustache', handlebar: 'Handlebar moustache', soulpatch: 'Soul patch', goatee: 'Goatee', chinstrap: 'Chinstrap', chops: 'Mutton chops', full: 'Full beard', longbeard: 'Long beard' };
 const _rsHex = v => (typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v)) ? v.toLowerCase() : null;
 function rsLook(fig, over) {
@@ -1739,22 +1747,25 @@ function rsLook(fig, over) {
   return { skin: pick(a.skin, RS_SKIN_TONES, 'gold'), hair: pick(a.hair, RS_HAIR_TONES, 'gold'), style: RS_HAIR_STYLES.includes(a.style) ? a.style : (fig === 'f' ? 'ponytail' : 'mane'),
     hat: RS_HATS.includes(a.hat) ? a.hat : 'none', hatColor: pick(a.hatColor, RS_HAT_TONES, 'red'), beard: RS_BEARDS.includes(a.beard) ? a.beard : 'none',
     eyes: RS_EYES.includes(a.eyes) ? a.eyes : 'none', top: (RS_TOPS.includes(a.top) && !(fig === 'f' && a.top === 'none')) ? a.top : (fig === 'f' ? 'croptop' : 'none'),   // feat 663 — she always has a top on
-    topColor: pick(a.topColor, RS_CLOTH_TONES, 'navy'), shorts: pick(a.shorts, RS_CLOTH_TONES, 'navy'), shoes: pick(a.shoes, RS_SHOE_TONES, 'grey'), neck: RS_NECKS.includes(a.neck) ? a.neck : 'none', bands: RS_BANDS.includes(a.bands) ? a.bands : 'none' };
+    topColor: pick(a.topColor, RS_CLOTH_TONES, 'navy'), shorts: pick(a.shorts, RS_CLOTH_TONES, 'navy'), shoes: pick(a.shoes, RS_SHOE_TONES, 'grey'), neck: RS_NECKS.includes(a.neck) ? a.neck : 'none', bands: RS_BANDS.includes(a.bands) ? a.bands : 'none',
+    eyeColor: pick(a.eyeColor, RS_EYE_TONES, 'dark'), ...Object.fromEntries(Object.keys(RS_FACE).map(k => [k, RS_FACE[k].includes(a[k]) ? a[k] : RS_FACE[k][0]])) };   // feat 665 — the face
 }
 const _rsLookC = new Map();
 function rsLookMats(L) {
-  const key = [L.skin, L.hair, L.hatColor, L.topColor, L.shorts, L.shoes].join('|'); let M = _rsLookC.get(key); if (M) return M;
+  const key = [L.skin, L.hair, L.hatColor, L.topColor, L.shorts, L.shoes, L.eyeColor].join('|'); let M = _rsLookC.get(key); if (M) return M;
   const W = '#ffffff', K = '#000000', hex = (table, v) => Object.prototype.hasOwnProperty.call(table, v) ? table[v] : v, sc = hex(RS_SKIN_TONES, L.skin), hc = hex(RS_HAIR_TONES, L.hair), tc = hex(RS_HAT_TONES, L.hatColor);
   M = { skin: RS_MAT.skin, skinFar: RS_MAT.skinFar, skinS: RS_MAT.skinS, skinFarS: RS_MAT.skinFarS, mane: RS_MAT.mane, eye: RS_MAT.hair, mouth: '#6b4208' };
   if (sc) { const ch = [1, 3, 5].map(i => parseInt(sc.slice(i, i + 2), 16)), dark = (0.3 * ch[0] + 0.59 * ch[1] + 0.11 * ch[2]) < 110;   /* a dark skin on the dark stage gets a brighter rim and a softer shadow, so its edge still reads */
     const lit = rsMix(sc, W, dark ? 0.5 : 0.42), sh = rsMix(sc, K, dark ? 0.4 : 0.5), mid2 = rsMix(sc, lit, 0.22), sh2 = rsMix(sc, sh, 0.4);
-    const mk = a => Object.assign(a, { sk: true, warm: rsMix(sc, K, 0.5), rim: rsMix(sc, W, dark ? 0.8 : 0.55) });
+    const metal = L.skin === 'bronze' || L.skin === 'silver', mk = a => Object.assign(a, { sk: true, metal, warm: rsMix(sc, K, 0.5), rim: rsMix(sc, W, dark ? 0.8 : 0.55) });
     M.skin = mk([lit, sc, sh]); M.skinFar = mk([rsMix(lit, K, 0.12), rsMix(sc, K, 0.18), rsMix(sh, K, 0.24)]);
     M.skinS = mk([lit, mid2, sh2]); M.skinFarS = mk([rsMix(lit, K, 0.12), rsMix(mid2, K, 0.16), rsMix(sh2, K, 0.2)]);
     M.eye = dark ? ['#f4efe6', '#d8d0c2', '#8a8274'] : ['#6a5a4c', '#2a1d14', '#0d0806']; M.mouth = rsMix(sh, '#5a1a14', 0.45); }
   if (hc) M.mane = [rsMix(hc, W, 0.34), rsMix(hc, W, 0.08), rsMix(hc, K, 0.38)];
   M.hat = [rsMix(tc, W, 0.3), tc, rsMix(tc, K, 0.45)]; M.hat2 = [rsMix(tc, K, 0.2), rsMix(tc, K, 0.45), rsMix(tc, K, 0.68)];
   const cloth = (table, v, dflt) => { const c = hex(table, v); return c ? Object.assign([rsMix(c, W, 0.22), c, rsMix(c, K, 0.45)], { cloth: true }) : dflt; };   // feat 663 — the default is the hand-picked navy (and grey shoes), so the plain figure is unchanged
+  const ec = hex(RS_EYE_TONES, L.eyeColor); M.iris = ec ? [rsMix(ec, W, 0.35), ec, rsMix(ec, K, 0.5)] : null;   // feat 665
+  M.mouthM = [rsMix(M.mouth, W, 0.15), M.mouth, rsMix(M.mouth, K, 0.5)]; M.freck = [rsMix(M.mouth, W, 0.25), rsMix(M.mouth, W, 0.05), rsMix(M.mouth, K, 0.3)];
   M.shorts = cloth(RS_CLOTH_TONES, L.shorts, RS_MAT.shorts); M.top = cloth(RS_CLOTH_TONES, L.topColor, RS_MAT.shorts); M.shoe = cloth(RS_SHOE_TONES, L.shoes, RS_MAT.shoe);
   if (_rsLookC.size > 80) _rsLookC.clear(); _rsLookC.set(key, M); return M;
 }
@@ -1784,15 +1795,22 @@ function rsScene(spec, J, view, phase, fig, look) {
      a cool rim on the dark edge. No outlines: forms are separated by their shading. Muscles are soft bellies (a
      highlight and a dark edge that fade out), and a working muscle glows from its middle instead of wearing a sticker. */
   const LX = -0.5, LY = -0.866, isSkin = m => !!m.sk;
-  const stops = m => m._st || (m._st = [[0, rsMix(m[1], m[0], 0.5)], [0.14, m[0]], [0.22, rsMix(m[0], '#ffffff', (m === RS_MAT.shorts || m.cloth) ? 0.1 : isSkin(m) ? 0.62 : 0.55)], [0.31, m[0]], [0.56, m[1]], [0.72, isSkin(m) ? rsMix(m[1], (m.warm || '#8a4a00'), 0.34) : rsMix(m[1], m[2], 0.5)], [0.9, m[2]], [1, isSkin(m) ? rsMix(m[2], (m.rim || '#ffcf6a'), 0.36) : rsMix(m[2], '#7d9cc4', 0.3)]]
+  /* feat 664 — POLISHED METAL. A statue in gold, bronze or silver is shaded like metal, which is what makes it read sharp:
+     a narrow hot glint where the light lands, the body colour, then a dark band where the floor and the room are
+     reflected, a second fainter reflection, the core shadow, and a bright fresnel rim on the far edge. Skin tones,
+     marble and cloth keep the soft profile. */
+  const mtl = m => !!(m && m.metal), KK = '#000000', WW = '#ffffff';
+  const stops = m => mtl(m) ? (m._st || (m._st = [[0, rsMix(m[1], m[0], 0.5)], [0.1, m[0]], [0.17, rsMix(m[0], WW, 0.86)], [0.22, rsMix(m[0], WW, 0.35)], [0.3, m[0]], [0.46, m[1]], [0.56, rsMix(m[2], KK, 0.3)], [0.64, m[1]], [0.78, rsMix(m[1], m[2], 0.6)], [0.9, m[2]], [1, rsMix(m[2], (m.rim || '#ffcf6a'), 0.6)]]
+    .map(x => `<stop offset="${x[0]}" stop-color="${x[1]}"/>`).join(''))) : m._st || (m._st = [[0, rsMix(m[1], m[0], 0.5)], [0.14, m[0]], [0.22, rsMix(m[0], '#ffffff', (m === RS_MAT.shorts || m.cloth) ? 0.1 : isSkin(m) ? 0.62 : 0.55)], [0.31, m[0]], [0.56, m[1]], [0.72, isSkin(m) ? rsMix(m[1], (m.warm || '#8a4a00'), 0.34) : rsMix(m[1], m[2], 0.5)], [0.9, m[2]], [1, isSkin(m) ? rsMix(m[2], (m.rim || '#ffcf6a'), 0.36) : rsMix(m[2], '#7d9cc4', 0.3)]]
     .map(x => `<stop offset="${x[0]}" stop-color="${x[1]}"/>`).join(''));
-  const rstops = m => m._rs || (m._rs = [[0, rsMix(m[0], '#ffffff', (m === RS_MAT.shorts || m.cloth) ? 0.1 : isSkin(m) ? 0.66 : 0.6)], [0.12, m[0]], [0.5, m[1]], [0.72, isSkin(m) ? rsMix(m[1], (m.warm || '#8a4a00'), 0.32) : rsMix(m[1], m[2], 0.5)], [0.92, m[2]], [1, isSkin(m) ? rsMix(m[2], (m.rim || '#ffcf6a'), 0.34) : rsMix(m[2], '#7d9cc4', 0.28)]]
+  const rstops = m => mtl(m) ? (m._rs || (m._rs = [[0, rsMix(m[0], WW, 0.9)], [0.07, rsMix(m[0], WW, 0.45)], [0.16, m[0]], [0.4, m[1]], [0.52, rsMix(m[2], KK, 0.28)], [0.62, m[1]], [0.8, m[2]], [0.92, rsMix(m[2], KK, 0.15)], [1, rsMix(m[2], (m.rim || '#ffcf6a'), 0.62)]]
+    .map(x => `<stop offset="${x[0]}" stop-color="${x[1]}"/>`).join(''))) : m._rs || (m._rs = [[0, rsMix(m[0], '#ffffff', (m === RS_MAT.shorts || m.cloth) ? 0.1 : isSkin(m) ? 0.66 : 0.6)], [0.12, m[0]], [0.5, m[1]], [0.72, isSkin(m) ? rsMix(m[1], (m.warm || '#8a4a00'), 0.32) : rsMix(m[1], m[2], 0.5)], [0.92, m[2]], [1, isSkin(m) ? rsMix(m[2], (m.rim || '#ffcf6a'), 0.34) : rsMix(m[2], '#7d9cc4', 0.28)]]
     .map(x => `<stop offset="${x[0]}" stop-color="${x[1]}"/>`).join(''));
   /* feat 626 — a limb used to be lit on one edge or the other, so its shading swapped sides in a single frame as it swung
      past the light's direction. Now the sheen slides across: c is how squarely the limb's +n edge faces the light
      (−1…1, taken a sixty-fourth at a time: at sixteenths a big thigh visibly stepped), and the same profile is laid out either side of wherever the sheen falls. */
   const cstops = (m, c) => { const q = Math.max(-64, Math.min(64, Math.round(c * 64))); m._cs = m._cs || {}; if (m._cs[q]) return m._cs[q];
-    const kn = m._kn || (m._kn = [[0, rsMix(m[0], '#ffffff', (m === RS_MAT.shorts || m.cloth) ? 0.1 : isSkin(m) ? 0.62 : 0.55)], [0.09, m[0]], [0.34, m[1]], [0.5, isSkin(m) ? rsMix(m[1], (m.warm || '#8a4a00'), 0.34) : rsMix(m[1], m[2], 0.5)], [0.68, m[2]], [0.78, isSkin(m) ? rsMix(m[2], (m.rim || '#ffcf6a'), 0.36) : rsMix(m[2], '#7d9cc4', 0.3)]]);
+    const kn = m._kn || (m._kn = mtl(m) ? [[0, rsMix(m[0], WW, 0.88)], [0.035, rsMix(m[0], WW, 0.5)], [0.08, m[0]], [0.2, m[1]], [0.29, rsMix(m[2], KK, 0.3)], [0.37, m[1]], [0.5, rsMix(m[1], m[2], 0.55)], [0.66, m[2]], [0.78, rsMix(m[2], (m.rim || '#ffcf6a'), 0.62)]] : [[0, rsMix(m[0], '#ffffff', (m === RS_MAT.shorts || m.cloth) ? 0.1 : isSkin(m) ? 0.62 : 0.55)], [0.09, m[0]], [0.34, m[1]], [0.5, isSkin(m) ? rsMix(m[1], (m.warm || '#8a4a00'), 0.34) : rsMix(m[1], m[2], 0.5)], [0.68, m[2]], [0.78, isSkin(m) ? rsMix(m[2], (m.rim || '#ffcf6a'), 0.36) : rsMix(m[2], '#7d9cc4', 0.3)]]);
     const oh = 0.5 - 0.28 * q / 64, colAt = d => { for (let i = 1; i < kn.length; i++) if (d <= kn[i][0]) return rsMix(kn[i - 1][1], kn[i][1], Math.round((d - kn[i - 1][0]) / (kn[i][0] - kn[i - 1][0]) * 20) / 20); return kn[kn.length - 1][1]; };
     const st = [[0, colAt(oh)]]; for (let i = kn.length - 1; i >= 0; i--) if (oh - kn[i][0] > 0.001) st.push([oh - kn[i][0], kn[i][1]]);
     for (let i = 1; i < kn.length; i++) if (oh + kn[i][0] < 0.999) st.push([oh + kn[i][0], kn[i][1]]); st.push([1, colAt(1 - oh)]);
@@ -1833,7 +1851,9 @@ function rsScene(spec, J, view, phase, fig, look) {
   // surface and never as a ball stuck on; two shared gradients (near side, far side) serve every bump.
   const bumpId = new Map();   // one shared gradient for each tone of skin a bump is drawn in
   const bump = (c, r, mat, cls, bias, ry) => { r *= SC; if (ry) ry *= SC; const C = P(c), m = isSkin(mat) ? mat : MT.skin; let bid = bumpId.get(m);
-    if (!bid) { bid = uid + 'b' + bumpId.size; bumpId.set(m, bid); defs.push(`<radialGradient id="${bid}" cx=".5" cy=".5" r=".5" fx=".34" fy=".24"><stop offset="0" stop-color="${rsMix(m[0], '#ffffff', 0.6)}"/><stop offset=".2" stop-color="${m[0]}"/><stop offset=".62" stop-color="${m[1]}" stop-opacity=".92"/><stop offset=".86" stop-color="${rsMix(m[1], m[2], 0.55)}" stop-opacity=".5"/><stop offset="1" stop-color="${m[2]}" stop-opacity="0"/></radialGradient>`); }
+    if (!bid) { bid = uid + 'b' + bumpId.size; bumpId.set(m, bid); defs.push(mtl(m)   // feat 664 — a belly has a solid core and a short edge; metal adds a tight glint and a dark reflection low on the form
+        ? `<radialGradient id="${bid}" cx=".5" cy=".5" r=".5" fx=".32" fy=".22"><stop offset="0" stop-color="${rsMix(m[0], '#ffffff', 0.85)}"/><stop offset=".1" stop-color="${rsMix(m[0], '#ffffff', 0.3)}"/><stop offset=".24" stop-color="${m[0]}"/><stop offset=".58" stop-color="${m[1]}"/><stop offset=".78" stop-color="${m[2]}" stop-opacity=".88"/><stop offset=".9" stop-color="${m[2]}" stop-opacity=".4"/><stop offset="1" stop-color="${m[2]}" stop-opacity="0"/></radialGradient>`
+        : `<radialGradient id="${bid}" cx=".5" cy=".5" r=".5" fx=".34" fy=".24"><stop offset="0" stop-color="${rsMix(m[0], '#ffffff', 0.6)}"/><stop offset=".2" stop-color="${m[0]}"/><stop offset=".66" stop-color="${m[1]}"/><stop offset=".84" stop-color="${rsMix(m[1], m[2], 0.55)}" stop-opacity=".8"/><stop offset="1" stop-color="${m[2]}" stop-opacity="0"/></radialGradient>`); }
     add(C[2] + (bias || 0), `<ellipse class="rs-${cls}" cx="${f(C[0])}" cy="${f(C[1])}" rx="${f(r * C[3])}" ry="${f((ry || r) * C[3])}" fill="url(#${bid})"/>`, c, bias || 0); };
   // a crease: the line where two forms meet (between the abs, under the chest, down the spine)
   const crease = (a, b, w, op, bias, col) => { const A = P(a), B = P(b); add((A[2] + B[2]) / 2 + (bias == null ? 0.9 : bias), `<path class="rs-crease" d="M${f(A[0])} ${f(A[1])} L${f(B[0])} ${f(B[1])}" stroke="${col || '#5a3604'}" stroke-opacity="${op}" stroke-width="${f(w * A[3])}" stroke-linecap="round" fill="none"/>`, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, ((a[2] || 0) + (b[2] || 0)) / 2], bias == null ? 0.9 : bias); };
@@ -2004,11 +2024,35 @@ function rsScene(spec, J, view, phase, fig, look) {
     [1, -1].forEach(sd => { capsule(hp(-1.5, -6.5, sd * 5.6), off(off(sp[3], chestF, 8.4, sd * 1.8), up, 4), 1.8, 1.6, soft(sd), 'man', 0.2);       // the cord from ear to collarbone
       capsule(off(off(sp[3], chestF, 9.2, sd * 1.6), up, 2.6), [J.shd[0] + chestF[0] * 4, J.shd[1] + chestF[1] * 4 + 3, sd * (RS.shHalf - 3)], 1.3, 1.2, soft(sd), 'man', 0.34); });   // the collarbone
     SC = FEM ? 0.95 : 1; open([J.head]); GK = 'base'; ball(J.head, 9.4, MT.skin, 'man head', 0, 11.2);
-    ball(hp(3.6, -7.2), 6.6, MT.skin, 'man jaw', 0.02, 5.2); GK = 'detail'; bump(hp(6.4, -9.0), 2.6, MT.skin, 'man chin', 0.04);
-    [1, -1].forEach(sd => { bump(hp(5.6, -1.6, sd * 5.4), 2.8, skin(sd), 'man cheek', 0.03); ball(hp(-0.6, -0.4, sd * 9.0), 2.2, skin(sd), 'man ear', 0.02, 3);
-      ball(hp(7.4, 1.5, sd * 3.5), 1.05, MT.eye, 'eye', 0.05); crease(hp(8.0, 3.3, sd * 1.6), hp(7.3, 3.6, sd * 5.4), 1.1, 0.9, 0.06, MT.eye[2]); });
-    ball(hp(8.4, 0.4), 1.5, MT.skin, 'man nose', 0.05, 2.6); ball(hp(9.4, -1.7), 2.0, MT.skin, 'man nose', 0.06);
-    crease(hp(8.3, -5.0, -2.4), hp(8.3, -5.0, 2.4), 0.7, 0.6, 0.07, MT.mouth);
+    /* feat 665 — THE FACE. Every part is in the head's own frame and each option is a different set of the same few
+       shapes; 'normal' (and 'neutral') is exactly the face as it was. */
+    const FJ = { normal: [3.6, -7.2, 6.6, 5.2, 6.4, -9.0, 2.6], square: [3.4, -7.4, 7.4, 5.0, 6.8, -9.2, 3.2], roundface: [3.6, -6.9, 7.0, 6.0, 6.6, -9.0, 2.2], narrow: [4.2, -7.6, 5.6, 5.4, 7.0, -9.6, 2.2], long: [3.8, -8.6, 6.4, 6.0, 6.6, -10.6, 2.6] }[LK.faceShape];
+    ball(hp(FJ[0], FJ[1]), FJ[2], MT.skin, 'man jaw', 0.02, FJ[3]); GK = 'detail'; bump(hp(FJ[4], FJ[5]), FJ[6], MT.skin, 'man chin', 0.04);
+    const IR = MT.iris || MT.eye, BC = MT.eye[2], ER = { normal: [2.2, 3], small: [1.6, 2.2], large: [2.9, 3.8], elf: [2.2, 3] }[LK.ears];
+    [1, -1].forEach(sd => { bump(hp(5.6, -1.6, sd * 5.4), 2.8, skin(sd), 'man cheek', 0.03); ball(hp(-0.6, -0.4, sd * 9.0), ER[0], skin(sd), 'man ear', 0.02, ER[1]);
+      if (LK.ears === 'elf') capsule(hp(-1.0, 1.6, sd * 9.3), hp(-2.8, 6.6, sd * 10.2), 1.5, 0.4, skin(sd), 'man ear', 0.02);
+      if (LK.faceShape === 'square') bump(hp(1.6, -7.6, sd * 5.6), 2.6, skin(sd), 'man jaw', 0.03);
+      const ES = LK.eyeShape, ep = hp(7.4, 1.5, sd * 3.5);
+      if (ES === 'normal') ball(ep, 1.05, IR, 'eye', 0.05); else if (ES === 'big') ball(ep, 1.45, IR, 'eye', 0.05, 1.6); else if (ES === 'narrow') ball(ep, 1.15, IR, 'eye', 0.05, 0.6);
+      else if (ES === 'sleepy') { ball(hp(7.4, 1.2, sd * 3.5), 1.1, IR, 'eye', 0.05, 0.55); crease(hp(7.9, 1.8, sd * 2.4), hp(7.6, 1.8, sd * 4.6), 0.8, 0.8, 0.06, BC); }
+      else if (ES === 'closed') crease(hp(7.9, 1.4, sd * 2.4), hp(7.6, 1.2, sd * 4.6), 0.7, 0.9, 0.06, BC);
+      else { ball(ep, 1.6, IR, 'eye', 0.05, 1.8); ball(hp(7.9, 2.1, sd * 3.1), 0.5, RS_MAT.p5, 'eye', 0.07); }
+      const BR = { normal: [8.0, 3.3, 1.6, 7.3, 3.6, 5.4, 1.1], thick: [8.0, 3.3, 1.6, 7.3, 3.6, 5.4, 1.9], thin: [8.0, 3.3, 1.6, 7.3, 3.6, 5.4, 0.6], angry: [8.1, 2.6, 1.4, 7.3, 3.9, 5.4, 1.3], worried: [8.0, 4.0, 1.6, 7.3, 3.0, 5.4, 1.1], raised: [7.9, 4.3, 1.6, 7.2, 4.6, 5.4, 1.1] }[LK.brows];
+      if (BR) crease(hp(BR[0], BR[1], sd * BR[2]), hp(BR[3], BR[4], sd * BR[5]), BR[6], 0.9, 0.06, BC);
+      if (LK.marks === 'freckles') [[5.9, -0.9, 4.4], [6.3, -1.8, 5.2], [5.7, -2.4, 4.0], [6.6, -0.4, 5.8], [5.2, -1.4, 6.0], [7.6, -0.2, 2.2]].forEach(q => ball(hp(q[0], q[1], sd * q[2]), 0.42, MT.freck, 'eye', 0.06));
+      else if (LK.marks === 'blush') crease(hp(6.4, -1.8, sd * 4.0), hp(6.0, -1.9, sd * 6.0), 2.6, 0.32, 0.05, '#ff6f7f');
+      else if (LK.marks === 'warpaint') [-0.4, -1.9].forEach(u => crease(hp(7.9, u, sd * 2.2), hp(6.4, u - 0.6, sd * 6.4), 1.0, 0.9, 0.08, MT.hat[1])); });
+    if (LK.marks === 'scar') crease(hp(8.1, 3.9, 2.2), hp(6.6, -2.6, 5.2), 0.55, 0.85, 0.08, rsMix(MT.skin[0], '#ffffff', 0.5));
+    const NO = { normal: [[8.4, 0.4, 1.5, 2.6], [9.4, -1.7, 2.0]], small: [[8.3, 0.3, 1.2, 2.0], [9.1, -1.5, 1.6]], large: [[8.6, 0.4, 1.8, 3.2], [9.9, -2.0, 2.6]], button: [[8.3, 0.4, 1.1, 1.6], [9.4, -1.4, 2.3]], roman: [[8.8, 0.8, 1.6, 3.2], [9.6, 1.3, 1.3], [10.1, -2.1, 2.0]] }[LK.nose];
+    NO.forEach((q, k) => ball(hp(q[0], q[1]), q[2], MT.skin, 'man nose', k ? 0.06 : 0.05, q[3]));
+    const MO = LK.mouth, mc = MT.mouth;
+    if (MO === 'neutral') crease(hp(8.3, -5.0, -2.4), hp(8.3, -5.0, 2.4), 0.7, 0.6, 0.07, mc);
+    else if (MO === 'smile') [1, -1].forEach(sd => crease(hp(8.6, -5.7, 0), hp(8.0, -4.1, sd * 2.9), 0.85, 0.85, 0.07, mc));
+    else if (MO === 'grin') { crease(hp(8.6, -5.0, -2.1), hp(8.6, -5.0, 2.1), 1.4, 0.95, 0.07, '#f4f1ea'); [1, -1].forEach(sd => crease(hp(8.5, -5.8, 0), hp(8.0, -4.5, sd * 3.0), 0.7, 0.8, 0.08, mc)); }
+    else if (MO === 'frown') [1, -1].forEach(sd => crease(hp(8.6, -4.5, 0), hp(8.0, -6.0, sd * 2.7), 0.85, 0.85, 0.07, mc));
+    else if (MO === 'open') ball(hp(8.5, -5.2), 1.3, MT.mouthM, 'eye', 0.07, 1.8);
+    else if (MO === 'determined') crease(hp(8.4, -5.0, -1.6), hp(8.4, -5.0, 1.6), 0.9, 0.75, 0.07, mc);
+    else { crease(hp(8.4, -5.1, -2.2), hp(8.4, -5.1, 0.6), 0.7, 0.6, 0.07, mc); crease(hp(8.4, -5.1, 0.6), hp(8.0, -4.3, 2.6), 0.7, 0.6, 0.07, mc); }
     // the mane: a cap of small locks on the skull (each one only shows when it is on the camera's side), a wave in
     // front, and long locks falling behind the neck to the top of the back
     /* feat 649 — the hair is one of five styles, whichever figure wears it, and a hat is built the way the hair is: from
@@ -2348,7 +2392,7 @@ const mk = (motion, equip, opts) => { const f = RS_MOTIONS[motion]; if (!f) thro
 const fig = f => (f === 'f' ? 'f' : 'm');
 const api = {
   motions: Object.keys(RS_MOTIONS), views: Object.keys(RS_VIEWS).concat('reel'),
-  looks: { skin: Object.keys(RS_SKIN_TONES), hair: Object.keys(RS_HAIR_TONES), style: RS_HAIR_STYLES.slice(), hat: RS_HATS.slice(), hatColor: Object.keys(RS_HAT_TONES), beard: RS_BEARDS.slice(), eyes: RS_EYES.slice(), top: RS_TOPS.slice(), topColor: Object.keys(RS_CLOTH_TONES), shorts: Object.keys(RS_CLOTH_TONES), shoes: Object.keys(RS_SHOE_TONES), neck: RS_NECKS.slice(), bands: RS_BANDS.slice() },
+  looks: { skin: Object.keys(RS_SKIN_TONES), hair: Object.keys(RS_HAIR_TONES), style: RS_HAIR_STYLES.slice(), hat: RS_HATS.slice(), hatColor: Object.keys(RS_HAT_TONES), beard: RS_BEARDS.slice(), eyes: RS_EYES.slice(), top: RS_TOPS.slice(), topColor: Object.keys(RS_CLOTH_TONES), shorts: Object.keys(RS_CLOTH_TONES), shoes: Object.keys(RS_SHOE_TONES), neck: RS_NECKS.slice(), bands: RS_BANDS.slice(), eyeColor: Object.keys(RS_EYE_TONES), ...Object.fromEntries(Object.keys(RS_FACE).map(k => [k, RS_FACE[k].slice()])) },
   spec: mk, total: s => rsTotal(s),
   svg: (s, time, view, o) => RS_GIF_STYLE + rsStageSvg(s, time, view || 'three', Object.assign({}, o, { fig: fig(o && o.figure) })),
   mount(el, o) {

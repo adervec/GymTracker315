@@ -39,7 +39,7 @@ test('feat 649 — gold is untouched; another skin is derived from one colour; s
   expect(r.n.bald).toBeLessThan(r.n.crop); expect(r.n.crop).toBeLessThan(r.n.mane); expect(r.n.bun).toBeGreaterThan(r.n.bald); expect(r.n.ponytail).not.toBe(r.n.mane);
   ['cap', 'beanie', 'headband', 'bandana'].forEach(h => expect(r.hat[h], h).not.toBe(r.hat.none)); expect(r.hatColour).toBe(true);
   expect(r.maleDefault).toBe('mane'); expect(r.femDefault).toBe('ponytail');
-  expect(r.bad[0]).toEqual({ skin: 'gold', hair: 'gold', style: 'mane', hat: 'none', hatColor: 'red', beard: 'none', eyes: 'none', top: 'none', topColor: 'navy', shorts: 'navy', shoes: 'grey', neck: 'none', bands: 'none' }); expect(r.bad[1].style).toBe('ponytail'); expect(r.badDraws).toBe(true);
+  expect(r.bad[0]).toEqual({ skin: 'gold', hair: 'gold', style: 'mane', hat: 'none', hatColor: 'red', beard: 'none', eyes: 'none', top: 'none', topColor: 'navy', shorts: 'navy', shoes: 'grey', neck: 'none', bands: 'none', eyeColor: 'dark', eyeShape: 'normal', brows: 'normal', nose: 'normal', mouth: 'neutral', faceShape: 'normal', ears: 'normal', marks: 'none' }); expect(r.bad[1].style).toBe('ponytail'); expect(r.badDraws).toBe(true);
   expect(r.all).toBe(true);
   expect(r.w.hats).toBeGreaterThanOrEqual(61); expect(r.w.hair).toBeGreaterThanOrEqual(31); expect(r.w.beards).toBeGreaterThanOrEqual(10);
   expect(r.w.hatSigs, 'no two hats draw the same').toBe(r.w.hats); expect(r.w.hairSigs).toBe(r.w.hair); expect(r.w.beardSigs).toBe(r.w.beards);
@@ -60,11 +60,14 @@ test('feat 649 — the Look panel changes the figure on show, each figure keeps 
   // feat 662 — the lists open the app's own sheet, never the phone's native dropdown
   const pick = async (k, label) => { await rs.locator(`[data-av-pick="${k}"]`).click(); await page.waitForTimeout(500);   /* the sheet ignores taps for a moment after it opens (its ghost-tap guard) */ await page.locator('.choice-list .choice-btn', { hasText: new RegExp('^' + label + '$') }).click(); await page.waitForFunction(() => !document.querySelector('.choice-backdrop')); };
   expect(await rs.locator('[data-rs-avp] select').count(), 'no native dropdown in the panel').toBe(0);
+  await rs.locator('[data-av-tab="hair"]').click();   // feat 665 — hair and hats have their own page
   await pick('style', 'Bun'); await pick('hat', 'Headband');
   await rs.locator('[data-av-k="hatColor"][data-av-v="green"]').click();
   expect(await page.evaluate(() => state.rsAvatar)).toEqual({ m: expect.objectContaining({ skin: 'tan', hair: 'gold', style: 'bun', hat: 'headband', hatColor: 'green', beard: 'none' }) });
   const tan = await svg(); expect(tan).not.toBe(gold); expect(tan).toContain('#c68a5c');
+  await rs.locator('[data-av-tab="face"]').click();
   expect(await rs.locator('[data-av-k="skin"][data-av-v="tan"]').getAttribute('aria-pressed')).toBe('true');
+  await rs.locator('[data-av-tab="hair"]').click();
   // the other figure is still gold, with her own hair
   await rs.locator('[data-rs-fig="f"]').click();
   expect(await svg()).not.toContain('#c68a5c');
@@ -76,11 +79,13 @@ test('feat 649 — the Look panel changes the figure on show, each figure keeps 
   await page.evaluate(() => document.querySelector('.choice-backdrop').click()); await page.waitForFunction(() => !document.querySelector('.choice-backdrop'));   // tapping outside closes it and changes nothing
   expect(await page.evaluate(() => state.rsAvatar.m.hat)).toBe('headband');
   await pick('beard', 'Goatee');
+  await rs.locator('[data-av-tab="face"]').click(); await pick('mouth', 'Grin');
+  expect(await page.evaluate(() => state.rsAvatar.m.mouth)).toBe('grin');
   expect(await page.evaluate(() => state.rsAvatar.m.beard)).toBe('goatee');
   await rs.locator('[data-av-dice]').click();   // a lucky dip is always a valid look
   expect(await page.evaluate(() => JSON.stringify(rsLook('m')) === JSON.stringify(state.rsAvatar.m))).toBe(true);
   await rs.locator('[data-av-reset]').click();
-  expect(await page.evaluate(() => state.rsAvatar)).toEqual({});
+  await expect.poll(() => page.evaluate(() => state.rsAvatar)).toEqual({});
   expect(await svg()).not.toContain('#c68a5c');
   expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
 });
@@ -103,4 +108,49 @@ test('feat 663 — eyewear, tops, kit and shoe colours, neckwear and sleeves: ea
   expect(r.shorts).toBe(true); expect(r.shoes).toBe(true); expect(r.kit).toBe(true);
   expect(r.herTop, 'she always has a top on').toBe('croptop'); expect(r.hisTop).toBe('none'); expect(r.herList).toBe(false);
   expect(r.unnamed).toEqual([]); expect(r.all).toBe(true);
+});
+
+test('feat 665 — every face option changes the face, eye colour shows, and the default face is unchanged', async ({ page }) => {
+  const r = await page.evaluate(() => {
+    const mk = () => { const s = RS_MOTIONS.squat('none', {}); s.rig = true; rsApplyMods(s, {}); return s; };
+    const draw = look => rsStageSvg(mk(), 0.4, 'front', { fig: 'm', look, noPath: true }).replace(/rs\d+/g, 'rsN'), n = x => x.split('<ellipse').length + x.split('<path').length;
+    const out = { same: draw({}) === draw({ eyeShape: 'normal', brows: 'normal', nose: 'normal', mouth: 'neutral', faceShape: 'normal', ears: 'normal', marks: 'none', eyeColor: 'dark' }), dup: [] };
+    Object.keys(RS_FACE).forEach(k => { const sigs = RS_FACE[k].map(v => { return draw({ [k]: v }); }); if (new Set(sigs).size !== sigs.length) out.dup.push(k); });
+    out.blue = draw({ eyeColor: 'blue' }).includes(RS_EYE_TONES.blue); out.unnamed = Object.values(RS_FACE).flat().concat(Object.keys(RS_EYE_TONES)).filter(k => !RS_AV_LABEL[k]);
+    out.inKeys = ['rsAvatar', 'rsFigure', 'rsAvatars'].every(k => SETTINGS_KEYS.includes(k));
+    return out; });
+  expect(r.same).toBe(true); expect(r.dup, 'options that draw the same as another').toEqual([]); expect(r.blue).toBe(true); expect(r.unnamed).toEqual([]); expect(r.inKeys, 'the looks follow the reader to other devices').toBe(true);
+});
+
+test('feat 665 — a look can be saved, worn on the other figure, renamed, updated and deleted; bad records are ignored', async ({ page }) => {
+  test.setTimeout(120000);   // several dialogs and the preview cards: longer than the default 30 s
+  await page.evaluate(() => { delete state.rsAvatar; state.rsAvatars = []; state.rsFigure = 'm'; const u = [...VAR_INDEX.keys()].find(k => repStudioFor(k)); openMotionCarousel(u); });
+  await page.waitForFunction(() => document.querySelector('#motion-modal .rs .rs-stage svg'));
+  await page.evaluate(() => document.querySelector('#motion-modal [data-rs-play]').click());
+  const rs = page.locator('#motion-modal .rs').first(); await rs.locator('[data-rs-av]').click();
+  const gone = () => page.waitForFunction(() => !document.querySelector('.choice-backdrop'));
+  const reply = async (text) => { await page.waitForSelector('.choice-backdrop .choice-input'); await page.waitForTimeout(800); await page.locator('.choice-backdrop .choice-input').fill(text); await page.locator('.choice-backdrop [data-pd="ok"]').click(); await gone(); };
+  const choose = async (label) => { await page.waitForSelector('.choice-backdrop .choice-btn'); await page.waitForTimeout(800); await page.locator('.choice-backdrop .choice-btn', { hasText: label }).first().click(); await gone(); };
+  await page.evaluate(() => rsAvatarSet('skin', 'bronze'));
+  await rs.locator('[data-av-tab="saved"]').click();
+  expect(await rs.locator('.rs-av-card').count()).toBe(0);
+  await rs.locator('[data-av-save]').click(); await reply('<b>Bronze</b> day');
+  expect(await rs.locator('.rs-av-card').count()).toBe(1);
+  expect(await rs.locator('.rs-av-card b').first().textContent(), 'a name is text, never markup').toBe('<b>Bronze</b> day');
+  // dress the other figure differently, then wear the saved look: it goes back on the male figure
+  await rs.locator('[data-rs-fig="f"]').click(); await page.evaluate(() => rsAvatarSet('skin', 'silver'));
+  await rs.locator('.rs-av-card').first().click(); await choose('Wear it');
+  expect(await page.evaluate(() => [state.rsFigure, state.rsAvatar.m.skin, state.rsAvatar.f.skin])).toEqual(['m', 'bronze', 'silver']);
+  await page.evaluate(() => rsAvatarSet('hat', 'tophat'));
+  // the rest by answering the sheets directly (the real ones are covered above)
+  const answer = (choice, text) => page.evaluate(([c, x]) => { window.choiceDialog = () => Promise.resolve(c); window.promptDialog = () => Promise.resolve(x); window.confirmDialog = () => Promise.resolve(true); }, [choice, text || null]);
+  await answer('update'); await rs.locator('.rs-av-card').first().click(); await page.waitForFunction(() => state.rsAvatars[0].look.hat === 'tophat');
+  await answer('rename', 'Gym day'); await rs.locator('.rs-av-card').first().click(); await page.waitForFunction(() => state.rsAvatars[0].name === 'Gym day');
+  expect(await rs.locator('.rs-av-card b').first().textContent()).toBe('Gym day');
+  await page.evaluate(() => { state.rsAvatars = state.rsAvatars.concat([null, { id: 3 }, { id: 'x', name: 'y' }, { id: 'z', name: 'Odd', fig: 'f', look: { skin: 'url(javascript:1)', hat: 'crown' } }]); rsSavedRepaint(); });
+  expect(await rs.locator('.rs-av-card').count(), 'records without a look are skipped').toBe(2);
+  expect(await page.evaluate(() => rsLook('f', rsSavedList()[1].look).skin)).toBe('gold');
+  await answer('delete'); await rs.locator('.rs-av-card').first().click();
+  await page.waitForFunction(() => rsSavedList().length === 1);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
 });
