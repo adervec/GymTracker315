@@ -22,7 +22,7 @@ test('figure.js stands alone: it draws, plays, reports phases, makes a GIF, and 
     const out = { n: figure.motions.length, globals: ['RS_MOTIONS', 'rsStageSvg', 'state'].filter(k => k in window) };
     out.same = figure.svg(figure.spec('squat', 'barbell'), 1.2, 'three', { figure: 'f' }).replace(/<style>.*?<\/style>/, '').split('<').length;
     const el = document.getElementById('a'), phases = [], c = figure.mount(el, { motion: 'squat', equip: 'barbell', view: 'side', speed: 4, onPhase: l => phases.push(l) });
-    const first = el.innerHTML; await new Promise(ok => setTimeout(ok, 700)); out.moved = el.innerHTML !== first; out.phases = phases.length;
+    const first = el.innerHTML; for (let k = 0; k < 60 && phases.length < 2; k++) await new Promise(ok => setTimeout(ok, 100));   /* until the second phase, however slowly the frames come */ out.moved = el.innerHTML !== first; out.phases = phases.length;
     c.pause(); const held = el.innerHTML; await new Promise(ok => setTimeout(ok, 150)); out.paused = el.innerHTML === held;
     c.setView('front'); out.front = /viewBox="0 0 360 300"/.test(el.innerHTML); c.destroy(); out.gone = el.innerHTML === '';
     const b = await figure.gif({ motion: 'plank', views: ['side'] }, { size: 96, fps: 5 }); out.gif = new TextDecoder().decode(new Uint8Array(await b.arrayBuffer()).slice(0, 6)); out.bytes = b.size;

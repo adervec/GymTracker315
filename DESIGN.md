@@ -5906,3 +5906,7 @@ Python 3, `npm ci`, then `playwright install chromium`), uploading the Playwrigh
   original five styles and four hats keep their hand-written code. The lists became `<select>`s: fifty buttons do
   not fit a phone. `rsAvatarDice` uses Math.random (play, not an id). `look.beard` is new; an old stored look
   without it reads as 'none'.
+- **Wardrobe, second pass (feat 651):** two more part kinds, `o` (a hoop: a chain of capsules round the head) and
+  `A` (the same over the top). Use them for anything that should read as one smooth line (a band, a brim, a strap);
+  keep `r` beads for things that ARE separate (jewels, flowers, locks). `_br` builds a brim as concentric hoops.
+  `_hd` (and the hand-written cap and beanie) lift the lowest ring across the brow so a dome never hides the eyes.

@@ -19057,63 +19057,74 @@ const RS_HAT_TONES = { red: '#c9302c', blue: '#2c6cc4', green: '#2f9a4e', black:
    sideways; the skull is about 9.4 across and its top is at 11 up), so a new one is a few lines of numbers:
      ['r', up, ring, r, from, to, step, mat]            a ring of balls round the head (0 = the front, degrees)
      ['v', up0, up1, ring0, ring1, r0, r1, from, to, step, mat]   a ring of staves (a crown, a cone, a top hat)
-     ['a', fwd, R, r, from, to, step, mat]              an arc of balls over the top, ear to ear
+     ['o', up, ring, r, from, to, step, mat]            a smooth hoop round the head (a band, a brim's edge)
+     ['a', fwd, R, r, from, to, step, mat]              an arc of balls over the top, ear to ear;  ['A', …] the same, smooth
      ['b', fwd, up, side, r, mat]   a ball      ['q', …]  the same on both sides
      ['c', f0, u0, s0, f1, u1, s1, r0, r1, mat]   a capsule      ['s', …]  the same on both sides
    mat: h the hat colour, a its darker trim, m the hair colour, g gold, w white, k black, r red, s steel, d wood.
    A hat's `cover` says what hair it hides: 'top' (a cap) or 'all' (a helmet). A hair style has a `base` (the skull cap
    of locks: full, crop or none), `pieces` on top (hidden by a hat that covers), `low` (never hidden) and `post` (what
    hangs behind). */
-const _hd = m => [['r', 10.4, 3.6, 4.9, 0, 359, 60, m], ['r', 8.0, 7.3, 4.6, 15, 359, 30, m], ['r', 5.6, 9.1, 3.7, 0, 359, 24, m]];   // a dome that sits on the skull
-const _br = (up, ring, r, m, st) => [['r', up, ring, r, 0, 359, st || 18, m]];                                                      // a brim
+const _hd = m => [['r', 10.4, 3.6, 4.9, 0, 359, 60, m], ['r', 8.0, 7.3, 4.6, 15, 359, 30, m], ['r', 5.6, 9.1, 3.7, 48, 312, 24, m], ['r', 6.9, 8.9, 2.9, -36, 36, 18, m]];   // a dome that sits on the skull
+const _br = (up, ring, r, m) => { const out = []; for (let g = ring; g > 9.2; g -= r * 1.5) out.push(['o', up + (ring - g) * 0.06, g, r, 0, 359, 20, m]); return out; };                                                      // a brim
 const _pk = (dir, m) => [-4.8, 0, 4.8].map(z => ['c', dir * 7.4, 4.9, z, dir * 15.6, 3.6, z * 0.82, 2.4, 1.8, m]);                   // a peak, front (1) or back (-1)
 const _mo = [['s', 8.8, -3.6, 0.3, 8.2, -4.4, 3.6, 1.3, 0.8, 'm']];                                                                 // a moustache
 const RS_HAT_X = {
   backcap: { cover: 'top', pieces: _hd('h').concat(_pk(-1, 'h'), [['b', -0.4, 14.2, 0, 1.5, 'h']]) },
   visor: { pieces: [['r', 5.4, 9.5, 1.9, -110, 110, 20, 'h']].concat(_pk(1, 'h')) },
   flatcap: { cover: 'top', pieces: [['r', 8.8, 5.6, 5.0, 0, 359, 60, 'h'], ['r', 6.6, 9.0, 3.6, 30, 330, 25, 'h'], ['b', 9.0, 6.8, 0, 4.2, 'h'], ['c', 9, 5.2, -3.5, 13, 4.6, -3, 1.9, 1.5, 'a'], ['c', 9, 5.2, 3.5, 13, 4.6, 3, 1.9, 1.5, 'a']] },
-  peaked: { cover: 'top', pieces: _hd('h').concat([['r', 10.2, 8.8, 3.0, 0, 359, 24, 'h'], ['r', 6.2, 9.4, 1.5, 0, 359, 20, 'k'], ['b', 9.6, 8.4, 0, 1.6, 'g']], _pk(1, 'k')) },
+  peaked: { cover: 'top', pieces: _hd('h').concat([['r', 10.2, 8.8, 3.0, 0, 359, 24, 'h'], ['o', 6.2, 9.4, 1.5, 0, 359, 20, 'k'], ['b', 9.6, 8.4, 0, 1.6, 'g']], _pk(1, 'k')) },
   sailor: { cover: 'top', pieces: [['v', 5.6, 9.2, 9.0, 9.9, 2.4, 2.4, 0, 359, 30, 'w'], ['r', 9.8, 5.2, 4.2, 0, 359, 60, 'w'], ['b', 0, 10.2, 0, 4.2, 'w']] },
-  bucket: { cover: 'top', pieces: [['v', 6.2, 11.2, 8.8, 7.2, 2.7, 2.7, 0, 359, 30, 'h'], ['r', 11.4, 3.8, 3.4, 0, 359, 72, 'h'], ['b', 0, 11.6, 0, 3.6, 'h'], ['r', 4.4, 11.8, 2.6, 0, 359, 18, 'h']] },
-  bowler: { cover: 'top', pieces: _hd('h').concat(_br(5.0, 11.8, 2.2, 'h'), [['r', 6.4, 9.5, 1.5, 0, 359, 20, 'a']]) },
-  fedora: { cover: 'top', pieces: [['v', 5.6, 12.6, 8.2, 6.6, 2.8, 2.8, 0, 359, 30, 'h'], ['r', 12.8, 3.4, 3.2, 0, 359, 72, 'h'], ['b', 0, 12.6, 0, 3.4, 'h'], ['r', 6.4, 8.6, 1.5, 0, 359, 20, 'a']].concat(_br(5.2, 13.0, 2.2, 'h')) },
-  cowboy: { cover: 'top', pieces: [['v', 5.6, 13.4, 8.2, 6.2, 2.8, 2.8, 0, 359, 30, 'h'], ['r', 13.6, 3.2, 3.2, 0, 359, 72, 'h'], ['b', 0, 13.2, 0, 3.2, 'h'], ['r', 6.4, 8.6, 1.5, 0, 359, 20, 'd'], ['r', 5.4, 14.6, 2.3, 0, 359, 15, 'h'], ['q', 0, 7.6, 15.4, 2.4, 'h'], ['q', 0, 9.4, 15.0, 1.8, 'h']] },
-  tophat: { cover: 'top', pieces: [['v', 5.6, 17.4, 7.6, 8.0, 2.7, 2.7, 0, 359, 30, 'h'], ['r', 17.6, 4.4, 3.2, 0, 359, 60, 'h'], ['b', 0, 17.8, 0, 3.6, 'h'], ['r', 6.8, 8.3, 1.6, 0, 359, 20, 'a']].concat(_br(5.2, 12.2, 2.2, 'h')) },
-  boater: { cover: 'top', pieces: [['v', 5.6, 9.8, 8.5, 8.5, 2.6, 2.6, 0, 359, 30, 'h'], ['r', 10.0, 4.8, 3.6, 0, 359, 60, 'h'], ['b', 0, 10.2, 0, 4.0, 'h'], ['r', 6.6, 9.1, 1.5, 0, 359, 20, 'r']].concat(_br(5.2, 13.6, 2.0, 'h')) },
-  sombrero: { cover: 'top', pieces: [['v', 5.6, 15.4, 7.6, 2.4, 3.0, 2.2, 0, 359, 36, 'h'], ['b', 0, 16.4, 0, 2.6, 'h'], ['r', 5.0, 18.0, 2.6, 0, 359, 12, 'h'], ['r', 6.6, 19.6, 1.4, 0, 359, 12, 'a'], ['r', 6.4, 8.0, 1.4, 0, 359, 24, 'a']] },
-  pith: { cover: 'top', pieces: _hd('h').concat([['r', 4.6, 12.2, 2.5, 0, 359, 18, 'h'], ['b', 0, 15.0, 0, 1.6, 'h'], ['r', 6.6, 9.5, 1.4, 0, 359, 20, 'a']]) },
-  beret: { cover: 'top', pieces: [['r', 10.0, 5.0, 5.2, 0, 359, 45, 'h'], ['r', 8.4, 9.8, 3.6, 0, 359, 22, 'h'], ['r', 6.0, 9.3, 1.9, 0, 359, 20, 'a'], ['b', 0, 14.2, 0, 1.0, 'h']] },
+  bucket: { cover: 'top', pieces: [['v', 6.2, 11.2, 8.8, 7.2, 2.7, 2.7, 0, 359, 30, 'h'], ['r', 11.4, 3.8, 3.4, 0, 359, 72, 'h'], ['b', 0, 11.6, 0, 3.6, 'h'], ['o', 4.6, 11.8, 2.4, 0, 359, 20, 'h'], ['o', 5.0, 9.8, 2.2, 0, 359, 20, 'h']] },
+  bowler: { cover: 'top', pieces: _hd('h').concat(_br(5.0, 11.8, 2.2, 'h'), [['o', 6.4, 9.5, 1.5, 0, 359, 20, 'a']]) },
+  fedora: { cover: 'top', pieces: [['v', 5.6, 12.6, 8.2, 6.6, 2.8, 2.8, 0, 359, 30, 'h'], ['r', 12.8, 3.4, 3.2, 0, 359, 72, 'h'], ['b', 0, 12.6, 0, 3.4, 'h'], ['o', 6.4, 8.6, 1.5, 0, 359, 20, 'a']].concat(_br(5.2, 13.0, 2.2, 'h')) },
+  cowboy: { cover: 'top', pieces: [['v', 5.6, 13.4, 8.2, 6.2, 2.8, 2.8, 0, 359, 30, 'h'], ['r', 13.6, 3.2, 3.2, 0, 359, 72, 'h'], ['b', 0, 13.2, 0, 3.2, 'h'], ['o', 6.4, 8.6, 1.5, 0, 359, 20, 'd'], ['o', 5.4, 14.8, 2.2, 0, 359, 18, 'h'], ['o', 5.3, 12.0, 2.2, 0, 359, 20, 'h'], ['o', 5.2, 9.8, 2.2, 0, 359, 20, 'h'], ['q', 0, 7.6, 15.4, 2.4, 'h'], ['q', 0, 9.4, 15.0, 1.8, 'h']] },
+  tophat: { cover: 'top', pieces: [['v', 5.6, 17.4, 7.6, 8.0, 2.7, 2.7, 0, 359, 30, 'h'], ['r', 17.6, 4.4, 3.2, 0, 359, 60, 'h'], ['b', 0, 17.8, 0, 3.6, 'h'], ['o', 6.8, 8.3, 1.6, 0, 359, 20, 'a']].concat(_br(5.2, 12.2, 2.2, 'h')) },
+  boater: { cover: 'top', pieces: [['v', 5.6, 9.8, 8.5, 8.5, 2.6, 2.6, 0, 359, 30, 'h'], ['r', 10.0, 4.8, 3.6, 0, 359, 60, 'h'], ['b', 0, 10.2, 0, 4.0, 'h'], ['o', 6.6, 9.1, 1.5, 0, 359, 20, 'r']].concat(_br(5.2, 13.6, 2.0, 'h')) },
+  sombrero: { cover: 'top', pieces: [['v', 5.6, 15.4, 7.6, 2.4, 3.0, 2.2, 0, 359, 36, 'h'], ['b', 0, 16.4, 0, 2.6, 'h'], ['o', 5.0, 17.6, 2.4, 0, 359, 15, 'h'], ['o', 4.8, 14.6, 2.4, 0, 359, 18, 'h'], ['o', 4.8, 11.6, 2.4, 0, 359, 20, 'h'], ['o', 6.4, 19.4, 1.5, 0, 359, 15, 'a'], ['o', 6.4, 8.0, 1.4, 0, 359, 24, 'a']] },
+  pith: { cover: 'top', pieces: _hd('h').concat([['o', 4.8, 12.2, 2.4, 0, 359, 20, 'h'], ['o', 5.0, 10.0, 2.2, 0, 359, 20, 'h'], ['b', 0, 15.0, 0, 1.6, 'h'], ['o', 6.6, 9.5, 1.4, 0, 359, 20, 'a']]) },
+  beret: { cover: 'top', pieces: [['r', 10.0, 5.0, 5.2, 0, 359, 45, 'h'], ['r', 8.4, 9.8, 3.6, 0, 359, 22, 'h'], ['o', 6.0, 9.3, 1.9, 0, 359, 20, 'a'], ['b', 0, 14.2, 0, 1.0, 'h']] },
   fez: { cover: 'top', pieces: [['v', 6.0, 13.6, 7.4, 6.0, 2.6, 2.6, 0, 359, 30, 'h'], ['r', 13.8, 3.0, 3.0, 0, 359, 72, 'h'], ['b', 0, 13.8, 0, 3.2, 'h'], ['c', 0, 14.6, 0, -6, 13.2, 3, 0.6, 0.6, 'k'], ['c', -6, 13.2, 3, -7, 8, 3.4, 0.6, 1.3, 'k']] },
   turban: { cover: 'top', pieces: [['r', 6.4, 9.6, 4.2, 0, 359, 24, 'h'], ['r', 9.6, 7.4, 4.8, 10, 359, 36, 'h'], ['r', 12.2, 3.4, 4.6, 0, 359, 72, 'h'], ['b', 9.8, 8.2, 0, 1.6, 'g']] },
-  ushanka: { cover: 'all', pieces: _hd('h').concat([['q', 0, -1, 9.9, 4.2, 'h'], ['q', 0.4, -5.2, 9.3, 3.5, 'h'], ['r', 5.8, 9.7, 3.0, -90, 90, 20, 'a']]) },
-  santa: { cover: 'top', pieces: [['r', 5.6, 9.6, 2.9, 0, 359, 18, 'w'], ['v', 6.6, 13.0, 8.2, 4.0, 3.0, 3.0, 0, 359, 36, 'h'], ['c', 0, 13, 0, -7, 15.2, 4, 3.8, 2.4, 'h'], ['c', -7, 15.2, 4, -12, 9.4, 6, 2.4, 1.4, 'h'], ['b', -12.4, 7.6, 6.2, 2.6, 'w']] },
+  ushanka: { cover: 'all', pieces: _hd('h').concat([['q', 0, -1, 9.9, 4.2, 'h'], ['q', 0.4, -5.2, 9.3, 3.5, 'h'], ['o', 6.4, 9.7, 2.8, -100, 100, 20, 'a']]) },
+  santa: { cover: 'top', pieces: [['o', 5.8, 9.6, 2.9, 0, 359, 18, 'w'], ['v', 6.6, 13.0, 8.2, 4.0, 3.0, 3.0, 0, 359, 36, 'h'], ['c', 0, 13, 0, -7, 15.2, 4, 3.8, 2.4, 'h'], ['c', -7, 15.2, 4, -12, 9.4, 6, 2.4, 1.4, 'h'], ['b', -12.4, 7.6, 6.2, 2.6, 'w']] },
   chef: { cover: 'top', pieces: [['v', 5.6, 9.6, 8.7, 8.7, 2.5, 2.5, 0, 359, 30, 'w'], ['r', 12.4, 6.6, 5.2, 0, 359, 45, 'w'], ['b', 0, 15.6, 0, 6.2, 'w']] },
-  party: { pieces: [['v', 7.0, 22.0, 6.0, 0.4, 2.6, 0.8, 0, 359, 40, 'h'], ['b', 0, 22.8, 0, 1.9, 'w'], ['r', 7.4, 6.4, 1.4, 0, 359, 30, 'a']] },
-  wizard: { cover: 'top', pieces: [['v', 5.8, 20.0, 7.8, 2.2, 2.9, 1.6, 0, 359, 36, 'h'], ['c', 0, 20, 0, -4.5, 26, 0, 2.2, 0.5, 'h'], ['r', 6.6, 8.2, 1.5, 0, 359, 20, 'g']].concat(_br(5.2, 14.0, 2.3, 'h')) },
-  cone: { cover: 'top', pieces: [['v', 6.0, 22.0, 6.6, 1.4, 2.8, 1.4, 0, 359, 36, 'h'], ['r', 12.6, 4.6, 1.5, 0, 359, 30, 'w'], ['r', 17.0, 3.0, 1.3, 0, 359, 40, 'w'], ['b', 0, 22.4, 0, 1.5, 'h']].concat(_br(5.4, 10.8, 2.2, 'h')) },
+  party: { pieces: [['v', 7.0, 22.0, 6.0, 0.4, 2.6, 0.8, 0, 359, 40, 'h'], ['b', 0, 22.8, 0, 1.9, 'w'], ['o', 7.4, 6.4, 1.4, 0, 359, 30, 'a']] },
+  wizard: { cover: 'top', pieces: [['v', 5.8, 20.0, 7.8, 2.2, 2.9, 1.6, 0, 359, 36, 'h'], ['c', 0, 20, 0, -4.5, 26, 0, 2.2, 0.5, 'h'], ['o', 6.6, 8.2, 1.5, 0, 359, 20, 'g']].concat(_br(5.2, 14.0, 2.3, 'h')) },
+  cone: { cover: 'top', pieces: [['v', 6.0, 22.0, 6.6, 1.4, 2.8, 1.4, 0, 359, 36, 'h'], ['o', 12.6, 4.6, 1.5, 0, 359, 30, 'w'], ['o', 17.0, 3.0, 1.3, 0, 359, 40, 'w'], ['b', 0, 22.4, 0, 1.5, 'h']].concat(_br(5.4, 10.8, 2.2, 'h')) },
   mortarboard: { cover: 'top', pieces: [['r', 7.4, 8.5, 3.2, 0, 359, 30, 'h']].concat([-9, -4.5, 0, 4.5, 9].map(z => ['c', -10, 11.8, z, 10, 11.8, z, 2.4, 2.4, 'h']), [['c', 0, 13.4, 0, 8, 12.8, 9.6, 0.5, 0.5, 'g'], ['c', 8, 12.8, 9.6, 8.6, 6, 10, 0.5, 1.2, 'g']]) },
   crown: { pieces: [['r', 6.2, 9.4, 2.2, 0, 359, 18, 'g'], ['v', 7.0, 12.6, 9.4, 9.9, 1.9, 0.5, 0, 359, 45, 'g'], ['r', 13.0, 9.9, 1.1, 0, 359, 45, 'r']] },
   tiara: { pieces: [['r', 6.6, 9.4, 1.5, -70, 70, 14, 's'], ['c', 9.2, 7.5, 0, 9.8, 11, 0, 1.4, 0.4, 's'], ['b', 9.9, 11.6, 0, 1.2, 'r']] },
-  laurel: { pieces: [['r', 5.6, 9.6, 1.7, 35, 325, 14, 'h'], ['r', 6.8, 9.5, 1.2, 42, 318, 14, 'a']] },
+  laurel: { pieces: [['v', 5.0, 7.4, 9.7, 9.9, 1.6, 0.5, 35, 325, 14.5, 'h'], ['v', 5.4, 3.4, 9.8, 10.0, 1.4, 0.5, 42, 318, 23, 'a'], ['o', 5.2, 9.5, 0.8, 35, 325, 14.5, 'd']] },
   flowers: { pieces: [['r', 6.2, 9.6, 2.2, 0, 359, 30, 'h'], ['r', 6.2, 9.6, 2.0, 15, 359, 30, 'w'], ['r', 6.2, 9.6, 0.9, 0, 359, 30, 'g']] },
-  halo: { pieces: [['r', 15.6, 7.2, 1.3, 0, 359, 15, 'g']] },
-  hardhat: { cover: 'top', pieces: _hd('h').concat([['c', -7, 11.6, 0, 7, 11.6, 0, 2.0, 2.0, 'h'], ['r', 5.0, 11.2, 2.2, -75, 75, 18, 'h']]) },
-  miner: { cover: 'top', pieces: _hd('h').concat([['c', -7, 11.6, 0, 7, 11.6, 0, 2.0, 2.0, 'h'], ['r', 5.0, 11.2, 2.2, -75, 75, 18, 'h'], ['b', 9.8, 8.4, 0, 2.5, 'g'], ['r', 6.4, 9.5, 1.3, 0, 359, 20, 'k']]) },
+  halo: { pieces: [['o', 15.6, 7.2, 1.3, 0, 359, 15, 'g']] },
+  hardhat: { cover: 'top', pieces: _hd('h').concat([['c', -7, 11.6, 0, 7, 11.6, 0, 2.0, 2.0, 'h'], ['o', 5.4, 11.4, 2.0, -80, 80, 16, 'h']]) },
+  miner: { cover: 'top', pieces: _hd('h').concat([['c', -7, 11.6, 0, 7, 11.6, 0, 2.0, 2.0, 'h'], ['o', 5.4, 11.4, 2.0, -80, 80, 16, 'h'], ['b', 9.8, 9.0, 0, 2.5, 'g'], ['o', 6.4, 9.5, 1.3, 0, 359, 20, 'k']]) },
   helmet: { cover: 'all', pieces: _hd('h').concat([['r', 2.4, 9.8, 3.6, 60, 300, 24, 'h'], ['r', -1.2, 9.4, 3.2, 80, 280, 25, 'h'], ['c', -8, 11.8, 0, 8, 11.2, 0, 1.6, 1.6, 'w']]) },
-  knight: { cover: 'all', pieces: _hd('s').concat([['r', 2.4, 9.8, 3.6, 30, 330, 24, 's'], ['r', -1.2, 9.4, 3.2, 40, 320, 25, 's'], ['r', 2.2, 9.9, 1.6, -40, 40, 16, 'k'], ['c', -2, 11.4, 0, -8, 18.5, 0, 3.0, 1.8, 'h'], ['c', -8, 18.5, 0, -14, 14.5, 0, 1.8, 0.8, 'h']]) },
-  spartan: { cover: 'top', pieces: _hd('g').concat([6, 3, 0, -3, -6, -9].map(x => ['c', x, 11, 0, x * 1.15, 17.5 - Math.abs(x) * 0.25, 0, 2.2, 1.3, 'h']), [['q', 3, 0, 9.6, 3.2, 'g']]) },
-  viking: { cover: 'top', pieces: _hd('s').concat([['r', 5.2, 9.4, 1.8, 0, 359, 20, 'd'], ['s', 0, 7, 9, 0, 11.4, 14.4, 2.6, 1.8, 'w'], ['s', 0, 11.4, 14.4, 0, 17, 13.6, 1.8, 0.4, 'w']]) },
-  pirate: { cover: 'top', pieces: _hd('h').concat([['c', 11, 6.4, -8, 11, 6.4, 8, 2.6, 2.6, 'h'], ['s', 11, 6.4, 9, -11, 6.6, 6, 2.6, 2.4, 'h'], ['b', 9.8, 9.2, 0, 1.6, 'w'], ['r', 7.6, 8.6, 1.0, 0, 359, 30, 'g']]) },
-  jester: { cover: 'top', pieces: _hd('a').concat([['s', 0, 9, 4, 0, 15.5, 11, 4.2, 2.0, 'h'], ['s', 0, 15.5, 11, 0, 11, 16.5, 2.0, 1.0, 'h'], ['q', 0, 9.6, 17.0, 1.7, 'g'], ['r', 5.8, 9.5, 1.5, 0, 359, 20, 'g']]) },
+  knight: { cover: 'all', pieces: _hd('s').concat([['r', 2.4, 9.8, 3.6, 30, 330, 24, 's'], ['r', -1.2, 9.4, 3.2, 40, 320, 25, 's'], ['o', 2.4, 9.9, 1.3, -44, 44, 11, 'k'], ['c', -2, 11.4, 0, -8, 18.5, 0, 3.0, 1.8, 'h'], ['c', -8, 18.5, 0, -14, 14.5, 0, 1.8, 0.8, 'h']]) },
+  spartan: { cover: 'top', pieces: _hd('g').concat([7.5, 5, 2.5, 0, -2.5, -5, -7.5, -10].map(x => ['c', x, 11 - Math.abs(x) * 0.25, 0, x * 1.2, 18.5 - Math.abs(x) * 0.3, 0, 3.0, 2.2, 'h']), [['q', 3, 0, 9.6, 3.2, 'g']]) },
+  viking: { cover: 'top', pieces: _hd('s').concat([['o', 5.2, 9.4, 1.8, 0, 359, 20, 'd'], ['s', 0, 7, 9, 0, 11.4, 14.4, 2.6, 1.8, 'w'], ['s', 0, 11.4, 14.4, 0, 17, 13.6, 1.8, 0.4, 'w']]) },
+  pirate: { cover: 'top', pieces: _hd('h').concat([['o', 7.6, 11.6, 2.8, -55, 55, 22, 'h'], ['o', 7.6, 11.6, 2.8, 65, 175, 22, 'h'], ['o', 7.6, 11.6, 2.8, 185, 295, 22, 'h'], ['o', 5.6, 9.8, 2.2, 0, 359, 20, 'h'], ['b', 11.6, 9.4, 0, 1.7, 'w'], ['o', 10.0, 11.4, 0.8, -55, 55, 22, 'g']]) },
+  jester: { cover: 'top', pieces: _hd('a').concat([['s', 0, 9, 4, 0, 15.5, 11, 4.2, 2.0, 'h'], ['s', 0, 15.5, 11, 0, 11, 16.5, 2.0, 1.0, 'h'], ['q', 0, 9.6, 17.0, 1.7, 'g'], ['o', 5.8, 9.5, 1.5, 0, 359, 20, 'g']]) },
   propeller: { cover: 'top', pieces: _hd('h').concat([['c', 0, 13.4, 0, 0, 16.6, 0, 0.7, 0.7, 'k'], ['c', 0, 16.8, -6.4, 0, 16.8, 6.4, 1.5, 1.5, 'g'], ['c', -6.4, 16.8, 0, 6.4, 16.8, 0, 1.5, 1.5, 'r']]) },
-  headphones: { pieces: [['a', 0, 11.8, 1.4, -78, 78, 12, 'k'], ['q', 0, -0.4, 10.6, 3.8, 'h'], ['q', 0, -0.4, 11.8, 2.4, 'k']] },
-  goggles: { pieces: [['r', 5.6, 9.5, 1.3, 40, 320, 20, 'k'], ['q', 8.6, 5.8, 3.4, 2.7, 's'], ['q', 9.0, 5.8, 3.4, 1.8, 'h']] },
-  bunny: { pieces: [['a', 0, 11.4, 1.2, -60, 60, 15, 'w'], ['s', 0, 10.6, 4, 0, 20.5, 6.2, 2.7, 2.0, 'w'], ['s', 1.2, 12, 4.3, 1.2, 19, 6.0, 1.3, 0.9, 'h']] },
+  headphones: { pieces: [['A', 0, 12.0, 1.5, -80, 80, 16, 'k'], ['q', 0, -0.4, 10.8, 4.2, 'h'], ['q', 0, -0.4, 12.4, 2.6, 'k']] },
+  goggles: { pieces: [['o', 5.8, 9.5, 1.3, 30, 330, 20, 'k'], ['q', 8.6, 5.8, 3.4, 2.7, 's'], ['q', 9.0, 5.8, 3.4, 1.8, 'h']] },
+  bunny: { pieces: [['A', 0, 11.4, 1.2, -60, 60, 15, 'w'], ['s', 0, 10.6, 4, 0, 20.5, 6.2, 2.7, 2.0, 'w'], ['s', 1.2, 12, 4.3, 1.2, 19, 6.0, 1.3, 0.9, 'h']] },
   cat: { pieces: [['s', 0, 9.6, 5.6, 0, 14.4, 7.8, 3.0, 0.6, 'h'], ['s', 1.0, 10, 5.8, 1.0, 13, 7.2, 1.5, 0.4, 'w']] },
   horns: { pieces: [['s', 3, 9.6, 5, 4, 12.4, 7.2, 2.0, 1.3, 'h'], ['s', 4, 12.4, 7.2, 3.4, 15.6, 6.6, 1.3, 0.3, 'h']] },
   antlers: { pieces: [['s', 0, 10, 4, 0, 16, 8, 1.3, 1.0, 'd'], ['s', 0, 13, 6, 3.4, 17, 6.4, 0.9, 0.4, 'd'], ['s', 0, 16, 8, -2, 20.5, 10, 0.9, 0.4, 'd'], ['s', 0, 16, 8, 1.4, 19.5, 12.4, 0.9, 0.4, 'd']] },
-  unicorn: { pieces: [['c', 8, 8.2, 0, 11, 13, 0, 2.1, 1.3, 'w'], ['c', 11, 13, 0, 13.6, 17.6, 0, 1.3, 0.3, 'w'], ['r', 6.0, 9.5, 1.2, 0, 359, 24, 'h']] },
-  antenna: { pieces: [['a', 0, 11.4, 1.1, -50, 50, 14, 'k'], ['s', 0, 10.6, 4, 0, 17, 7, 0.5, 0.5, 'k'], ['q', 0, 17.8, 7.3, 1.9, 'h']] },
+  unicorn: { pieces: [['c', 8, 8.2, 0, 11, 13, 0, 2.1, 1.3, 'w'], ['c', 11, 13, 0, 13.6, 17.6, 0, 1.3, 0.3, 'w'], ['o', 6.0, 9.5, 1.2, 0, 359, 24, 'h']] },
+  antenna: { pieces: [['A', 0, 11.4, 1.1, -50, 50, 10, 'k'], ['s', 0, 10.6, 4, 0, 17, 7, 0.5, 0.5, 'k'], ['q', 0, 17.8, 7.3, 1.9, 'h']] },
+  mushroom: { cover: 'top', pieces: [['r', 12.6, 4.4, 6.0, 0, 359, 60, 'h'], ['r', 9.6, 10.0, 5.4, 0, 359, 30, 'h'], ['o', 7.0, 12.6, 2.6, 0, 359, 18, 'h'], ['b', 0, 15.6, 0, 5.4, 'h'], ['r', 11.4, 9.4, 2.0, 20, 359, 72, 'w'], ['r', 15.4, 4.4, 1.8, 50, 359, 120, 'w'], ['o', 5.8, 8.8, 2.4, 0, 359, 20, 'w']] },
+  ufo: { pieces: [['o', 13.0, 14.0, 1.6, 0, 359, 15, 's'], ['o', 13.2, 11.0, 2.2, 0, 359, 18, 's'], ['o', 13.4, 7.6, 2.4, 0, 359, 24, 's'], ['b', 0, 14.4, 0, 5.6, 'h'], ['r', 12.2, 13.0, 0.9, 0, 359, 45, 'g'], ['c', 0, 10.8, 0, 0, 12.6, 0, 1.2, 1.2, 'k']] },
+  aviator: { cover: 'all', pieces: _hd('d').concat([['r', 2.4, 9.8, 3.6, 60, 300, 24, 'd'], ['q', 0.6, -3.4, 9.3, 3.4, 'd'], ['o', 7.6, 9.6, 1.2, 0, 359, 20, 'k'], ['q', 8.2, 7.8, 3.4, 2.7, 's'], ['q', 8.6, 7.8, 3.4, 1.8, 'h']]) },
+  tinfoil: { cover: 'top', pieces: [['v', 5.8, 15.5, 8.6, 1.6, 3.0, 1.6, 0, 359, 40, 's'], ['v', 6.4, 10.0, 9.4, 10.6, 1.6, 0.4, 20, 359, 40, 's'], ['c', 0, 15.5, 0, 2.5, 19, 1, 1.6, 0.3, 's']] },
+  pail: { cover: 'top', pieces: [['v', 5.4, 15.5, 8.4, 9.8, 2.8, 2.8, 0, 359, 30, 's'], ['o', 15.8, 9.9, 1.2, 0, 359, 20, 's'], ['r', 15.2, 5.0, 3.6, 0, 359, 60, 'k'], ['b', 0, 15.0, 0, 4.0, 'k'], ['A', 0, 20.0, 0.6, -30, 30, 10, 'k'], ['s', 0, 15.8, 9.9, 0, 17.3, 10.0, 0.6, 0.6, 'k']] },
+  feather: { pieces: [['o', 5.6, 9.5, 1.6, 0, 359, 18, 'd'], ['c', -6, 6, 6.6, -9, 15, 8.4, 0.5, 0.4, 'w'], ['c', -6.6, 8, 7.0, -9.4, 18.5, 8.8, 2.4, 0.5, 'h'], ['b', -5.8, 6, 6.8, 1.3, 'g']] },
+  sprout: { pieces: [['c', 0, 11, 0, 0, 15, 0, 0.7, 0.6, 'h'], ['s', 0, 15, 0, 0, 18.4, 5.2, 0.8, 2.6, 'h'], ['s', 0, 18.4, 5.2, 0, 17.6, 8.4, 2.6, 0.3, 'h']] },
+  earmuffs: { pieces: [['A', 0, 11.8, 1.2, -80, 80, 16, 'k'], ['q', 0, -0.6, 10.8, 4.6, 'h'], ['r', -0.6, 0, 0, 0, 0, 1, 'h']].slice(0, 2).concat([[-2.6, 1.6], [2.6, 1.6], [-2.6, -2.8], [2.6, -2.8]].map(o => ['q', o[0], o[1], 11.6, 2.6, 'h'])) },
+  witch: { cover: 'top', pieces: [['v', 5.8, 17.0, 7.8, 3.0, 2.9, 2.0, 0, 359, 36, 'h'], ['c', 0, 17, 0, -3, 22, 2, 2.6, 1.4, 'h'], ['c', -3, 22, 2, -8, 23.5, 4, 1.4, 0.4, 'h'], ['o', 6.8, 8.3, 1.6, 0, 359, 20, 'k'], ['b', 8.4, 7.0, 0, 1.6, 'g']].concat(_br(5.0, 16.5, 2.3, 'h')) },
+  nightcap: { cover: 'top', pieces: [['o', 5.8, 9.6, 2.4, 0, 359, 18, 'h'], ['v', 6.6, 12.4, 8.2, 4.4, 3.0, 3.0, 0, 359, 36, 'h'], ['c', 0, 12.4, 0, -6, 15.5, -3, 3.8, 2.6, 'h'], ['c', -6, 15.5, -3, -13, 11, -5, 2.6, 1.6, 'h'], ['c', -13, 11, -5, -15.5, 3, -6, 1.6, 0.8, 'h'], ['b', -15.8, 1.6, -6, 2.2, 'w']] },
   bow: { pieces: [['s', -3, 11.2, 0.5, -3, 13.8, 6.2, 1.2, 3.3, 'h'], ['b', -3, 11.4, 0, 1.9, 'a']] },
 };
 const RS_HAIR_X = {
@@ -19130,6 +19141,9 @@ const RS_HAIR_X = {
   bob: { base: 'full', low: [['r', -2.5, 9.6, 4.2, 60, 300, 24, 'm'], ['r', -6.5, 9.2, 3.6, 70, 290, 27, 'm']] },
   undercut: { base: 'none', pieces: [['r', 9.6, 3.6, 4.6, 0, 359, 60, 'm'], ['r', 7.4, 7.0, 4.2, 0, 359, 36, 'm'], ['b', 6.4, 9.6, 0, 3.4, 'm']] },
   horseshoe: { base: 'none', low: [['r', 1.5, 9.2, 3.6, 70, 290, 24, 'm'], ['r', -2.6, 8.2, 3.4, 110, 250, 28, 'm']] },
+  beehive: { base: 'full', pieces: [['r', 12.6, 5.6, 5.6, 0, 359, 45, 'm'], ['r', 16.4, 4.6, 5.2, 20, 359, 60, 'm'], ['r', 20.0, 3.0, 4.6, 0, 359, 90, 'm'], ['b', 0, 22.6, 0, 3.6, 'm']] },
+  sidesweep: { base: 'full', low: [['c', 8.6, 6.6, -7.5, 9.4, 4.6, 1, 3.2, 3.0, 'm'], ['c', 9.4, 4.6, 1, 7.4, 1.6, 8.2, 3.0, 2.0, 'm']] },
+  ringlets: { base: 'full', post: [50, 80, 110, 250, 280, 310].reduce((a, th) => a.concat([2, -2, -6, -10, -14].map((u, k) => ['b', (9.6 + (k % 2) * 1.6) * Math.cos(th * Math.PI / 180), u, (9.6 + (k % 2) * 1.6) * Math.sin(th * Math.PI / 180), 2.5 - k * 0.2, 'm'])), []) },
   mohawk: { base: 'none', pieces: [8, 5, 2, -1, -4, -7, -9.5].map(x => ['c', x, 10.4 - Math.abs(x) * 0.2, 0, x * 1.12, 17.5 - Math.abs(x) * 0.3, 0, 2.3, 1.2, 'm']) },
   liberty: { base: 'none', pieces: [8, 4, 0, -4, -8].map(x => ['c', x * 0.9, 10, 0, x * 1.7, 22 - Math.abs(x) * 0.6, 0, 1.7, 0.2, 'm']) },
   spikes: { base: 'crop', pieces: [['v', 8.6, 14.6, 5.0, 8.6, 1.8, 0.3, 0, 359, 45, 'm'], ['c', 0, 11, 0, 0, 17, 0, 1.8, 0.3, 'm']] },
@@ -19145,6 +19159,7 @@ const RS_BEARD_X = {
   none: [],
   moustache: _mo,
   handlebar: _mo.concat([['s', 8.2, -4.4, 3.6, 8.4, -2.4, 5.6, 0.8, 0.3, 'm']]),
+  walrus: [['s', 8.8, -3.4, 0.2, 8.2, -5.2, 3.0, 2.0, 1.7, 'm'], ['s', 8.2, -5.2, 3.0, 7.6, -7.8, 3.8, 1.7, 0.7, 'm']],
   soulpatch: [['b', 8.6, -7, 0, 1.1, 'm']],
   goatee: _mo.concat([['b', 7.6, -9.4, 0, 2.8, 'm']]),
   chinstrap: [['q', 3, -8.4, 6.2, 1.6, 'm'], ['q', 0.8, -5, 8.2, 1.5, 'm'], ['q', 5.6, -10, 3.4, 1.6, 'm'], ['b', 7, -11, 0, 1.7, 'm']],
@@ -19156,12 +19171,14 @@ const RS_HAIR_STYLES = ['mane', 'ponytail', 'crop', 'bun', 'bald'].concat(Object
 // i18n-keys: Gold | Bronze | Silver | Marble | Porcelain | Fair | Tan | Brown | Deep | Ebony | Black | Blonde | Red | Grey | White | Blue | Pink | Green | Purple | Mane | Ponytail | Short crop | Bun | Bald | None | Cap | Beanie | Headband | Bandana
 // i18n-keys: Backwards cap | Sun visor | Flat cap | Peaked cap | Sailor cap | Bucket hat | Bowler | Fedora | Cowboy hat | Top hat | Boater | Sombrero | Pith helmet | Beret | Fez | Turban | Fur hat | Santa hat | Chef's hat | Party hat | Wizard hat | Traffic cone | Mortarboard | Crown | Tiara | Laurel wreath | Flower crown | Halo | Hard hat | Miner's helmet | Sports helmet | Knight's helm | Crested helmet | Horned helmet | Pirate hat | Jester's cap | Propeller cap | Headphones | Goggles | Bunny ears | Cat ears | Horns | Antlers | Unicorn horn | Antennae | Bow
 // i18n-keys: Buzz cut | Curly | Afro | Afro puffs | Twin buns | Top knot | Quiff | Flat top | Bowl cut | Fringe | Bob | Undercut | Bald on top | Mohawk | Liberty spikes | Spikes | Mullet | Long | Dreadlocks | Braid | Pigtails | Low ponytail | Side ponytail
+// i18n-keys: Mushroom cap | Flying saucer | Aviator cap | Tinfoil hat | Bucket | Feather band | Sprout | Earmuffs | Witch hat | Nightcap | Beehive | Side sweep | Ringlets | Walrus moustache
 // i18n-keys: Moustache | Handlebar moustache | Soul patch | Goatee | Chinstrap | Mutton chops | Full beard | Long beard
 const RS_AV_LABEL = { gold: 'Gold', bronze: 'Bronze', silver: 'Silver', marble: 'Marble', porcelain: 'Porcelain', fair: 'Fair', tan: 'Tan', brown: 'Brown', deep: 'Deep', ebony: 'Ebony', black: 'Black', blonde: 'Blonde', red: 'Red', grey: 'Grey', white: 'White', blue: 'Blue', pink: 'Pink', green: 'Green', purple: 'Purple',
   mane: 'Mane', ponytail: 'Ponytail', crop: 'Short crop', bun: 'Bun', bald: 'Bald', none: 'None', cap: 'Cap', beanie: 'Beanie', headband: 'Headband', bandana: 'Bandana',
   backcap: 'Backwards cap', visor: 'Sun visor', flatcap: 'Flat cap', peaked: 'Peaked cap', sailor: 'Sailor cap', bucket: 'Bucket hat', bowler: 'Bowler', fedora: 'Fedora', cowboy: 'Cowboy hat', tophat: 'Top hat', boater: 'Boater', sombrero: 'Sombrero', pith: 'Pith helmet', beret: 'Beret', fez: 'Fez', turban: 'Turban', ushanka: 'Fur hat', santa: 'Santa hat', chef: "Chef's hat", party: 'Party hat', wizard: 'Wizard hat', cone: 'Traffic cone', mortarboard: 'Mortarboard',
   crown: 'Crown', tiara: 'Tiara', laurel: 'Laurel wreath', flowers: 'Flower crown', halo: 'Halo', hardhat: 'Hard hat', miner: "Miner's helmet", helmet: 'Sports helmet', knight: "Knight's helm", spartan: 'Crested helmet', viking: 'Horned helmet', pirate: 'Pirate hat', jester: "Jester's cap", propeller: 'Propeller cap', headphones: 'Headphones', goggles: 'Goggles', bunny: 'Bunny ears', cat: 'Cat ears', horns: 'Horns', antlers: 'Antlers', unicorn: 'Unicorn horn', antenna: 'Antennae', bow: 'Bow',
   buzz: 'Buzz cut', curly: 'Curly', afro: 'Afro', puffs: 'Afro puffs', twinbuns: 'Twin buns', topknot: 'Top knot', quiff: 'Quiff', flattop: 'Flat top', bowl: 'Bowl cut', fringe: 'Fringe', bob: 'Bob', undercut: 'Undercut', horseshoe: 'Bald on top', mohawk: 'Mohawk', liberty: 'Liberty spikes', spikes: 'Spikes', mullet: 'Mullet', long: 'Long', dreads: 'Dreadlocks', braid: 'Braid', pigtails: 'Pigtails', lowpony: 'Low ponytail', sidepony: 'Side ponytail',
+  mushroom: 'Mushroom cap', ufo: 'Flying saucer', aviator: 'Aviator cap', tinfoil: 'Tinfoil hat', pail: 'Bucket', feather: 'Feather band', sprout: 'Sprout', earmuffs: 'Earmuffs', witch: 'Witch hat', nightcap: 'Nightcap', beehive: 'Beehive', sidesweep: 'Side sweep', ringlets: 'Ringlets', walrus: 'Walrus moustache',
   moustache: 'Moustache', handlebar: 'Handlebar moustache', soulpatch: 'Soul patch', goatee: 'Goatee', chinstrap: 'Chinstrap', chops: 'Mutton chops', full: 'Full beard', longbeard: 'Long beard' };
 const _rsHex = v => (typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v)) ? v.toLowerCase() : null;
 function rsLook(fig, over) {
@@ -19434,6 +19451,8 @@ function rsScene(spec, J, view, phase, fig, look) {
     const drawP = list => (list || []).forEach(q => { const m = HM[q[q.length - 1]] || MT.hat, k = q[0];   // feat 650 — one part of a hat, a hair style or a beard
       if (k === 'r') { for (let th = q[4]; th <= q[5]; th += q[6]) ringAt(th, q[1], q[2], q[3], m, 0.02); }
       else if (k === 'v') { for (let th = q[7]; th <= q[8]; th += q[9]) { const c = Math.cos(th * D2R), sn = Math.sin(th * D2R); capsule(hp(q[3] * c, q[1], q[3] * sn), hp(q[4] * c, q[2], q[4] * sn), q[5], q[6], m, 'hair', 0.03); } }
+      else if (k === 'o') { const at = th => hp(q[2] * Math.cos(th * D2R), q[1], q[2] * Math.sin(th * D2R)); for (let th = q[4]; th < q[5]; th += q[6]) capsule(at(th), at(Math.min(th + q[6], q[5] + (q[5] - q[4] >= 359 ? 1 : 0))), q[3], q[3], m, 'hair', 0.03); }
+      else if (k === 'A') { const at = ph => hp(q[1], q[2] * Math.cos(ph * D2R), q[2] * Math.sin(ph * D2R)); for (let ph = q[4]; ph < q[5]; ph += q[6]) capsule(at(ph), at(Math.min(ph + q[6], q[5])), q[3], q[3], m, 'hair', 0.03); }
       else if (k === 'a') { for (let ph = q[4]; ph <= q[5]; ph += q[6]) ball(hp(q[1], q[2] * Math.cos(ph * D2R), q[2] * Math.sin(ph * D2R)), q[3], m, 'hair', 0.03); }
       else if (k === 'b') ball(hp(q[1], q[2], q[3]), q[4], m, 'hair', 0.03);
       else if (k === 'q') [1, -1].forEach(sd => ball(hp(q[1], q[2], sd * q[3]), q[4], m, 'hair', 0.03));
@@ -19451,11 +19470,11 @@ function rsScene(spec, J, view, phase, fig, look) {
     if (HX) drawP(HX.pieces);
     else if (cover) { for (let th = 0; th < 360; th += 60) ringAt(th, 10.4, 3.6, 4.9, MT.hat, 0.02);
       for (let th = 15; th < 360; th += 30) ringAt(th, 8.0, 7.3, 4.6, MT.hat, 0.02);
-      for (let th = 0; th < 360; th += 24) ringAt(th, 5.6, 9.1, 3.7, MT.hat, 0.02);
+      for (let th = 48; th <= 312; th += 24) ringAt(th, 5.6, 9.1, 3.7, MT.hat, 0.02); for (let th = -36; th <= 36; th += 18) ringAt(th, 6.9, 8.9, 2.9, MT.hat, 0.02);
       if (HT === 'cap') { [-4.8, 0, 4.8].forEach(z => capsule(hp(7.4, 4.9, z), hp(15.6, 3.6, z * 0.82), 2.4, 1.8, MT.hat, 'hair', 0.04)); ball(hp(-0.4, 14.2), 1.5, MT.hat, 'hair', 0.03); }
       else { for (let th = 0; th < 360; th += 20) ringAt(th, 2.6, 9.9, 3.1, MT.hat, 0.03); ball(hp(-0.6, 15.8), 3.3, MT.hat, 'hair', 0.03); } }
-    else if (HT === 'headband') { for (let th = 0; th < 360; th += 18) ringAt(th, 5.2, 9.5, 2.0, MT.hat, 0.03); }
-    else if (HT === 'bandana') { for (let th = 0; th < 360; th += 20) ringAt(th, 5.8, 9.5, 2.8, MT.hat, 0.03);
+    else if (HT === 'headband') drawP([['o', 5.6, 9.5, 2.0, 0, 359, 18, 'h']]);
+    else if (HT === 'bandana') { drawP([['o', 6.2, 9.5, 2.7, 0, 359, 18, 'h']]);
       [1, -1].forEach(sd => capsule(hp(-9.6, 5.6, sd * 1.2), hp(-15.5, 1.4, sd * 3.6), 2.0, 1.1, MT.hat, 'hair', 0.03)); }
     flush();
     if (ST === 'ponytail') { const q0 = hp(-9.4, 4.8), q1 = hp(-17.5, -2), q2 = [J.neck[0] + backF[0] * 14 - up[0] * 4, J.neck[1] + backF[1] * 14 - up[1] * 4, 0], q3 = T(2.2, backF, 17, 0);   // a ponytail, tied high
@@ -39264,7 +39283,7 @@ document.addEventListener('keydown', e => {
 document.addEventListener('click', uiTapFeedback, true);
 
 // feat 53 — single source of truth for the build stamp; auto-rewritten by the .githooks pre-commit hook.
-const APP_BUILD = 'build 538 · 2026-11-29 09:19';
+const APP_BUILD = 'build 539 · 2026-11-29 10:15';
 
 /* ============================================================
    REST TIMER RUNTIME (feat 51) — global bar + 1s tick.
