@@ -3238,10 +3238,6 @@ body.workout-active.on-workout-page .topbar-shortcut-row { display: flex; } /* f
   #ro-banner { display: none; position: fixed; top: 50px; left: 50%; transform: translateX(-50%); z-index: 9996; background: var(--warn); color: #1a1a1a; font-size: 10px; font-weight: 800; padding: 3px 10px; border-radius: 0 0 8px 8px; letter-spacing: 0.5px; pointer-events: none; box-shadow: 0 2px 8px var(--shadow); }
   body.readonly #ro-banner { display: block; }
   body.readonly .fab { display: none !important; }
-  /* feat 51 — timeline set-duration bars + rest gaps */
-  .timeline-setbar { opacity: 0.9; }
-  .timeline-rest { stroke: var(--text3); stroke-width: 2; opacity: 0.35; }
-  .timeline-rest-ex { stroke: var(--warn); stroke-width: 2; opacity: 0.55; stroke-dasharray: 3 3; }
 
 .panel {
   display: none;
@@ -3897,22 +3893,28 @@ body.workout-active.on-workout-page .topbar-shortcut-row { display: flex; } /* f
   /* Session stats card — for today's workout */
   .session-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
 
-  /* WORKOUT TIMELINE */
-  .timeline-card { background: #0f0f0f; border: 1px solid #1f1f1f; border-radius: 8px; padding: 10px 12px 12px 12px; margin-bottom: 12px; }
-  .timeline-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-  .timeline-title { font-size: 11px; font-weight: 700; color: #b48aff; text-transform: uppercase; letter-spacing: 0.5px; }
-  .timeline-meta { font-size: 10px; color: #666; font-variant-numeric: tabular-nums; }
-  .timeline-svg-wrap { position: relative; width: 100%; padding-top: 8px; }
-  .timeline-svg { display: block; width: 100%; height: 90px; }
-  .timeline-tick { stroke-width: 2.5; opacity: 0.95; }
-  .timeline-tick-warmup { stroke-width: 2; opacity: 0.55; stroke-dasharray: 2 2; }
-  .timeline-rep-label { font: 700 9.5px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #fff; text-anchor: middle; }
-  .timeline-axis { stroke: #2a2a2a; stroke-width: 1; }
-  .timeline-axis-label { font: 600 9px system-ui, -apple-system, sans-serif; fill: #555; text-anchor: middle; }
-  .timeline-legend { display: flex; flex-wrap: wrap; gap: 6px 10px; margin-top: 8px; padding-top: 8px; border-top: 1px solid #1a1a1a; }
-  .timeline-legend-item { display: flex; align-items: center; gap: 5px; font-size: 10.5px; color: #aaa; }
-  .timeline-legend-swatch { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
-  .timeline-empty { color: #555; font-size: 11px; text-align: center; padding: 10px; font-style: italic; }
+  /* WORKOUT TIMELINE (feat 639): one row per exercise, drawn in real pixels and theme colours */
+  .timeline-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; }
+  .timeline-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 6px; }
+  .timeline-title { font-size: 11px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 0.5px; white-space: nowrap; }
+  .timeline-meta { font-size: 10.5px; color: var(--text3); font-variant-numeric: tabular-nums; text-align: end; }
+  .timeline-empty { color: var(--text3); font-size: 11px; text-align: center; padding: 10px; font-style: italic; }
+  .tl-plot, .tl-axis { position: relative; direction: ltr; }
+  .tl-grid { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--border2); opacity: 0.6; }
+  .tl-grid.tl-now { background: var(--warn); opacity: 0.9; }
+  .tl-lane { position: relative; height: 30px; }
+  .tl-lane.tl-above { height: 44px; }
+  .tl-band { position: absolute; bottom: 3px; height: 14px; min-width: 3px; border-radius: 4px; background: color-mix(in srgb, var(--accent) 16%, transparent); }
+  .tl-set { position: absolute; bottom: 3px; min-width: 3px; border: 0; padding: 0; margin: 0; border-radius: 2px; background: var(--accent); cursor: pointer; }
+  .tl-set::before { content: ''; position: absolute; inset: -14px -5px -4px; }
+  .tl-set.on { background: var(--text); outline: 2px solid var(--accent); outline-offset: 1px; }
+  .tl-rep { position: absolute; top: 1px; transform: translateX(-50%); font-size: 9.5px; line-height: 11px; font-weight: 700; color: var(--text2); font-variant-numeric: tabular-nums; pointer-events: none; }
+  .tl-name { position: absolute; bottom: 3px; height: 14px; line-height: 14px; font-size: 11px; color: var(--text2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
+  .tl-above .tl-name { top: 0; bottom: auto; left: 0; right: 0; }
+  .tl-above .tl-rep { top: 15px; }
+  .tl-axis { height: 16px; border-top: 1px solid var(--border2); }
+  .tl-axis span { position: absolute; top: 3px; font-size: 9.5px; color: var(--text3); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .tl-readout { font-size: 11.5px; color: var(--text2); margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); min-height: 15px; }
 
   .session-stat { background: #141414; border: 1px solid #222; border-radius: 8px; padding: 8px 6px; text-align: center; }
   .session-stat-value { font-size: 17px; font-weight: 700; color: #fff; font-variant-numeric: tabular-nums; line-height: 1.1; }
@@ -4795,7 +4797,6 @@ input[type=text], input[type=number], input[type=file], select, textarea {
 .sub-tab.active { background: var(--accent-bg) !important; color: var(--text) !important; border-color: var(--accent-border) !important; }
 .fab { background: var(--accent2) !important; }
 .fab.empty { background: var(--accent2) !important; }
-.timeline-legend { border-top-color: var(--border) !important; }
 .selected-exercise { background: var(--bg3) !important; border-color: var(--border2) !important; }
 .selected-ex-name { color: var(--text) !important; }
 .selected-ex-family, .selected-ex-label { color: var(--text2) !important; }
@@ -9805,10 +9806,6 @@ function coworkAutoAllowed() { return coworkRole(state, state.deviceId) !== 'vie
 // feat 459 — a channel you have switched off is neither written nor polled. Absent key = on, so an older
 // synced state (and every existing folder) keeps all four channels live.
 function coworkChannelOn(key) { return ((state.cowork && state.cowork.channels) || {})[key] !== false; }
-/* feat 460 — the File System Access API only ever hands back the LEAF folder name, so a log that says
-   "wrote the hub → Claude" can't tell you which of three folders called Claude it meant. `coworkLocal.dirLabel`
-   is a device-local annotation the user types once (Tachyread's `ai.coworkDirPath`); the leaf name is the
-   fallback so the field is optional. */
 function coworkActiveChannels() { return COWORK_CHANNELS.filter(c => coworkChannelOn(c.key)); }
 // A human-readable label for the designated machine, so the other devices can say WHICH one owns the folder.
 function coworkThisDeviceName() {
@@ -11728,10 +11725,21 @@ const COWORK_APP = 'gymtracker';
 function coworkCloudName(path) { return 'cowork-' + COWORK_APP + '--' + String(path || '').replace(/^\/+/, '').split('/').join('--'); }
 function coworkCloud() { return (window.appFont && appFont.cloud && typeof appFont.cloud.write === 'function') ? appFont.cloud : null; }
 function coworkCloudLabel() { const C = coworkCloud(); try { return (C && C.label && C.label()) || 'your cloud'; } catch (_) { return 'your cloud'; } }
+/* feat 638 — the sign-in pass lives in memory only, so every page load starts signed out, and an automatic run used
+   to stop right there: no request left this device and the runner's Garmin and Strava feed was never read until
+   the reader tapped a cowork button. An automatic run now reconnects by itself, without a window, when the reader
+   has signed in on this device before (at most once every five minutes; a browser may refuse outside a tap, so the
+   first tap of a visit tries once more: see coworkStartPolling). */
+let _coworkSilentAt = 0;
+function coworkCloudKnown() { try { return !!(window.appFont && appFont.getAccount && appFont.getAccount()); } catch (_) { return false; } }
 async function coworkCloudReady(tap) {
   const C = coworkCloud(); if (!C) return false;
   try { if (C.signedIn && C.signedIn()) return true; } catch (_) {}
-  if (!tap) return false;
+  if (!tap) {
+    if (!coworkCloudKnown() || Date.now() - _coworkSilentAt < 300000) return false;
+    _coworkSilentAt = Date.now();
+    try { await C.signIn({ silent: true }); return !C.signedIn || !!C.signedIn(); } catch (_) { return false; }
+  }
   try { await C.signIn(); return true; } catch (_) { return false; }
 }
 // Writes only what changed, so an unchanged request is never a new request for the runner. The times this run
@@ -12548,8 +12556,11 @@ async function coworkReadFeed(interactive) {
   const C = coworkCloud(); if (!C) return null;
   const get = async (name, max) => { try { const x = await C.read(name); return x ? appFont.parseJSON(x, max) : null; } catch (_) { return null; } };
   const A = await get('shared-activities.json', 20e6), B = await get('shared-body.json', 5e6);
+  const local = state.coworkLocal || (state.coworkLocal = {});
+  local.feed = A ? { at: isNaN(Date.parse(A.updated)) ? null : new Date(Date.parse(A.updated)).toISOString(), n: Array.isArray(A.activities) ? A.activities.length : 0,
+    src: Object.fromEntries(Object.entries((A.sources && typeof A.sources === 'object') ? A.sources : {}).slice(0, 6).map(([k, v]) => [String(k).slice(0, 20), !!(v && v.ok)])) } : null;   // feat 638 — shown in Settings
   if (!A && !B) return null;                                         // no runner feed yet: nothing to say
-  const local = state.coworkLocal || (state.coworkLocal = {}), seen = [A && A.updated, B && B.updated].join('|');
+  const seen = [A && A.updated, B && B.updated].join('|');
   if (local.feedSeen === seen) return { unchanged: true };
   const r = coworkImportFeed(A, B);
   local.feedSeen = seen;
@@ -12654,6 +12665,11 @@ function coworkStartPolling() { // boot wiring (feat 317); feat 458 — drives t
   if (_coworkPollTimer) clearInterval(_coworkPollTimer);
   _coworkPollTimer = setInterval(() => coworkSchedulerTick().catch(() => {}), COWORK_TICK_MS);
   coworkPollAll(false).catch(() => {}); // an immediate first sweep, independent of the schedule
+  // feat 638 — a browser may refuse the reconnect until the reader has touched the page: the first tap tries once more
+  document.addEventListener('pointerup', () => { setTimeout(() => { try {
+    const C = coworkCloud(); if (!C || !state.cowork || !state.cowork.enabled || !coworkAutoAllowed() || (C.signedIn && C.signedIn())) return;
+    _coworkSilentAt = 0; coworkPollAll(false).catch(() => {});
+  } catch (_) {} }, 0); }, { once: true });
 }
 
 /* ============================================================
@@ -12979,13 +12995,23 @@ function coworkFmtDay(ymd) { try { const d = /^\d{4}-\d{2}-\d{2}$/.test(ymd) ? n
 /* feat 458 — the hub's status panel: which machine owns the folder, each task's cadence and last run, and
    the recent run log. Before this the only feedback was a toast at the moment of a manual write — a hub that
    had silently stopped (forgotten permission, agent erroring nightly) looked exactly like a quiet one. */
+// feat 638 — is this device connected to the cloud, and what did the runner's Garmin and Strava feed last hold?
+function coworkCloudLine() {
+  const C = coworkCloud(), on = !!(C && C.signedIn && C.signedIn()), fd = (state.coworkLocal || {}).feed;
+  if (!on) return `<div class="cowork-role viewer" id="cowork-cloud-line">${t('☁ Not connected to your cloud on this device, so nothing is sent or fetched. Tap “Check for replies” to connect.')}</div>`;
+  const src = fd ? Object.keys(fd.src || {}).slice(0, 6).map(k => escapeHtml(k) + (fd.src[k] ? ' ✓' : ' ✗')).join(' · ') : '';
+  const feed = fd && fd.at
+    ? t.n('Garmin and Strava feed: {n} activity, written {at}.', 'Garmin and Strava feed: {n} activities, written {at}.', fd.n, { n: fd.n, at: escapeHtml(appFont.fmt.dateTime(new Date(fd.at))) }) + (src ? ' ' + src : '')
+    : t('No Garmin and Strava feed in your cloud yet: your AI runner writes it every three hours.');
+  return `<div class="cowork-role machine" id="cowork-cloud-line">${t('☁ Connected to {cloud}.', { cloud: escapeHtml(coworkCloudLabel()) })} ${feed}</div>`;
+}
 function renderCoworkStatusBlock() {
   const role = coworkRole(state, state.deviceId), m = state.cowork.machine, now = Date.now();
   const roleLine = role === 'viewer'
     ? `<div class="cowork-role viewer">${t('👁 Viewing only — <b>{name}</b> is the designated sync machine. Automatic writes and inbox checks run there.', { name: (escapeHtml(m.name)) })}</div>`
     : role === 'machine'
       ? `<div class="cowork-role machine">${t('🖥 This device is the designated sync machine.')}</div>`
-      : `<div class="cowork-role open">${t('🖥 No sync machine designated — every desktop runs the hub. Designate one if you use more than one.')}</div>`;
+      : `<div class="cowork-role open">${t('🖥 No sync device chosen: every signed-in device sends requests and checks for replies. Choose one if you use more than one.')}</div>`;
   const machineBtn = role === 'machine'
     ? `<button class="drawer-btn" id="cowork-machine-clear">${t('Release this device')}</button>`
     : `<button class="drawer-btn" id="cowork-machine-claim">${role === 'viewer' ? 'Take over as sync machine' : 'Make this the sync machine'}</button>`;
@@ -13007,12 +13033,11 @@ function renderCoworkStatusBlock() {
     : '<div class="cowork-run-empty">No hub activity recorded on this device yet.</div>';
   const fails = coworkRuns().filter(r => !r.ok).length;
   return `<div class="cowork-status">
+    ${coworkCloudLine()}
     ${roleLine}
     <div class="drawer-data-row" style="flex-wrap:wrap;margin:8px 0 4px;">${machineBtn}${fails ? `<button class="drawer-btn" id="cowork-log-clear">${t('Clear log ({fails} failed)', { fails: (fails) })}</button>` : ''}</div>
     ${schedRows}
-    <div class="cowork-log-title">${t('Folder <span class="cowork-log-sub">a note to yourself — the browser only reveals the leaf name</span>')}</div>
-    <input type="text" class="cowork-api-key" id="cowork-dir-label" placeholder="e.g. D:\\Sync\\Claude\\GymTracker" value="${escapeAttr((state.coworkLocal && state.coworkLocal.dirLabel) || '')}" autocomplete="off" spellcheck="false">
-    <div class="cowork-log-title">${t('Channels <span class="cowork-log-sub">tap to switch a task folder off</span>')}</div>
+    <div class="cowork-log-title">${t('Channels <span class="cowork-log-sub">tap to switch one off</span>')}</div>
     <div class="cowork-chans">${chanRows}</div>
     ${renderCoworkReviewBlock(role)}
     <div class="cowork-log-title">${t('This month <span class="cowork-log-sub">runs per day · red = a failure</span>')}</div>
@@ -13027,7 +13052,7 @@ function renderCoworkStatusBlock() {
 function renderAiApiBlock() {
   const cfg = aiApiCfg(), u = cfg.lastUsage;
   const models = AI_API_MODELS.map(m => `<option value="${m.id}" ${m.id === cfg.model ? 'selected' : ''}>${escapeHtml(m.label)}</option>`).join('');
-  return `<div class="cowork-log-title">${t('Direct API <span class="cowork-log-sub">optional — skips the folder round-trip, spends your own credit</span>')}</div>
+  return `<div class="cowork-log-title">${t('Direct API <span class="cowork-log-sub">optional — answers without the runner, spends your own credit</span>')}</div>
     <div class="cowork-api">
       <input type="password" class="cowork-api-key" id="ai-api-key" placeholder="${escapeAttr(t('sk-ant-… (stays on this device)'))}" value="${escapeAttr(cfg.key || '')}" autocomplete="off" spellcheck="false">
       <select class="cowork-sched" id="ai-api-model">${models}</select>
@@ -13060,8 +13085,8 @@ function renderPodOptionsForm() {
     <details class="pod-field"><summary>${t('Injuries to avoid ({p1})', { p1: ((o.injuries || []).length) })}</summary><div class="pod-chk-grid">${inj}</div></details>
     <details class="pod-field"><summary>Available equipment (${(o.equipment || []).length || 'active gym'})</summary><div class="pod-chk-grid">${equip}</div></details>
     <label class="pod-field">${t('Notes')}<textarea id="pod-notes" rows="2" class="vw-select" placeholder="${escapeAttr(t('e.g. shoulder tweaky; want more posterior chain'))}">${escapeHtml(o.notes || '')}</textarea></label>
-    <div class="drawer-setting-sub">${t('Changes apply instantly. Use the button to push options.json to the cowork folder right now.')}</div>
-    <button class="drawer-btn" id="pod-save">${t('💾 Send options to cowork folder')}</button>
+    <div class="drawer-setting-sub">${t('Changes apply instantly. Use the button to send the options to your cloud right now.')}</div>
+    <button class="drawer-btn" id="pod-save">${t('💾 Send options to your cloud')}</button>
   </div>`;
 }
 
@@ -16144,11 +16169,6 @@ function renderSettingsDrawer() {
     state.cowork.channels[k] = !coworkChannelOn(k); saveState(); renderSettingsDrawer();
   }));
   // feat 459 — direct-API controls. The key is device-local, so it is saved to localStorage only.
-  const dirLabelEl = body.querySelector('#cowork-dir-label'); // feat 460 — device-local folder annotation
-  if (dirLabelEl) dirLabelEl.addEventListener('change', () => {
-    state.coworkLocal.dirLabel = dirLabelEl.value.trim().slice(0, 200);
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
-  });
   const apiKeyEl = body.querySelector('#ai-api-key');
   if (apiKeyEl) apiKeyEl.addEventListener('change', () => {
     aiApiCfg().key = apiKeyEl.value.trim();
@@ -19534,7 +19554,7 @@ RS_MOTIONS['swim'] = (eq, o) => {
 RS_MOTIONS['paddle'] = (eq, o) => {
   const body = { pelvis: [0, 20], trunk: 96, legs: { f: 82, a: 5, k: 16, hint: [0, 1, 0] } };
   const shaft = (J) => { const a = J.arms[0].grip, b = J.arms[1].grip, d = _rv.norm(_rv.sub(a, b)); return [['cap', _rv.add(a, _rv.mul(d, 62)), _rv.sub(b, _rv.mul(d, 62)), 1.5, 1.5, 'wood', 0.5], ['ball', _rv.add(a, _rv.mul(d, 64)), 7, 'p15', 0.5], ['ball', _rv.sub(b, _rv.mul(d, 64)), 7, 'p15', 0.5], ['box', -50, 110, 0, 12, -24, 24, 'p20']]; };
-  return _mSpec({ keys: [[0, Object.assign({}, body, { twist: 30, arms: [{ to: [40, 66, 34], pole: [0, -1, 0.5] }, { to: [8, 128, -30], pole: [0, -1, 0.5] }] })], [1, Object.assign({}, body, { twist: -30, arms: [{ to: [8, 128, -30], pole: [0, -1, 0.5] }, { to: [40, 66, 34], pole: [0, -1, 0.5] }] })]], equip: 'none', noPath: true, props: shaft, cam: { dx: -20 }, view0: 'three' },
+  return _mSpec({ keys: [[0, Object.assign({}, body, { twist: 30, arms: [{ to: [40, 66, 34], pole: [0, -1, 0.5] }, { to: [8, 128, -4], pole: [0, -1, 0.5] }] })], [1, Object.assign({}, body, { twist: -30, arms: [{ to: [8, 128, -4], pole: [0, -1, 0.5] }, { to: [40, 66, 34], pole: [0, -1, 0.5] }] })]], equip: 'none', noPath: true, props: shaft, cam: { dx: -20 }, view0: 'three' },
     { start: 'bottom', t: [0.9, 0.05, 0.9, 0.05], m: { lats: 1, obliques: 1, abs: 0.7, delts: 0.7, biceps: 0.5, forearms: 0.6 }, lab: ['Stroke', 'Left', 'Stroke', 'Right'],
       cue: ['Plant the other blade and rotate back.', 'Sit tall. The top hand pushes at eye level while the lower hand pulls.', 'Turn the trunk to move the paddle; the arms mostly hold it in place.', 'Blade exits at the hip.'] });
 };
@@ -19694,7 +19714,7 @@ function rsFigure() { return (typeof state !== 'undefined' && state && state.rsF
 function rsScene(spec, J, view, phase, fig) {
   const FEM = fig === 'f'; let SC = 1;
   const P0 = rsProject(view, spec.cam); let XF = null; const P = (q) => XF ? P0(XF(q)) : P0(q), items = [], defs = [], uid = 'rs' + ((_rsUid = (_rsUid + 1) % 1e6)) + 'g'; let gid = 0;   // ids are unique per render: several stages share a page
-  const f = n => (Math.round(n * 10) / 10).toString();
+  const f = n => (Math.round(n * 100) / 100).toString();   /* hundredths: at tenths a long straight edge (a machine rail) moved in steps of a sixth of a pixel, which shimmered under a slow camera */
   /* feat 621 — THE LIGHTING. One key light, up and to the left of the screen, for every surface: each limb and ball is
      lit from that side whatever way it points, with a sheen where the light lands, a warm turn into shadow on skin and
      a cool rim on the dark edge. No outlines: forms are separated by their shading. Muscles are soft bellies (a
@@ -19720,12 +19740,12 @@ function rsScene(spec, J, view, phase, fig) {
      against that limb by which side of the limb's axis it is on (not by two unrelated centre depths), and it fades in
      over the last centimetre as it comes round to the camera's side instead of jumping in front all at once. While it
      fades, a full copy stays behind the limb so the outline never changes. Shorts are a cover: always over their limb. */
-  let G = null, GK = 'detail'; const nid = {};
-  const add = (depth, svg, c, bias, ext, seg) => { const km = /class="([^"]*)"/.exec(svg), k = km ? km[1] : '', id = k + '#' + (nid[k] = (nid[k] || 0) + 1); if (!G || !c || GK === 'free') items.push({ depth, svg, id }); else G.buf.push({ id, z: depth - (bias || 0), bias: bias || 0, svg, c, ext: ext || 0, kind: GK, hint: seg == null ? -1 : seg }); };   // ext: half the shape's length, for a long one
+  let G = null, GK = 'detail', HB = -1; const nid = {};   /* HB: the bone the surface pieces being drawn belong to. With a joint folded (the elbow at the top of a row, the knee in a deep squat) a piece of the upper limb is as near the lower bone as its own; measured against the wrong one it jumped from behind the limb to in front of it in one frame */
+  const add = (depth, svg, c, bias, ext, seg) => { const km = /class="([^"]*)"/.exec(svg), k = km ? km[1] : '', id = k + '#' + (nid[k] = (nid[k] || 0) + 1); if (!G || !c || GK === 'free') items.push({ depth, svg, id }); else G.buf.push({ id, z: depth - (bias || 0), bias: bias || 0, svg, c, ext: ext || 0, kind: GK, hint: seg == null ? HB : seg }); };   // ext: half the shape's length, for a long one
   const onAxis = (ax, c) => { let best = ax[0], bd = Infinity, bi = 0; for (let i = 0; i < Math.max(1, ax.length - 1); i++) { const a = ax[i], b = ax[i + 1] || a, d = [b[0] - a[0], b[1] - a[1], (b[2] || 0) - (a[2] || 0)], l2 = d[0] * d[0] + d[1] * d[1] + d[2] * d[2];
       const t = l2 ? Math.max(0, Math.min(1, ((c[0] - a[0]) * d[0] + (c[1] - a[1]) * d[1] + ((c[2] || 0) - (a[2] || 0)) * d[2]) / l2)) : 0, q = [a[0] + d[0] * t, a[1] + d[1] * t, (a[2] || 0) + d[2] * t], dd = (c[0] - q[0]) ** 2 + (c[1] - q[1]) ** 2 + ((c[2] || 0) - q[2]) ** 2; if (dd < bd) { bd = dd; best = q; bi = i; } } return [best, Math.sqrt(bd), bi]; };
   const open = axis => { G = { axis, buf: [] }; GK = 'detail'; };
-  const flush = () => { const g = G; G = null; GK = 'detail'; g.buf.forEach(x => { x.seg = x.hint >= 0 ? x.hint : onAxis(g.axis, x.c)[2]; });   /* a muscle names its bone (hint): with the knee folded, the back of the thigh is as near the shin as the thigh, and measured against the wrong one it jumped */ const bases = g.buf.filter(x => x.kind === 'base'); let coverTop = -Infinity;   // the nearest cover: a 'top' detail clears every one of them
+  const flush = () => { const g = G; G = null; GK = 'detail'; HB = -1; g.buf.forEach(x => { x.seg = x.hint >= 0 ? x.hint : onAxis(g.axis, x.c)[2]; });   /* a muscle names its bone (hint): with the knee folded, the back of the thigh is as near the shin as the thigh, and measured against the wrong one it jumped */ const bases = g.buf.filter(x => x.kind === 'base'); let coverTop = -Infinity;   // the nearest cover: a 'top' detail clears every one of them
     const near = x => { let D = 0, bd = Infinity, DM = -Infinity; const own = bases.filter(q => q.seg === x.seg); (own.length ? own : bases).forEach(q => {   /* feat 633 — its own bone's sections only */ const d = (q.c[0] - x.c[0]) ** 2 + (q.c[1] - x.c[1]) ** 2 + ((q.c[2] || 0) - (x.c[2] || 0)) ** 2; if (d < bd) { bd = d; D = q.z + q.bias; } if (d < 400) DM = Math.max(DM, q.z + q.bias); }); return [D, Math.max(DM, D)]; };
     if (bases.length) g.buf.forEach(x => { if (x.kind === 'cover') coverTop = Math.max(coverTop, near(x)[1] + 0.3 + x.bias * 0.2); });
     const covers = g.buf.filter(x => x.kind === 'cover'), sq = d => 0.25 * (1 - Math.exp(-Math.max(0, d) / 3)), under = x => covers.some(q => (q.c[0] - x.c[0]) ** 2 + (q.c[1] - x.c[1]) ** 2 + ((q.c[2] || 0) - (x.c[2] || 0)) ** 2 < (16 + x.ext) ** 2);   /* shorts sit just over their limb, so a hand hanging beside the thigh is still in front of them; the details within reach of the shorts are packed in under them (same order, a quarter-centimetre deep), the rest keep their true depth */
@@ -19823,24 +19843,26 @@ function rsScene(spec, J, view, phase, fig) {
   const skin = sd => far(sd) ? RS_MAT.skinFar : RS_MAT.skin, soft = sd => far(sd) ? RS_MAT.skinFarS : RS_MAT.skinS;
   const at3 = (a, b, t) => [_rsLerp(a[0], b[0], t), _rsLerp(a[1], b[1], t), _rsLerp(a[2] || 0, b[2] || 0, t)];
   const off = (pt, v, d, dz) => [pt[0] + v[0] * d * SC, pt[1] + v[1] * d * SC, (pt[2] || 0) + (dz || 0) * SC];
+  /* the side a limb's muscles sit on is square to the limb as seen from the side. A limb pointing at the viewer has no such side, so a fixed one stands in; the two are blended as the limb shortens (they used to switch at one length, and the muscles jumped) */
+  const sideOf = (px, py, len, lo, fx) => { const k = _rsClamp((len - lo * 0.5) / lo, 0, 1), e = k * k * (3 - 2 * k), x = fx + (px - fx) * e, y = py * e, h = Math.hypot(x, y); return h > 0.15 ? [x / h, y / h] : [fx, 0]; };
   SC = FEM ? 0.97 : 1;
   J.legs.forEach((l, i) => { const sd = i ? -1 : 1, sk = skin(sd), sks = soft(sd), to = (l.toeOut || 0) * Math.PI / 180 * sd;
-    const tb = [(l.knee[0] - l.hip[0]), (l.knee[1] - l.hip[1])], tl = Math.hypot(tb[0], tb[1]) || 1, back = tl < 8 ? [-1, 0] : [tb[1] / tl, -tb[0] / tl], front = [-back[0], -back[1]];
-    const sb = [(l.ankle[0] - l.knee[0]), (l.ankle[1] - l.knee[1])], sl = Math.hypot(sb[0], sb[1]) || 1, cback = sl < 8 ? [-1, 0] : [sb[1] / sl, -sb[0] / sl], cfront = [-cback[0], -cback[1]];
-    open([l.hip, l.knee, l.ankle]); GK = 'base'; capsule(l.hip, l.knee, 10.6, 6.6, sk, 'man', 0); capsule(l.knee, l.ankle, 6.0, 3.7, sk, 'man', 0); ball(l.knee, 6.4, sk, 'man', 0.15); GK = 'detail';
+    const tb = [(l.knee[0] - l.hip[0]), (l.knee[1] - l.hip[1])], tl = Math.hypot(tb[0], tb[1]) || 1, back = sideOf(tb[1] / tl, -tb[0] / tl, tl, 8, -1), front = [-back[0], -back[1]];
+    const sb = [(l.ankle[0] - l.knee[0]), (l.ankle[1] - l.knee[1])], sl = Math.hypot(sb[0], sb[1]) || 1, cback = sideOf(sb[1] / sl, -sb[0] / sl, sl, 8, -1), cfront = [-cback[0], -cback[1]];
+    open([l.hip, l.knee, l.ankle]); GK = 'base'; capsule(l.hip, l.knee, 10.6, 6.6, sk, 'man', 0); capsule(l.knee, l.ankle, 6.0, 3.7, sk, 'man', 0); ball(l.knee, 6.4, sk, 'man', 0.15); GK = 'detail'; HB = 0;
     capsule(off(at3(l.hip, l.knee, 0.18), front, 3.6, sd * 0.4), off(at3(l.hip, l.knee, 0.8), front, 2.4, sd * 0.2), 7.6, 5.0, sks, 'man', 0.18);     // rectus femoris
     capsule(off(at3(l.hip, l.knee, 0.26), front, 2.2, sd * 4.6), off(at3(l.hip, l.knee, 0.84), front, 1.6, sd * 3.0), 6.6, 4.6, sks, 'man', 0.2);      // the outer sweep
     bump(off(at3(l.hip, l.knee, 0.84), front, 2.6, -sd * 3.2), 4.4, sk, 'man', 0.26, 5.6);                                                           // the teardrop
     capsule(off(at3(l.hip, l.knee, 0.22), back, 3.2, sd * 2.0), off(at3(l.hip, l.knee, 0.82), back, 1.9, sd * 1.6), 6.4, 4.4, sks, 'man', 0.1);       // hamstrings, outer
     capsule(off(at3(l.hip, l.knee, 0.26), back, 3.0, -sd * 2.4), off(at3(l.hip, l.knee, 0.8), back, 1.8, -sd * 1.8), 5.8, 4.0, sks, 'man', 0.1);      // hamstrings, inner
     capsule(off(at3(l.hip, l.knee, 0.14), front, 0.5, -sd * 5.0), off(at3(l.hip, l.knee, 0.62), front, 0.2, -sd * 3.4), 5.4, 3.6, sks, 'man', 0.08);  // adductors
-    bump(off(at3(l.knee, l.ankle, 0.24), cback, 2.8, sd * 2.0), 4.6, sk, 'man', 0.14, 7.2); bump(off(at3(l.knee, l.ankle, 0.27), cback, 2.8, -sd * 2.0), 4.4, sk, 'man', 0.14, 7.6);   // the calf, two heads
+    HB = 1; bump(off(at3(l.knee, l.ankle, 0.24), cback, 2.8, sd * 2.0), 4.6, sk, 'man', 0.14, 7.2); bump(off(at3(l.knee, l.ankle, 0.27), cback, 2.8, -sd * 2.0), 4.4, sk, 'man', 0.14, 7.6);   // the calf, two heads
     capsule(off(at3(l.knee, l.ankle, 0.42), cback, 1.6), off(at3(l.knee, l.ankle, 0.72), cback, 0.8), 4.0, 2.8, sks, 'man', 0.1);                     // soleus
     capsule(off(at3(l.knee, l.ankle, 0.12), cfront, 1.8, sd * 1.4), off(at3(l.knee, l.ankle, 0.6), cfront, 1.0, sd * 0.8), 3.2, 2.2, sks, 'man', 0.12); // the shin muscle
-    bump(off(l.knee, front, 3.2, sd * 0.6), 3.6, sk, 'man', 0.3, 4.2);                                                                               // the kneecap
+    HB = 0; bump(off(l.knee, front, 3.2, sd * 0.6), 3.6, sk, 'man', 0.3, 4.2); HB = 1;                                                                               // the kneecap
     bump(off(l.ankle, cfront, 0, sd * 2.6), 2.4, sk, 'man', 0.2); bump(off(l.ankle, cfront, 0, -sd * 2.6), 2.4, sk, 'man', 0.2);                     // ankle bones
     // shorts: seat, and a leg down to the upper thigh
-    GK = 'cover'; ball([l.hip[0] + back[0] * 2.4, l.hip[1] + back[1] * 2.4 + 1, l.hip[2] + sd * 1], FEM ? 12.2 : 10.6, RS_MAT.shorts, 'shorts', 0.25);
+    HB = -1; GK = 'cover'; ball([l.hip[0] + back[0] * 2.4, l.hip[1] + back[1] * 2.4 + 1, l.hip[2] + sd * 1], FEM ? 12.2 : 10.6, RS_MAT.shorts, 'shorts', 0.25);
     capsule(l.hip, at3(l.hip, l.knee, 0.3), 10.9, 9.9, RS_MAT.shorts, 'shorts', 0.3, 'b'); GK = 'free';
     const heel = [l.ankle[0] + RS.heel * Math.cos(to), l.ankle[1] - RS.ankleY + 3.6, l.ankle[2] + RS.heel * Math.sin(to)], toe = [l.ankle[0] + RS.toe * Math.cos(to), l.ankle[1] - RS.ankleY + 2.7, l.ankle[2] + RS.toe * Math.sin(to)];
     if (l.fd && !(l.fd[0] === 1 && l.fd[1] === 0)) { const fx = l.fd[0], fy = l.fd[1], nxf = fy, nyf = -fx, cz = Math.cos(to), sz = Math.sin(to);   // feat 623 — a foot in the air, on its toes, or under a kneeling shin
@@ -19917,17 +19939,17 @@ function rsScene(spec, J, view, phase, fig) {
       capsule(a, m, 3.7, 3.2, RS_MAT.mane, 'hair', -0.02); capsule(m, e, 3.2, 1.9, RS_MAT.mane, 'hair', -0.02); }); }
   SC = FEM ? 0.78 : 1;
   J.arms.forEach((a, i) => { const sd = i ? -1 : 1, sk = skin(sd), sks = soft(sd), el = a.el || at3(a.sh, a.grip, RS.upArm / RS.arm);
-    const ab = [el[0] - a.sh[0], el[1] - a.sh[1]], al = Math.hypot(ab[0], ab[1]) || 1, afront = al < 8 ? [1, 0] : [-ab[1] / al, ab[0] / al];
-    const fb = [a.grip[0] - el[0], a.grip[1] - el[1]], fl = Math.hypot(fb[0], fb[1]) || 1, ffront = fl < 6 ? [1, 0] : [-fb[1] / fl, fb[0] / fl];
-    open([a.sh, el, a.grip]); GK = 'base'; ball([a.sh[0], a.sh[1] + 0.5, a.sh[2] + sd * 1.5], 8.6, sk, 'man', 0.25); GK = 'detail';                                                                        // the shoulder, and its three heads
+    const ab = [el[0] - a.sh[0], el[1] - a.sh[1]], al = Math.hypot(ab[0], ab[1]) || 1, afront = sideOf(-ab[1] / al, ab[0] / al, al, 8, 1);
+    const fb = [a.grip[0] - el[0], a.grip[1] - el[1]], fl = Math.hypot(fb[0], fb[1]) || 1, ffront = sideOf(-fb[1] / fl, fb[0] / fl, fl, 6, 1);
+    open([a.sh, el, a.grip]); GK = 'base'; ball([a.sh[0], a.sh[1] + 0.5, a.sh[2] + sd * 1.5], 8.6, sk, 'man', 0.25); GK = 'detail'; HB = 0;                                                                        // the shoulder, and its three heads
     bump(off([a.sh[0], a.sh[1] - 1.5, a.sh[2] + sd * 1.5], afront, 3.6), 5.8, sk, 'man', 0.27, 7.0); bump(off([a.sh[0], a.sh[1] - 1.5, a.sh[2] + sd * 1.5], afront, -3.6), 5.6, sk, 'man', 0.27, 7.0);
     bump([a.sh[0], a.sh[1] - 1.0, a.sh[2] + sd * 4.6], 5.8, sk, 'man', 0.28, 7.4);
-    GK = 'base'; capsule(a.sh, el, 6.4, 5.0, sk, 'man', 0.3); capsule(el, a.grip, 5.4, 3.3, sk, 'man', 0.3); ball(el, 4.7, sk, 'man', 0.31); GK = 'detail';
+    GK = 'base'; capsule(a.sh, el, 6.4, 5.0, sk, 'man', 0.3); capsule(el, a.grip, 5.4, 3.3, sk, 'man', 0.3); ball(el, 4.7, sk, 'man', 0.31); GK = 'detail'; HB = 0;
     bump(off(at3(a.sh, el, 0.52), afront, 2.8, sd * 1.5), 5.2, sk, 'man', 0.34, 7.4); bump(off(at3(a.sh, el, 0.55), afront, 2.6, -sd * 1.7), 4.9, sk, 'man', 0.34, 7.0);   // biceps, two heads
     bump(off(at3(a.sh, el, 0.42), afront, -3.0, -sd * 1.2), 5.4, sk, 'man', 0.33, 8.4); bump(off(at3(a.sh, el, 0.5), afront, -2.6, sd * 2.4), 4.8, sk, 'man', 0.33, 7.2);  // triceps, long and lateral
-    bump(off(at3(el, a.grip, 0.2), ffront, 1.8, sd * 1.2), 4.1, sk, 'man', 0.34, 6.0); bump(off(at3(el, a.grip, 0.26), ffront, -1.6, -sd * 0.8), 3.8, sk, 'man', 0.34, 6.2);  // the forearm's two masses
+    HB = 1; bump(off(at3(el, a.grip, 0.2), ffront, 1.8, sd * 1.2), 4.1, sk, 'man', 0.34, 6.0); bump(off(at3(el, a.grip, 0.26), ffront, -1.6, -sd * 0.8), 3.8, sk, 'man', 0.34, 6.2);  // the forearm's two masses
     bump(at3(el, a.grip, 0.93), 3.3, sk, 'man', 0.36);                                                                                                // the wrist
-    GK = 'free'; ball(a.grip, 3.8, sk, 'man hand', 0.5);
+    HB = -1; GK = 'free'; ball(a.grip, 3.8, sk, 'man hand', 0.5);
     [-2.8, -0.95, 0.95, 2.8].forEach(dz => capsule([a.grip[0] + 2.4, a.grip[1] + 1.3, a.grip[2] + dz], [a.grip[0] + 2.7, a.grip[1] - 2.3, a.grip[2] + dz], 1.2, 1.05, sk, 'man hand', 0.66));   // fingers round the bar
     capsule([a.grip[0] - 0.6, a.grip[1] + 1.6, a.grip[2] - sd * 3.4], [a.grip[0] + 2.4, a.grip[1] + 0.2, a.grip[2] - sd * 4.0], 1.35, 1.15, sk, 'man hand', 0.6);                          // the thumb
     GK = 'detail'; muscle('delts', [a.sh[0], a.sh[1] + 6, a.sh[2]], [a.sh[0], a.sh[1] - 9, a.sh[2]], 0.5, 0.8, 0.34, 0.42, sd * 2.0, true, 8.6); muscle('delts', [a.sh[0], a.sh[1] + 6, a.sh[2]], [a.sh[0], a.sh[1] - 9, a.sh[2]], 0.5, 0.8, 0.34, -0.42, sd * 2.0, true, 8.6);
@@ -20016,23 +20038,24 @@ const _rsOrdState = new WeakMap(), RS_SWAP_SEC = 0.2; let _rsClipN = 0;
 function _rsBox(svg) {   // the screen box of one shape's markup; null when it cannot be read (then it counts as overlapping)
   let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, n = 0; const put = (x, y, r) => { if (!isFinite(x) || !isFinite(y)) return; r = r || 0; x0 = Math.min(x0, x - r); y0 = Math.min(y0, y - r); x1 = Math.max(x1, x + r); y1 = Math.max(y1, y + r); n++; };
   svg.replace(/<ellipse[^>]*?cx="([-\d.]+)" cy="([-\d.]+)" rx="([-\d.]+)" ry="([-\d.]+)"/g, (m, a, b, c, d) => { put(+a, +b, Math.max(+c, +d)); return m; });
-  svg.replace(/ d="([^"]+)"/g, (m, d) => { d.replace(/([MLA])([^MLAZ]*)/g, (mm, k, q) => { const v = q.trim().split(/[\s,]+/).map(Number); if (k === 'A') { for (let i = 0; i + 6 < v.length; i += 7) put(v[i + 5], v[i + 6]); } else for (let i = 0; i + 1 < v.length; i += 2) put(v[i], v[i + 1]); return mm; }); return m; });
+  svg.replace(/ d="([^"]+)"/g, (m, d) => { d.replace(/([MLA])([^MLAZ]*)/g, (mm, k, q) => { const v = q.trim().split(/[\s,]+/).map(Number); if (k === 'A') { for (let i = 0; i + 6 < v.length; i += 7) put(v[i + 5], v[i + 6], Math.max(v[i], v[i + 1])); }   /* an arc bulges past its end point by up to its radius: without that a rounded end reached outside its own box, and a swap there went unfaded */ else for (let i = 0; i + 1 < v.length; i += 2) put(v[i], v[i + 1]); return mm; }); return m; });
   return n ? [x0, y0, x1, y1] : null; }
-function rsSmoothOrder(spec, t, view, fig, items) {
+function rsSmoothOrder(spec, t, view, fig, items, run) {   // run: which stretch of unbroken footage this frame belongs to (the reel cuts)
   items.sort((a, b) => a.depth - b.depth);
   const T = rsTotal(spec) || 1, key = view + '|' + fig, since = (a) => ((t - a) % T + T) % T; let all = _rsOrdState.get(spec); if (!all) _rsOrdState.set(spec, all = {});
-  const st = all[key], rank = new Map(), ok = !!st && since(st.t) <= 0.12, box = (x) => x.box === undefined ? (x.box = _rsBox(x.svg)) : x.box;
+  const st = all[key], rank = new Map(), ok = !!st && since(st.t) <= 0.12 && st.run === run, box = (x) => x.box === undefined ? (x.box = _rsBox(x.svg)) : x.box;
   /* A shape is named after the shape it was a moment ago. Its number is its turn among its kind, and a kind's count
      changes all the time (a limb drawn in three sections, then four; a muscle that turns out of sight), which shifts
      every later number. So when a count changes, the old row and the new row are lined up, in order, by where each
      shape is on screen, and a shape with no partner gets a new name. */
   const kinds = {}, names = {}; items.forEach(x => { const q = String(x.id).split('#'), m = kinds[q[0]] || (kinds[q[0]] = new Map()); if (!m.has(q[1])) m.set(q[1], x); x._q = q; });
-  Object.keys(kinds).forEach(c => { const cur = [...kinds[c].entries()].sort((a, b) => a[0] - b[0]).map(e => ({ n: e[0], box: box(e[1]), e: c + '#' + e[0] })), old = ok && st.names[c]; names[c] = cur;
+  Object.keys(kinds).forEach(c => { const cur = [...kinds[c].entries()].sort((a, b) => a[0] - b[0]).map(e => ({ n: e[0], box: box(e[1]), tag: (/<(path|ellipse|circle|rect|line|polygon)/.exec(e[1].svg) || [])[1], e: c + '#' + e[0] })), old = ok && st.names[c]; names[c] = cur;
     if (!old) return; const N = old.length, M = cur.length;
     if (N === M) { cur.forEach((x, i) => { x.e = old[i].e; }); return; }
-    const G = 8, W = M + 1, D = new Float32Array((N + 1) * W), mid = b => [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2], cost = (a, b) => { if (!a.box || !b.box) return G; const p = mid(a.box), q = mid(b.box); return Math.min(2 * G, Math.hypot(p[0] - q[0], p[1] - q[1])); };
+    const G = 8, W = M + 1, D = new Float64Array((N + 1) * W), mid = b => [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2], cost = (a, b) => { if (a.tag !== b.tag) return 2 * G; if (!a.box || !b.box) return G; const p = mid(a.box), q = mid(b.box); return Math.min(2 * G, Math.hypot(p[0] - q[0], p[1] - q[1]) + Math.abs((a.box[2] - a.box[0]) - (b.box[2] - b.box[0])) + Math.abs((a.box[3] - a.box[1]) - (b.box[3] - b.box[1]))); };   /* place alone is not enough: the pieces of a shoulder sit on top of one another, and are told apart by what they are and how big */
     for (let i = 0; i <= N; i++) for (let j = 0; j <= M; j++) D[i * W + j] = !i ? j * G : !j ? i * G : Math.min(D[(i - 1) * W + j] + G, D[i * W + j - 1] + G, D[(i - 1) * W + j - 1] + cost(old[i - 1], cur[j - 1]));
-    let i = N, j = M; while (j > 0) { if (i > 0 && D[i * W + j] === D[(i - 1) * W + j - 1] + cost(old[i - 1], cur[j - 1])) { cur[j - 1].e = old[i - 1].e; i--; j--; } else if (i > 0 && D[i * W + j] === D[(i - 1) * W + j] + G) i--; else { cur[j - 1].e = c + '#n' + (_rsClipN = (_rsClipN + 1) % 1e6); j--; } } });
+    let i = N, j = M; while (j > 0) { const pair = i > 0 ? D[(i - 1) * W + j - 1] + cost(old[i - 1], cur[j - 1]) : Infinity, gone = i > 0 ? D[(i - 1) * W + j] + G : Infinity, came = D[i * W + j - 1] + G;   /* the cheapest way here, worked out again: comparing stored sums for equality lost the pairing to rounding */
+      if (pair <= gone && pair <= came) { cur[j - 1].e = old[i - 1].e; i--; j--; } else if (gone <= came) i--; else { cur[j - 1].e = c + '#n' + (_rsClipN = (_rsClipN + 1) % 1e6); j--; } } });
   const eff = {}; Object.keys(names).forEach(c => { names[c].forEach(x => { eff[c + '#' + x.n] = x.e; }); });
   items.forEach((x, i) => { x.id = eff[x._q[0] + '#' + x._q[1]] + (x._q[2] ? '#f' : ''); rank.set(x.id, { i, x }); });
   let fades = [];
@@ -20045,13 +20068,13 @@ function rsSmoothOrder(spec, t, view, fig, items) {
       const back = fades.findIndex(f => f.lo === cur[b].id && f.hi === cur[a].id), a0 = back >= 0 ? 1 - Math.max(0, opOf(fades[back])) : 1; if (back >= 0) fades.splice(back, 1);
       fades.push({ lo: cur[a].id, hi: cur[b].id, t0: t, a0 }); }
     fades = fades.filter(f => rank.get(f.lo).i < rank.get(f.hi).i);
-    all[key] = { t, rank, fades, names };
+    all[key] = { t, rank, fades, names, run };
     if (fades.length) { const after = new Map(), clip = new Map(), bare = v => v.replace(/^<g opacity="[^"]*">([^]*)<\/g>$/, '$1');   /* the copy shows only inside the outline of the shape it passed: that is the one place the order can be seen, and a see-through shape (the mat, the wall) is never laid down twice */
       fades.slice().sort((p, q) => rank.get(p.lo).i - rank.get(q.lo).i).forEach(f => { const o = opOf(f), at = rank.get(f.hi).i; if (o <= 0.02) return; if (!after.has(at)) { const cid = 'rsc' + (_rsClipN = (_rsClipN + 1) % 1e6); clip.set(at, cid); after.set(at, [`<clipPath id="${cid}">${bare(items[at].svg)}</clipPath>`]); }
         after.get(at).push(`<g clip-path="url(#${clip.get(at)})" opacity="${Math.min(1, o).toFixed(3)}">${rank.get(f.lo).x.svg}</g>`); });
       return items.map((x, i) => after.has(i) ? x.svg + after.get(i).join('') : x.svg).join(''); }
     return items.map(x => x.svg).join(''); }
-  all[key] = { t, rank, fades: [], names };
+  all[key] = { t, rank, fades: [], names, run };
   return items.map(x => x.svg).join('');
 }
 /* feat 636 — the reel: a camera that moves the way a coach's video is cut. Nothing is written by hand for a movement:
@@ -20077,12 +20100,12 @@ function rsReelPlan(spec) { let pl = _rsReelC.get(spec); if (pl) return pl;
 function rsReelLen(spec) { return rsReelPlan(spec).C; }
 // the camera at a moment of the reel: where it looks from, how close, and which run of unbroken footage it is in
 function rsReelCam(spec, t) {
-  const pl = rsReelPlan(spec), tc = ((t % pl.C) + pl.C) % pl.C, n = Math.min(pl.S - 1, Math.floor(tc / pl.L)), u = _rsClamp(tc / pl.L - n, 0, 1), e = x => { x = _rsClamp(x, 0, 1); return x * x * (3 - 2 * x); }, sv = RS_VIEWS[pl.snap];
+  const pl = rsReelPlan(spec), tc = ((t % pl.C) + pl.C) % pl.C, n = Math.min(pl.S - 1, Math.floor(tc / pl.L)), u = _rsClamp(tc / pl.L - n, 0, 1), run = n % 4 === 2 ? 'b' + n : 'a' + (((n + 1) >> 2) % (pl.S / 4)), e = x => { x = _rsClamp(x, 0, 1); return x * x * (3 - 2 * x); }, sv = RS_VIEWS[pl.snap];
   switch (n % 4) {
-    case 0: return { yaw: pl.g * (18 + 16 * u), pitch: 9, z: 1, cut: 'a', shot: n };
-    case 1: return { yaw: pl.g * (34 + 8 * u), pitch: 9 + 3 * e(u / 0.5), z: 1 + 0.75 * e(u / 0.5), cut: 'a', shot: n };
-    case 2: return { yaw: sv.yaw, pitch: sv.pitch, z: 1.2 + 0.2 * u, cut: 'b', shot: n };
-    default: return { yaw: pl.g * (-50 + 68 * e(u)), pitch: 12 - 3 * e(u), z: 1.5 - 0.5 * e((u - 0.45) / 0.55), cut: 'a', shot: n }; }
+    case 0: return { yaw: pl.g * (18 + 16 * u), pitch: 9, z: 1, cut: 'a', run, shot: n };
+    case 1: return { yaw: pl.g * (34 + 8 * u), pitch: 9 + 3 * e(u / 0.5), z: 1 + 0.75 * e(u / 0.5), cut: 'a', run, shot: n };
+    case 2: return { yaw: sv.yaw, pitch: sv.pitch, z: 1.2 + 0.2 * u, cut: 'b', run, shot: n };
+    default: return { yaw: pl.g * (-50 + 68 * e(u)), pitch: 12 - 3 * e(u), z: 1.5 - 0.5 * e((u - 0.45) / 0.55), cut: 'a', run, shot: n }; }
 }
 // the whole stage as SVG: the scene, the bar's path through the rep, and where the bar is now
 function rsStageSvg(spec, t, view, opts) {
@@ -20095,7 +20118,7 @@ function rsStageSvg(spec, t, view, opts) {
   const sc = rsScene(spec, J, V, ph, opts.fig || rsFigure());
   const path = []; if (!opts.noPath) { for (let i = 0; i <= 24; i++) { const j = rsFrame(spec, i / 24), q = rsProject(V, spec.cam)((j.xf || (x => x))([j.bar[0], j.bar[1], (wide || (spec.rig && spec.equip !== 'barbell')) ? ((j.bar3 && spec.rig && spec.equip !== 'barbell') ? j.bar3[2] || 0 : 0) : 70])); path.push(q[0].toFixed(1) + ' ' + q[1].toFixed(1)); } }
   const now = sc.P([J.bar[0], J.bar[1], (wide || (spec.rig && spec.equip !== 'barbell')) ? ((J.bar3 && spec.rig && spec.equip !== 'barbell') ? J.bar3[2] || 0 : 0) : 70]);
-  const body = rsSmoothOrder(spec, t, cam ? 'reel' + cam.cut : view, opts.fig || rsFigure(), sc.items);   // a cut starts a new run: nothing fades across it
+  const body = rsSmoothOrder(spec, t, cam ? 'reel' : view, opts.fig || rsFigure(), sc.items, cam ? cam.run : undefined);   // a cut starts a new run: nothing fades across it
   let vb = wide ? '0 0 360 300' : '-6 0 330 300';
   if (cam && cam.z > 1) { const pl = rsReelPlan(spec), cur = rsReelFocus(J, pl.w), f = sc.P(cur.map((v, i) => (v + pl.mean[i]) / 2)), w = 330 / cam.z, h = 300 / cam.z;   /* the frame closes on the work, following the body half way so the picture neither swims nor loses it; it never leaves the full frame */
     vb = [_rsClamp(f[0] - w / 2, -6, 324 - w), _rsClamp(f[1] - h / 2, 0, 300 - h), w, h].map(v => v.toFixed(1)).join(' '); }
@@ -21477,10 +21500,10 @@ function constellationPeekHtml(varUuid, n) {
   const pos = near.map(({ x }, i) => { if (!i) return [150, 150]; const a = -Math.PI / 2 + i * 2.39996, rr = 30 + 108 * Math.sqrt((i - 1) / Math.max(1, near.length - 2));
     return [150 + rr * Math.cos(a), 150 + rr * Math.sin(a)]; });
   const dots = near.map(({ x }, i) => {
-    const mine = i === 0, col = _megaHue(x.mega), r = mine ? 7 : 4.2, [px, py] = pos[i], left = px < 150;
+    const mine = i === 0, col = _megaHue(x.mega), r = mine ? 7 : 4.2, [px, py] = pos[i], left = px < 150, maxCh = Math.max(8, Math.min(22, Math.floor((left ? px - r - 3 + 40 : 340 - px - r - 3) / 5)));   /* a name is cut to the room between its dot and the edge of the map, so none runs off the side */
     return `<g class="cpk-node${mine ? ' me' : ''}" data-cpk="${x.uuid}"><circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${(r * 2.4).toFixed(1)}" fill="transparent"/>
       <circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${r}" fill="${col}" fill-opacity="${x.trained ? 0.95 : 0.35}" stroke="${mine ? 'var(--text)' : 'none'}" stroke-width="1.6"/>
-      ${`<text${i < 5 ? '' : ` class="cpk-tw" style="animation-delay:${(((i - 5) % 5) * 2.6).toFixed(1)}s"`} x="${(px + (left ? -1 : 1) * (r + 3)).toFixed(1)}" y="${(py + 3.5).toFixed(1)}" font-size="${mine ? 11 : 9.5}" text-anchor="${left ? 'end' : 'start'}">${escapeHtml(x.title.length > 22 ? x.title.slice(0, 21) + '…' : x.title)}</text>`}</g>`;
+      ${`<text${i < 5 ? '' : ` class="cpk-tw" style="animation-delay:${(((i - 5) % 5) * 2.6).toFixed(1)}s"`} x="${(px + (left ? -1 : 1) * (r + 3)).toFixed(1)}" y="${(py + 3.5).toFixed(1)}" font-size="${mine ? 11 : 9.5}" text-anchor="${left ? 'end' : 'start'}">${escapeHtml(x.title.length > maxCh ? x.title.slice(0, maxCh - 1) + '…' : x.title)}</text>`}</g>`;
   }).join('');
   const others = near.slice(1, 9).map(({ x }) => `<button type="button" class="cpk-chip${x.trained ? ' on' : ''}" data-cpk="${x.uuid}" style="--h:${_megaHue(x.mega)}">${escapeHtml(x.title)}</button>`).join('');
   return `<svg class="cpk-svg" viewBox="-40 0 380 300" role="img" aria-label="${escapeAttr(t('The exercises nearest this one on the constellation'))}">${dots}</svg>
@@ -26019,160 +26042,84 @@ function colorForExercise(varUuid, subUuid) {
   return `hsl(${hue} ${sat}% ${light}%)`;
 }
 
-// Render a SVG workout timeline for a session.
-// Each set is a vertical tick positioned by its timestamp; reps above the tick;
-// color derived from the exercise UUID. Sets without timestamps are placed at the session end.
+// The workout timeline (feat 639): one row per exercise, in the order they were started, on a shared clock.
+// A bar is a set (as wide as the set took, as tall as its weight against the exercise's heaviest), the number
+// over it is its reps, and the pale band behind is the exercise's whole block, so rest shows as the gaps.
+// The exercise's name sits beside its block where there is room, so no legend or colour key is needed.
 function renderWorkoutTimeline(session) {
-  // Flatten every set with its parent exercise + timestamp
-  const sessionStart = new Date(session.date).getTime();
-  const events = [];
-  session.exercises.forEach(ex => {
-    ex.sets.forEach((set, setIdx) => {
-      const ts = set.ts ? new Date(set.ts).getTime() : null;
-      events.push({
-        varUuid: ex.varUuid,
-        subUuid: ex.subUuid || null,
-        w: set.w, r: set.r,
-        setIdx,
-        ts,
-        wTs: set.wTs ? new Date(set.wTs).getTime() : null, // feat 51 — set start (weight entered)
-        isWarmup: !!set.warmup // forward-compat — currently no warmup flag, all sets render full
-      });
-    });
-  });
-
-  if (events.length === 0) {
-    return `<div class="timeline-card">
+  const ms = v => { const n = v ? new Date(v).getTime() : NaN; return isFinite(n) ? n : null; };
+  const sessionStart = ms(session.date) || Date.now(), lanes = new Map(), timed = []; let nSets = 0;
+  session.exercises.forEach(ex => ex.sets.forEach(set => {
+    const key = ex.varUuid + '::' + (ex.subUuid || '');
+    if (!lanes.has(key)) lanes.set(key, { varUuid: ex.varUuid, subUuid: ex.subUuid || null, sets: [] });
+    const ts = ms(set.ts); lanes.get(key).sets.push({ w: set.w, r: set.r, ts, wTs: ms(set.wTs) }); nSets++; if (ts != null) timed.push(ts);
+  }));
+  if (!nSets) return `<div class="timeline-card">
       <div class="timeline-head"><div class="timeline-title">${t('Workout Timeline')}</div></div>
       <div class="timeline-empty">${t('No sets yet.')}</div>
     </div>`;
-  }
 
-  // Compute time bounds
-  const tsedEvents = events.filter(e => e.ts);
-  const now = Date.now();
-  let tMin = sessionStart;
-  let tMax;
-  if (tsedEvents.length > 0) {
-    tMin = Math.min(sessionStart, ...tsedEvents.map(e => e.ts));
-    const latestEvent = Math.max(...tsedEvents.map(e => e.ts));
-    // Add a small breathing room (5% of span, min 60s) after the last event
-    const span = Math.max(60000, latestEvent - tMin);
-    const breathing = Math.max(60000, span * 0.05);
-    tMax = latestEvent + breathing;
-    // If session is still "active" (now is within 30 min of the latest event, and today),
-    // extend tMax to now so the user sees the gap since their last set
-    const isToday = new Date(session.date).toDateString() === new Date().toDateString();
-    if (isToday && now - latestEvent < 30 * 60000 && now > tMax) {
-      tMax = now;
-    }
-  } else {
-    tMax = Math.max(sessionStart + 60000, now);
-  }
-  if (tMax - tMin < 60000) tMax = tMin + 60000; // minimum 1 minute span
+  // the clock: from the start to a little past the last set, or to now while the workout is under way
+  const now = Date.now(); let tMin = sessionStart, tMax, live = false;
+  if (timed.length) {
+    tMin = Math.min(sessionStart, ...timed);
+    const latest = Math.max(...timed);
+    tMax = latest + Math.max(60000, (latest - tMin) * 0.05);
+    if (new Date(session.date).toDateString() === new Date().toDateString() && !session.endedAt && now - latest < 30 * 60000 && now > tMax) { tMax = now; live = true; }
+  } else tMax = Math.max(sessionStart + 60000, now);
+  if (tMax - tMin < 60000) tMax = tMin + 60000;
+  const pct = ts => Math.max(0, Math.min(100, (ts - tMin) / (tMax - tMin) * 100)), f = n => Math.round(n * 100) / 100;
 
-  // Sort events by time (untimed go to the end)
-  events.sort((a, b) => {
-    if (a.ts == null && b.ts == null) return 0;
-    if (a.ts == null) return 1;
-    if (b.ts == null) return -1;
-    return a.ts - b.ts;
-  });
-  // Assign untimed events to the session end so they still appear
-  events.forEach(e => { if (e.ts == null) e.ts = tMax; });
-
-  // SVG geometry
-  const W = 600, H = 90;
-  const padL = 8, padR = 8, padT = 22, padB = 18;
-  const innerW = W - padL - padR;
-  const innerH = H - padT - padB;
-
-  const xFor = (ts) => padL + ((ts - tMin) / (tMax - tMin)) * innerW;
-
-  // Build the unique exercises list (for legend) — sorted by first appearance
-  const seenEx = new Map();
-  events.forEach(e => {
-    const key = e.varUuid + '::' + (e.subUuid || '');
-    if (!seenEx.has(key)) seenEx.set(key, { varUuid: e.varUuid, subUuid: e.subUuid, firstTs: e.ts });
-  });
-
-  // Build SVG marks. To avoid label overlap when sets are close in time,
-  // alternate label y-offsets by index.
-  let marks = '';
-  const lineY1 = padT + 2;
-  const lineY2 = padT + innerH - 2;
-  const midY = (lineY1 + lineY2) / 2;
   let hasDuration = false;
-  let prevE = null;
-  events.forEach((e, i) => {
-    const color = colorForExercise(e.varUuid, e.subUuid);
-    const doneX = xFor(e.ts);
-    // feat 51 — rest gap from the previous set's completion to this set's start.
-    if (prevE) {
-      const gapStartX = xFor(prevE.ts);
-      const gapEndX = (e.wTs != null) ? xFor(e.wTs) : doneX;
-      if (gapEndX - gapStartX > 1.5) {
-        const sameEx = prevE.varUuid === e.varUuid && (prevE.subUuid || '') === (e.subUuid || '');
-        marks += `<line class="${sameEx ? 'timeline-rest' : 'timeline-rest-ex'}" x1="${gapStartX.toFixed(1)}" y1="${midY}" x2="${gapEndX.toFixed(1)}" y2="${midY}"/>`;
-      }
-    }
-    // The set: a duration bar (wTs→ts) when timed, else a legacy instant tick.
-    if (e.wTs != null && e.ts > e.wTs) {
-      hasDuration = true;
-      const x1 = xFor(e.wTs);
-      const bw = Math.max(2, doneX - x1);
-      marks += `<rect class="timeline-setbar" x="${x1.toFixed(1)}" y="${lineY1}" width="${bw.toFixed(1)}" height="${(lineY2 - lineY1).toFixed(1)}" rx="2" fill="${color}"/>`;
-    } else {
-      const cls = e.isWarmup ? 'timeline-tick-warmup' : 'timeline-tick';
-      marks += `<line class="${cls}" x1="${doneX.toFixed(1)}" y1="${lineY1}" x2="${doneX.toFixed(1)}" y2="${lineY2}" stroke="${color}"/>`;
-    }
-    // Label: reps above the line. If many close together, alternate y.
-    const labelY = padT - 6 + (i % 2 === 0 ? 0 : -10);
-    marks += `<text class="timeline-rep-label" x="${doneX.toFixed(1)}" y="${labelY}" fill="${color}">${e.r}</text>`;
-    prevE = e;
-  });
-
-  // Time axis: show start, midpoint, end times
-  const axisY = padT + innerH + 2;
-  const startLabel = appFont.fmt.time(new Date(tMin));
-  const endLabel = appFont.fmt.time(new Date(tMax));
-  const totalMin = Math.round((tMax - tMin) / 60000);
-  const durationLabel = totalMin >= 60 ? `${Math.floor(totalMin/60)}h ${totalMin%60}m` : `${totalMin}m`;
-  marks += `<line class="timeline-axis" x1="${padL}" y1="${lineY2}" x2="${W - padR}" y2="${lineY2}"/>`;
-  marks += `<text class="timeline-axis-label" x="${padL + 14}" y="${axisY + 9}" text-anchor="start">${startLabel}</text>`;
-  marks += `<text class="timeline-axis-label" x="${(padL + W - padR) / 2}" y="${axisY + 9}">${durationLabel}</text>`;
-  marks += `<text class="timeline-axis-label" x="${W - padR - 14}" y="${axisY + 9}" text-anchor="end">${endLabel}</text>`;
-
-  // Legend
-  const legendHtml = Array.from(seenEx.values()).map(e => {
-    const color = colorForExercise(e.varUuid, e.subUuid);
-    const info = VAR_INDEX.get(e.varUuid);
-    const subOpt = e.subUuid && info && info.variation.subvariation
-      ? info.variation.subvariation.options.find(o => o.uuid === e.subUuid)
-      : null;
-    const name = (info ? info.variation.title : 'Unknown') + (subOpt ? ' · ' + subOpt.label : '');
-    return `<div class="timeline-legend-item"><div class="timeline-legend-swatch" style="background:${color}"></div>${escapeHtml(name)}</div>`;
+  const list = Array.from(lanes.values());
+  list.forEach(L => { L.sets.forEach(s => { if (s.ts == null) { s.ts = tMax; s.untimed = true; } }); L.sets.sort((a, b) => a.ts - b.ts); });
+  list.sort((a, b) => a.sets[0].ts - b.sets[0].ts);
+  const lanesHtml = list.map(L => {
+    const info = VAR_INDEX.get(L.varUuid), sub = L.subUuid && info && info.variation.subvariation ? info.variation.subvariation.options.find(o => o.uuid === L.subUuid) : null;
+    const name = (info ? info.variation.title : t('Unknown')) + (sub ? ' · ' + sub.label : '');
+    const top = Math.max(0, ...L.sets.map(s => parseFloat(s.w) || 0)), from = s => (s.wTs != null && s.wTs < s.ts) ? s.wTs : s.ts;
+    const x1 = pct(from(L.sets[0])), x2 = pct(L.sets[L.sets.length - 1].ts);
+    let marks = '', lastLab = -99;
+    L.sets.forEach(s => {
+      const a = Math.min(pct(from(s)), 99.1), b = Math.max(a, pct(s.ts)), work = (s.wTs != null && s.ts > s.wTs) ? (s.ts - s.wTs) / 1000 : 0, h = top > 0 ? 6 + 8 * ((parseFloat(s.w) || 0) / top) : 14;
+      if (work) hasDuration = true;
+      const tip = escapeHtml(name + ' · ' + fmtSetFor(L.varUuid, s.w, s.r) + (s.untimed ? '' : ' · ' + appFont.fmt.time(new Date(s.ts))) + (work ? ' · ' + formatDuration(work) : ''));
+      marks += `<button type="button" class="tl-set" style="left:${f(a)}%;width:${f(b - a)}%;height:${f(h)}px" data-tl="${tip}" aria-label="${tip}"></button>`;
+      const mid = (a + b) / 2;
+      if (mid - lastLab >= 4.2) { marks += `<span class="tl-rep" style="left:${f(mid)}%">${escapeHtml(String(s.r == null ? '' : s.r))}</span>`; lastLab = mid; }   // a number needs about 14px; a crowded one is left to the tap
+    });
+    // the name goes on the emptier side of the block, or on a line of its own when neither side has room
+    const right = 100 - x2 >= x1, room = right ? 100 - x2 : x1, above = room < 36;
+    const nameCss = above ? '' : right ? `left:${f(x2 + 1.5)}%;right:0` : `left:0;width:${f(x1 - 1.5)}%;text-align:right`;
+    return `<div class="tl-lane${above ? ' tl-above' : ''}"><span class="tl-band" style="left:${f(x1)}%;width:${f(x2 - x1)}%"></span>${marks}<span class="tl-name" style="${nameCss}">${escapeHtml(name)}</span></div>`;
   }).join('');
 
-  const setsCount = events.length;
-  const untimedCount = events.filter(e => !e.tsedOriginally && e.ts === tMax).length;
-  // untimedCount is approximate — only matters if no real timestamps; show note in that case
-  const allUntimed = tsedEvents.length === 0;
+  // the clock's lines: a round number of minutes apart, three to six of them
+  const span = tMax - tMin, step = [5, 10, 15, 30, 60, 120, 240].find(m => span / (m * 60000) <= 6) || 480;
+  let grid = '', axis = `<span style="left:0">${escapeHtml(appFont.fmt.time(new Date(tMin)))}</span><span style="right:0">${escapeHtml(live ? t('now') : appFont.fmt.time(new Date(tMax)))}</span>`;
+  const d = new Date(tMin); d.setSeconds(0, 0); d.setMinutes(Math.ceil((d.getMinutes() + 0.01) / step) * step);
+  for (let i = 0; i < 12 && d.getTime() < tMax; i++, d.setMinutes(d.getMinutes() + step)) {
+    const x = pct(d.getTime()); grid += `<span class="tl-grid" style="left:${f(x)}%"></span>`;
+    if (x > 17 && x < 83) axis += `<span style="left:${f(x)}%;transform:translateX(-50%)">${escapeHtml(appFont.fmt.time(d))}</span>`;
+  }
+  if (live) grid += '<span class="tl-grid tl-now" style="right:0"></span>';
 
   return `<div class="timeline-card">
     <div class="timeline-head">
       <div class="timeline-title">${t('Workout Timeline')}</div>
-      <div class="timeline-meta">${t.n('{setsCount} set', '{setsCount} sets', (setsCount), { setsCount: (setsCount) })} · ${t.n('{size} exercise{p2}', '{size} exercises{p2}', (seenEx.size), { size: (seenEx.size), p2: (hasDuration ? t(' · bars = set time, gaps = rest') : '') })}</div>
+      <div class="timeline-meta">${t.n('{setsCount} set', '{setsCount} sets', (nSets), { setsCount: (nSets) })} · ${t.n('{size} exercise{p2}', '{size} exercises{p2}', (list.length), { size: (list.length), p2: '' })}</div>
     </div>
-    <div class="timeline-svg-wrap">
-      <svg class="timeline-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
-        ${marks}
-      </svg>
-    </div>
-    ${allUntimed ? '<div class="timeline-empty" style="margin-top:4px;">Older sets without timestamps shown at session end.</div>' : ''}
-    <div class="timeline-legend">${legendHtml}</div>
+    <div class="tl-plot">${grid}${lanesHtml}</div>
+    <div class="tl-axis">${axis}</div>
+    ${timed.length ? '' : `<div class="timeline-empty" style="margin-top:4px;">${t('Sets without a time are shown at the end.')}</div>`}
+    <div class="tl-readout" aria-live="polite">${hasDuration ? t('Tap a set for its details. A bar is as wide as the set took; the gaps are rest.') : t('Tap a set for its details.')}</div>
   </div>`;
 }
+document.addEventListener('click', e => {   // a tapped set says what it was, under the chart
+  const b = e.target && e.target.closest && e.target.closest('.tl-set'), card = b && b.closest('.timeline-card'); if (!card) return;
+  card.querySelectorAll('.tl-set.on').forEach(x => x.classList.remove('on')); b.classList.add('on');
+  card.querySelector('.tl-readout').textContent = b.dataset.tl;
+});
 
 // Aggregate stats for a single session
 // feat 51 — per-session set-time & rest analytics. Set time = ts-wTs; rest = next.wTs-prev.ts.
@@ -39743,7 +39690,7 @@ document.addEventListener('keydown', e => {
 document.addEventListener('click', uiTapFeedback, true);
 
 // feat 53 — single source of truth for the build stamp; auto-rewritten by the .githooks pre-commit hook.
-const APP_BUILD = 'build 531 · 2026-11-28 13:03';
+const APP_BUILD = 'build 532 · 2026-11-28 19:11';
 
 /* ============================================================
    REST TIMER RUNTIME (feat 51) — global bar + 1s tick.

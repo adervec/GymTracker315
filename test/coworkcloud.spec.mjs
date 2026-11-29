@@ -9,9 +9,9 @@ test.beforeEach(async ({ page }) => {
   // an in-memory cloud with appFont.cloud's shape: write / read / readBytes / list / remove / signedIn / signIn / label
   await page.evaluate(() => {
     const files = new Map(); let signed = true, writes = 0;
-    window._cloud = { files, get writes() { return writes; }, set signed(v) { signed = v; } };
-    const C = {
-      label: () => 'Google Drive', signedIn: () => signed, signIn: async () => { signed = true; },
+    window._cloud = { files, grant: false, silent: 0, get writes() { return writes; }, set signed(v) { signed = v; } };
+    const C = {   // a sign-in without a window (silent) only works where the reader has granted access before
+      label: () => 'Google Drive', signedIn: () => signed, signIn: async (o) => { if (o && o.silent) { _cloud.silent++; if (!_cloud.grant) throw new Error('no grant'); } signed = true; },
       write: async (name, body) => { writes++; files.set(name, String(body)); },
       read: async (name) => files.has(name) ? files.get(name) : null,
       readBytes: async (e) => new TextEncoder().encode(files.get(e.name || e)).buffer,
@@ -110,4 +110,39 @@ test('feat 589 — cowork settings appear on any device, with no folder to choos
     return out;
   });
   expect(r).toEqual({ runner: true, folder: false, send: true, toggle: true });
+});
+
+test('feat 638 — an automatic run reconnects to the cloud by itself, without a window, and says where things stand', async ({ page }) => {
+  const r = await page.evaluate(async () => {
+    const acct = appFont.getAccount; let known = false; appFont.getAccount = () => known ? { name: 'Sam' } : null;
+    _cloud.signed = false;
+    const out = {};
+    out.stranger = await coworkCloudReady(false); out.strangerTries = _cloud.silent;        // never signed in here: nothing is tried
+    known = true;
+    out.refused = await coworkCloudReady(false); out.refusedTries = _cloud.silent;          // signed in before, but no grant: one quiet try
+    out.again = await coworkCloudReady(false); out.againTries = _cloud.silent;              // and not again for five minutes
+    out.lineOut = coworkCloudLine();
+    _coworkSilentAt = 0; _cloud.grant = true;
+    _cloud.files.set('shared-activities.json', JSON.stringify({ schema: 1, updated: '2026-11-28T13:29:15-05:00', sources: { Garmin: { ok: true }, Strava: { ok: false }, '<b>x</b>': { ok: true } }, activities: [] }));
+    await coworkPollAll(false);                                                             // a scheduled check: signs in quietly, reads the feed
+    out.signed = coworkCloud().signedIn(); out.feed = state.coworkLocal.feed; out.lineIn = coworkCloudLine();
+    appFont.getAccount = acct;
+    return out;
+  });
+  expect(r.stranger).toBe(false); expect(r.strangerTries).toBe(0);
+  expect(r.refused).toBe(false); expect(r.refusedTries).toBe(1);
+  expect(r.again).toBe(false); expect(r.againTries).toBe(1);
+  expect(r.lineOut).toMatch(/Not connected to your cloud/);
+  expect(r.signed).toBe(true);
+  expect(r.feed.src).toMatchObject({ Garmin: true, Strava: false });
+  expect(r.lineIn).toMatch(/Connected to Google Drive/);
+  expect(r.lineIn).toMatch(/Garmin ✓ · Strava ✗/);
+  expect(r.lineIn).not.toContain('<b>x</b>');                                              // a source's name is outside text
+});
+
+test('feat 638 — the cowork settings no longer speak of folders', async ({ page }) => {
+  const html = await page.evaluate(() => renderCoworkStatusBlock());
+  expect(html).not.toMatch(/folder/i);
+  expect(html).not.toContain('cowork-dir-label');
+  expect(html).toContain('cowork-cloud-line');
 });

@@ -5830,3 +5830,26 @@ Python 3, `npm ci`, then `playwright install chromium`), uploading the Playwrigh
   named view); zoom and pan are the SVG viewBox, closed on `rsReelFocus` (the working muscles' places on the
   skeleton, half following the body) and clamped inside the full frame. A cut starts a new cross-fade run (feat 634)
   so nothing fades across it. Reduced motion gets the still 3D view. The GIF samples a reel evenly over its loop.
+- **Scene coordinates are written to hundredths (feat 637):** at tenths, a long straight edge moved in steps of a
+  sixth of a pixel, which the flicker scan read as a pop on the leg press rails under the Reel's slow camera.
+  The peek map cuts each name to the room between its dot and the edge of the map.
+- **Four more causes of a one-frame pop, found by scanning the whole reel (feat 637):** (1) the name-matching of
+  feat 635 compared stored sums for equality and lost pairings to rounding; it now re-derives the cheapest step, and
+  matches by kind and size as well as place. (2) `_rsBox` ignored an arc's bulge, so a rounded end reached outside
+  its own box and a swap there went unfaded. (3) A reel cut was read as continuous footage because time is taken
+  modulo one rep; each stretch of unbroken footage now has a run id. (4) `sideOf`: the side a limb's muscles sit on
+  switched abruptly when the limb's side-on length crossed 8; it is now blended. Surface pieces also name their bone
+  (`HB`), as muscles already did.
+- **Cowork reconnects by itself (feat 638):** the cloud sign-in pass lives in memory, so every page load began signed
+  out and every automatic run was skipped; nothing reached the runner and its fitness feed was never read without a
+  tap. `coworkCloudReady(false)` now tries `appFont.cloud.signIn({ silent: true })` when `appFont.getAccount()` says
+  the reader has signed in here before, at most once in five minutes, and the first tap of a visit tries once more
+  (a browser may refuse outside a tap). `coworkCloudLine()` shows the connection and the feed's age and sources in
+  Settings; `coworkLocal.feed` holds them. The folder note field and the folder wording are gone. Also: the paddle's
+  second key had the hands crossed, so the shaft flipped end for end mid-stroke.
+- **Workout timeline as rows (feat 639):** `renderWorkoutTimeline` is HTML, not a stretched SVG: one `.tl-lane` per
+  exercise in start order, a `.tl-set` button per set placed by percent on a shared clock (width = set time, height =
+  weight against the lane's heaviest), reps above, the exercise's name on the emptier side of its block (or above
+  when neither side has 36% free), gridlines at a round minute step, and a tap readout. One accent colour; the row
+  is the identity, so the hashed colours and the legend are gone. Still open: the other folder options outside
+  cowork (auto-save and auto-load to a folder, the Strava and biometrics auto-load folders) are untouched.
