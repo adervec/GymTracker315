@@ -74,7 +74,7 @@ test('feat 593 — another exercise drops the old attachment from carried sets; 
 });
 
 test('feat 593 — a long newest-first set list scrolls all the way to set 1', async ({ page }) => {
-  await open(page, Array.from({ length: 14 }, (_, i) => [100 + i, 5]));
+  await open(page, Array.from({ length: 14 }, (_, i) => [100 + i, ''])   /* feat 648 — sets still to do: a finished set is a chip, and fourteen chips need no scrolling */);
   const r = await page.evaluate(async () => {
     state.workoutControls.newestSetFirst = true; renderModal();
     await new Promise(res => setTimeout(res, 200));
@@ -87,7 +87,7 @@ test('feat 593 — a long newest-first set list scrolls all the way to set 1', a
 });
 
 test('feat 593 — a long list opens on the newest set, and a redraw keeps where you scrolled', async ({ page }) => {
-  await open(page, Array.from({ length: 14 }, (_, i) => [100 + i, 5]));
+  await open(page, Array.from({ length: 14 }, (_, i) => [100 + i, ''])   /* feat 648 — sets still to do: a finished set is a chip, and fourteen chips need no scrolling */);
   const r = await page.evaluate(async () => {
     state.workoutControls.newestSetFirst = true; renderModal();
     await new Promise(res => setTimeout(res, 150));
