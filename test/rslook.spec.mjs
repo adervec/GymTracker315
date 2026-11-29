@@ -57,8 +57,10 @@ test('feat 649 — the Look panel changes the figure on show, each figure keeps 
   await expect(rs.locator('[data-rs-avp]')).toBeVisible();
   expect(await rs.locator('[data-rs-avp] .rs-sw[data-av-k="skin"]').count()).toBe(10);
   await rs.locator('[data-av-k="skin"][data-av-v="tan"]').click();
-  await rs.locator('select[data-av-k="style"]').selectOption('bun');
-  await rs.locator('select[data-av-k="hat"]').selectOption('headband');
+  // feat 662 — the lists open the app's own sheet, never the phone's native dropdown
+  const pick = async (k, label) => { await rs.locator(`[data-av-pick="${k}"]`).click(); await page.waitForTimeout(500);   /* the sheet ignores taps for a moment after it opens (its ghost-tap guard) */ await page.locator('.choice-list .choice-btn', { hasText: new RegExp('^' + label + '$') }).click(); await page.waitForFunction(() => !document.querySelector('.choice-backdrop')); };
+  expect(await rs.locator('[data-rs-avp] select').count(), 'no native dropdown in the panel').toBe(0);
+  await pick('style', 'Bun'); await pick('hat', 'Headband');
   await rs.locator('[data-av-k="hatColor"][data-av-v="green"]').click();
   expect(await page.evaluate(() => state.rsAvatar)).toEqual({ m: { skin: 'tan', hair: 'gold', style: 'bun', hat: 'headband', hatColor: 'green', beard: 'none' } });
   const tan = await svg(); expect(tan).not.toBe(gold); expect(tan).toContain('#c68a5c');
@@ -66,11 +68,14 @@ test('feat 649 — the Look panel changes the figure on show, each figure keeps 
   // the other figure is still gold, with her own hair
   await rs.locator('[data-rs-fig="f"]').click();
   expect(await svg()).not.toContain('#c68a5c');
-  expect(await rs.locator('select[data-av-k="style"]').inputValue()).toBe('ponytail');
+  expect((await rs.locator('[data-av-pick="style"]').textContent()).trim()).toContain('Ponytail');
   await rs.locator('[data-rs-fig="m"]').click();
   expect(await svg()).toContain('#c68a5c');
-  expect(await rs.locator('select[data-av-k="hat"] option').count()).toBeGreaterThanOrEqual(50);
-  await rs.locator('select[data-av-k="beard"]').selectOption('goatee');
+  await rs.locator('[data-av-pick="hat"]').click(); await page.waitForTimeout(500);
+  expect(await page.locator('.choice-list .choice-btn').count()).toBeGreaterThanOrEqual(50); expect(await page.locator('.choice-list .choice-btn.primary').count(), 'the current one is marked').toBe(1);
+  await page.evaluate(() => document.querySelector('.choice-backdrop').click()); await page.waitForFunction(() => !document.querySelector('.choice-backdrop'));   // tapping outside closes it and changes nothing
+  expect(await page.evaluate(() => state.rsAvatar.m.hat)).toBe('headband');
+  await pick('beard', 'Goatee');
   expect(await page.evaluate(() => state.rsAvatar.m.beard)).toBe('goatee');
   await rs.locator('[data-av-dice]').click();   // a lucky dip is always a valid look
   expect(await page.evaluate(() => JSON.stringify(rsLook('m')) === JSON.stringify(state.rsAvatar.m))).toBe(true);

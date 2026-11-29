@@ -5961,3 +5961,7 @@ Python 3, `npm ci`, then `playwright install chromium`), uploading the Playwrigh
   step's sets (capped at its target) times its load rank, heavy 3 / moderate 2 / light 1, the ranks the plan editor
   already sorts by. Shown as "N% of the effort" on the plan card, the strip and the execution view. The older
   `effortHits / effortApplicable` (did the top set reach the suggested weight) is now worded "at target weight".
+- **No native dropdowns in new work (feat 662):** the maker does not want the phone's own `<select>` popup for new
+  features. `choiceDialog({ list: true, choices })` is the app's list picker: two columns, scrolling, the current
+  choice passed `style: 'primary'`. The Look panel's three lists use it. Older screens still have about thirty
+  native selects; they have not been converted.
