@@ -4,7 +4,7 @@
      figure.motions                              -> ['squat', 'row', …]
      figure.spec(motion, equip?, opts?)          -> a movement (equip: 'none' | 'barbell' | 'dumbbell' | …)
      figure.svg(spec, t, view, { figure, look }) -> '<svg…>'   view: side | three | front | back | reel; figure: 'm' | 'f'
-     look (optional): { skin, hair, style, hat, hatColor, beard }; figure.looks lists the names, and a colour may be '#rrggbb'
+     look (optional): { skin, hair, style, beard, hat, hatColor, eyes, top, topColor, shorts, shoes, neck, bands }; figure.looks lists the names, and a colour may be '#rrggbb'
      figure.total(spec)                          -> seconds in one rep
      figure.mount(el, { motion, equip, opts, view, figure, look, speed, loop, onPhase }) -> { play, pause, setView, destroy }
      figure.gif({ motion, equip, opts, views, figure, look }, { size, fps, speed, path, onProgress }) -> Promise<Blob>
@@ -1567,7 +1567,7 @@ const RS_MAT = {
   skin: ['#ffe08a', '#d9a22e', '#7d520c'], skinFar: ['#e2bd62', '#b17f1c', '#5f3d08'],   // feat 622 — cast in gold
   shorts: ['#363c4e', '#262b3a', '#1a1e2a'], shoe: ['#5a5f68', '#32363d', '#1b1d22'], hair: ['#e9a93c', '#a8660f', '#553005'], mane: ['#f3bb4e', '#cf8f25', '#9a6410'], skinS: ['#ffe08a', '#e6b445', '#b98a26'], skinFarS: ['#e2bd62', '#c2932e', '#96701c'],
   pad: ['#59607a', '#333a50', '#161a26'], wall: ['#3a3f4a', '#2c3039', '#20232a'], mat: ['#4b6a8c', '#34506e', '#223649'], swiss: ['#8fc0ea', '#4f8fc9', '#275a8c'],
-  canvas: ['#c2b084', '#8f7f56', '#574b30'], steel: ['#f4f6f8', '#aeb6bf', '#5d6670'], iron: ['#6b7078', '#3b3f46', '#1d1f24'], machine: ['#7fa0c4', '#4a6c93', '#2a4563'],
+  canvas: ['#c2b084', '#8f7f56', '#574b30'], lens: ['#5a6474', '#1f2530', '#06080b'], steel: ['#f4f6f8', '#aeb6bf', '#5d6670'], iron: ['#6b7078', '#3b3f46', '#1d1f24'], machine: ['#7fa0c4', '#4a6c93', '#2a4563'],
   wood: ['#c9a071', '#a57b4d', '#7a5632'], band: ['#f1c14a', '#d19a1c', '#96690a'], cable: ['#d5d8dc', '#8c939b', '#4b5158'],
   p25: ['#f0625a', '#c9302c', '#8a1b18'], p20: ['#5b9bea', '#2c6cc4', '#17427f'], p15: ['#f4d35e', '#d6a91c', '#96730a'], p10: ['#5fc27a', '#2f9a4e', '#1a6630'], p5: ['#f2f2f2', '#bdbdbd', '#7a7a7a'],
 };
@@ -1696,11 +1696,32 @@ const RS_BEARD_X = {
   full: _mo.concat([['q', 5.2, -7.5, 5.2, 3.2, 'm'], ['q', 2.2, -5.5, 7.6, 3.0, 'm'], ['q', 0.2, -2.5, 8.6, 2.4, 'm'], ['b', 7.4, -10, 0, 3.4, 'm'], ['q', 6.6, -8.6, 3, 3.0, 'm']]),
   longbeard: _mo.concat([['q', 5.2, -7.5, 5.2, 3.2, 'm'], ['q', 2.2, -5.5, 7.6, 3.0, 'm'], ['q', 0.2, -2.5, 8.6, 2.4, 'm'], ['b', 7.4, -10, 0, 3.4, 'm'], ['q', 6.6, -8.6, 3, 3.0, 'm'], ['c', 7, -11, 0, 7.6, -20, 0, 3.6, 1.2, 'm']]),
 };
+/* feat 663 — eyewear is head-frame parts like a hat (lenses sit in front of the eyes at forward 9.3, the eyes are at
+   up 1.5, side 3.6); a rim is a ring of short capsules in that plane. */
+const _rim = (f, u, z, r, m, kind, n) => { const out = [], N = n || 10; for (let k = 0; k < N; k++) { const a0 = k / N * 2 * Math.PI, a1 = (k + 1) / N * 2 * Math.PI; out.push([kind || 's', f, u + r * Math.sin(a0), z + r * Math.cos(a0), f, u + r * Math.sin(a1), z + r * Math.cos(a1), 0.42, 0.42, m]); } return out; };
+const _box = (f, u0, u1, z0, z1, m, w) => { const r = w || 0.45; return [['s', f, u0, z0, f, u0, z1, r, r, m], ['s', f, u1, z0, f, u1, z1, r, r, m], ['s', f, u0, z0, f, u1, z0, r, r, m], ['s', f, u0, z1, f, u1, z1, r, r, m]]; };
+const _arms = m => [['c', 9.2, 2.1, -1.5, 9.2, 2.1, 1.5, 0.42, 0.42, m], ['s', 8.9, 2.5, 5.9, -0.4, 1.2, 9.4, 0.4, 0.4, m]];   // the bridge and the arms to the ears
+const RS_EYE_X = {
+  none: [],
+  glasses: _box(9.3, 0.1, 3.0, 1.4, 5.9, 'k').concat(_arms('k')),
+  round: _rim(9.3, 1.5, 3.6, 2.2, 'k').concat(_arms('k')),
+  sunglasses: [['q', 9.4, 1.5, 3.6, 2.4, 'n'], ['s', 9.5, 3.3, 1.2, 9.5, 3.3, 6.0, 0.6, 0.6, 'k']].concat(_arms('k')),
+  aviators: [['q', 9.4, 1.8, 3.7, 2.2, 'n'], ['q', 9.2, 0.4, 4.1, 1.8, 'n'], ['s', 9.5, 3.4, 1.4, 9.5, 3.4, 6.0, 0.35, 0.35, 'g'], ['c', 9.4, 3.0, -1.4, 9.4, 3.0, 1.4, 0.3, 0.3, 'g']].concat(_arms('g')),
+  sport: [['o', 1.8, 9.7, 1.7, -62, 62, 12, 'u'], ['o', 3.5, 9.5, 0.5, -62, 62, 12, 'k'], ['s', 4.6, 1.8, 8.6, -0.4, 1.4, 9.4, 0.45, 0.45, 'k']],
+  ski: [['o', 2.2, 9.9, 2.8, -58, 58, 12, 'u'], ['o', 2.2, 9.6, 1.2, 0, 359, 18, 'h'], ['o', 4.9, 10.0, 0.55, -58, 58, 12, 'k'], ['o', -0.5, 10.0, 0.55, -58, 58, 12, 'k']],
+  patch: [['b', 9.3, 1.5, 3.6, 2.6, 'k'], ['o', 2.4, 9.6, 0.45, 38, 330, 18, 'k'], ['c', 8.3, 2.4, -4.8, 9.2, 3.9, 1.8, 0.45, 0.45, 'k']],   // the strap runs round the back of the head and across the brow
+  monocle: _rim(9.4, 1.5, 3.6, 2.3, 'g', 'c').map(q => (q[7] = q[8] = 0.55, q)).concat([['c', 9.2, -0.7, 4.6, 6.0, -8.5, 7.6, 0.28, 0.28, 'g']]),
+  threed: _box(9.3, 0.1, 3.0, 1.4, 5.9, 'w', 0.55).concat([['b', 9.2, 1.6, 3.6, 2.0, 'r'], ['b', 9.2, 1.6, -3.6, 2.0, 'u']], _arms('w')),
+};
+const RS_EYES = Object.keys(RS_EYE_X), RS_TOPS = ['none', 'croptop', 'tank', 'tee'], RS_NECKS = ['none', 'chain', 'medal', 'whistle', 'towel'], RS_BANDS = ['none', 'wrist', 'knee', 'elbow', 'wristknee'];
+const RS_CLOTH_TONES = { navy: null, black: '#24262b', grey: '#7d8189', white: '#e6e6e2', red: '#b8312c', blue: '#2d63b8', green: '#2f8a4c', purple: '#6c47ad', pink: '#d0588f', orange: '#d9772a', gold: '#c99a2e' };
+const RS_SHOE_TONES = { grey: null, black: '#24262b', white: '#e6e6e2', red: '#b8312c', blue: '#2d63b8', green: '#2f8a4c', pink: '#d0588f', orange: '#d9772a', gold: '#c99a2e' };
 const RS_HAIR_STYLES = ['mane', 'ponytail', 'crop', 'bun', 'bald'].concat(Object.keys(RS_HAIR_X)), RS_HATS = ['none', 'cap', 'beanie', 'headband', 'bandana'].concat(Object.keys(RS_HAT_X)), RS_BEARDS = Object.keys(RS_BEARD_X);
 // i18n-keys: Gold | Bronze | Silver | Marble | Porcelain | Fair | Tan | Brown | Deep | Ebony | Black | Blonde | Red | Grey | White | Blue | Pink | Green | Purple | Mane | Ponytail | Short crop | Bun | Bald | None | Cap | Beanie | Headband | Bandana
 // i18n-keys: Backwards cap | Sun visor | Flat cap | Peaked cap | Sailor cap | Bucket hat | Bowler | Fedora | Cowboy hat | Top hat | Boater | Sombrero | Pith helmet | Beret | Fez | Turban | Fur hat | Santa hat | Chef's hat | Party hat | Wizard hat | Traffic cone | Mortarboard | Crown | Tiara | Laurel wreath | Flower crown | Halo | Hard hat | Miner's helmet | Sports helmet | Knight's helm | Crested helmet | Horned helmet | Pirate hat | Jester's cap | Propeller cap | Headphones | Goggles | Bunny ears | Cat ears | Horns | Antlers | Unicorn horn | Antennae | Bow
 // i18n-keys: Buzz cut | Curly | Afro | Afro puffs | Twin buns | Top knot | Quiff | Flat top | Bowl cut | Fringe | Bob | Undercut | Bald on top | Mohawk | Liberty spikes | Spikes | Mullet | Long | Dreadlocks | Braid | Pigtails | Low ponytail | Side ponytail
 // i18n-keys: Mushroom cap | Flying saucer | Aviator cap | Tinfoil hat | Bucket | Feather band | Sprout | Earmuffs | Witch hat | Nightcap | Beehive | Side sweep | Ringlets | Walrus moustache
+// i18n-keys: Eyewear | Top | Neck | Bands | Kit colour | Shorts | Shoes | Glasses | Round glasses | Sunglasses | Aviators | Sports shades | Ski goggles | Eye patch | Monocle | 3D glasses | Crop top | Tank top | T-shirt | Gold chain | Medal | Whistle | Towel | Wristbands | Knee sleeves | Elbow sleeves | Wristbands and knee sleeves | Navy | Orange
 // i18n-keys: Moustache | Handlebar moustache | Soul patch | Goatee | Chinstrap | Mutton chops | Full beard | Long beard
 const RS_AV_LABEL = { gold: 'Gold', bronze: 'Bronze', silver: 'Silver', marble: 'Marble', porcelain: 'Porcelain', fair: 'Fair', tan: 'Tan', brown: 'Brown', deep: 'Deep', ebony: 'Ebony', black: 'Black', blonde: 'Blonde', red: 'Red', grey: 'Grey', white: 'White', blue: 'Blue', pink: 'Pink', green: 'Green', purple: 'Purple',
   mane: 'Mane', ponytail: 'Ponytail', crop: 'Short crop', bun: 'Bun', bald: 'Bald', none: 'None', cap: 'Cap', beanie: 'Beanie', headband: 'Headband', bandana: 'Bandana',
@@ -1708,17 +1729,21 @@ const RS_AV_LABEL = { gold: 'Gold', bronze: 'Bronze', silver: 'Silver', marble: 
   crown: 'Crown', tiara: 'Tiara', laurel: 'Laurel wreath', flowers: 'Flower crown', halo: 'Halo', hardhat: 'Hard hat', miner: "Miner's helmet", helmet: 'Sports helmet', knight: "Knight's helm", spartan: 'Crested helmet', viking: 'Horned helmet', pirate: 'Pirate hat', jester: "Jester's cap", propeller: 'Propeller cap', headphones: 'Headphones', goggles: 'Goggles', bunny: 'Bunny ears', cat: 'Cat ears', horns: 'Horns', antlers: 'Antlers', unicorn: 'Unicorn horn', antenna: 'Antennae', bow: 'Bow',
   buzz: 'Buzz cut', curly: 'Curly', afro: 'Afro', puffs: 'Afro puffs', twinbuns: 'Twin buns', topknot: 'Top knot', quiff: 'Quiff', flattop: 'Flat top', bowl: 'Bowl cut', fringe: 'Fringe', bob: 'Bob', undercut: 'Undercut', horseshoe: 'Bald on top', mohawk: 'Mohawk', liberty: 'Liberty spikes', spikes: 'Spikes', mullet: 'Mullet', long: 'Long', dreads: 'Dreadlocks', braid: 'Braid', pigtails: 'Pigtails', lowpony: 'Low ponytail', sidepony: 'Side ponytail',
   mushroom: 'Mushroom cap', ufo: 'Flying saucer', aviator: 'Aviator cap', tinfoil: 'Tinfoil hat', pail: 'Bucket', feather: 'Feather band', sprout: 'Sprout', earmuffs: 'Earmuffs', witch: 'Witch hat', nightcap: 'Nightcap', beehive: 'Beehive', sidesweep: 'Side sweep', ringlets: 'Ringlets', walrus: 'Walrus moustache',
+  glasses: 'Glasses', round: 'Round glasses', sunglasses: 'Sunglasses', aviators: 'Aviators', sport: 'Sports shades', ski: 'Ski goggles', patch: 'Eye patch', monocle: 'Monocle', threed: '3D glasses',
+  croptop: 'Crop top', tank: 'Tank top', tee: 'T-shirt', chain: 'Gold chain', medal: 'Medal', whistle: 'Whistle', towel: 'Towel', wrist: 'Wristbands', knee: 'Knee sleeves', elbow: 'Elbow sleeves', wristknee: 'Wristbands and knee sleeves', navy: 'Navy', orange: 'Orange',
   moustache: 'Moustache', handlebar: 'Handlebar moustache', soulpatch: 'Soul patch', goatee: 'Goatee', chinstrap: 'Chinstrap', chops: 'Mutton chops', full: 'Full beard', longbeard: 'Long beard' };
 const _rsHex = v => (typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v)) ? v.toLowerCase() : null;
 function rsLook(fig, over) {
   const a = over || (((typeof state !== 'undefined' && state && state.rsAvatar) || {})[fig === 'f' ? 'f' : 'm']) || {};
   const pick = (v, table, d) => (typeof v === 'string' && Object.prototype.hasOwnProperty.call(table, v)) ? v : (_rsHex(v) || d);
   return { skin: pick(a.skin, RS_SKIN_TONES, 'gold'), hair: pick(a.hair, RS_HAIR_TONES, 'gold'), style: RS_HAIR_STYLES.includes(a.style) ? a.style : (fig === 'f' ? 'ponytail' : 'mane'),
-    hat: RS_HATS.includes(a.hat) ? a.hat : 'none', hatColor: pick(a.hatColor, RS_HAT_TONES, 'red'), beard: RS_BEARDS.includes(a.beard) ? a.beard : 'none' };
+    hat: RS_HATS.includes(a.hat) ? a.hat : 'none', hatColor: pick(a.hatColor, RS_HAT_TONES, 'red'), beard: RS_BEARDS.includes(a.beard) ? a.beard : 'none',
+    eyes: RS_EYES.includes(a.eyes) ? a.eyes : 'none', top: (RS_TOPS.includes(a.top) && !(fig === 'f' && a.top === 'none')) ? a.top : (fig === 'f' ? 'croptop' : 'none'),   // feat 663 — she always has a top on
+    topColor: pick(a.topColor, RS_CLOTH_TONES, 'navy'), shorts: pick(a.shorts, RS_CLOTH_TONES, 'navy'), shoes: pick(a.shoes, RS_SHOE_TONES, 'grey'), neck: RS_NECKS.includes(a.neck) ? a.neck : 'none', bands: RS_BANDS.includes(a.bands) ? a.bands : 'none' };
 }
 const _rsLookC = new Map();
 function rsLookMats(L) {
-  const key = L.skin + '|' + L.hair + '|' + L.hatColor; let M = _rsLookC.get(key); if (M) return M;
+  const key = [L.skin, L.hair, L.hatColor, L.topColor, L.shorts, L.shoes].join('|'); let M = _rsLookC.get(key); if (M) return M;
   const W = '#ffffff', K = '#000000', hex = (table, v) => Object.prototype.hasOwnProperty.call(table, v) ? table[v] : v, sc = hex(RS_SKIN_TONES, L.skin), hc = hex(RS_HAIR_TONES, L.hair), tc = hex(RS_HAT_TONES, L.hatColor);
   M = { skin: RS_MAT.skin, skinFar: RS_MAT.skinFar, skinS: RS_MAT.skinS, skinFarS: RS_MAT.skinFarS, mane: RS_MAT.mane, eye: RS_MAT.hair, mouth: '#6b4208' };
   if (sc) { const ch = [1, 3, 5].map(i => parseInt(sc.slice(i, i + 2), 16)), dark = (0.3 * ch[0] + 0.59 * ch[1] + 0.11 * ch[2]) < 110;   /* a dark skin on the dark stage gets a brighter rim and a softer shadow, so its edge still reads */
@@ -1729,6 +1754,8 @@ function rsLookMats(L) {
     M.eye = dark ? ['#f4efe6', '#d8d0c2', '#8a8274'] : ['#6a5a4c', '#2a1d14', '#0d0806']; M.mouth = rsMix(sh, '#5a1a14', 0.45); }
   if (hc) M.mane = [rsMix(hc, W, 0.34), rsMix(hc, W, 0.08), rsMix(hc, K, 0.38)];
   M.hat = [rsMix(tc, W, 0.3), tc, rsMix(tc, K, 0.45)]; M.hat2 = [rsMix(tc, K, 0.2), rsMix(tc, K, 0.45), rsMix(tc, K, 0.68)];
+  const cloth = (table, v, dflt) => { const c = hex(table, v); return c ? Object.assign([rsMix(c, W, 0.22), c, rsMix(c, K, 0.45)], { cloth: true }) : dflt; };   // feat 663 — the default is the hand-picked navy (and grey shoes), so the plain figure is unchanged
+  M.shorts = cloth(RS_CLOTH_TONES, L.shorts, RS_MAT.shorts); M.top = cloth(RS_CLOTH_TONES, L.topColor, RS_MAT.shorts); M.shoe = cloth(RS_SHOE_TONES, L.shoes, RS_MAT.shoe);
   if (_rsLookC.size > 80) _rsLookC.clear(); _rsLookC.set(key, M); return M;
 }
 function rsProject(view, cam) {
@@ -1757,15 +1784,15 @@ function rsScene(spec, J, view, phase, fig, look) {
      a cool rim on the dark edge. No outlines: forms are separated by their shading. Muscles are soft bellies (a
      highlight and a dark edge that fade out), and a working muscle glows from its middle instead of wearing a sticker. */
   const LX = -0.5, LY = -0.866, isSkin = m => !!m.sk;
-  const stops = m => m._st || (m._st = [[0, rsMix(m[1], m[0], 0.5)], [0.14, m[0]], [0.22, rsMix(m[0], '#ffffff', m === RS_MAT.shorts ? 0.1 : isSkin(m) ? 0.62 : 0.55)], [0.31, m[0]], [0.56, m[1]], [0.72, isSkin(m) ? rsMix(m[1], (m.warm || '#8a4a00'), 0.34) : rsMix(m[1], m[2], 0.5)], [0.9, m[2]], [1, isSkin(m) ? rsMix(m[2], (m.rim || '#ffcf6a'), 0.36) : rsMix(m[2], '#7d9cc4', 0.3)]]
+  const stops = m => m._st || (m._st = [[0, rsMix(m[1], m[0], 0.5)], [0.14, m[0]], [0.22, rsMix(m[0], '#ffffff', (m === RS_MAT.shorts || m.cloth) ? 0.1 : isSkin(m) ? 0.62 : 0.55)], [0.31, m[0]], [0.56, m[1]], [0.72, isSkin(m) ? rsMix(m[1], (m.warm || '#8a4a00'), 0.34) : rsMix(m[1], m[2], 0.5)], [0.9, m[2]], [1, isSkin(m) ? rsMix(m[2], (m.rim || '#ffcf6a'), 0.36) : rsMix(m[2], '#7d9cc4', 0.3)]]
     .map(x => `<stop offset="${x[0]}" stop-color="${x[1]}"/>`).join(''));
-  const rstops = m => m._rs || (m._rs = [[0, rsMix(m[0], '#ffffff', m === RS_MAT.shorts ? 0.1 : isSkin(m) ? 0.66 : 0.6)], [0.12, m[0]], [0.5, m[1]], [0.72, isSkin(m) ? rsMix(m[1], (m.warm || '#8a4a00'), 0.32) : rsMix(m[1], m[2], 0.5)], [0.92, m[2]], [1, isSkin(m) ? rsMix(m[2], (m.rim || '#ffcf6a'), 0.34) : rsMix(m[2], '#7d9cc4', 0.28)]]
+  const rstops = m => m._rs || (m._rs = [[0, rsMix(m[0], '#ffffff', (m === RS_MAT.shorts || m.cloth) ? 0.1 : isSkin(m) ? 0.66 : 0.6)], [0.12, m[0]], [0.5, m[1]], [0.72, isSkin(m) ? rsMix(m[1], (m.warm || '#8a4a00'), 0.32) : rsMix(m[1], m[2], 0.5)], [0.92, m[2]], [1, isSkin(m) ? rsMix(m[2], (m.rim || '#ffcf6a'), 0.34) : rsMix(m[2], '#7d9cc4', 0.28)]]
     .map(x => `<stop offset="${x[0]}" stop-color="${x[1]}"/>`).join(''));
   /* feat 626 — a limb used to be lit on one edge or the other, so its shading swapped sides in a single frame as it swung
      past the light's direction. Now the sheen slides across: c is how squarely the limb's +n edge faces the light
      (−1…1, taken a sixty-fourth at a time: at sixteenths a big thigh visibly stepped), and the same profile is laid out either side of wherever the sheen falls. */
   const cstops = (m, c) => { const q = Math.max(-64, Math.min(64, Math.round(c * 64))); m._cs = m._cs || {}; if (m._cs[q]) return m._cs[q];
-    const kn = m._kn || (m._kn = [[0, rsMix(m[0], '#ffffff', m === RS_MAT.shorts ? 0.1 : isSkin(m) ? 0.62 : 0.55)], [0.09, m[0]], [0.34, m[1]], [0.5, isSkin(m) ? rsMix(m[1], (m.warm || '#8a4a00'), 0.34) : rsMix(m[1], m[2], 0.5)], [0.68, m[2]], [0.78, isSkin(m) ? rsMix(m[2], (m.rim || '#ffcf6a'), 0.36) : rsMix(m[2], '#7d9cc4', 0.3)]]);
+    const kn = m._kn || (m._kn = [[0, rsMix(m[0], '#ffffff', (m === RS_MAT.shorts || m.cloth) ? 0.1 : isSkin(m) ? 0.62 : 0.55)], [0.09, m[0]], [0.34, m[1]], [0.5, isSkin(m) ? rsMix(m[1], (m.warm || '#8a4a00'), 0.34) : rsMix(m[1], m[2], 0.5)], [0.68, m[2]], [0.78, isSkin(m) ? rsMix(m[2], (m.rim || '#ffcf6a'), 0.36) : rsMix(m[2], '#7d9cc4', 0.3)]]);
     const oh = 0.5 - 0.28 * q / 64, colAt = d => { for (let i = 1; i < kn.length; i++) if (d <= kn[i][0]) return rsMix(kn[i - 1][1], kn[i][1], Math.round((d - kn[i - 1][0]) / (kn[i][0] - kn[i - 1][0]) * 20) / 20); return kn[kn.length - 1][1]; };
     const st = [[0, colAt(oh)]]; for (let i = kn.length - 1; i >= 0; i--) if (oh - kn[i][0] > 0.001) st.push([oh - kn[i][0], kn[i][1]]);
     for (let i = 1; i < kn.length; i++) if (oh + kn[i][0] < 0.999) st.push([oh + kn[i][0], kn[i][1]]); st.push([1, colAt(1 - oh)]);
@@ -1892,21 +1919,27 @@ function rsScene(spec, J, view, phase, fig, look) {
   J.legs.forEach((l, i) => { const sd = i ? -1 : 1, sk = skin(sd), sks = soft(sd), to = (l.toeOut || 0) * Math.PI / 180 * sd;
     const tb = [(l.knee[0] - l.hip[0]), (l.knee[1] - l.hip[1])], tl = Math.hypot(tb[0], tb[1]) || 1, back = sideOf(tb[1] / tl, -tb[0] / tl, tl, 8, -1), front = [-back[0], -back[1]];
     const sb = [(l.ankle[0] - l.knee[0]), (l.ankle[1] - l.knee[1])], sl = Math.hypot(sb[0], sb[1]) || 1, cback = sideOf(sb[1] / sl, -sb[0] / sl, sl, 8, -1), cfront = [-cback[0], -cback[1]];
-    open([l.hip, l.knee, l.ankle]); GK = 'base'; capsule(l.hip, l.knee, 10.6, 6.6, sk, 'man', 0); capsule(l.knee, l.ankle, 6.0, 3.7, sk, 'man', 0); ball(l.knee, 6.4, sk, 'man', 0.15); GK = 'detail'; HB = 0;
+    const KS = LK.bands === 'knee' || LK.bands === 'wristknee', kn = KS ? MT.top : sk;   /* feat 663 — a knee sleeve is part of the leg's own surface (base shapes), not a cover laid on it: as a cover it re-packed every detail around the knee and they popped */
+    open([l.hip, l.knee, l.ankle]); GK = 'base';
+    if (!KS) { capsule(l.hip, l.knee, 10.6, 6.6, sk, 'man', 0); capsule(l.knee, l.ankle, 6.0, 3.7, sk, 'man', 0); ball(l.knee, 6.4, sk, 'man', 0.15); }
+    else { const t8 = at3(l.hip, l.knee, 0.8), s2 = at3(l.knee, l.ankle, 0.2);   // the sleeve IS the limb from the lower thigh to the upper shin: nothing lies under it to show through
+      capsule(l.hip, t8, 10.6, 7.4, sk, 'man', 0); capsule(t8, l.knee, 7.8, 7.0, MT.top, 'shorts', 0); capsule(l.knee, s2, 7.0, 6.0, MT.top, 'shorts', 0); capsule(s2, l.ankle, 5.6, 3.7, sk, 'man', 0); ball(l.knee, 7.1, MT.top, 'shorts', 0.15); }
+    GK = 'detail'; HB = 0;
     capsule(off(at3(l.hip, l.knee, 0.18), front, 3.6, sd * 0.4), off(at3(l.hip, l.knee, 0.8), front, 2.4, sd * 0.2), 7.6, 5.0, sks, 'man', 0.18);     // rectus femoris
     capsule(off(at3(l.hip, l.knee, 0.26), front, 2.2, sd * 4.6), off(at3(l.hip, l.knee, 0.84), front, 1.6, sd * 3.0), 6.6, 4.6, sks, 'man', 0.2);      // the outer sweep
-    bump(off(at3(l.hip, l.knee, 0.84), front, 2.6, -sd * 3.2), 4.4, sk, 'man', 0.26, 5.6);                                                           // the teardrop
+    bump(off(at3(l.hip, l.knee, 0.84), front, 2.6, -sd * 3.2), 4.4, kn, 'man', 0.26, 5.6);                                                           // the teardrop
     capsule(off(at3(l.hip, l.knee, 0.22), back, 3.2, sd * 2.0), off(at3(l.hip, l.knee, 0.82), back, 1.9, sd * 1.6), 6.4, 4.4, sks, 'man', 0.1);       // hamstrings, outer
     capsule(off(at3(l.hip, l.knee, 0.26), back, 3.0, -sd * 2.4), off(at3(l.hip, l.knee, 0.8), back, 1.8, -sd * 1.8), 5.8, 4.0, sks, 'man', 0.1);      // hamstrings, inner
     capsule(off(at3(l.hip, l.knee, 0.14), front, 0.5, -sd * 5.0), off(at3(l.hip, l.knee, 0.62), front, 0.2, -sd * 3.4), 5.4, 3.6, sks, 'man', 0.08);  // adductors
     HB = 1; bump(off(at3(l.knee, l.ankle, 0.24), cback, 2.8, sd * 2.0), 4.6, sk, 'man', 0.14, 7.2); bump(off(at3(l.knee, l.ankle, 0.27), cback, 2.8, -sd * 2.0), 4.4, sk, 'man', 0.14, 7.6);   // the calf, two heads
     capsule(off(at3(l.knee, l.ankle, 0.42), cback, 1.6), off(at3(l.knee, l.ankle, 0.72), cback, 0.8), 4.0, 2.8, sks, 'man', 0.1);                     // soleus
     capsule(off(at3(l.knee, l.ankle, 0.12), cfront, 1.8, sd * 1.4), off(at3(l.knee, l.ankle, 0.6), cfront, 1.0, sd * 0.8), 3.2, 2.2, sks, 'man', 0.12); // the shin muscle
-    HB = 0; bump(off(l.knee, front, 3.2, sd * 0.6), 3.6, sk, 'man', 0.3, 4.2); HB = 1;                                                                               // the kneecap
+    HB = 0; bump(off(l.knee, front, 3.2, sd * 0.6), 3.6, kn, 'man', 0.3, 4.2); HB = 1;                                                                               // the kneecap
     bump(off(l.ankle, cfront, 0, sd * 2.6), 2.4, sk, 'man', 0.2); bump(off(l.ankle, cfront, 0, -sd * 2.6), 2.4, sk, 'man', 0.2);                     // ankle bones
     // shorts: seat, and a leg down to the upper thigh
-    HB = -1; GK = 'cover'; ball([l.hip[0] + back[0] * 2.4, l.hip[1] + back[1] * 2.4 + 1, l.hip[2] + sd * 1], FEM ? 12.2 : 10.6, RS_MAT.shorts, 'shorts', 0.25);
-    capsule(l.hip, at3(l.hip, l.knee, 0.3), 10.9, 9.9, RS_MAT.shorts, 'shorts', 0.3, 'b'); GK = 'free';
+    HB = -1; GK = 'cover'; ball([l.hip[0] + back[0] * 2.4, l.hip[1] + back[1] * 2.4 + 1, l.hip[2] + sd * 1], FEM ? 12.2 : 10.6, MT.shorts, 'shorts', 0.25);
+    capsule(l.hip, at3(l.hip, l.knee, 0.3), 10.9, 9.9, MT.shorts, 'shorts', 0.3, 'b');
+    GK = 'free';
     const heel = [l.ankle[0] + RS.heel * Math.cos(to), l.ankle[1] - RS.ankleY + 3.6, l.ankle[2] + RS.heel * Math.sin(to)], toe = [l.ankle[0] + RS.toe * Math.cos(to), l.ankle[1] - RS.ankleY + 2.7, l.ankle[2] + RS.toe * Math.sin(to)];
     if (l.fd && !(l.fd[0] === 1 && l.fd[1] === 0)) { const fx = l.fd[0], fy = l.fd[1], nxf = fy, nyf = -fx, cz = Math.cos(to), sz = Math.sin(to);   // feat 623 — a foot in the air, on its toes, or under a kneeling shin
       heel[0] = l.ankle[0] + fx * RS.heel * cz + nxf * 3.4; heel[1] = l.ankle[1] + fy * RS.heel + nyf * 3.4; heel[2] = l.ankle[2] + fx * RS.heel * sz;
@@ -1914,7 +1947,7 @@ function rsScene(spec, J, view, phase, fig, look) {
     if (l.kickstand) { toe[1] = (spec.plat || 0) + 2.7; heel[1] = l.ankle[1] + 4; heel[0] = l.ankle[0] - 3; toe[0] = l.ankle[0] + 15; }
     if (l.free) { const k = Math.min(1, (l.lift || 1) * 1.6); heel[0] = l.ankle[0] - 3; heel[1] = l.ankle[1] + 1; toe[0] = l.ankle[0] + 18 * (1 - k) + 5 * k; toe[1] = Math.max((spec.plat || 0) + 2.7, l.ankle[1] - 18 * k); }
     capsule([heel[0], heel[1] - 3.5, heel[2]], [toe[0], toe[1] - 2.5, toe[2]], 1.2, 1.1, RS_MAT.p5, 'sole', 0.09);
-    capsule(heel, toe, 4.6, 3.3, RS_MAT.shoe, 'shoe', 0.1); ball(at3(heel, toe, 0.25), 4.9, RS_MAT.shoe, 'shoe', 0.12); ball(at3(heel, toe, 0.92), 3.5, RS_MAT.shoe, 'shoe', 0.13, 3.0);
+    capsule(heel, toe, 4.6, 3.3, MT.shoe, 'shoe', 0.1); ball(at3(heel, toe, 0.25), 4.9, MT.shoe, 'shoe', 0.12); ball(at3(heel, toe, 0.92), 3.5, MT.shoe, 'shoe', 0.13, 3.0);
     GK = 'detail'; muscle('quads', l.hip, l.knee, 0.5, 0.62, 0.3, 0.7, sd * 0.4, true, 10.4); muscle('quads', l.hip, l.knee, 0.56, 0.56, 0.26, 0.42, sd * 5.2, true, 10.4); muscle('quads', l.hip, l.knee, 0.82, 0.24, 0.24, 0.5, -sd * 3.2, true, 10.4);
     muscle('hams', l.hip, l.knee, 0.52, 0.6, 0.26, -0.6, sd * 2.0, true, 10.2); muscle('hams', l.hip, l.knee, 0.52, 0.56, 0.24, -0.58, -sd * 2.2, true, 10.2);
     muscle('adductors', l.hip, l.knee, 0.36, 0.5, 0.3, -0.02, -sd * 5.4, true, 10.4);
@@ -1937,16 +1970,25 @@ function rsScene(spec, J, view, phase, fig, look) {
     [0.52, 0.98, 1.44].forEach((t, k) => bump(T(t, chestF, 7.4 + k * 0.5, sd * 2.9), 2.9, sk, 'man', 0.3, 2.5));                                      // abs, three a side
     [1.92, 1.64, 1.36].forEach((t, k) => capsule(T(t, chestF, 4.6 + k, sd * (11.6 - k * 1.3)), T(t - 0.14, chestF, 7.6 + k * 0.5, sd * (9.4 - k * 1.2)), 1.7, 1.4, sks, 'man', 0.26)); // serratus
     bump(T(0.7, chestF, 3.6, sd * 9.0), 4.2, sk, 'man', 0.2, 6.4);                                                                                  // the oblique
-    GK = 'cover'; capsule([sp[0][0], sp[0][1] - 2, sp[0][2] + sd * 6.8], at3([sp[0][0], sp[0][1], sp[0][2] + sd * 6.6], [sp[1][0], sp[1][1], sp[1][2] + sd * 5.4], 0.42), 11.2, 10.4, RS_MAT.shorts, 'shorts', 0.32, 'b');   // shorts: the waistband
-    if (FEM) { const c2 = [sp[2][0], sp[2][1], sp[2][2] + sd * tz[2]], c3 = [sp[3][0], sp[3][1], sp[3][2] + sd * tz[3]]; GK = 'cover';   // the cropped top
-      capsule(at3(c2, c3, 0.02), at3(c2, c3, 0.8), tr[2] + 0.7, (tr[2] + tr[3]) / 2 + 0.7, RS_MAT.shorts, 'shorts', 0.33, 'b'); ball(T(2.34, chestF, 10.4, sd * 6.6), 6.8, RS_MAT.shorts, 'shorts', 0.34, 6.0); }
+    GK = 'cover'; capsule([sp[0][0], sp[0][1] - 2, sp[0][2] + sd * 6.8], at3([sp[0][0], sp[0][1], sp[0][2] + sd * 6.6], [sp[1][0], sp[1][1], sp[1][2] + sd * 5.4], 0.42), 11.2, 10.4, MT.shorts, 'shorts', 0.32, 'b');   // shorts: the waistband
+    if (LK.top !== 'none') { const c = sp.map((q, i) => [q[0], q[1], q[2] + sd * tz[i]]), g = FEM ? 0.9 : 1.3; GK = 'cover';   // the top: cropped (hers by default), a tank, or a T-shirt
+      if (LK.top === 'croptop') capsule(at3(c[2], c[3], 0.02), at3(c[2], c[3], 0.8), tr[2] + 0.7, (tr[2] + tr[3]) / 2 + 0.7, MT.top, 'shorts', 0.33, 'b');
+      else { capsule(at3(c[0], c[1], 0.6), c[1], (tr[0] + tr[1]) / 2 + g, tr[1] + g, MT.top, 'shorts', 0.33); capsule(c[1], c[2], tr[1] + g, tr[2] + g, MT.top, 'shorts', 0.33); capsule(c[2], at3(c[2], c[3], 0.85), tr[2] + g, (tr[2] + tr[3]) / 2 + 0.8, MT.top, 'shorts', 0.33, 'b'); }
+      if (FEM) ball(T(2.34, chestF, 10.4, sd * 6.6), 6.8, MT.top, 'shorts', 0.34, 6.0); else ball(T(2.45, chestF, 9.8, sd * 8.6), 7.6, MT.top, 'shorts', 0.34, 6.2); }
+    if (LK.neck !== 'none') { GK = 'top';   /* feat 663 — round the neck: each side draws its half, so the front half shows from the front and the back half from behind */
+      const ring = (R0, R1, drop) => { const pts = []; for (let k = 0; k <= 9; k++) { const th = k / 9 * Math.PI, f = Math.max(0, Math.cos(th)) ** 1.5, q = at3(sp[2], sp[3], 0.92 - drop * f), R = (R0 + R1 * f) * SC; pts.push([q[0] + chestF[0] * R * Math.cos(th), q[1] + chestF[1] * R * Math.cos(th), (q[2] || 0) + sd * R * Math.sin(th)]); } return pts; };
+      if (LK.neck === 'towel') { if (sd === 1) { const top = [sp[3][0] + up[0] * 3, sp[3][1] + up[1] * 3, (sp[3][2] || 0) + 10 * SC]; capsule(T(2.25, chestF, 11.6, 10), top, 3.2, 3.4, RS_MAT.p5, 'hair', 0.4); capsule(top, T(2.25, backF, 11.4, 10), 3.4, 3.2, RS_MAT.p5, 'hair', 0.4); } }
+      else { const pts = ring(7.4, 4.4, LK.neck === 'chain' ? 0.32 : 0.42), m = LK.neck === 'chain' ? RS_MAT.band : LK.neck === 'medal' ? RS_MAT.p25 : RS_MAT.iron, r = LK.neck === 'chain' ? 0.8 : 0.55;
+        for (let k = 0; k < pts.length - 1; k++) capsule(pts[k], pts[k + 1], r, r, m, 'hair', 0.4);
+        if (sd === 1 && LK.neck === 'medal') ball(T(2.4, chestF, 12.4, 0), 3.6, RS_MAT.band, 'hair', 0.45);
+        if (sd === 1 && LK.neck === 'whistle') capsule(T(2.48, chestF, 12, 0), T(2.42, chestF, 12.2, 3), 1.3, 1.1, RS_MAT.steel, 'hair', 0.45); } }
     GK = 'detail'; muscle('erectors', sp[0], sp[3], 0.38, 0.72, 0.18, -0.76, sd * 3.0, false, 11.4); muscle('lats', sp[1], sp[3], 0.5, 0.82, 0.36, -0.3, sd * 15, false, 13); muscle('lats', sp[1], sp[2], 0.6, 0.6, 0.24, -0.52, sd * 9, false, 11);
     muscle('traps', sp[2], sp[3], 0.86, 0.7, 0.24, -0.68, sd * 6.5, false, 12.4); muscle('traps', sp[2], sp[3], 0.3, 0.7, 0.2, -0.74, sd * 4.0, false, 12.4);
     [0.52, 0.98, 1.44].forEach(t => muscle('abs', T(t - 0.2, chestF, 0), T(t + 0.2, chestF, 0), 0.5, 0.9, 0.22, 0.8, sd * 2.9, false, 10.2));
     muscle('obliques', sp[0], sp[2], 0.5, 0.56, 0.26, 0.4, sd * 11.6, false, 10.4);
     muscle('pecs', sp[2], sp[3], 0.66, 0.4, 0.3, 0.98, sd * 8.2, false, 13.4); muscle('pecs', sp[2], sp[3], 0.3, 0.42, 0.32, 1.0, sd * 9.0, false, 13.4); flush();
   });
-  capsule([J.shd[0], J.shd[1], (J.zc || 0) + RS.shHalf - SHN], [J.shd[0], J.shd[1], (J.zc || 0) - RS.shHalf + SHN], FEM ? 6.6 : 8.2, FEM ? 6.6 : 8.2, MT.skin, 'man', -0.2);
+  capsule([J.shd[0], J.shd[1], (J.zc || 0) + RS.shHalf - SHN], [J.shd[0], J.shd[1], (J.zc || 0) - RS.shHalf + SHN], FEM ? 6.6 : 8.2, FEM ? 6.6 : 8.2, LK.top === 'tee' ? MT.top : MT.skin, LK.top === 'tee' ? 'shorts' : 'man', -0.2);
   { // the lines a lean torso shows
     crease(T(0.25, chestF, 9.6), T(1.95, chestF, 10.6), 0.7, 0.5);
     crease(T(2.32, chestF, 13.4), T(2.95, chestF, 12.2), 0.8, 0.5);
@@ -1976,7 +2018,7 @@ function rsScene(spec, J, view, phase, fig, look) {
     const base = SX ? SX.base : ST === 'bald' ? 'none' : ST === 'crop' ? 'crop' : 'full', kr = (SX && SX.kr) || (base === 'crop' ? 0.74 : 1);
     const ringAt = (th, uo, ring, r, mat, bias) => ball(hp(ring * Math.cos(th * Math.PI / 180), uo, ring * Math.sin(th * Math.PI / 180)), r, mat, 'hair', bias == null ? 0.01 : bias, r * 1.15);
     const lock = (th, uo, ring, r) => ringAt(th, uo, ring, r * kr, MT.mane);
-    const HM = { h: MT.hat, a: MT.hat2, m: MT.mane, g: RS_MAT.band, w: RS_MAT.p5, k: RS_MAT.iron, r: RS_MAT.p25, s: RS_MAT.steel, d: RS_MAT.wood }, D2R = Math.PI / 180;
+    const HM = { h: MT.hat, a: MT.hat2, m: MT.mane, g: RS_MAT.band, w: RS_MAT.p5, k: RS_MAT.iron, r: RS_MAT.p25, s: RS_MAT.steel, d: RS_MAT.wood, u: RS_MAT.p20, n: RS_MAT.lens }, D2R = Math.PI / 180;
     const drawP = list => (list || []).forEach((q, i, all) => { const m = HM[q[q.length - 1]] || MT.hat, k = q[0];   // feat 650 — one part of a hat, a hair style or a beard
       if (k === 'r') { for (let th = q[4]; th <= q[5]; th += q[6]) ringAt(th, q[1], q[2], q[3], m, 0.02); }
       else if (k === 'v') { for (let th = q[7]; th <= q[8]; th += q[9]) { const c = Math.cos(th * D2R), sn = Math.sin(th * D2R); capsule(hp(q[3] * c, q[1], q[3] * sn), hp(q[4] * c, q[2], q[4] * sn), q[5], q[6], m, 'hair', 0.03); } }
@@ -1996,7 +2038,7 @@ function rsScene(spec, J, view, phase, fig, look) {
       if (cov !== 'all') for (let th = 128; th <= 232; th += 26) lock(th, -2.6, 8.2, 3.9);
     }
     if (SX) { if (!cover) drawP(SX.pieces); if (cov !== 'all') drawP(SX.low); }
-    drawP(RS_BEARD_X[LK.beard]);
+    drawP(RS_BEARD_X[LK.beard]); drawP(RS_EYE_X[LK.eyes]);
     if (HX) drawP(HX.pieces);
     else if (cover) { for (let th = 0; th < 360; th += 60) ringAt(th, 10.4, 3.6, 4.9, MT.hat, 0.02);
       for (let th = 15; th < 360; th += 30) ringAt(th, 8.0, 7.3, 4.6, MT.hat, 0.02);
@@ -2033,7 +2075,10 @@ function rsScene(spec, J, view, phase, fig, look) {
     muscle('biceps', a.sh, el, 0.54, 0.5, 0.3, 0.66, sd * 1.5, true, 7.2); muscle('biceps', a.sh, el, 0.56, 0.48, 0.28, 0.64, -sd * 1.7, true, 7.2);
     muscle('triceps', a.sh, el, 0.44, 0.58, 0.32, -0.66, -sd * 1.2, true, 7.2); muscle('triceps', a.sh, el, 0.52, 0.5, 0.28, -0.6, sd * 2.4, true, 7.2);
     muscle('forearms', el, a.grip, 0.24, 0.42, 0.42, 0.34, sd * 1.2, true, 5); muscle('forearms', el, a.grip, 0.3, 0.46, 0.4, -0.3, -sd * 0.8, true, 5);
-    GK = 'cover'; if (spec.hooks && !a.free) capsule(at3(el, a.grip, 0.8), at3(el, a.grip, 0.93), 4.1, 3.8, RS_MAT.iron, 'strap', 0.6); flush();
+    GK = 'cover'; HB = 0; if (LK.top === 'tee') capsule(a.sh, at3(a.sh, el, 0.42), 9.4, 7.8, MT.top, 'shorts', 0.5, 'b');   // feat 663 — the T-shirt's sleeve
+    if (LK.bands === 'elbow') { capsule(at3(a.sh, el, 0.78), el, 6.0, 5.7, MT.top, 'shorts', 0.5); ball(el, 5.6, MT.top, 'shorts', 0.5); HB = 1; capsule(el, at3(el, a.grip, 0.24), 5.6, 5.3, MT.top, 'shorts', 0.5); }
+    HB = 1; if (LK.bands === 'wrist' || LK.bands === 'wristknee') capsule(at3(el, a.grip, 0.74), at3(el, a.grip, 0.9), 4.4, 4.0, MT.top, 'shorts', 0.55);
+    if (spec.hooks && !a.free) capsule(at3(el, a.grip, 0.8), at3(el, a.grip, 0.93), 4.1, 3.8, RS_MAT.iron, 'strap', 0.6); flush();
   });
 
   // ---- the load ----
@@ -2303,7 +2348,7 @@ const mk = (motion, equip, opts) => { const f = RS_MOTIONS[motion]; if (!f) thro
 const fig = f => (f === 'f' ? 'f' : 'm');
 const api = {
   motions: Object.keys(RS_MOTIONS), views: Object.keys(RS_VIEWS).concat('reel'),
-  looks: { skin: Object.keys(RS_SKIN_TONES), hair: Object.keys(RS_HAIR_TONES), style: RS_HAIR_STYLES.slice(), hat: RS_HATS.slice(), hatColor: Object.keys(RS_HAT_TONES), beard: RS_BEARDS.slice() },
+  looks: { skin: Object.keys(RS_SKIN_TONES), hair: Object.keys(RS_HAIR_TONES), style: RS_HAIR_STYLES.slice(), hat: RS_HATS.slice(), hatColor: Object.keys(RS_HAT_TONES), beard: RS_BEARDS.slice(), eyes: RS_EYES.slice(), top: RS_TOPS.slice(), topColor: Object.keys(RS_CLOTH_TONES), shorts: Object.keys(RS_CLOTH_TONES), shoes: Object.keys(RS_SHOE_TONES), neck: RS_NECKS.slice(), bands: RS_BANDS.slice() },
   spec: mk, total: s => rsTotal(s),
   svg: (s, time, view, o) => RS_GIF_STYLE + rsStageSvg(s, time, view || 'three', Object.assign({}, o, { fig: fig(o && o.figure) })),
   mount(el, o) {

@@ -30,8 +30,8 @@ test('feat 649 — gold is untouched; another skin is derived from one colour; s
     out.w = { hats: RS_HATS.length, hair: RS_HAIR_STYLES.length, beards: RS_BEARDS.length,
       hatSigs: new Set(RS_HATS.map(h => sig({ hat: h, style: 'bald' }))).size, hairSigs: new Set(RS_HAIR_STYLES.map(st => sig({ style: st }))).size, beardSigs: new Set(RS_BEARDS.map(b => sig({ beard: b, style: 'bald' }))).size,
       unnamed: RS_HATS.concat(RS_HAIR_STYLES, RS_BEARDS).filter(k => !RS_AV_LABEL[k]),
-      badParts: Object.values(RS_HAT_X).flatMap(x => x.pieces).concat(Object.values(RS_HAIR_X).flatMap(x => (x.pieces || []).concat(x.low || [], Array.isArray(x.post) ? x.post : [])), Object.values(RS_BEARD_X).flat())
-        .filter(q => !({ r: 8, o: 8, v: 11, a: 8, A: 8, C: 6, b: 6, q: 6, c: 10, s: 10 })[q[0]] || q.length !== ({ r: 8, o: 8, v: 11, a: 8, A: 8, C: 6, b: 6, q: 6, c: 10, s: 10 })[q[0]] || !'hamgwkrsd'.includes(q[q.length - 1]) || q.slice(1, -1).some(v => typeof v !== 'number' || !isFinite(v))).length,
+      badParts: Object.values(RS_HAT_X).flatMap(x => x.pieces).concat(Object.values(RS_HAIR_X).flatMap(x => (x.pieces || []).concat(x.low || [], Array.isArray(x.post) ? x.post : [])), Object.values(RS_BEARD_X).flat(), Object.values(RS_EYE_X).flat())
+        .filter(q => !({ r: 8, o: 8, v: 11, a: 8, A: 8, C: 6, b: 6, q: 6, c: 10, s: 10 })[q[0]] || q.length !== ({ r: 8, o: 8, v: 11, a: 8, A: 8, C: 6, b: 6, q: 6, c: 10, s: 10 })[q[0]] || !'hamgwkrsdun'.includes(q[q.length - 1]) || q.slice(1, -1).some(v => typeof v !== 'number' || !isFinite(v))).length,
       coverHides: n(draw({ hat: 'tophat', style: 'mohawk' })) < n(draw({ hat: 'tophat', style: 'bald' })) + 12, beardAdds: n(draw({ beard: 'full' })) > n(draw({ beard: 'none' })) };
     return out; });
   expect(r.same, 'the default look is the figure as it was').toBe(true); expect(r.gold).toBe(true);
@@ -39,7 +39,7 @@ test('feat 649 — gold is untouched; another skin is derived from one colour; s
   expect(r.n.bald).toBeLessThan(r.n.crop); expect(r.n.crop).toBeLessThan(r.n.mane); expect(r.n.bun).toBeGreaterThan(r.n.bald); expect(r.n.ponytail).not.toBe(r.n.mane);
   ['cap', 'beanie', 'headband', 'bandana'].forEach(h => expect(r.hat[h], h).not.toBe(r.hat.none)); expect(r.hatColour).toBe(true);
   expect(r.maleDefault).toBe('mane'); expect(r.femDefault).toBe('ponytail');
-  expect(r.bad[0]).toEqual({ skin: 'gold', hair: 'gold', style: 'mane', hat: 'none', hatColor: 'red', beard: 'none' }); expect(r.bad[1].style).toBe('ponytail'); expect(r.badDraws).toBe(true);
+  expect(r.bad[0]).toEqual({ skin: 'gold', hair: 'gold', style: 'mane', hat: 'none', hatColor: 'red', beard: 'none', eyes: 'none', top: 'none', topColor: 'navy', shorts: 'navy', shoes: 'grey', neck: 'none', bands: 'none' }); expect(r.bad[1].style).toBe('ponytail'); expect(r.badDraws).toBe(true);
   expect(r.all).toBe(true);
   expect(r.w.hats).toBeGreaterThanOrEqual(61); expect(r.w.hair).toBeGreaterThanOrEqual(31); expect(r.w.beards).toBeGreaterThanOrEqual(10);
   expect(r.w.hatSigs, 'no two hats draw the same').toBe(r.w.hats); expect(r.w.hairSigs).toBe(r.w.hair); expect(r.w.beardSigs).toBe(r.w.beards);
@@ -62,7 +62,7 @@ test('feat 649 — the Look panel changes the figure on show, each figure keeps 
   expect(await rs.locator('[data-rs-avp] select').count(), 'no native dropdown in the panel').toBe(0);
   await pick('style', 'Bun'); await pick('hat', 'Headband');
   await rs.locator('[data-av-k="hatColor"][data-av-v="green"]').click();
-  expect(await page.evaluate(() => state.rsAvatar)).toEqual({ m: { skin: 'tan', hair: 'gold', style: 'bun', hat: 'headband', hatColor: 'green', beard: 'none' } });
+  expect(await page.evaluate(() => state.rsAvatar)).toEqual({ m: expect.objectContaining({ skin: 'tan', hair: 'gold', style: 'bun', hat: 'headband', hatColor: 'green', beard: 'none' }) });
   const tan = await svg(); expect(tan).not.toBe(gold); expect(tan).toContain('#c68a5c');
   expect(await rs.locator('[data-av-k="skin"][data-av-v="tan"]').getAttribute('aria-pressed')).toBe('true');
   // the other figure is still gold, with her own hair
@@ -83,4 +83,24 @@ test('feat 649 — the Look panel changes the figure on show, each figure keeps 
   expect(await page.evaluate(() => state.rsAvatar)).toEqual({});
   expect(await svg()).not.toContain('#c68a5c');
   expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
+});
+
+test('feat 663 — eyewear, tops, kit and shoe colours, neckwear and sleeves: each draws, and the default figure is unchanged', async ({ page }) => {
+  const r = await page.evaluate(() => {
+    const mk = m => { const s = RS_MOTIONS[m]('none', {}); s.rig = true; rsApplyMods(s, {}); return s; };
+    const draw = (look, fig, m) => rsStageSvg(mk(m || 'squat'), 0.4, 'three', { fig: fig || 'm', look, noPath: true }).replace(/rs\d+/g, 'rsN'), n = x => x.split('<ellipse').length + x.split('<path').length;
+    const base = draw({}), out = { same: base === draw({ eyes: 'none', top: 'none', topColor: 'navy', shorts: 'navy', shoes: 'grey', neck: 'none', bands: 'none' }), sameF: draw({}, 'f') === draw({ top: 'croptop', shorts: 'navy', shoes: 'grey' }, 'f') };
+    const sig = (k, v, fig) => { const x = draw({ [k]: v }, fig); return x.replace(/url\(#[^)]+\)/g, '').length + ':' + n(x); };
+    out.eyes = new Set(RS_EYES.map(v => sig('eyes', v))).size; out.tops = new Set(RS_TOPS.map(v => sig('top', v))).size; out.necks = new Set(RS_NECKS.map(v => sig('neck', v))).size; out.bands = new Set(RS_BANDS.map(v => sig('bands', v))).size;
+    out.shorts = draw({ shorts: 'red' }).includes(RS_CLOTH_TONES.red) && !base.includes(RS_CLOTH_TONES.red); out.shoes = draw({ shoes: 'orange' }).includes(RS_SHOE_TONES.orange);
+    out.kit = draw({ top: 'tee', topColor: 'green' }).includes(RS_CLOTH_TONES.green);
+    out.herTop = rsLook('f', { top: 'none' }).top; out.hisTop = rsLook('m', {}).top; const keepF = state.rsFigure; state.rsFigure = 'f'; out.herList = rsAvList('top').includes('none'); state.rsFigure = keepF;
+    out.unnamed = RS_EYES.concat(RS_TOPS, RS_NECKS, RS_BANDS, Object.keys(RS_CLOTH_TONES), Object.keys(RS_SHOE_TONES)).filter(k => !RS_AV_LABEL[k]);
+    out.all = ['squat', 'plank', 'row'].every(m => ['side', 'front', 'back', 'reel'].every(v => ['m', 'f'].every(fg => rsStageSvg(mk(m), 1, v, { fig: fg, look: { eyes: 'ski', top: 'tee', neck: 'medal', bands: 'wristknee', topColor: 'blue', shorts: 'white', shoes: 'red' } }).includes('<svg'))));
+    return out; });
+  expect(r.same, 'the default look is the figure as it was').toBe(true); expect(r.sameF).toBe(true);
+  expect(r.eyes).toBe(10); expect(r.tops).toBe(4); expect(r.necks).toBe(5); expect(r.bands).toBe(5);
+  expect(r.shorts).toBe(true); expect(r.shoes).toBe(true); expect(r.kit).toBe(true);
+  expect(r.herTop, 'she always has a top on').toBe('croptop'); expect(r.hisTop).toBe('none'); expect(r.herList).toBe(false);
+  expect(r.unnamed).toEqual([]); expect(r.all).toBe(true);
 });

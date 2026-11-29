@@ -5965,3 +5965,15 @@ Python 3, `npm ci`, then `playwright install chromium`), uploading the Playwrigh
   features. `choiceDialog({ list: true, choices })` is the app's list picker: two columns, scrolling, the current
   choice passed `style: 'primary'`. The Look panel's three lists use it. Older screens still have about thirty
   native selects; they have not been converted.
+- **Avatar, round two (feat 663):** the look gains `eyes`, `top`, `topColor`, `shorts`, `shoes`, `neck`, `bands`.
+  Eyewear is head-frame parts (`RS_EYE_X`, helpers `_rim`, `_box`, `_arms`; lenses at forward 9.3, eyes at up 1.5,
+  side 3.6). Clothes are covers in the body's own groups: a tank or T-shirt is three capsules up each side of the
+  torso plus a chest ball (male radii +1.3 so the abs and pecs stay under it), a T-shirt adds a sleeve per arm and
+  turns the shoulder bar to cloth; sleeves and bands are covers on the arm and leg. Neckwear is drawn per torso side
+  as `top` details, so the front half shows from the front and the back half from behind. `rsLookMats` derives
+  cloth from one colour (`cloth: true`, which the gradients treat like the shorts); navy and grey map to the
+  hand-picked `RS_MAT.shorts` / `RS_MAT.shoe`, so the default figure is byte-identical. She cannot choose 'none' for
+  a top. Bands use the kit colour. `rsAvList(k)` is the one place that lists the options of a picker.
+  A knee sleeve is NOT a cover: drawn as one it re-packed every detail round the knee and popped, and laid as a
+  base over the skin limb it fought the skin for the same place. It replaces that stretch of the limb (the thigh
+  base ends at 0.8, the sleeve runs to 0.2 down the shin). Anything spanning a joint must name its bone (`HB`).
