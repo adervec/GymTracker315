@@ -38,45 +38,42 @@ const barState = page => page.evaluate(() => {
   };
 });
 
-test('feat 469 — the bar starts collapsed: one row, icons only, every action still present', async ({ page }) => {
+test('feat 659 — the bar starts in full: every tool on show with its name', async ({ page }) => {
   await openSheet(page);
   const r = await barState(page);
-  expect(r.open, 'collapsed is the default').toBe(false);
+  expect(r.open, 'every tool named is the default; the old exActionsOpen flag (which defaulted to closed) is no longer read').toBe(true);
   expect(r.count, 'all eight actions survive the collapse (feat 474 added 🏃 Motion, feat 616 🔢 count aloud)').toBe(8);
   expect(r.ids).toEqual(['trk-ex-note-edit', 'trk-ex-maxw', 'trk-ex-media-btn', 'trk-ex-motion-btn', 'trk-podcast-btn', 'trk-rep-count-btn', 'trk-ex-voice', 'trk-change-exercise']);
   expect(r.everyHasEmoji, 'the icon comes from data-emoji, so dynamic labels need no surgery').toBe(true);
-  expect(r.rows, 'a bar, not a block').toBe(1);
-  // feat 631 — collapsed is three named tools and Change; the rest wait behind ⋯ (still in the page, bindings intact)
-  expect(r.shown).toEqual(['trk-ex-motion-btn', 'trk-podcast-btn', 'trk-rep-count-btn', 'trk-change-exercise']);
-  expect(r.labelFont.slice(3, 6).every(f => f !== '0px'), 'Motion, Brief and Count carry their names').toBe(true);
-  expect(r.labelFont[7], 'Change is an icon').toBe('0px');
-  expect(r.toggle).toBe('⋯');
+  expect(r.shown, 'nothing waits behind a "more" button').toEqual(r.ids);
+  expect(r.labelFont.every(f => f !== '0px'), 'every tool carries its name').toBe(true);
+  expect(r.toggle, 'the fold control is an arrow, never "…"').toBe('▴');
 });
 
 test('feat 469 — expanding restores the labels and the preference survives a re-render', async ({ page }) => {
   await openSheet(page);
-  const collapsedH = (await barState(page)).barHeight;
+  const openH = (await barState(page)).barHeight;
 
-  await page.evaluate(() => document.getElementById('trk-ex-actions-toggle').click());
-  const open = await barState(page);
-  expect(open.open).toBe(true);
-  expect(open.labelFont.every(f => f !== '0px'), 'the words are back').toBe(true);
-  expect(open.rows, 'labelled chips wrap onto more than one row — the thing being fixed').toBeGreaterThan(1);
-  expect(open.barHeight).toBeGreaterThan(collapsedH);
-  expect(open.toggle).toBe('▴');
+  await page.evaluate(() => document.getElementById('trk-ex-actions-toggle').click());   // fold it to icons
+  const folded = await barState(page);
+  expect(folded.open).toBe(false);
+  expect(folded.labelFont.every(f => f === '0px'), 'folded: icons only').toBe(true);
+  expect(folded.rows, 'one row of icons').toBe(1);
+  expect(folded.barHeight).toBeLessThan(openH);
+  expect(folded.toggle).toBe('▾');
 
   // it is a remembered preference, not a per-open toggle
   const persisted = await page.evaluate(() => {
     renderModal();
     const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-    return { flag: state.workoutControls.exActionsOpen, onBar: document.getElementById('trk-ex-actions').classList.contains('open'),
-      inStorage: stored.workoutControls.exActionsOpen };
+    return { flag: state.workoutControls.exActionsFold, onBar: document.getElementById('trk-ex-actions').classList.contains('open'),
+      inStorage: stored.workoutControls.exActionsFold };
   });
-  expect(persisted).toEqual({ flag: true, onBar: true, inStorage: true });
+  expect(persisted).toEqual({ flag: true, onBar: false, inStorage: true });
 
   // and back again
   await page.evaluate(() => document.getElementById('trk-ex-actions-toggle').click());
-  expect((await barState(page)).open).toBe(false);
+  expect((await barState(page)).open).toBe(true);
 });
 
 test('feat 469 — every collapsed button still does what it did', async ({ page }) => {
@@ -107,12 +104,12 @@ test('feat 469 — state a label used to carry shows as a dot when collapsed', a
   const v = await openSheet(page);
   const r = await page.evaluate((v) => {
     setExMaxW(v, 100);
-    renderModal();
+    state.workoutControls.exActionsFold = true; renderModal();   // folded to icons
     const cap = document.getElementById('trk-ex-maxw');
     const dot = getComputedStyle(cap, '::after').content;
     const emoji = getComputedStyle(cap, '::before').content;
     // expanded, the same button spells the cap out
-    state.workoutControls.exActionsOpen = true; renderModal();
+    state.workoutControls.exActionsFold = false; renderModal();
     const openLabel = document.getElementById('trk-ex-maxw').textContent;
     return { hasCap: cap.classList.contains('has-cap'), dot, emoji, openLabel };
   }, v);
@@ -147,7 +144,7 @@ test('feat 469 — an exercise note keeps its own visible row and only one edit 
 test('feat 469 — editing a past session drops 🔄 and the bar still holds together', async ({ page }) => {
   await openSheet(page);
   const r = await page.evaluate(() => {
-    modalState.isEditing = true; renderModal();
+    modalState.isEditing = true; state.workoutControls.exActionsFold = true; renderModal();   // folded: one row of icons
     const bar = document.getElementById('trk-ex-actions');
     const acts = [...bar.querySelectorAll('.ex-act')];
     return { count: acts.length, hasChange: !!document.getElementById('trk-change-exercise'),

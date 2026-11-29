@@ -90,3 +90,17 @@ test('feat 658 — a kettlebell swing swings: hiked back between the legs, then 
     expect(x.top, x.id + ': and up to chest height').toBeGreaterThan(35); expect(x.fwd).toBeGreaterThan(50); });
   expect(r[3].T, 'a plain hinge is still slow').toBeGreaterThan(4);
 });
+
+test('feat 660 — the Bulgarian split squat has its bench, the hack squat its machine, the decline bench declines, the incline curl lies back', async ({ page }) => {
+  const r = await page.evaluate((P) => { const props = eval(P), q = id => { _rsRouted.delete(id); const s = rsRoutedSpec(id), T = rsTotal(s), a = rsFrameAt(s, 0), b = rsFrameAt(s, T * 0.55), p = props(s, 0);
+      return { motion: s.motion, rear: Math.min(a.legs[1].ankle[1], b.legs[1].ankle[1]), mats: [...new Set(p.map(x => x[x.length - 1] && typeof x[x.length - 1] === 'string' ? x[x.length - 1] : x[4]))].sort().join(','), n: p.length,
+        lean: Math.atan2(a.shd[1] - a.hip[1], a.shd[0] - a.hip[0]) * 180 / Math.PI, hipTravel: Math.hypot(a.hip[0] - b.hip[0], a.hip[1] - b.hip[1]), foot: Math.hypot(a.legs[0].ankle[0] - b.legs[0].ankle[0], a.legs[0].ankle[1] - b.legs[0].ankle[1]),
+        hand: a.arms[0].grip[1] - a.shd[1], reach: a.reach !== false && b.reach !== false, pads: p.filter(x => x[5] === 'pad' || x[7] === 'pad').length, slope: p.filter(x => x[0] === 'cap' && x[5] === 'pad').map(x => x[2][1] - x[1][1])[0] }; };
+    return { bg: q('bulgarian-split-squat'), lunge: (() => { const s = RS_MOTIONS.lunge('dumbbell', {}); s.rig = true; return rsFrameAt(s, 0).legs[1].ankle[1]; })(), hack: q('hack-squat'), hackHigh: q('hack-squat-high-feet'), press: q('single-leg-press'), dec: q('bb-decline'), curl: q('incline-curl'), ham: q('incline-hammer') }; }, props);
+  expect(r.bg.rear, 'the back foot is up on the bench').toBeGreaterThan(r.lunge + 25); expect(r.bg.pads).toBeGreaterThan(0); expect(r.bg.reach).toBe(true);
+  expect(r.hack.motion).toBe('hack-squat'); expect(r.hackHigh.motion).toBe('hack-squat'); expect(r.press.motion, 'a leg press is still a leg press').toBe('leg-press');
+  expect(r.hack.lean, 'leaning back on the pad, not lying under a sled').toBeGreaterThan(105); expect(r.hack.lean).toBeLessThan(135); expect(r.hack.hipTravel, 'the hips slide along the rails').toBeGreaterThan(20); expect(r.hack.foot, 'the feet stay on the plate').toBeLessThan(0.5);
+  expect(r.hack.pads, 'back pad and shoulder pads').toBeGreaterThanOrEqual(5); expect(r.hack.reach).toBe(true);
+  expect(r.dec.slope, 'the decline bench runs downhill toward the head').toBeLessThan(-8);
+  expect(Math.abs(r.curl.lean), 'sat back on the incline').toBeGreaterThan(110); expect(Math.abs(r.curl.lean)).toBeLessThan(135); expect(r.curl.hand, 'the arms hang down').toBeLessThan(-50); expect(r.curl.pads).toBeGreaterThan(0); expect(r.ham.pads).toBeGreaterThan(0);
+});

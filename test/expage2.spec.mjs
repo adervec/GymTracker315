@@ -68,3 +68,11 @@ test('feat 648 — the grade, the suggestion and the best-e1RM note are one coac
   await page.click('#trk-footer-close');
   expect(await page.evaluate(() => modalState.open)).toBe(false);
 });
+
+test('feat 659 — the bottom bar shows Copy and Clear outright: nothing sits behind a "…" button', async ({ page }) => {
+  await openSheet(page);
+  const r = await page.evaluate(() => ({ more: !!document.getElementById('trk-footer-more'), dots: [...document.querySelectorAll('#trk-modal-footer button, #trk-ex-actions button')].filter(b => b.offsetParent && /^[⋯…]$/.test(b.textContent.trim())).length,
+    shown: ['trk-save-btn', 'trk-add-set', 'trk-copy-last', 'trk-modal-clear'].map(id => { const b = document.getElementById(id); return !!(b && b.offsetParent); }),
+    oneRow: new Set(['trk-save-btn', 'trk-add-set', 'trk-copy-last', 'trk-modal-clear'].map(id => Math.round(document.getElementById(id).getBoundingClientRect().top / 8))).size, over: document.documentElement.scrollWidth > innerWidth }));
+  expect(r.more).toBe(false); expect(r.dots).toBe(0); expect(r.shown).toEqual([true, true, true, true]); expect(r.oneRow, 'one row').toBe(1); expect(r.over).toBe(false);
+});

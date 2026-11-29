@@ -4522,8 +4522,6 @@ body.workout-active.on-workout-page .topbar-shortcut-row { display: flex; } /* f
     min-width: 44px; transition: background 0.15s, color 0.15s;
   }
   .modal-footer .mf-btn:hover { background: #242424; color: #ccc; }
-  .modal-footer { flex-wrap: wrap; } .modal-footer:not(.more) #trk-copy-last, .modal-footer:not(.more) #trk-modal-clear { display: none; }
-  .modal-footer.more #trk-copy-last, .modal-footer.more #trk-modal-clear { order: 9; flex: 1 1 40%; flex-direction: row; gap: 8px; justify-content: center; }
   .modal-footer #trk-add-set { min-width: 64px; } .modal-footer .mf-more .mf-icon { font-size: 20px; }
   .modal-footer .mf-btn .mf-icon { font-size: 15px; line-height: 1; }
   .modal-footer .mf-btn .mf-label { font-size: 9px; text-transform: uppercase; letter-spacing: 0.5px; color: #666; }
@@ -4635,11 +4633,6 @@ body.workout-active.on-workout-page .topbar-shortcut-row { display: flex; } /* f
   .ex-actions:not(.open) .ex-act.voice-on::after { content: ''; width: 5px; height: 5px; border-radius: 50%; background: currentColor; opacity: .85; margin-left: 3px; flex-shrink: 0; }
   .ex-act-toggle { font-family: inherit; font-size: 13px; line-height: 1; color: var(--text3, #777); background: none; border: 1px solid var(--border2, #242424); border-radius: 8px; padding: 7px 9px; cursor: pointer; flex: 0 0 auto; margin-left: auto; -webkit-tap-highlight-color: transparent; }
   .ex-act-toggle:active { background: var(--bg3, #131313); }
-  .ex-actions:not(.open) { gap: 6px; }
-  .ex-actions:not(.open) .ex-act { display: none; }
-  .ex-actions:not(.open) #trk-ex-motion-btn, .ex-actions:not(.open) #trk-podcast-btn, .ex-actions:not(.open) #trk-rep-count-btn { display: inline-flex; font-size: 12.5px; gap: 4px; padding: 7px 10px; }
-  .ex-actions:not(.open) #trk-ex-motion-btn::before, .ex-actions:not(.open) #trk-podcast-btn::before, .ex-actions:not(.open) #trk-rep-count-btn::before { content: none; }
-  .ex-actions:not(.open) #trk-change-exercise { display: inline-flex; padding: 7px 9px; }
   .ex-note { font-size: 11px; color: #cdbff0; margin-top: 6px; line-height: 1.4; white-space: pre-wrap; word-break: break-word; }
   .ex-note-text { color: #cdbff0; }
   .ex-note-add { font-family: inherit; font-size: 12px; font-weight: 600; color: #b48aff; cursor: pointer; margin-top: 8px; display: inline-block; padding: 7px 12px; background: var(--bg3); border: 1px solid var(--border2); border-radius: 8px; text-decoration: none; -webkit-tap-highlight-color: transparent; }
@@ -5403,7 +5396,6 @@ select.wl-in { padding: 7px 6px; }
   <div class="modal-footer" id="trk-modal-footer">
     <button class="mf-save" id="trk-save-btn" disabled>💾 Save Sets</button>
     <button class="mf-btn" id="trk-add-set" title="Add a set" data-t-attr="title"><span class="mf-icon">➕</span><span class="mf-label" data-t>Add</span></button>
-    <button class="mf-btn mf-more" id="trk-footer-more" title="More: copy, clear" data-t-attr="title" aria-expanded="false"><span class="mf-icon">⋯</span></button>
     <button class="mf-btn" id="trk-copy-last" title="Tap: copy weight to next set · Hold: copy previous reps into the open set" data-t-attr="title"><span class="mf-icon">📋</span><span class="mf-label" data-t>Copy</span></button>
     <button class="mf-btn" id="trk-modal-clear" title="Clear all sets" data-t-attr="title"><span class="mf-icon">🗑</span><span class="mf-label" data-t>Clear</span></button>
   </div>
@@ -15661,9 +15653,9 @@ function rpeEnabled() { return rpeMode() !== 'off'; }
 // feat 469 — the six exercise-header actions collapse to an emoji bar by default. Six labelled chips wrapped
 // onto four lines and pushed the sets themselves below the fold on a phone; collapsed they are one row.
 // The preference is remembered, so someone who wants the words back only asks once.
-function exActionsOpen() { return !!(state.workoutControls || {}).exActionsOpen; }
+function exActionsOpen() { return !(state.workoutControls || {}).exActionsFold; }   // feat 659 — every tool with its name. Only a fold chosen from now on (exActionsFold) hides the names: the old exActionsOpen flag defaulted to closed and is no longer read
 function toggleExActions() {
-  state.workoutControls.exActionsOpen = !exActionsOpen();
+  state.workoutControls.exActionsFold = exActionsOpen();
   saveState(); renderModal();
 }
 function newestSetFirst() { return (state.workoutControls || {}).newestSetFirst !== false; }
@@ -18049,7 +18041,7 @@ RS_MOTIONS['bench-press'] = (eq, o) => {
   const legs = o.legsUp ? { f: 92, a: 3, k: 4, hint: [0, 1, 0] } : fl ? { to: [pel[0] + 42, RS.ankleY, 14], pole: [0, 1, 0.2] } : { to: [pel[0] + 40, RS.ankleY, 24], pole: [0.4, 1, 0.3] }, body = { pelvis: pel, trunk: th, legs, look: 0 };
   return _mSpec({ keys: [[0, Object.assign({}, body, { bar: bot, arms: { grip: wide, pole: [0.5, -0.7, 1] } })], [1, Object.assign({}, body, { bar: topB, arms: { grip: wide - 8, pole: [0.5, -0.7, 1] } })]],
     equip: eq, load: _mLoad(eq, [25, 15], 30), dbAxis: 'z', kbUp: true,
-    props: fl ? rsProp.mat(sh[0] - 40, pel[0] + 80) : inc > 0 ? rsProp.incline(pel[0] - 6, pel[0] + 24, 46, inc + 3, 84) : rsProp.bench(sh[0] - 30, pel[0] + 18, 45).concat(eq === 'barbell' ? rsProp.uprights(sh[0] - 12, 104) : []) },
+    props: fl ? rsProp.mat(sh[0] - 40, pel[0] + 80) : inc > 0 ? rsProp.incline(pel[0] - 6, pel[0] + 24, 46, inc + 3, 84) : inc < 0 ? rsProp.incline(pel[0] + 8, pel[0] + 30, pel[1] - 6, inc, 96).concat([['cap', [pel[0] + 38, pel[1] + 6, -14], [pel[0] + 38, pel[1] + 6, 14], 4, 4, 'pad'], ['cap', [pel[0] + 30, pel[1] - 8, 0], [pel[0] + 38, pel[1] + 6, 0], 2.2, 2.2, 'machine']], eq === 'barbell' ? rsProp.uprights(sh[0] - 12, 96) : []) : rsProp.bench(sh[0] - 30, pel[0] + 18, 45).concat(eq === 'barbell' ? rsProp.uprights(sh[0] - 12, 104) : []) },   // feat 660 — a decline bench slopes head-down and has a roller to hook the legs over
     { t: [2.0, 0.4, 1.2, 0.5], m: { pecs: 1, triceps: 0.8, delts: 0.7, lats: 0.3 }, lab: ['Lower', 'Touch', 'Press', 'Lockout'],
       cue: ['Pull the bar down to the lower chest: elbows about 45° from the ribs, shoulder blades pinned back and down.', 'Light touch, no bounce. Whole body tight, feet driving into the floor.', 'Press up and slightly back toward the face. Leg drive through the floor; blades stay pinned.', 'Lock out over the shoulders without shrugging them off the bench.'] });
 };
@@ -18101,6 +18093,12 @@ RS_MOTIONS['lat-pulldown'] = (eq, o) => {
 
 // ---- biceps curl ----
 RS_MOTIONS['biceps-curl'] = (eq, o) => {
+  if (o.recline) {   /* feat 660 — the incline curl: sat back on an incline bench, the arms hang straight down behind the line of the body, so the biceps start at full stretch */
+    const e2 = eq === 'kettlebell' ? 'kettlebell' : 'dumbbell', deg = 58, b = { pelvis: [14, 53], trunk: 180 - deg, legs: { to: [58, RS.ankleY, 16], pole: [0.4, 1, 0.3] }, look: 0 };
+    return _mSpec({ keys: [[0, Object.assign({}, b, { arms: { f: -2, a: 6, e: 5, hint: [1, 0.3, 0] } })], [1, Object.assign({}, b, { arms: { f: 2, a: 6, e: 140, hint: [1, 0.3, 0] } })]], equip: e2, load: 12, smallPlates: true, dbAxis: o.hammer ? 'x' : 'z', props: rsProp.incline(8, 36, 47, deg + 3, 86) },
+      { start: 'bottom', t: [2.6, 0.4, 1.2, 0.5], m: { biceps: 1, forearms: 0.5 }, lab: ['Lower', 'Stretch', 'Curl', 'Squeeze'],
+        cue: ['Lower all the way until the arms hang straight down.', 'Head and shoulders stay on the bench; the arms hang behind the body.', 'Curl without letting the elbows swing forward.', 'Squeeze at the top; the upper arms have not moved.'] });
+  }
   eq = _mEq(eq, ['barbell', 'dumbbell', 'kettlebell', 'cable', 'band'], 'dumbbell'); const pre = !!o.support, body = _mStand(pre ? { zs: 12, trunk: 80 } : { zs: 12 });
   const pad = (J) => { const a = J.arms[0], el = a.el || a.grip, u = _rv.norm([el[0] - a.sh[0], el[1] - a.sh[1], 0]), n = [u[1], -u[0]], at = (t) => [a.sh[0] + (el[0] - a.sh[0]) * t + n[0] * 10.5, a.sh[1] + (el[1] - a.sh[1]) * t + n[1] * 10.5], p = at(0.12), q = at(1.12);   // feat 626
     return [-13, 0, 13].map(z => ['cap', [p[0], p[1], z], [q[0], q[1], z], 5.2, 5.2, 'pad']).concat([['cap', [(p[0] + q[0]) / 2 + 4, 0, 0], [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2 - 5, 0], 3, 3, 'machine'], ['box', (p[0] + q[0]) / 2 - 10, (p[0] + q[0]) / 2 + 18, 0, 3, -18, 18, 'machine']]); };
@@ -18130,10 +18128,10 @@ RS_MOTIONS['push-up'] = (eq, o) => {
 // ---- lunge / split squat ----
 RS_MOTIONS['lunge'] = (eq, o) => {
   eq = _mEq(eq, ['barbell', 'dumbbell', 'kettlebell', 'none'], 'none');
-  const df = o.deficit ? 8 : 0, legs = [{ to: [32, RS.ankleY, 10], pole: [1, 0.3, 0.2] }, { to: [-44, 17 - df, 10], pole: [1, -1, 0.1], fdir: -62 }];   // feat 626 — deficit: the front foot is on a block, so the back knee drops further
+  const df = o.deficit ? 8 : 0, bg = !!o.rearUp, legs = [{ to: [32, RS.ankleY, 10], pole: [1, 0.3, 0.2] }, bg ? { to: [-62, 52, 10], pole: [1, -1, 0.1], fdir: -150 } : { to: [-44, 17 - df, 10], pole: [1, -1, 0.1], fdir: -62 }];   // feat 626 — deficit: the front foot is on a block, so the back knee drops further; feat 660 — rearUp (Bulgarian): the back foot rests laces-down on a bench
   const arms = eq === 'barbell' ? { grip: 40, pole: [-0.6, -1, 0.3] } : { f: 0, a: 9, e: 5 }, bar = eq === 'barbell' ? { barS: [-5, 3] } : {};
   return _mSpec({ keys: [[0, Object.assign({ pelvis: [1, 51 - df * 0.6], trunk: 86, legs, arms }, bar)], [1, Object.assign({ pelvis: [-2, 84], trunk: 88, legs, arms }, bar)]], equip: eq, load: _mLoad(eq, [20, 10], 18), dbAxis: 'x', track: eq === 'barbell' ? null : 'hip',
-    rise: df, deficit: !!df, props: df ? [['box', 12, 54, 0, df, -6, 26, 'wood']] : null },
+    rise: df, deficit: !!df, props: bg ? rsProp.bench(-96, -52, 46) : df ? [['box', 12, 54, 0, df, -6, 26, 'wood']] : null },
     { t: [1.8, 0.3, 1.3, 0.5], m: { quads: 1, glutes: 0.9, adductors: 0.5, hams: 0.4, calves: 0.3, abs: 0.4 }, lab: ['Lower', 'Bottom', 'Drive', 'Stand'],
       cue: ['Drop the back knee straight down. Front shin near vertical, trunk tall.', 'Back knee hovers above the floor; weight through the whole front foot.', 'Push the floor away through the front heel and mid-foot: hips rise straight up.', 'Stand tall with the hips square to the front.'] });
 };
@@ -18982,6 +18980,26 @@ RS_MOTIONS['seat'] = (eq, o) => {
       ['Rest', 1.5, 0, 0, { erectors: 0.15 }, 'Rest empty for a moment before the next breath comes by itself.']], [0, 2]));
 };
 
+RS_MOTIONS['hack-squat'] = (eq, o) => {
+  /* feat 660 — THE HACK SQUAT. The back lies on a pad that slides on two rails leaning back about 30 degrees from upright;
+     the shoulders are under two pads and the feet on a plate tilted to match. The hips travel along the rails, so the
+     squat is a slide: nothing about it is a leg press, which is what it used to be drawn as. `reverse`: facing the pad. */
+  const R = Math.PI / 180, lean = 30, u = [-Math.sin(lean * R), Math.cos(lean * R)], n = [-u[1], u[0]], F = [o.feet === 'high' ? 14 : o.feet === 'low' ? -4 : 5, 16], top = [F[0] + u[0] * 80 - 6, F[1] + u[1] * 80], dep = 36;
+  const key = (d) => { const h = [top[0] - u[0] * d, top[1] - u[1] * d], sh = [h[0] + u[0] * RS.trunk, h[1] + u[1] * RS.trunk];
+    return { pelvis: h, trunk: 90 + lean, legs: { to: [F[0], F[1], o.feet === 'high' ? 17 : 12], pole: [1, 0.35, 0.25], fdir: lean }, arms: { to: [sh[0] + 9, sh[1] - 5, 22], pole: [0.2, -1, 0.6] }, look: 0 }; };
+  const props = (J) => { const h = J.hip, sh = J.shd, at = (q, a, b2) => [q[0] + u[0] * a + n[0] * b2, q[1] + u[1] * a + n[1] * b2], r0 = at(top, -96, 15), r1 = at(top, 78, 15), list = [];
+    [1, -1].forEach(sd => { list.push(['cap', [r0[0], r0[1], sd * 24], [r1[0], r1[1], sd * 24], 2.8, 2.8, 'machine']); list.push(['cap', [r1[0], r1[1], sd * 24], [r1[0] - 34, 0, sd * 24], 2.6, 2.6, 'machine']);   // the two rails and the legs that hold them up
+      const p0 = at(sh, 8, 6), p1 = at(sh, 8, -9); list.push(['cap', [p0[0], p0[1], sd * 15], [p1[0], p1[1], sd * 15], 4.4, 4.4, 'pad']);                                                    // a pad over each shoulder
+      const w = at(sh, -2, 17); list.push(['disc', [w[0], w[1], sd * 31], 17, 'z', 'p25', 3.6]); });                                                                                          // the plates ride on the carriage
+    const b0 = at(h, -6, 9), b1 = at(sh, 4, 9); [-9, 0, 9].forEach(z => list.push(['cap', [b0[0], b0[1], z], [b1[0], b1[1], z], 5, 5, 'pad']));                                                  // the back pad
+    const c0 = at(sh, -4, 15); list.push(['cap', [c0[0], c0[1], -24], [c0[0], c0[1], 24], 2.4, 2.4, 'machine']);
+    const f0 = [F[0] - n[0] * 4 - u[0] * 9 + n[0] * 26, F[1] - n[1] * 4 - u[1] * 9 + n[1] * 26], f1 = [F[0] - u[0] * 9 - n[0] * 22, F[1] - u[1] * 9 - n[1] * 22]; [-20, 0, 20].forEach(z => list.push(['cap', [f0[0], f0[1], z], [f1[0], f1[1], z], 3, 3, 'machine']));   // the foot plate
+    list.push(['box', r0[0] - 8, F[0] + 34, 0, 4, -28, 28, 'machine']); return list; };
+  return _mSpec({ keys: [[0, key(dep)], [1, key(0)]], equip: 'machine', load: [25, 25], noPath: true, cam: { dx: 14, k: 0.84 }, props },
+    { t: [2.2, 0.4, 1.5, 0.5], m: { quads: 1, glutes: 0.7, adductors: 0.4, hams: 0.3 }, lab: ['Lower', 'Bottom', 'Drive', 'Top'],
+      cue: ['Slide down the rails under control; the knees track over the toes.', 'Hips below the knees if the hips allow it, back flat on the pad.', 'Push the plate away through the whole foot.', 'Stop just short of locking the knees.'] });
+};
+
 RS_MOTIONS['suspension'] = (eq, o) => {
   /* feat 654 — ON THE STRAPS. The feet stay where they are and the straight body leans on two straps from one anchor:
      back for a pull (row, face pull, curl, the Y T W I flies), forward for a push (press, fly, triceps extension). A
@@ -19031,6 +19049,8 @@ function rsImplementFor(title, spec) {
 }
 (() => { const S = (ids, mode, extra) => ids.forEach(id => { RS_ROUTE[id] = ['suspension', 'band', Object.assign({ mode }, extra || {})]; }), G = (ids, straps) => ids.forEach(id => { RS_GEAR[id] = { straps }; });
   ['sbag-back-squat'].forEach(id => { RS_ROUTE[id] = ['squat', 'barbell', {}]; });   // feat 655 — on the back, where the name puts it
+  ['hack-squat', 'hack-squat-machine', 'hack-squat-1leg', 'reverse-hack-squat'].forEach(id => { RS_ROUTE[id] = ['hack-squat', 'machine', {}]; }); RS_ROUTE['hack-squat-high-feet'] = ['hack-squat', 'machine', { feet: 'high' }]; RS_ROUTE['hack-squat-low-feet'] = ['hack-squat', 'machine', { feet: 'low' }];   // feat 660
+  ['bulgarian-split-squat', 'plate-bulgarian-split', 'sbag-split-squat'].forEach(id => { RS_GEAR[id] = { rearUp: 1 }; });
   RS_ROUTE['smith-squat'] = ['squat', 'barbell', {}]; ['smith-split-squat', 'smith-reverse-lunge'].forEach(id => { RS_ROUTE[id] = ['lunge', 'barbell', {}]; }); ['machine-bn-press', 'smith-machine-shoulder-press'].forEach(id => { RS_ROUTE[id] = ['vertical-press', 'barbell', {}]; });   // feat 657 — a Smith exercise has the bar
   RS_GEAR['prone-incline-ytw'] = { support: 1 }; RS_GEAR['boxing-heavy-bag'] = { bag: 'heavy' }; RS_GEAR['boxing-speed-bag'] = { bag: 'speed' }; RS_GEAR['boxing-double-end'] = { bag: 'double' };
   ['sliding-leg-curl', 'slider-mountain-climber', 'slider-knee-tuck', 'slider-pike', 'slider-body-saw', 'slider-plank-jack', 'slider-hamstring-curl', 'slider-reverse-lunge', 'slider-lateral-lunge', 'slider-bear-crawl'].forEach(id => { RS_GEAR[id] = { sliders: 'feet' }; }); RS_GEAR['slider-chest-fly'] = { sliders: 'hands' };
@@ -36613,7 +36633,7 @@ function renderSetsForm() {
         ${speechRecSupported() && !modalState.isEditing ? `<button class="ex-media-btn ex-act${repCountEnabled() ? ' voice-on' : ''}" id="trk-rep-count-btn" type="button" data-emoji="🔢" title="${escapeAttr(t('Count your reps out loud; the coach talks you toward a record'))}" aria-pressed="${repCountEnabled()}">🔢 ${t('Count')}</button>` : ''}
         ${speechRecSupported() ? `<button class="ex-media-btn ex-act${exVoiceEnabled() ? ' voice-on' : ''}" id="trk-ex-voice" type="button" data-emoji="🎤" title="${escapeAttr(t('Voice control for THIS page — say weight 120 · reps 8 · add set · save · close'))}">🎤${exVoiceEnabled() ? ' On' : ''}</button>` : ''}
         ${!modalState.isEditing && !ssReady() ? `<button type="button" class="selected-ex-change ex-act" id="trk-change-exercise" data-emoji="🔄">${t('🔄 Change exercise')}</button>` : ''}
-        <button type="button" class="ex-act-toggle" id="trk-ex-actions-toggle" title="${exActionsOpen() ? 'Collapse to icons' : 'Show labels'}" aria-expanded="${exActionsOpen()}">${exActionsOpen() ? '▴' : '⋯'}</button>
+        <button type="button" class="ex-act-toggle" id="trk-ex-actions-toggle" title="${exActionsOpen() ? 'Collapse to icons' : 'Show labels'}" aria-expanded="${exActionsOpen()}">${exActionsOpen() ? '▴' : '▾'}</button>
       </div>
     </div>
     ${''/* feat 481 — the rest-cue HUD; filled + shown/hidden by refreshRestCueHud on the 1 s tick */}
@@ -39419,7 +39439,7 @@ document.addEventListener('keydown', e => {
 document.addEventListener('click', uiTapFeedback, true);
 
 // feat 53 — single source of truth for the build stamp; auto-rewritten by the .githooks pre-commit hook.
-const APP_BUILD = 'build 544 · 2026-11-29 12:41';
+const APP_BUILD = 'build 545 · 2026-11-29 13:03';
 
 /* ============================================================
    REST TIMER RUNTIME (feat 51) — global bar + 1s tick.

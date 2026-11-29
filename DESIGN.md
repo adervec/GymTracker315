@@ -5950,3 +5950,10 @@ Python 3, `npm ci`, then `playwright install chromium`), uploading the Playwrigh
   550 pairs: rotation planes, windmill, pike, superman, front-rack carries, seated twists, mace modes and more) is
   still to do, one movement at a time. `test/rsrig.spec.mjs` (every named variant differs from the plain movement)
   is the guard that catches a new branch that forgot an option the old one honoured.
+- **Button bars in full (feat 659):** the maker did not like the compressed tool bar or "…" buttons. The tool bar
+  shows every tool with its name by default; `workoutControls.exActionsFold` (set only by the arrow) folds it to
+  icons. The old `exActionsOpen` flag defaulted to closed and is no longer read. The footer's "…" is gone: Copy
+  and Clear are ordinary buttons again. Do not hide actions behind a "more" button on this page.
+- **feat 660:** `lunge` `o.rearUp` (Bulgarian, via `RS_GEAR`); `RS_MOTIONS['hack-squat']` (`o.feet`), the hips slide
+  along rails leaning 30 degrees and the pads and plates are a props FUNCTION that follows the body; decline
+  `bench-press` uses `rsProp.incline` with a negative angle plus a leg roller; `biceps-curl` `o.recline`.
