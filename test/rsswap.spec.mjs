@@ -48,3 +48,15 @@ test('feat 634 — a real animation still draws every frame, and its swaps fade'
     return { ghosts, bad }; });
   expect(r.bad).toBe(0); expect(r.ghosts).toBeGreaterThan(0);
 });
+
+test('feat 640 — the far side of the body darkens by degrees: no limb changes tone in one frame as the camera turns', async ({ page }) => {
+  const r = await page.evaluate(async () => {
+    const mk = () => { const s = RS_MOTIONS['side-plank']('none', {}); s.rig = true; s.equip = 'none'; rsApplyMods(s, {}); return s; };
+    const W = 520, H = 473, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const ctx = cv.getContext('2d', { willReadFrequently: true });
+    const shot = async t => { await rsGifFrame(ctx, mk(), t, ['reel'], [W, H], { path: false }); return ctx.getImageData(0, 0, W, H).data; };
+    // the side plank is held still while the camera drifts: at 3.43 s the two sides of the body swap which is nearer
+    const a = await shot(3.4), b = await shot(3.4 + 1 / 30); let n = 0;
+    for (let k = 0; k < a.length; k += 4) if (Math.abs(a[k] - b[k]) + Math.abs(a[k + 1] - b[k + 1]) + Math.abs(a[k + 2] - b[k + 2]) > 90) n++;
+    return { n }; });
+  expect(r.n).toBeLessThan(1500);          // it was about 7,000: every edge of an arm and a leg at once
+});

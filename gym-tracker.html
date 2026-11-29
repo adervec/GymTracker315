@@ -1973,6 +1973,8 @@ body.workout-active.on-workout-page .topbar-shortcut-row { display: flex; } /* f
   font-family: inherit;
 }
 #settings-drawer-body { padding: 14px 16px 24px 16px; }
+/* feat 641 — on a wide screen the settings keep a readable column instead of stretching edge to edge */
+@media (min-width: 900px) { #settings-drawer-header, #settings-search-row, #settings-drawer-body { max-width: 760px; margin-inline: auto; box-sizing: border-box; } }
 
 /* feat 109 — Data Management as a full-screen page (relocated out of Settings) */
 #data-page {
@@ -2357,7 +2359,7 @@ body.workout-active.on-workout-page .topbar-shortcut-row { display: flex; } /* f
   .cowork-role.open { background: var(--bg4); border: 1px solid var(--border2); color: var(--text3); }
   .cowork-sched-row { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-top: 1px solid var(--border); }
   .cowork-sched-row > div { flex: 1; min-width: 0; }
-  .cowork-sched { flex: 0 0 auto; background: var(--input-bg); border: 1px solid var(--border2); color: var(--text); border-radius: 7px; padding: 5px 8px; font-size: 12px; font-family: inherit; }
+  .cowork-sched { flex: 0 0 auto; width: auto; max-width: 55%; background: var(--input-bg); border: 1px solid var(--border2); color: var(--text); border-radius: 7px; padding: 5px 8px; font-size: 12px; font-family: inherit; }
   .cowork-sched[disabled] { opacity: 0.5; }
   .cowork-log-title { font-size: 9.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text3); margin: 10px 0 4px; }
   .cowork-log-sub { font-weight: 600; letter-spacing: 0; text-transform: none; opacity: 0.7; }
@@ -2379,7 +2381,7 @@ body.workout-active.on-workout-page .topbar-shortcut-row { display: flex; } /* f
   .cowork-review-head { font-size: 11.5px; color: var(--text2); margin-bottom: 4px; }
   .cowork-review-row { display: flex; gap: 8px; align-items: flex-start; font-size: 12px; padding: 4px 0; border-top: 1px solid var(--border); }
   .cowork-review-detail { display: block; color: var(--text3); font-size: 11px; white-space: pre-wrap; max-height: 7.5em; overflow: auto; }
-  .cowork-cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+  .cowork-cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; max-width: 340px; }
   .cowork-cal-dow { font-size: 8.5px; font-weight: 800; color: var(--text3); text-align: center; }
   .cowork-cal-day { font-size: 9px; text-align: center; padding: 3px 0; border-radius: 4px; color: var(--text3); background: var(--bg4); font-variant-numeric: tabular-nums; }
   .cowork-cal-day.out { opacity: 0.28; }
@@ -19719,7 +19721,7 @@ function rsScene(spec, J, view, phase, fig) {
      lit from that side whatever way it points, with a sheen where the light lands, a warm turn into shadow on skin and
      a cool rim on the dark edge. No outlines: forms are separated by their shading. Muscles are soft bellies (a
      highlight and a dark edge that fade out), and a working muscle glows from its middle instead of wearing a sticker. */
-  const LX = -0.5, LY = -0.866, isSkin = m => m === RS_MAT.skin || m === RS_MAT.skinFar;
+  const LX = -0.5, LY = -0.866, isSkin = m => m === RS_MAT.skin || m === RS_MAT.skinFar || !!m.sk;
   const stops = m => m._st || (m._st = [[0, rsMix(m[1], m[0], 0.5)], [0.14, m[0]], [0.22, rsMix(m[0], '#ffffff', m === RS_MAT.shorts ? 0.1 : isSkin(m) ? 0.62 : 0.55)], [0.31, m[0]], [0.56, m[1]], [0.72, isSkin(m) ? rsMix(m[1], '#8a4a00', 0.34) : rsMix(m[1], m[2], 0.5)], [0.9, m[2]], [1, isSkin(m) ? rsMix(m[2], '#ffcf6a', 0.36) : rsMix(m[2], '#7d9cc4', 0.3)]]
     .map(x => `<stop offset="${x[0]}" stop-color="${x[1]}"/>`).join(''));
   const rstops = m => m._rs || (m._rs = [[0, rsMix(m[0], '#ffffff', m === RS_MAT.shorts ? 0.1 : isSkin(m) ? 0.66 : 0.6)], [0.12, m[0]], [0.5, m[1]], [0.72, isSkin(m) ? rsMix(m[1], '#8a4a00', 0.32) : rsMix(m[1], m[2], 0.5)], [0.92, m[2]], [1, isSkin(m) ? rsMix(m[2], '#ffcf6a', 0.34) : rsMix(m[2], '#7d9cc4', 0.28)]]
@@ -19767,10 +19769,10 @@ function rsScene(spec, J, view, phase, fig) {
   const ball = (c, r, mat, cls, bias, ry) => { r *= SC; if (ry) ry *= SC; const C = P(c), R = r * C[3]; add(C[2] + (bias || 0), `<ellipse class="rs-${cls}" cx="${f(C[0])}" cy="${f(C[1])}" rx="${f(R)}" ry="${f((ry || r) * C[3])}" fill="url(#${rgrad(mat, C[0], C[1], Math.max(R, (ry || r) * C[3]))})"/>`, c, bias || 0); };
   // a bump: a muscle that rises out of the form under it. Its edge fades away, so it reads as a swell of the same
   // surface and never as a ball stuck on; two shared gradients (near side, far side) serve every bump.
-  let bumpDefs = false;
-  const bump = (c, r, mat, cls, bias, ry) => { r *= SC; if (ry) ry *= SC; const C = P(c), farM = mat === RS_MAT.skinFar;
-    if (!bumpDefs) { bumpDefs = true; [RS_MAT.skin, RS_MAT.skinFar].forEach((m, k) => defs.push(`<radialGradient id="${uid}b${k}" cx=".5" cy=".5" r=".5" fx=".34" fy=".24"><stop offset="0" stop-color="${rsMix(m[0], '#ffffff', 0.6)}"/><stop offset=".2" stop-color="${m[0]}"/><stop offset=".62" stop-color="${m[1]}" stop-opacity=".92"/><stop offset=".86" stop-color="${rsMix(m[1], m[2], 0.55)}" stop-opacity=".5"/><stop offset="1" stop-color="${m[2]}" stop-opacity="0"/></radialGradient>`)); }
-    add(C[2] + (bias || 0), `<ellipse class="rs-${cls}" cx="${f(C[0])}" cy="${f(C[1])}" rx="${f(r * C[3])}" ry="${f((ry || r) * C[3])}" fill="url(#${uid}b${farM ? 1 : 0})"/>`, c, bias || 0); };
+  const bumpId = new Map();   // one shared gradient for each tone of skin a bump is drawn in
+  const bump = (c, r, mat, cls, bias, ry) => { r *= SC; if (ry) ry *= SC; const C = P(c), m = isSkin(mat) ? mat : RS_MAT.skin; let bid = bumpId.get(m);
+    if (!bid) { bid = uid + 'b' + bumpId.size; bumpId.set(m, bid); defs.push(`<radialGradient id="${bid}" cx=".5" cy=".5" r=".5" fx=".34" fy=".24"><stop offset="0" stop-color="${rsMix(m[0], '#ffffff', 0.6)}"/><stop offset=".2" stop-color="${m[0]}"/><stop offset=".62" stop-color="${m[1]}" stop-opacity=".92"/><stop offset=".86" stop-color="${rsMix(m[1], m[2], 0.55)}" stop-opacity=".5"/><stop offset="1" stop-color="${m[2]}" stop-opacity="0"/></radialGradient>`); }
+    add(C[2] + (bias || 0), `<ellipse class="rs-${cls}" cx="${f(C[0])}" cy="${f(C[1])}" rx="${f(r * C[3])}" ry="${f((ry || r) * C[3])}" fill="url(#${bid})"/>`, c, bias || 0); };
   // a crease: the line where two forms meet (between the abs, under the chest, down the spine)
   const crease = (a, b, w, op, bias, col) => { const A = P(a), B = P(b); add((A[2] + B[2]) / 2 + (bias == null ? 0.9 : bias), `<path class="rs-crease" d="M${f(A[0])} ${f(A[1])} L${f(B[0])} ${f(B[1])}" stroke="${col || '#5a3604'}" stroke-opacity="${op}" stroke-width="${f(w * A[3])}" stroke-linecap="round" fill="none"/>`, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, ((a[2] || 0) + (b[2] || 0)) / 2], bias == null ? 0.9 : bias); };
   // a muscle belly: an ellipse lying along a bone, sized as a FRACTION of the limb's radius r there (wF across,
@@ -19839,8 +19841,14 @@ function rsScene(spec, J, view, phase, fig) {
      with its cords, fingers round the bar. Small shapes sit ON the big ones (never floating free), so the painter's
      order can no longer flip a large piece in front of another as the pose changes; long limbs are drawn in short
      sections for the same reason. */
-  const far = sd => P([0, 0, sd])[2] < P([0, 0, 0])[2];
-  const skin = sd => far(sd) ? RS_MAT.skinFar : RS_MAT.skin, soft = sd => far(sd) ? RS_MAT.skinFarS : RS_MAT.skinS;
+  /* feat 640 — the far side of the body is a shade darker. Which side is the far one used to be a yes or no, so a
+     whole arm and leg changed tone in one frame as the camera passed the angle where the sides swap (it happens in
+     every orbit of the reel). The shade now comes on in sixteen steps over the first third of the turn; square to
+     the camera both sides are still the near tone, as before. */
+  const farQ = sd => { const k = _rsClamp((P([0, 0, 0])[2] - P([0, 0, sd])[2] - 0.02) / 0.3, 0, 1); return Math.round(k * k * (3 - 2 * k) * 16); };
+  const tone = (A, B, q) => q <= 0 ? A : q >= 16 ? B : ((A._tn || (A._tn = {}))[q] || (A._tn[q] = Object.assign(A.map((c, i) => rsMix(c, B[i], q / 16)), { sk: isSkin(A) })));
+  const far = sd => farQ(sd) >= 8;
+  const skin = sd => tone(RS_MAT.skin, RS_MAT.skinFar, farQ(sd)), soft = sd => tone(RS_MAT.skinS, RS_MAT.skinFarS, farQ(sd));
   const at3 = (a, b, t) => [_rsLerp(a[0], b[0], t), _rsLerp(a[1], b[1], t), _rsLerp(a[2] || 0, b[2] || 0, t)];
   const off = (pt, v, d, dz) => [pt[0] + v[0] * d * SC, pt[1] + v[1] * d * SC, (pt[2] || 0) + (dz || 0) * SC];
   /* the side a limb's muscles sit on is square to the limb as seen from the side. A limb pointing at the viewer has no such side, so a fixed one stands in; the two are blended as the limb shortens (they used to switch at one length, and the muscles jumped) */
@@ -39690,7 +39698,7 @@ document.addEventListener('keydown', e => {
 document.addEventListener('click', uiTapFeedback, true);
 
 // feat 53 — single source of truth for the build stamp; auto-rewritten by the .githooks pre-commit hook.
-const APP_BUILD = 'build 532 · 2026-11-28 19:11';
+const APP_BUILD = 'build 533 · 2026-11-28 22:46';
 
 /* ============================================================
    REST TIMER RUNTIME (feat 51) — global bar + 1s tick.

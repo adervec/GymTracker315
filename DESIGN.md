@@ -5853,3 +5853,12 @@ Python 3, `npm ci`, then `playwright install chromium`), uploading the Playwrigh
   when neither side has 36% free), gridlines at a round minute step, and a tap readout. One accent colour; the row
   is the identity, so the hashed colours and the legend are gone. Still open: the other folder options outside
   cowork (auto-save and auto-load to a folder, the Strava and biometrics auto-load folders) are untouched.
+- **The far side darkens by degrees (feat 640):** `far(sd)` was a yes or no, so `skin(sd)` and `soft(sd)` swapped a
+  whole arm and leg between the near and far gold in one frame at the yaw where the body's sides trade depth (every
+  reel orbit passes it; the side plank, held still, showed it as a one-pixel change on every edge). `farQ` gives
+  sixteen steps over the first 0.3 of depth difference and `tone` caches the blended materials; a bump's shared
+  gradient is now made per tone. Square to the camera both sides are still the near tone. Found by checking the
+  paints, not the shapes: the frame's geometry and order were innocent.
+- **Settings as a column on a wide screen (feat 641):** the sheet stays full width, its header, search row and body
+  are capped at 760px and centred from 900px up. `.cowork-sched` sets `width: auto`: the global rule makes every
+  select full width, which left the schedule's name one word a line beside it, on every screen size.

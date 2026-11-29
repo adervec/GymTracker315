@@ -146,3 +146,18 @@ test('feat 638 — the cowork settings no longer speak of folders', async ({ pag
   expect(html).not.toContain('cowork-dir-label');
   expect(html).toContain('cowork-cloud-line');
 });
+
+test('feat 641 — on a desktop the cowork settings read as a column: schedule names on one line, nothing edge to edge', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const r = await page.evaluate(() => {
+    openSettingsDrawer();
+    const body = document.getElementById('settings-drawer-body'), row = document.querySelector('.cowork-sched-row'), name = row.querySelector('.drawer-setting-label'), sel = row.querySelector('select'), cal = document.querySelector('.cowork-cal');
+    const b = e => e.getBoundingClientRect();
+    return { body: b(body).width, nameH: b(name).height, lineH: parseFloat(getComputedStyle(name).lineHeight) || 20, sel: b(sel).width, row: b(row).width, cal: b(cal).width, over: document.documentElement.scrollWidth > innerWidth };
+  });
+  expect(r.body).toBeLessThanOrEqual(760);
+  expect(r.nameH).toBeLessThan(r.lineH * 1.6);        // it used to wrap to one word a line under a full-width dropdown
+  expect(r.sel).toBeLessThan(r.row * 0.56);
+  expect(r.cal).toBeLessThanOrEqual(340);
+  expect(r.over).toBe(false);
+});
