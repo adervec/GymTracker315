@@ -5916,3 +5916,25 @@ Python 3, `npm ci`, then `playwright install chromium`), uploading the Playwrigh
   Everything a hat lists after its `C` is drawn as `top`, so bands and brims sit over the crown; list the crown first.
   When checking looks on a contact sheet, build a fresh movement for every view: one reused spec cross-fades from
   its previous frame and leaves ghosts that are not in the app.
+- **Equipment, one of each (feat 653 onward).** Audit that started it: ~300 variations named equipment the 3D figure
+  never drew, and 586 variation/option pairs where a routed option changed nothing (the options were written for
+  the flat figure and never ported). Rules for the work:
+  - An apparatus lives in `rsProp` ONCE and is placed by the body point it carries (`roman45(hx, hy)`, `ghd(hx,
+    hy)`, `anchor(x, y, dir)`). A movement calls it; it never builds its own copy. Frames are 'machine' tube r 3,
+    upholstery 'pad', bases a 4 cm 'machine' plate.
+  - `RS_ROUTE[variationId] = [motion, equip, opts]` pins a variation for the 3D figure only (the flat figure's
+    router is untouched); `RS_GEAR[variationId] = opts` lays equipment over a movement that is already right.
+  - To find what is still missing, draw each variation with and without each routed option and compare (the
+    option audit); reading a movement's source for `o.x` does not work.
+- **GHD sit-up (feat 653):** `situp` with `o.ghd`. **Suspension (feat 654):** `RS_MOTIONS.suspension` (`o.mode`:
+  row, highrow, curl, y, t, w, i, press, pressfly, triceps; `o.deep`) is a straight body leaning about fixed feet;
+  its straps are the band's two lines from a high `lineFrom`. `o.straps` ('hands' | 'feet' | 'rear') in
+  `rsApplyMods` adds straps and the anchor to any movement; 'feet' draws `spec.footStraps` to the ankles but does
+  not yet lift the feet off the floor.
+- **Held implements (feat 655):** `RS_IMPLEMENTS` maps a word in the exercise's TITLE to an implement; `rsImplementFor`
+  applies it only where the routed equipment is something held (dumbbell, kettlebell, ball, bar) and the movement
+  does not already draw its own. `spec.gear` is drawn in the load section in place of the dumbbell, at the grips
+  (or where the bar lay when it replaces a barbell). `spec.gearHug` (carries) holds it at the chest. Smith is not
+  a gear: it adds `rsProp.smith(x)` rails to a barbell movement. Hands are NOT re-posed for the implement: a mace
+  press holds the shaft level because the press has level hands. Add a word to `RS_IMPLEMENTS` and a branch in the
+  load section to add one.
