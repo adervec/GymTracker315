@@ -19,19 +19,31 @@ test('feat 649 — gold is untouched; another skin is derived from one colour; s
     out.hat = Object.fromEntries(RS_HATS.map(h => [h, n(draw({ hat: h, hatColor: 'blue' }))])); out.hatColour = draw({ hat: 'cap', hatColor: 'blue' }).includes(RS_HAT_TONES.blue) && !draw({ hat: 'none', hatColor: 'blue' }).includes(RS_HAT_TONES.blue);
     out.femDefault = rsLook('f').style; out.maleDefault = rsLook('m').style;
     // a stored look is outside data: unknown names and bad colours fall back, and nothing but a name or a hex gets through
-    state.rsAvatar = { m: { skin: 'url(javascript:1)', hair: '<b>', style: 'mohawk', hat: 'crown', hatColor: '#12345' }, f: 'nope' };
+    state.rsAvatar = { m: { skin: 'url(javascript:1)', hair: '<b>', style: 'combover', hat: 'sousaphone', hatColor: '#12345', beard: 'bees' }, f: 'nope' };
     out.bad = [rsLook('m'), rsLook('f')]; { const fresh = () => { const q = RS_MOTIONS.squat('none', {}); q.rig = true; rsApplyMods(q, {}); return q; }, one = lk => rsStageSvg(fresh(), 0.4, 'three', { fig: 'm', look: lk, noPath: true }).replace(/rs\d+/g, 'rsN');
       out.badDraws = one(undefined) === one({}); }   // a fresh movement each time: the same one remembers its last frame to cross-fade from
     // every look draws in every view with both figures
-    out.all = RS_HAIR_STYLES.every(st => RS_HATS.every(h => ['side', 'front', 'back', 'reel'].every(v => ['m', 'f'].every(fg => rsStageSvg(s, 1, v, { fig: fg, look: { skin: 'deep', hair: 'red', style: st, hat: h } }).includes('<svg')))));
+    out.all = RS_HAIR_STYLES.every((st, i) => ['side', 'front', 'back', 'reel'].every(v => ['m', 'f'].every(fg => rsStageSvg(s, 1, v, { fig: fg, look: { skin: 'deep', hair: 'red', style: st, hat: RS_HATS[i % RS_HATS.length], beard: RS_BEARDS[i % RS_BEARDS.length] } }).includes('<svg'))))
+      && RS_HATS.every((h, i) => ['three', 'back'].every(v => rsStageSvg(s, 1, v, { fig: 'm', look: { hat: h, style: RS_HAIR_STYLES[(i * 7) % RS_HAIR_STYLES.length] } }).includes('<svg')));
+    // feat 650 — the wardrobe: every hat, hair style and beard is its own drawing, has a name, and its parts are well formed
+    const sig = lk => draw(lk).replace(/url\(#[^)]+\)/g, '').length + ':' + n(draw(lk));
+    out.w = { hats: RS_HATS.length, hair: RS_HAIR_STYLES.length, beards: RS_BEARDS.length,
+      hatSigs: new Set(RS_HATS.map(h => sig({ hat: h, style: 'bald' }))).size, hairSigs: new Set(RS_HAIR_STYLES.map(st => sig({ style: st }))).size, beardSigs: new Set(RS_BEARDS.map(b => sig({ beard: b, style: 'bald' }))).size,
+      unnamed: RS_HATS.concat(RS_HAIR_STYLES, RS_BEARDS).filter(k => !RS_AV_LABEL[k]),
+      badParts: Object.values(RS_HAT_X).flatMap(x => x.pieces).concat(Object.values(RS_HAIR_X).flatMap(x => (x.pieces || []).concat(x.low || [], Array.isArray(x.post) ? x.post : [])), Object.values(RS_BEARD_X).flat())
+        .filter(q => !({ r: 8, v: 11, a: 8, b: 6, q: 6, c: 10, s: 10 })[q[0]] || q.length !== ({ r: 8, v: 11, a: 8, b: 6, q: 6, c: 10, s: 10 })[q[0]] || !'hamgwkrsd'.includes(q[q.length - 1]) || q.slice(1, -1).some(v => typeof v !== 'number' || !isFinite(v))).length,
+      coverHides: n(draw({ hat: 'tophat', style: 'mohawk' })) < n(draw({ hat: 'tophat', style: 'bald' })) + 12, beardAdds: n(draw({ beard: 'full' })) > n(draw({ beard: 'none' })) };
     return out; });
   expect(r.same, 'the default look is the figure as it was').toBe(true); expect(r.gold).toBe(true);
   expect(r.bronzeNoGoldSkin).toBe(true); expect(r.bronzeHasTone).toBe(true); expect(r.bronzeKeepsMane).toBe(true); expect(r.any).toBe(true); expect(r.hair).toBe(true);
   expect(r.n.bald).toBeLessThan(r.n.crop); expect(r.n.crop).toBeLessThan(r.n.mane); expect(r.n.bun).toBeGreaterThan(r.n.bald); expect(r.n.ponytail).not.toBe(r.n.mane);
   ['cap', 'beanie', 'headband', 'bandana'].forEach(h => expect(r.hat[h], h).not.toBe(r.hat.none)); expect(r.hatColour).toBe(true);
   expect(r.maleDefault).toBe('mane'); expect(r.femDefault).toBe('ponytail');
-  expect(r.bad[0]).toEqual({ skin: 'gold', hair: 'gold', style: 'mane', hat: 'none', hatColor: 'red' }); expect(r.bad[1].style).toBe('ponytail'); expect(r.badDraws).toBe(true);
+  expect(r.bad[0]).toEqual({ skin: 'gold', hair: 'gold', style: 'mane', hat: 'none', hatColor: 'red', beard: 'none' }); expect(r.bad[1].style).toBe('ponytail'); expect(r.badDraws).toBe(true);
   expect(r.all).toBe(true);
+  expect(r.w.hats).toBeGreaterThanOrEqual(50); expect(r.w.hair).toBeGreaterThanOrEqual(28); expect(r.w.beards).toBeGreaterThanOrEqual(9);
+  expect(r.w.hatSigs, 'no two hats draw the same').toBe(r.w.hats); expect(r.w.hairSigs).toBe(r.w.hair); expect(r.w.beardSigs).toBe(r.w.beards);
+  expect(r.w.unnamed).toEqual([]); expect(r.w.badParts).toBe(0); expect(r.w.coverHides).toBe(true); expect(r.w.beardAdds).toBe(true);
 });
 
 test('feat 649 — the Look panel changes the figure on show, each figure keeps its own, and Reset brings gold back', async ({ page }) => {
@@ -45,18 +57,23 @@ test('feat 649 — the Look panel changes the figure on show, each figure keeps 
   await expect(rs.locator('[data-rs-avp]')).toBeVisible();
   expect(await rs.locator('[data-rs-avp] .rs-sw[data-av-k="skin"]').count()).toBe(10);
   await rs.locator('[data-av-k="skin"][data-av-v="tan"]').click();
-  await rs.locator('[data-av-k="style"][data-av-v="bun"]').click();
-  await rs.locator('[data-av-k="hat"][data-av-v="headband"]').click();
+  await rs.locator('select[data-av-k="style"]').selectOption('bun');
+  await rs.locator('select[data-av-k="hat"]').selectOption('headband');
   await rs.locator('[data-av-k="hatColor"][data-av-v="green"]').click();
-  expect(await page.evaluate(() => state.rsAvatar)).toEqual({ m: { skin: 'tan', hair: 'gold', style: 'bun', hat: 'headband', hatColor: 'green' } });
+  expect(await page.evaluate(() => state.rsAvatar)).toEqual({ m: { skin: 'tan', hair: 'gold', style: 'bun', hat: 'headband', hatColor: 'green', beard: 'none' } });
   const tan = await svg(); expect(tan).not.toBe(gold); expect(tan).toContain('#c68a5c');
   expect(await rs.locator('[data-av-k="skin"][data-av-v="tan"]').getAttribute('aria-pressed')).toBe('true');
   // the other figure is still gold, with her own hair
   await rs.locator('[data-rs-fig="f"]').click();
   expect(await svg()).not.toContain('#c68a5c');
-  expect(await rs.locator('[data-av-k="style"].active').getAttribute('data-av-v')).toBe('ponytail');
+  expect(await rs.locator('select[data-av-k="style"]').inputValue()).toBe('ponytail');
   await rs.locator('[data-rs-fig="m"]').click();
   expect(await svg()).toContain('#c68a5c');
+  expect(await rs.locator('select[data-av-k="hat"] option').count()).toBeGreaterThanOrEqual(50);
+  await rs.locator('select[data-av-k="beard"]').selectOption('goatee');
+  expect(await page.evaluate(() => state.rsAvatar.m.beard)).toBe('goatee');
+  await rs.locator('[data-av-dice]').click();   // a lucky dip is always a valid look
+  expect(await page.evaluate(() => JSON.stringify(rsLook('m')) === JSON.stringify(state.rsAvatar.m))).toBe(true);
   await rs.locator('[data-av-reset]').click();
   expect(await page.evaluate(() => state.rsAvatar)).toEqual({});
   expect(await svg()).not.toContain('#c68a5c');

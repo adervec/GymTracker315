@@ -4,7 +4,7 @@
      figure.motions                              -> ['squat', 'row', …]
      figure.spec(motion, equip?, opts?)          -> a movement (equip: 'none' | 'barbell' | 'dumbbell' | …)
      figure.svg(spec, t, view, { figure, look }) -> '<svg…>'   view: side | three | front | back | reel; figure: 'm' | 'f'
-     look (optional): { skin, hair, style, hat, hatColor }; figure.looks lists the names, and a colour may be '#rrggbb'
+     look (optional): { skin, hair, style, hat, hatColor, beard }; figure.looks lists the names, and a colour may be '#rrggbb'
      figure.total(spec)                          -> seconds in one rep
      figure.mount(el, { motion, equip, opts, view, figure, look, speed, loop, onPhase }) -> { play, pause, setView, destroy }
      figure.gif({ motion, equip, opts, views, figure, look }, { size, fps, speed, path, onProgress }) -> Promise<Blob>
@@ -1437,16 +1437,122 @@ const RS_MUSCLE_IDLE = '#b0584c', RS_MUSCLE_HOT = '#ff3b2f';
 const RS_SKIN_TONES = { gold: null, bronze: '#b06a35', silver: '#aab1bb', marble: '#dcd6ca', porcelain: '#f0cdb4', fair: '#e2b08c', tan: '#c68a5c', brown: '#96603a', deep: '#6a4128', ebony: '#472c20' };
 const RS_HAIR_TONES = { gold: null, black: '#2a2523', brown: '#5b3a21', blonde: '#d8b266', red: '#a44420', grey: '#8f9296', white: '#e8e6e1', blue: '#3b6fc4', pink: '#d55c9a' };
 const RS_HAT_TONES = { red: '#c9302c', blue: '#2c6cc4', green: '#2f9a4e', black: '#2b2d33', white: '#e9e9e6', purple: '#7a4fc0' };
-const RS_HAIR_STYLES = ['mane', 'ponytail', 'crop', 'bun', 'bald'], RS_HATS = ['none', 'cap', 'beanie', 'headband', 'bandana'];
+/* feat 650 — THE WARDROBE. A hat, a hair style or a beard is a list of parts in the head's own frame (forward, up,
+   sideways; the skull is about 9.4 across and its top is at 11 up), so a new one is a few lines of numbers:
+     ['r', up, ring, r, from, to, step, mat]            a ring of balls round the head (0 = the front, degrees)
+     ['v', up0, up1, ring0, ring1, r0, r1, from, to, step, mat]   a ring of staves (a crown, a cone, a top hat)
+     ['a', fwd, R, r, from, to, step, mat]              an arc of balls over the top, ear to ear
+     ['b', fwd, up, side, r, mat]   a ball      ['q', …]  the same on both sides
+     ['c', f0, u0, s0, f1, u1, s1, r0, r1, mat]   a capsule      ['s', …]  the same on both sides
+   mat: h the hat colour, a its darker trim, m the hair colour, g gold, w white, k black, r red, s steel, d wood.
+   A hat's `cover` says what hair it hides: 'top' (a cap) or 'all' (a helmet). A hair style has a `base` (the skull cap
+   of locks: full, crop or none), `pieces` on top (hidden by a hat that covers), `low` (never hidden) and `post` (what
+   hangs behind). */
+const _hd = m => [['r', 10.4, 3.6, 4.9, 0, 359, 60, m], ['r', 8.0, 7.3, 4.6, 15, 359, 30, m], ['r', 5.6, 9.1, 3.7, 0, 359, 24, m]];   // a dome that sits on the skull
+const _br = (up, ring, r, m, st) => [['r', up, ring, r, 0, 359, st || 18, m]];                                                      // a brim
+const _pk = (dir, m) => [-4.8, 0, 4.8].map(z => ['c', dir * 7.4, 4.9, z, dir * 15.6, 3.6, z * 0.82, 2.4, 1.8, m]);                   // a peak, front (1) or back (-1)
+const _mo = [['s', 8.8, -3.6, 0.3, 8.2, -4.4, 3.6, 1.3, 0.8, 'm']];                                                                 // a moustache
+const RS_HAT_X = {
+  backcap: { cover: 'top', pieces: _hd('h').concat(_pk(-1, 'h'), [['b', -0.4, 14.2, 0, 1.5, 'h']]) },
+  visor: { pieces: [['r', 5.4, 9.5, 1.9, -110, 110, 20, 'h']].concat(_pk(1, 'h')) },
+  flatcap: { cover: 'top', pieces: [['r', 8.8, 5.6, 5.0, 0, 359, 60, 'h'], ['r', 6.6, 9.0, 3.6, 30, 330, 25, 'h'], ['b', 9.0, 6.8, 0, 4.2, 'h'], ['c', 9, 5.2, -3.5, 13, 4.6, -3, 1.9, 1.5, 'a'], ['c', 9, 5.2, 3.5, 13, 4.6, 3, 1.9, 1.5, 'a']] },
+  peaked: { cover: 'top', pieces: _hd('h').concat([['r', 10.2, 8.8, 3.0, 0, 359, 24, 'h'], ['r', 6.2, 9.4, 1.5, 0, 359, 20, 'k'], ['b', 9.6, 8.4, 0, 1.6, 'g']], _pk(1, 'k')) },
+  sailor: { cover: 'top', pieces: [['v', 5.6, 9.2, 9.0, 9.9, 2.4, 2.4, 0, 359, 30, 'w'], ['r', 9.8, 5.2, 4.2, 0, 359, 60, 'w'], ['b', 0, 10.2, 0, 4.2, 'w']] },
+  bucket: { cover: 'top', pieces: [['v', 6.2, 11.2, 8.8, 7.2, 2.7, 2.7, 0, 359, 30, 'h'], ['r', 11.4, 3.8, 3.4, 0, 359, 72, 'h'], ['b', 0, 11.6, 0, 3.6, 'h'], ['r', 4.4, 11.8, 2.6, 0, 359, 18, 'h']] },
+  bowler: { cover: 'top', pieces: _hd('h').concat(_br(5.0, 11.8, 2.2, 'h'), [['r', 6.4, 9.5, 1.5, 0, 359, 20, 'a']]) },
+  fedora: { cover: 'top', pieces: [['v', 5.6, 12.6, 8.2, 6.6, 2.8, 2.8, 0, 359, 30, 'h'], ['r', 12.8, 3.4, 3.2, 0, 359, 72, 'h'], ['b', 0, 12.6, 0, 3.4, 'h'], ['r', 6.4, 8.6, 1.5, 0, 359, 20, 'a']].concat(_br(5.2, 13.0, 2.2, 'h')) },
+  cowboy: { cover: 'top', pieces: [['v', 5.6, 13.4, 8.2, 6.2, 2.8, 2.8, 0, 359, 30, 'h'], ['r', 13.6, 3.2, 3.2, 0, 359, 72, 'h'], ['b', 0, 13.2, 0, 3.2, 'h'], ['r', 6.4, 8.6, 1.5, 0, 359, 20, 'd'], ['r', 5.4, 14.6, 2.3, 0, 359, 15, 'h'], ['q', 0, 7.6, 15.4, 2.4, 'h'], ['q', 0, 9.4, 15.0, 1.8, 'h']] },
+  tophat: { cover: 'top', pieces: [['v', 5.6, 17.4, 7.6, 8.0, 2.7, 2.7, 0, 359, 30, 'h'], ['r', 17.6, 4.4, 3.2, 0, 359, 60, 'h'], ['b', 0, 17.8, 0, 3.6, 'h'], ['r', 6.8, 8.3, 1.6, 0, 359, 20, 'a']].concat(_br(5.2, 12.2, 2.2, 'h')) },
+  boater: { cover: 'top', pieces: [['v', 5.6, 9.8, 8.5, 8.5, 2.6, 2.6, 0, 359, 30, 'h'], ['r', 10.0, 4.8, 3.6, 0, 359, 60, 'h'], ['b', 0, 10.2, 0, 4.0, 'h'], ['r', 6.6, 9.1, 1.5, 0, 359, 20, 'r']].concat(_br(5.2, 13.6, 2.0, 'h')) },
+  sombrero: { cover: 'top', pieces: [['v', 5.6, 15.4, 7.6, 2.4, 3.0, 2.2, 0, 359, 36, 'h'], ['b', 0, 16.4, 0, 2.6, 'h'], ['r', 5.0, 18.0, 2.6, 0, 359, 12, 'h'], ['r', 6.6, 19.6, 1.4, 0, 359, 12, 'a'], ['r', 6.4, 8.0, 1.4, 0, 359, 24, 'a']] },
+  pith: { cover: 'top', pieces: _hd('h').concat([['r', 4.6, 12.2, 2.5, 0, 359, 18, 'h'], ['b', 0, 15.0, 0, 1.6, 'h'], ['r', 6.6, 9.5, 1.4, 0, 359, 20, 'a']]) },
+  beret: { cover: 'top', pieces: [['r', 10.0, 5.0, 5.2, 0, 359, 45, 'h'], ['r', 8.4, 9.8, 3.6, 0, 359, 22, 'h'], ['r', 6.0, 9.3, 1.9, 0, 359, 20, 'a'], ['b', 0, 14.2, 0, 1.0, 'h']] },
+  fez: { cover: 'top', pieces: [['v', 6.0, 13.6, 7.4, 6.0, 2.6, 2.6, 0, 359, 30, 'h'], ['r', 13.8, 3.0, 3.0, 0, 359, 72, 'h'], ['b', 0, 13.8, 0, 3.2, 'h'], ['c', 0, 14.6, 0, -6, 13.2, 3, 0.6, 0.6, 'k'], ['c', -6, 13.2, 3, -7, 8, 3.4, 0.6, 1.3, 'k']] },
+  turban: { cover: 'top', pieces: [['r', 6.4, 9.6, 4.2, 0, 359, 24, 'h'], ['r', 9.6, 7.4, 4.8, 10, 359, 36, 'h'], ['r', 12.2, 3.4, 4.6, 0, 359, 72, 'h'], ['b', 9.8, 8.2, 0, 1.6, 'g']] },
+  ushanka: { cover: 'all', pieces: _hd('h').concat([['q', 0, -1, 9.9, 4.2, 'h'], ['q', 0.4, -5.2, 9.3, 3.5, 'h'], ['r', 5.8, 9.7, 3.0, -90, 90, 20, 'a']]) },
+  santa: { cover: 'top', pieces: [['r', 5.6, 9.6, 2.9, 0, 359, 18, 'w'], ['v', 6.6, 13.0, 8.2, 4.0, 3.0, 3.0, 0, 359, 36, 'h'], ['c', 0, 13, 0, -7, 15.2, 4, 3.8, 2.4, 'h'], ['c', -7, 15.2, 4, -12, 9.4, 6, 2.4, 1.4, 'h'], ['b', -12.4, 7.6, 6.2, 2.6, 'w']] },
+  chef: { cover: 'top', pieces: [['v', 5.6, 9.6, 8.7, 8.7, 2.5, 2.5, 0, 359, 30, 'w'], ['r', 12.4, 6.6, 5.2, 0, 359, 45, 'w'], ['b', 0, 15.6, 0, 6.2, 'w']] },
+  party: { pieces: [['v', 7.0, 22.0, 6.0, 0.4, 2.6, 0.8, 0, 359, 40, 'h'], ['b', 0, 22.8, 0, 1.9, 'w'], ['r', 7.4, 6.4, 1.4, 0, 359, 30, 'a']] },
+  wizard: { cover: 'top', pieces: [['v', 5.8, 20.0, 7.8, 2.2, 2.9, 1.6, 0, 359, 36, 'h'], ['c', 0, 20, 0, -4.5, 26, 0, 2.2, 0.5, 'h'], ['r', 6.6, 8.2, 1.5, 0, 359, 20, 'g']].concat(_br(5.2, 14.0, 2.3, 'h')) },
+  cone: { cover: 'top', pieces: [['v', 6.0, 22.0, 6.6, 1.4, 2.8, 1.4, 0, 359, 36, 'h'], ['r', 12.6, 4.6, 1.5, 0, 359, 30, 'w'], ['r', 17.0, 3.0, 1.3, 0, 359, 40, 'w'], ['b', 0, 22.4, 0, 1.5, 'h']].concat(_br(5.4, 10.8, 2.2, 'h')) },
+  mortarboard: { cover: 'top', pieces: [['r', 7.4, 8.5, 3.2, 0, 359, 30, 'h']].concat([-9, -4.5, 0, 4.5, 9].map(z => ['c', -10, 11.8, z, 10, 11.8, z, 2.4, 2.4, 'h']), [['c', 0, 13.4, 0, 8, 12.8, 9.6, 0.5, 0.5, 'g'], ['c', 8, 12.8, 9.6, 8.6, 6, 10, 0.5, 1.2, 'g']]) },
+  crown: { pieces: [['r', 6.2, 9.4, 2.2, 0, 359, 18, 'g'], ['v', 7.0, 12.6, 9.4, 9.9, 1.9, 0.5, 0, 359, 45, 'g'], ['r', 13.0, 9.9, 1.1, 0, 359, 45, 'r']] },
+  tiara: { pieces: [['r', 6.6, 9.4, 1.5, -70, 70, 14, 's'], ['c', 9.2, 7.5, 0, 9.8, 11, 0, 1.4, 0.4, 's'], ['b', 9.9, 11.6, 0, 1.2, 'r']] },
+  laurel: { pieces: [['r', 5.6, 9.6, 1.7, 35, 325, 14, 'h'], ['r', 6.8, 9.5, 1.2, 42, 318, 14, 'a']] },
+  flowers: { pieces: [['r', 6.2, 9.6, 2.2, 0, 359, 30, 'h'], ['r', 6.2, 9.6, 2.0, 15, 359, 30, 'w'], ['r', 6.2, 9.6, 0.9, 0, 359, 30, 'g']] },
+  halo: { pieces: [['r', 15.6, 7.2, 1.3, 0, 359, 15, 'g']] },
+  hardhat: { cover: 'top', pieces: _hd('h').concat([['c', -7, 11.6, 0, 7, 11.6, 0, 2.0, 2.0, 'h'], ['r', 5.0, 11.2, 2.2, -75, 75, 18, 'h']]) },
+  miner: { cover: 'top', pieces: _hd('h').concat([['c', -7, 11.6, 0, 7, 11.6, 0, 2.0, 2.0, 'h'], ['r', 5.0, 11.2, 2.2, -75, 75, 18, 'h'], ['b', 9.8, 8.4, 0, 2.5, 'g'], ['r', 6.4, 9.5, 1.3, 0, 359, 20, 'k']]) },
+  helmet: { cover: 'all', pieces: _hd('h').concat([['r', 2.4, 9.8, 3.6, 60, 300, 24, 'h'], ['r', -1.2, 9.4, 3.2, 80, 280, 25, 'h'], ['c', -8, 11.8, 0, 8, 11.2, 0, 1.6, 1.6, 'w']]) },
+  knight: { cover: 'all', pieces: _hd('s').concat([['r', 2.4, 9.8, 3.6, 30, 330, 24, 's'], ['r', -1.2, 9.4, 3.2, 40, 320, 25, 's'], ['r', 2.2, 9.9, 1.6, -40, 40, 16, 'k'], ['c', -2, 11.4, 0, -8, 18.5, 0, 3.0, 1.8, 'h'], ['c', -8, 18.5, 0, -14, 14.5, 0, 1.8, 0.8, 'h']]) },
+  spartan: { cover: 'top', pieces: _hd('g').concat([6, 3, 0, -3, -6, -9].map(x => ['c', x, 11, 0, x * 1.15, 17.5 - Math.abs(x) * 0.25, 0, 2.2, 1.3, 'h']), [['q', 3, 0, 9.6, 3.2, 'g']]) },
+  viking: { cover: 'top', pieces: _hd('s').concat([['r', 5.2, 9.4, 1.8, 0, 359, 20, 'd'], ['s', 0, 7, 9, 0, 11.4, 14.4, 2.6, 1.8, 'w'], ['s', 0, 11.4, 14.4, 0, 17, 13.6, 1.8, 0.4, 'w']]) },
+  pirate: { cover: 'top', pieces: _hd('h').concat([['c', 11, 6.4, -8, 11, 6.4, 8, 2.6, 2.6, 'h'], ['s', 11, 6.4, 9, -11, 6.6, 6, 2.6, 2.4, 'h'], ['b', 9.8, 9.2, 0, 1.6, 'w'], ['r', 7.6, 8.6, 1.0, 0, 359, 30, 'g']]) },
+  jester: { cover: 'top', pieces: _hd('a').concat([['s', 0, 9, 4, 0, 15.5, 11, 4.2, 2.0, 'h'], ['s', 0, 15.5, 11, 0, 11, 16.5, 2.0, 1.0, 'h'], ['q', 0, 9.6, 17.0, 1.7, 'g'], ['r', 5.8, 9.5, 1.5, 0, 359, 20, 'g']]) },
+  propeller: { cover: 'top', pieces: _hd('h').concat([['c', 0, 13.4, 0, 0, 16.6, 0, 0.7, 0.7, 'k'], ['c', 0, 16.8, -6.4, 0, 16.8, 6.4, 1.5, 1.5, 'g'], ['c', -6.4, 16.8, 0, 6.4, 16.8, 0, 1.5, 1.5, 'r']]) },
+  headphones: { pieces: [['a', 0, 11.8, 1.4, -78, 78, 12, 'k'], ['q', 0, -0.4, 10.6, 3.8, 'h'], ['q', 0, -0.4, 11.8, 2.4, 'k']] },
+  goggles: { pieces: [['r', 5.6, 9.5, 1.3, 40, 320, 20, 'k'], ['q', 8.6, 5.8, 3.4, 2.7, 's'], ['q', 9.0, 5.8, 3.4, 1.8, 'h']] },
+  bunny: { pieces: [['a', 0, 11.4, 1.2, -60, 60, 15, 'w'], ['s', 0, 10.6, 4, 0, 20.5, 6.2, 2.7, 2.0, 'w'], ['s', 1.2, 12, 4.3, 1.2, 19, 6.0, 1.3, 0.9, 'h']] },
+  cat: { pieces: [['s', 0, 9.6, 5.6, 0, 14.4, 7.8, 3.0, 0.6, 'h'], ['s', 1.0, 10, 5.8, 1.0, 13, 7.2, 1.5, 0.4, 'w']] },
+  horns: { pieces: [['s', 3, 9.6, 5, 4, 12.4, 7.2, 2.0, 1.3, 'h'], ['s', 4, 12.4, 7.2, 3.4, 15.6, 6.6, 1.3, 0.3, 'h']] },
+  antlers: { pieces: [['s', 0, 10, 4, 0, 16, 8, 1.3, 1.0, 'd'], ['s', 0, 13, 6, 3.4, 17, 6.4, 0.9, 0.4, 'd'], ['s', 0, 16, 8, -2, 20.5, 10, 0.9, 0.4, 'd'], ['s', 0, 16, 8, 1.4, 19.5, 12.4, 0.9, 0.4, 'd']] },
+  unicorn: { pieces: [['c', 8, 8.2, 0, 11, 13, 0, 2.1, 1.3, 'w'], ['c', 11, 13, 0, 13.6, 17.6, 0, 1.3, 0.3, 'w'], ['r', 6.0, 9.5, 1.2, 0, 359, 24, 'h']] },
+  antenna: { pieces: [['a', 0, 11.4, 1.1, -50, 50, 14, 'k'], ['s', 0, 10.6, 4, 0, 17, 7, 0.5, 0.5, 'k'], ['q', 0, 17.8, 7.3, 1.9, 'h']] },
+  bow: { pieces: [['s', -3, 11.2, 0.5, -3, 13.8, 6.2, 1.2, 3.3, 'h'], ['b', -3, 11.4, 0, 1.9, 'a']] },
+};
+const RS_HAIR_X = {
+  buzz: { base: 'crop', kr: 0.6 },
+  curly: { base: 'full', kr: 1.28 },
+  afro: { base: 'none', pieces: [['r', 11.6, 4.6, 6.4, 0, 359, 60, 'm'], ['r', 8.0, 9.4, 6.4, 0, 359, 36, 'm'], ['b', 6.2, 12.2, 0, 5.4, 'm']], low: [['r', 3.4, 11.4, 5.8, 50, 310, 32, 'm'], ['r', -1.2, 10.0, 4.8, 110, 250, 35, 'm']] },
+  puffs: { base: 'crop', pieces: [['q', -1, 10.4, 8.6, 6.2, 'm']] },
+  twinbuns: { base: 'full', pieces: [['q', -2, 11.4, 6.6, 4.6, 'm']] },
+  topknot: { base: 'crop', pieces: [['b', -1, 13.6, 0, 4.2, 'm'], ['b', -1, 11.4, 0, 2.6, 'm']] },
+  quiff: { base: 'crop', kr: 0.9, pieces: [['b', 7.2, 11.0, 0, 4.6, 'm'], ['b', 4.2, 12.8, 0, 4.4, 'm'], ['b', 0.4, 12.2, 0, 4.0, 'm']] },
+  flattop: { base: 'crop', pieces: [['v', 9, 13.2, 6.4, 7.0, 2.7, 2.7, 0, 359, 40, 'm'], ['b', 0, 12.6, 0, 5.0, 'm']] },
+  bowl: { base: 'none', pieces: [['r', 9.6, 3.6, 4.8, 0, 359, 60, 'm'], ['r', 6.2, 8.6, 4.8, 0, 359, 26, 'm']], low: [['r', 3.4, 9.5, 3.6, 0, 359, 22, 'm']] },
+  fringe: { base: 'full', low: [['r', 5.6, 9.3, 3.0, -60, 60, 20, 'm']] },
+  bob: { base: 'full', low: [['r', -2.5, 9.6, 4.2, 60, 300, 24, 'm'], ['r', -6.5, 9.2, 3.6, 70, 290, 27, 'm']] },
+  undercut: { base: 'none', pieces: [['r', 9.6, 3.6, 4.6, 0, 359, 60, 'm'], ['r', 7.4, 7.0, 4.2, 0, 359, 36, 'm'], ['b', 6.4, 9.6, 0, 3.4, 'm']] },
+  horseshoe: { base: 'none', low: [['r', 1.5, 9.2, 3.6, 70, 290, 24, 'm'], ['r', -2.6, 8.2, 3.4, 110, 250, 28, 'm']] },
+  mohawk: { base: 'none', pieces: [8, 5, 2, -1, -4, -7, -9.5].map(x => ['c', x, 10.4 - Math.abs(x) * 0.2, 0, x * 1.12, 17.5 - Math.abs(x) * 0.3, 0, 2.3, 1.2, 'm']) },
+  liberty: { base: 'none', pieces: [8, 4, 0, -4, -8].map(x => ['c', x * 0.9, 10, 0, x * 1.7, 22 - Math.abs(x) * 0.6, 0, 1.7, 0.2, 'm']) },
+  spikes: { base: 'crop', pieces: [['v', 8.6, 14.6, 5.0, 8.6, 1.8, 0.3, 0, 359, 45, 'm'], ['c', 0, 11, 0, 0, 17, 0, 1.8, 0.3, 'm']] },
+  mullet: { base: 'crop', post: 'mane' },
+  long: { base: 'full', post: [-7, -3.5, 0, 3.5, 7].reduce((a, z) => a.concat([['c', -8.4, -2, z, -10.5, -14, z * 1.1, 3.6, 3.2, 'm'], ['c', -10.5, -14, z * 1.1, -10, -26, z * 1.15, 3.2, 1.6, 'm']]), []) },
+  dreads: { base: 'full', post: [['v', 2, -16, 9.0, 11.0, 1.5, 1.2, 70, 290, 20, 'm']] },
+  braid: { base: 'full', post: [[-9.5, 3, 3.4], [-11, -2, 3.2], [-11.5, -7, 3.0], [-11.5, -12, 2.8], [-11.5, -17, 2.5], [-11.5, -21.5, 2.0]].map(q => ['b', q[0], q[1], 0, q[2], 'm']).concat([['b', -11.5, -24.4, 0, 1.3, 'r']]) },
+  pigtails: { base: 'full', post: [['s', -2, 2, 9.5, -3, -9, 12.5, 3.4, 2.8, 'm'], ['s', -3, -9, 12.5, -3, -17, 12, 2.8, 1.2, 'm'], ['q', -2, 1.8, 10.2, 1.7, 'r']] },
+  lowpony: { base: 'full', post: [['c', -9.5, -1, 0, -13, -10, 0, 3.4, 3.0, 'm'], ['c', -13, -10, 0, -12.5, -20, 0, 3.0, 1.2, 'm'], ['b', -9.8, -1.4, 0, 1.8, 'r']] },
+  sidepony: { base: 'full', post: [['c', -3, 3, 9.6, -5, -6, 13, 3.4, 3.0, 'm'], ['c', -5, -6, 13, -5, -15, 13, 3.0, 1.2, 'm'], ['b', -3, 2.6, 10.2, 1.8, 'r']] },
+};
+const RS_BEARD_X = {
+  none: [],
+  moustache: _mo,
+  handlebar: _mo.concat([['s', 8.2, -4.4, 3.6, 8.4, -2.4, 5.6, 0.8, 0.3, 'm']]),
+  soulpatch: [['b', 8.6, -7, 0, 1.1, 'm']],
+  goatee: _mo.concat([['b', 7.6, -9.4, 0, 2.8, 'm']]),
+  chinstrap: [['q', 3, -8.4, 6.2, 1.6, 'm'], ['q', 0.8, -5, 8.2, 1.5, 'm'], ['q', 5.6, -10, 3.4, 1.6, 'm'], ['b', 7, -11, 0, 1.7, 'm']],
+  chops: [['q', 2.2, -5.5, 7.8, 3.0, 'm'], ['q', 0.4, -2, 8.8, 2.6, 'm'], ['q', 4.6, -7.4, 6, 2.6, 'm']],
+  full: _mo.concat([['q', 5.2, -7.5, 5.2, 3.2, 'm'], ['q', 2.2, -5.5, 7.6, 3.0, 'm'], ['q', 0.2, -2.5, 8.6, 2.4, 'm'], ['b', 7.4, -10, 0, 3.4, 'm'], ['q', 6.6, -8.6, 3, 3.0, 'm']]),
+  longbeard: _mo.concat([['q', 5.2, -7.5, 5.2, 3.2, 'm'], ['q', 2.2, -5.5, 7.6, 3.0, 'm'], ['q', 0.2, -2.5, 8.6, 2.4, 'm'], ['b', 7.4, -10, 0, 3.4, 'm'], ['q', 6.6, -8.6, 3, 3.0, 'm'], ['c', 7, -11, 0, 7.6, -20, 0, 3.6, 1.2, 'm']]),
+};
+const RS_HAIR_STYLES = ['mane', 'ponytail', 'crop', 'bun', 'bald'].concat(Object.keys(RS_HAIR_X)), RS_HATS = ['none', 'cap', 'beanie', 'headband', 'bandana'].concat(Object.keys(RS_HAT_X)), RS_BEARDS = Object.keys(RS_BEARD_X);
 // i18n-keys: Gold | Bronze | Silver | Marble | Porcelain | Fair | Tan | Brown | Deep | Ebony | Black | Blonde | Red | Grey | White | Blue | Pink | Green | Purple | Mane | Ponytail | Short crop | Bun | Bald | None | Cap | Beanie | Headband | Bandana
+// i18n-keys: Backwards cap | Sun visor | Flat cap | Peaked cap | Sailor cap | Bucket hat | Bowler | Fedora | Cowboy hat | Top hat | Boater | Sombrero | Pith helmet | Beret | Fez | Turban | Fur hat | Santa hat | Chef's hat | Party hat | Wizard hat | Traffic cone | Mortarboard | Crown | Tiara | Laurel wreath | Flower crown | Halo | Hard hat | Miner's helmet | Sports helmet | Knight's helm | Crested helmet | Horned helmet | Pirate hat | Jester's cap | Propeller cap | Headphones | Goggles | Bunny ears | Cat ears | Horns | Antlers | Unicorn horn | Antennae | Bow
+// i18n-keys: Buzz cut | Curly | Afro | Afro puffs | Twin buns | Top knot | Quiff | Flat top | Bowl cut | Fringe | Bob | Undercut | Bald on top | Mohawk | Liberty spikes | Spikes | Mullet | Long | Dreadlocks | Braid | Pigtails | Low ponytail | Side ponytail
+// i18n-keys: Moustache | Handlebar moustache | Soul patch | Goatee | Chinstrap | Mutton chops | Full beard | Long beard
 const RS_AV_LABEL = { gold: 'Gold', bronze: 'Bronze', silver: 'Silver', marble: 'Marble', porcelain: 'Porcelain', fair: 'Fair', tan: 'Tan', brown: 'Brown', deep: 'Deep', ebony: 'Ebony', black: 'Black', blonde: 'Blonde', red: 'Red', grey: 'Grey', white: 'White', blue: 'Blue', pink: 'Pink', green: 'Green', purple: 'Purple',
-  mane: 'Mane', ponytail: 'Ponytail', crop: 'Short crop', bun: 'Bun', bald: 'Bald', none: 'None', cap: 'Cap', beanie: 'Beanie', headband: 'Headband', bandana: 'Bandana' };
+  mane: 'Mane', ponytail: 'Ponytail', crop: 'Short crop', bun: 'Bun', bald: 'Bald', none: 'None', cap: 'Cap', beanie: 'Beanie', headband: 'Headband', bandana: 'Bandana',
+  backcap: 'Backwards cap', visor: 'Sun visor', flatcap: 'Flat cap', peaked: 'Peaked cap', sailor: 'Sailor cap', bucket: 'Bucket hat', bowler: 'Bowler', fedora: 'Fedora', cowboy: 'Cowboy hat', tophat: 'Top hat', boater: 'Boater', sombrero: 'Sombrero', pith: 'Pith helmet', beret: 'Beret', fez: 'Fez', turban: 'Turban', ushanka: 'Fur hat', santa: 'Santa hat', chef: "Chef's hat", party: 'Party hat', wizard: 'Wizard hat', cone: 'Traffic cone', mortarboard: 'Mortarboard',
+  crown: 'Crown', tiara: 'Tiara', laurel: 'Laurel wreath', flowers: 'Flower crown', halo: 'Halo', hardhat: 'Hard hat', miner: "Miner's helmet", helmet: 'Sports helmet', knight: "Knight's helm", spartan: 'Crested helmet', viking: 'Horned helmet', pirate: 'Pirate hat', jester: "Jester's cap", propeller: 'Propeller cap', headphones: 'Headphones', goggles: 'Goggles', bunny: 'Bunny ears', cat: 'Cat ears', horns: 'Horns', antlers: 'Antlers', unicorn: 'Unicorn horn', antenna: 'Antennae', bow: 'Bow',
+  buzz: 'Buzz cut', curly: 'Curly', afro: 'Afro', puffs: 'Afro puffs', twinbuns: 'Twin buns', topknot: 'Top knot', quiff: 'Quiff', flattop: 'Flat top', bowl: 'Bowl cut', fringe: 'Fringe', bob: 'Bob', undercut: 'Undercut', horseshoe: 'Bald on top', mohawk: 'Mohawk', liberty: 'Liberty spikes', spikes: 'Spikes', mullet: 'Mullet', long: 'Long', dreads: 'Dreadlocks', braid: 'Braid', pigtails: 'Pigtails', lowpony: 'Low ponytail', sidepony: 'Side ponytail',
+  moustache: 'Moustache', handlebar: 'Handlebar moustache', soulpatch: 'Soul patch', goatee: 'Goatee', chinstrap: 'Chinstrap', chops: 'Mutton chops', full: 'Full beard', longbeard: 'Long beard' };
 const _rsHex = v => (typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v)) ? v.toLowerCase() : null;
 function rsLook(fig, over) {
   const a = over || (((typeof state !== 'undefined' && state && state.rsAvatar) || {})[fig === 'f' ? 'f' : 'm']) || {};
   const pick = (v, table, d) => (typeof v === 'string' && Object.prototype.hasOwnProperty.call(table, v)) ? v : (_rsHex(v) || d);
   return { skin: pick(a.skin, RS_SKIN_TONES, 'gold'), hair: pick(a.hair, RS_HAIR_TONES, 'gold'), style: RS_HAIR_STYLES.includes(a.style) ? a.style : (fig === 'f' ? 'ponytail' : 'mane'),
-    hat: RS_HATS.includes(a.hat) ? a.hat : 'none', hatColor: pick(a.hatColor, RS_HAT_TONES, 'red') };
+    hat: RS_HATS.includes(a.hat) ? a.hat : 'none', hatColor: pick(a.hatColor, RS_HAT_TONES, 'red'), beard: RS_BEARDS.includes(a.beard) ? a.beard : 'none' };
 }
 const _rsLookC = new Map();
 function rsLookMats(L) {
@@ -1460,7 +1566,7 @@ function rsLookMats(L) {
     M.skinS = mk([lit, mid2, sh2]); M.skinFarS = mk([rsMix(lit, K, 0.12), rsMix(mid2, K, 0.16), rsMix(sh2, K, 0.2)]);
     M.eye = dark ? ['#f4efe6', '#d8d0c2', '#8a8274'] : ['#6a5a4c', '#2a1d14', '#0d0806']; M.mouth = rsMix(sh, '#5a1a14', 0.45); }
   if (hc) M.mane = [rsMix(hc, W, 0.34), rsMix(hc, W, 0.08), rsMix(hc, K, 0.38)];
-  M.hat = [rsMix(tc, W, 0.3), tc, rsMix(tc, K, 0.45)];
+  M.hat = [rsMix(tc, W, 0.3), tc, rsMix(tc, K, 0.45)]; M.hat2 = [rsMix(tc, K, 0.2), rsMix(tc, K, 0.45), rsMix(tc, K, 0.68)];
   if (_rsLookC.size > 80) _rsLookC.clear(); _rsLookC.set(key, M); return M;
 }
 function rsProject(view, cam) {
@@ -1704,17 +1810,30 @@ function rsScene(spec, J, view, phase, fig, look) {
     /* feat 649 — the hair is one of five styles, whichever figure wears it, and a hat is built the way the hair is: from
        small round pieces placed around the skull, each drawn only when it is on the camera's side. A cap or a beanie
        takes the place of the hair on top; a headband or a bandana sits over it. */
-    const ST = LK.style, HT = LK.hat, cover = HT === 'cap' || HT === 'beanie', kr = ST === 'crop' ? 0.74 : 1;
+    const ST = LK.style, HT = LK.hat, HX = RS_HAT_X[HT], SX = RS_HAIR_X[ST], cov = HX ? (HX.cover || '') : (HT === 'cap' || HT === 'beanie') ? 'top' : '', cover = !!cov;
+    const base = SX ? SX.base : ST === 'bald' ? 'none' : ST === 'crop' ? 'crop' : 'full', kr = (SX && SX.kr) || (base === 'crop' ? 0.74 : 1);
     const ringAt = (th, uo, ring, r, mat, bias) => ball(hp(ring * Math.cos(th * Math.PI / 180), uo, ring * Math.sin(th * Math.PI / 180)), r, mat, 'hair', bias == null ? 0.01 : bias, r * 1.15);
     const lock = (th, uo, ring, r) => ringAt(th, uo, ring, r * kr, MT.mane);
-    if (ST !== 'bald') {
+    const HM = { h: MT.hat, a: MT.hat2, m: MT.mane, g: RS_MAT.band, w: RS_MAT.p5, k: RS_MAT.iron, r: RS_MAT.p25, s: RS_MAT.steel, d: RS_MAT.wood }, D2R = Math.PI / 180;
+    const drawP = list => (list || []).forEach(q => { const m = HM[q[q.length - 1]] || MT.hat, k = q[0];   // feat 650 — one part of a hat, a hair style or a beard
+      if (k === 'r') { for (let th = q[4]; th <= q[5]; th += q[6]) ringAt(th, q[1], q[2], q[3], m, 0.02); }
+      else if (k === 'v') { for (let th = q[7]; th <= q[8]; th += q[9]) { const c = Math.cos(th * D2R), sn = Math.sin(th * D2R); capsule(hp(q[3] * c, q[1], q[3] * sn), hp(q[4] * c, q[2], q[4] * sn), q[5], q[6], m, 'hair', 0.03); } }
+      else if (k === 'a') { for (let ph = q[4]; ph <= q[5]; ph += q[6]) ball(hp(q[1], q[2] * Math.cos(ph * D2R), q[2] * Math.sin(ph * D2R)), q[3], m, 'hair', 0.03); }
+      else if (k === 'b') ball(hp(q[1], q[2], q[3]), q[4], m, 'hair', 0.03);
+      else if (k === 'q') [1, -1].forEach(sd => ball(hp(q[1], q[2], sd * q[3]), q[4], m, 'hair', 0.03));
+      else if (k === 'c') capsule(hp(q[1], q[2], q[3]), hp(q[4], q[5], q[6]), q[7], q[8], m, 'hair', 0.03);
+      else if (k === 's') [1, -1].forEach(sd => capsule(hp(q[1], q[2], sd * q[3]), hp(q[4], q[5], sd * q[6]), q[7], q[8], m, 'hair', 0.03)); });
+    if (base !== 'none') {
       if (!cover) { for (let th = 0; th < 360; th += 60) lock(th, 9.6, 3.6, 4.6);
         for (let th = 52; th <= 308; th += 32) lock(th, 6.6, 7.6, 4.5);
-        lock(24, 8.8, 6.4, 3.6); lock(-24, 8.8, 6.4, 3.6); if (ST !== 'crop') ball(hp(6.4, 9.6), 3.4, MT.mane, 'hair', 0.02, 2.6); }
-      if (HT !== 'beanie') for (let th = 104; th <= 256; th += 30.4) lock(th, 2.2, 9.0, 4.3);
-      for (let th = 128; th <= 232; th += 26) lock(th, -2.6, 8.2, 3.9);
+        lock(24, 8.8, 6.4, 3.6); lock(-24, 8.8, 6.4, 3.6); if (base === 'full') ball(hp(6.4, 9.6), 3.4, MT.mane, 'hair', 0.02, 2.6); }
+      if (HT !== 'beanie' && cov !== 'all') for (let th = 104; th <= 256; th += 30.4) lock(th, 2.2, 9.0, 4.3);
+      if (cov !== 'all') for (let th = 128; th <= 232; th += 26) lock(th, -2.6, 8.2, 3.9);
     }
-    if (cover) { for (let th = 0; th < 360; th += 60) ringAt(th, 10.4, 3.6, 4.9, MT.hat, 0.02);
+    if (SX) { if (!cover) drawP(SX.pieces); if (cov !== 'all') drawP(SX.low); }
+    drawP(RS_BEARD_X[LK.beard]);
+    if (HX) drawP(HX.pieces);
+    else if (cover) { for (let th = 0; th < 360; th += 60) ringAt(th, 10.4, 3.6, 4.9, MT.hat, 0.02);
       for (let th = 15; th < 360; th += 30) ringAt(th, 8.0, 7.3, 4.6, MT.hat, 0.02);
       for (let th = 0; th < 360; th += 24) ringAt(th, 5.6, 9.1, 3.7, MT.hat, 0.02);
       if (HT === 'cap') { [-4.8, 0, 4.8].forEach(z => capsule(hp(7.4, 4.9, z), hp(15.6, 3.6, z * 0.82), 2.4, 1.8, MT.hat, 'hair', 0.04)); ball(hp(-0.4, 14.2), 1.5, MT.hat, 'hair', 0.03); }
@@ -1725,9 +1844,10 @@ function rsScene(spec, J, view, phase, fig, look) {
     flush();
     if (ST === 'ponytail') { const q0 = hp(-9.4, 4.8), q1 = hp(-17.5, -2), q2 = [J.neck[0] + backF[0] * 14 - up[0] * 4, J.neck[1] + backF[1] * 14 - up[1] * 4, 0], q3 = T(2.2, backF, 17, 0);   // a ponytail, tied high
       ball(q0, 4.8, MT.mane, 'hair', 0.02); capsule(q0, q1, 3.8, 3.5, MT.mane, 'hair', -0.02); capsule(q1, q2, 3.5, 3.0, MT.mane, 'hair', -0.02); capsule(q2, q3, 3.0, 1.5, MT.mane, 'hair', -0.02); }
-    else if (ST === 'mane') { [-7.4, -3.7, 0, 3.7, 7.4].forEach(z => { const a = hp(-8.4, -2.4, z), m = off(off(J.neck, backF, 8.6, z * 1.1), up, 1.5), e = T(2.5, backF, 12.2, z * 1.25);
+    else if (ST === 'mane' || (SX && SX.post === 'mane')) { [-7.4, -3.7, 0, 3.7, 7.4].forEach(z => { const a = hp(-8.4, -2.4, z), m = off(off(J.neck, backF, 8.6, z * 1.1), up, 1.5), e = T(2.5, backF, 12.2, z * 1.25);
       capsule(a, m, 3.7, 3.2, MT.mane, 'hair', -0.02); capsule(m, e, 3.2, 1.9, MT.mane, 'hair', -0.02); }); }
-    else if (ST === 'bun') { ball(hp(-10.4, 7.4), 5.3, MT.mane, 'hair', 0.02); ball(hp(-8.4, 5.2), 3.4, MT.mane, 'hair', 0.02); } }
+    else if (ST === 'bun') { ball(hp(-10.4, 7.4), 5.3, MT.mane, 'hair', 0.02); ball(hp(-8.4, 5.2), 3.4, MT.mane, 'hair', 0.02); }
+    if (SX && Array.isArray(SX.post)) drawP(SX.post); }
   SC = FEM ? 0.78 : 1;
   J.arms.forEach((a, i) => { const sd = i ? -1 : 1, sk = skin(sd), sks = soft(sd), el = a.el || at3(a.sh, a.grip, RS.upArm / RS.arm);
     const ab = [el[0] - a.sh[0], el[1] - a.sh[1]], al = Math.hypot(ab[0], ab[1]) || 1, afront = sideOf(-ab[1] / al, ab[0] / al, al, 8, 1);
@@ -2000,7 +2120,7 @@ const mk = (motion, equip, opts) => { const f = RS_MOTIONS[motion]; if (!f) thro
 const fig = f => (f === 'f' ? 'f' : 'm');
 const api = {
   motions: Object.keys(RS_MOTIONS), views: Object.keys(RS_VIEWS).concat('reel'),
-  looks: { skin: Object.keys(RS_SKIN_TONES), hair: Object.keys(RS_HAIR_TONES), style: RS_HAIR_STYLES.slice(), hat: RS_HATS.slice(), hatColor: Object.keys(RS_HAT_TONES) },
+  looks: { skin: Object.keys(RS_SKIN_TONES), hair: Object.keys(RS_HAIR_TONES), style: RS_HAIR_STYLES.slice(), hat: RS_HATS.slice(), hatColor: Object.keys(RS_HAT_TONES), beard: RS_BEARDS.slice() },
   spec: mk, total: s => rsTotal(s),
   svg: (s, time, view, o) => RS_GIF_STYLE + rsStageSvg(s, time, view || 'three', Object.assign({}, o, { fig: fig(o && o.figure) })),
   mount(el, o) {

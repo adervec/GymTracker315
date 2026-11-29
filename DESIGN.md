@@ -5897,3 +5897,12 @@ Python 3, `npm ci`, then `playwright install chromium`), uploading the Playwrigh
   way), which is why they look knitted. A free colour can make the red muscle glow hard to read: accepted, the
   swatches are the checked set. `opts.look` on `rsStageSvg` overrides the stored look (figure.js passes it).
   No schema bump: an absent `rsAvatar` is the default look.
+- **The wardrobe (feat 650):** hats, hair styles and beards are DATA: `RS_HAT_X`, `RS_HAIR_X`, `RS_BEARD_X`, each a
+  list of parts in the head's frame (the comment above them is the format: rings, staves, arcs, balls, capsules and
+  their mirrored forms, with a one-letter material). `drawP` in `rsScene` is the only interpreter. Adding one is a
+  line of numbers, a label in `RS_AV_LABEL`, the `// i18n-keys` comment, and 16 translations; `test/rslook.spec.mjs`
+  checks every part is well formed, every item has a name and no two draw the same. A hat's `cover` ('top' | 'all')
+  hides the hair's `pieces` (and, for 'all', the side and nape locks); `low` and `post` (tails, braids) stay. The
+  original five styles and four hats keep their hand-written code. The lists became `<select>`s: fifty buttons do
+  not fit a phone. `rsAvatarDice` uses Math.random (play, not an id). `look.beard` is new; an old stored look
+  without it reads as 'none'.
