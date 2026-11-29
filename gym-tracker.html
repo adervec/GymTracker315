@@ -22998,16 +22998,20 @@ function planExecutionSummary(session, plan) {
   if (!session || !plan) return null;
   // feat 144 — `stepsDone` now counts steps that met their min-% threshold (ss.satisfied); `stepsFull`
   // counts steps taken all the way to target. `complete` (the 🎉 banner / popup) fires on min-% satisfied.
-  let stepsDone = 0, stepsFull = 0, setsDone = 0, setsTarget = 0, effortHits = 0, effortApplicable = 0;
+  let stepsDone = 0, stepsFull = 0, setsDone = 0, setsTarget = 0, effortHits = 0, effortApplicable = 0, workDone = 0, workTotal = 0;
+  /* feat 661 — EFFORT DONE. Five warm-up sets are not half of a session that still has five heavy sets to come, so sets
+     are also weighed by how hard their step is: heavy 3, moderate 2, light 1 (the same ranks the plan editor sorts by),
+     and a set past its step's target adds nothing. workPct is the share of that weighted total done so far. */
+  const rank = l => l === 'heavy' ? 3 : (l === 'light' ? 1 : 2);
   let mainTotal = 0, mainDone = 0; // feat 311 — warm-up/cool-down bookend steps don't gate completion
   (plan.steps || []).forEach(st => {
     const ss = stepStatus(session, st, plan); if (ss.satisfied) stepsDone++; if (ss.done) stepsFull++;
-    setsDone += ss.logged; setsTarget += (st.sets || 0);
+    setsDone += ss.logged; setsTarget += (st.sets || 0); workTotal += (st.sets || 0) * rank(st.load); workDone += Math.min(ss.logged, st.sets || 0) * rank(st.load);
     const ef = stepEffort(session, st); if (ef.applicable) { effortApplicable++; if (ef.hit) effortHits++; }
     if (!st.bookend) { mainTotal++; if (ss.satisfied) mainDone++; }
   });
   const total = (plan.steps || []).length;
-  return { stepsDone, stepsFull, stepsTotal: total, setsDone, setsTarget, effortHits, effortApplicable, complete: mainDone >= mainTotal && mainTotal > 0 };
+  return { stepsDone, stepsFull, stepsTotal: total, setsDone, setsTarget, effortHits, effortApplicable, workDone, workTotal, workPct: workTotal > 0 ? Math.round(workDone / workTotal * 100) : 0, complete: mainDone >= mainTotal && mainTotal > 0 };
 }
 function _execSets(s) { return (s.exercises || []).reduce((c, e) => c + (e.sets || []).length, 0); }
 function _execScore(s) { return (s.finalScore && typeof s.finalScore.points === 'number') ? s.finalScore.points : -1; }
@@ -24731,7 +24735,7 @@ function renderPlanExecutionView(body, plan, session) {
       <div class="pexec-title">📊 ${escapeHtml(plan.name)}</div>
       <div class="pexec-when">${escapeHtml(when)}${session.planRev ? ` · <span class="pexec-rev">${t('rev {planRev}', { planRev: (session.planRev) })}</span>` : ''}${sum.complete ? ' · <b class="pexec-complete">complete 🎉</b>' : ''}</div>
     </div>
-    <div class="pexec-rollup"><b>${sum.stepsDone}/${sum.stepsTotal}</b> steps${sum.stepsFull < sum.stepsDone ? ` <span class="pexec-fullhint">${t('({stepsFull} full)', { stepsFull: (sum.stepsFull) })}</span>` : ''} · <b>${sum.setsDone}/${sum.setsTarget}</b> sets${sum.effortApplicable ? ` · 💪 ${sum.effortHits}/${sum.effortApplicable} effort` : ''}</div>
+    <div class="pexec-rollup"><b>${sum.stepsDone}/${sum.stepsTotal}</b> steps${sum.stepsFull < sum.stepsDone ? ` <span class="pexec-fullhint">${t('({stepsFull} full)', { stepsFull: (sum.stepsFull) })}</span>` : ''} · <b>${sum.setsDone}/${sum.setsTarget}</b> sets${sum.workTotal ? t(' · <b title="{tip}">{pct}%</b> of the effort', { pct: sum.workPct, tip: escapeAttr(t('Sets weighed by how hard their step is: heavy 3, moderate 2, light 1')) }) : ''}${sum.effortApplicable ? t(' · 💪 {effortHits}/{effortApplicable} at target weight', { effortHits: (sum.effortHits), effortApplicable: (sum.effortApplicable) }) : ''}</div>
     ${finishHtml}
     ${statsHtml}
     <div class="pexec-steps">${stepsHtml}</div>`;
@@ -24982,7 +24986,7 @@ function renderPlanStrip(session) {
   const etc = sum.complete ? 'complete 🎉' : (eta.remainingMin > 0 ? `ETC ~${eta.remainingMin}m` : 'almost done');
   return `<div class="plan-strip${sum.complete ? ' complete' : ''}" id="plan-strip" role="button" tabindex="0" title="${escapeAttr(t('Open the full plan detail'))}">
     <span class="ps-name">📋 ${escapeHtml(plan.name)}</span>
-    <span class="ps-prog">${t('<b>{setsDone}/{setsTarget}</b> sets · {p3} · {etc}', { setsDone: (sum.setsDone), setsTarget: (sum.setsTarget), p3: (stepsFracHtml(sum.stepsDone, sum.stepsTotal)), etc: (etc) })}</span>
+    <span class="ps-prog">${t('<b>{setsDone}/{setsTarget}</b> sets · {p3} · {etc}', { setsDone: (sum.setsDone), setsTarget: (sum.setsTarget), p3: (stepsFracHtml(sum.stepsDone, sum.stepsTotal)) + (sum.workTotal ? t(' · <b>{pct}%</b> effort', { pct: sum.workPct }) : ''), etc: (etc) })}</span>
     <span class="ps-go">${t('🗺️ Details ›')}</span>
   </div>`;
 }
@@ -25042,7 +25046,7 @@ function renderPlanGuide(session) {
     : 'plan complete 🎉';
   // feat 144 — steps "done" = min-% satisfied; show "(N full)" when fewer were taken all the way to target.
   const fullHint = (sum.stepsFull < sum.stepsDone) ? ` <span class="plan-progress-full">${t('({stepsFull} full)', { stepsFull: (sum.stepsFull) })}</span>` : '';
-  const progLine = `<div class="plan-progress-line plan-progress-open" id="plan-progress-open" role="button" tabindex="0" title="${escapeAttr(t('Open the full plan'))}">${t('<b>{setsDone}/{setsTarget}</b> sets · {p3}{fullHint}{p5}<span class="plan-progress-chev">›</span>', { setsDone: (sum.setsDone), setsTarget: (sum.setsTarget), p3: (stepsFracHtml(sum.stepsDone, sum.stepsTotal)), fullHint: (fullHint), p5: (sum.effortApplicable ? t(' · 💪 {effortHits}/{effortApplicable} effort', { effortHits: (sum.effortHits), effortApplicable: (sum.effortApplicable) }) : '') })}</div>`;
+  const progLine = `<div class="plan-progress-line plan-progress-open" id="plan-progress-open" role="button" tabindex="0" title="${escapeAttr(t('Open the full plan'))}">${t('<b>{setsDone}/{setsTarget}</b> sets · {p3}{fullHint}{p5}<span class="plan-progress-chev">›</span>', { setsDone: (sum.setsDone), setsTarget: (sum.setsTarget), p3: (stepsFracHtml(sum.stepsDone, sum.stepsTotal)), fullHint: (fullHint), p5: (sum.workTotal ? t(' · <b title="{tip}">{pct}%</b> of the effort', { pct: sum.workPct, tip: escapeAttr(t('Sets weighed by how hard their step is: heavy 3, moderate 2, light 1')) }) : '') + (sum.effortApplicable ? t(' · 💪 {effortHits}/{effortApplicable} at target weight', { effortHits: (sum.effortHits), effortApplicable: (sum.effortApplicable) }) : '') })}</div>`;
   // feat 127 — collapsible: tap the header to fold the plan card down to just its name + progress line.
   const collapsed = !!(state.dashboard && state.dashboard.planCollapsed);
   // feat 598 — collapsed = only what is left: the finished steps fold away (and the meta, history and actions with them)
@@ -39439,7 +39443,7 @@ document.addEventListener('keydown', e => {
 document.addEventListener('click', uiTapFeedback, true);
 
 // feat 53 — single source of truth for the build stamp; auto-rewritten by the .githooks pre-commit hook.
-const APP_BUILD = 'build 545 · 2026-11-29 13:03';
+const APP_BUILD = 'build 546 · 2026-11-29 13:28';
 
 /* ============================================================
    REST TIMER RUNTIME (feat 51) — global bar + 1s tick.

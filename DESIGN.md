@@ -5957,3 +5957,7 @@ Python 3, `npm ci`, then `playwright install chromium`), uploading the Playwrigh
 - **feat 660:** `lunge` `o.rearUp` (Bulgarian, via `RS_GEAR`); `RS_MOTIONS['hack-squat']` (`o.feet`), the hips slide
   along rails leaning 30 degrees and the pads and plates are a props FUNCTION that follows the body; decline
   `bench-press` uses `rsProp.incline` with a negative angle plus a leg roller; `biceps-curl` `o.recline`.
+- **Plan progress by effort (feat 661):** `planExecutionSummary` also returns `workDone / workTotal / workPct`: each
+  step's sets (capped at its target) times its load rank, heavy 3 / moderate 2 / light 1, the ranks the plan editor
+  already sorts by. Shown as "N% of the effort" on the plan card, the strip and the execution view. The older
+  `effortHits / effortApplicable` (did the top set reach the suggested weight) is now worded "at target weight".
