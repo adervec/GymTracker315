@@ -5862,3 +5862,9 @@ Python 3, `npm ci`, then `playwright install chromium`), uploading the Playwrigh
 - **Settings as a column on a wide screen (feat 641):** the sheet stays full width, its header, search row and body
   are capped at 760px and centred from 900px up. `.cowork-sched` sets `width: auto`: the global rule makes every
   select full width, which left the schedule's name one word a line beside it, on every screen size.
+
+- **The figure as a shared script (feat 642):** `figure.js` is the rig, the surfaces, the reel camera and the GIF
+  encoder as one standalone script for other apps (`figure.spec / svg / mount / gif`; the header lists the calls).
+  It is CUT from gym-tracker.html by `tools/build-figure.mjs`, never hand-edited, and published beside the app.
+  `test/figure.spec.mjs` fails when the renderer changed and the build was not rerun. It reads no app state and
+  makes no requests. The movement format is not a public format: callers name a movement, they do not write one.
