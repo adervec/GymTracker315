@@ -525,6 +525,13 @@ RS_MOTIONS['lunge'] = (eq, o) => {
 // ---- hinge (everything that is not one of the 27 hand-solved deadlifts) ----
 RS_MOTIONS['hinge'] = (eq, o) => {
   eq = _mEq(eq, ['barbell', 'dumbbell', 'kettlebell', 'cable', 'band'], 'dumbbell');
+  if (o.swing) {   /* feat 658 — a swing is not a slow hinge: the bell is hiked back between the legs, the hips snap, and it floats up to chest height on straight arms */
+    const e2 = eq === 'dumbbell' ? 'dumbbell' : 'kettlebell', one = !!(o.alt || o.uni), off = { f: -8, a: 16, e: 14, free: true }, arm = (f, e) => one ? [{ f, a: 3, e }, off] : { f, a: 3, e };   // a one-arm or alternating swing: the other arm hangs free
+    return _mSpec({ keys: [[0, { pelvis: [-25, 88], trunk: 33, legs: _mFeet(17), arms: arm(-30, 4), look: 16 }], [0.55, { pelvis: [-6, RS_HIP - 2], trunk: 78, legs: _mFeet(17), arms: arm(30, 5), look: 4 }], [1, { pelvis: [-1, RS_HIP - 0.5], trunk: 91, legs: _mFeet(17), arms: arm(88, 6), look: 0 }]],
+      equip: e2, load: 24, zs: 17, kbOne: e2 === 'kettlebell' && !one, oneDb: e2 === 'dumbbell' && !one, uni: one, kbUp: true, dbAxis: 'z' },   // one bell in two hands, unless it is a one-arm or alternating swing
+      { start: 'bottom', t: [0.75, 0.12, 0.5, 0.22], m: { glutes: 1, hams: 0.9, erectors: 0.6, abs: 0.5, delts: 0.3, forearms: 0.5, lats: 0.3 }, lab: ['Hike back', 'Loaded', 'Snap', 'Float'],
+        cue: ['Let the bell fall and hike it back high between the legs; the forearms touch the inner thighs.', 'Hips back, shins near vertical, back flat. This is a hinge, not a squat.', 'Snap the hips forward and stand tall; the arms are ropes.', 'The bell floats to chest height on its own. Glutes and abs tight, then let it fall.'] });
+  }
   return _mSpec({ keys: [[0, { pelvis: [-23, 87], trunk: 28, legs: _mFeet(13), arms: { f: 0, a: 11, e: 3 }, look: 20 }], [1, { pelvis: [-2, RS_HIP - 0.5], trunk: 87, legs: _mFeet(13), arms: { f: 0, a: 11, e: 3 } }]],
     equip: eq, load: _mLoad(eq, [25, 10], 24), dbAxis: 'z', zs: 13, kbOne: eq === 'kettlebell', lineFrom: eq === 'band' ? [0, 2, 0] : [-96, 14, 0], props: eq === 'cable' ? rsProp.tower(-100, 60) : null },
     { t: [2.6, 0.5, 1.4, 0.5], m: { hams: 1, glutes: 0.9, erectors: 0.8, lats: 0.4, forearms: 0.5 }, lab: ['Hinge down', 'Stretch', 'Drive up', 'Top'],

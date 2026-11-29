@@ -5945,3 +5945,8 @@ Python 3, `npm ci`, then `playwright install chromium`), uploading the Playwrigh
 - **feat 657:** a cable movement with no props gets `rsProp.tower` at its `lineFrom` (in `rsRoutedSpec`, so only
   routed variations, not a bare `RS_MOTIONS` call). Smith exercises routed without a bar are pinned to the barbell
   form of their movement. `rsProp.bag(x, kind)`; `o.sliders` ('feet' | 'hands') draws a disc under each.
+- **Movement-only gaps, started (feat 658):** `hinge` with `o.swing` is a three-key swing (hike, snap, float) at
+  about 1.6 s; `o.alt` / `o.uni` make it one-armed with the other arm free. The rest of the option audit (about
+  550 pairs: rotation planes, windmill, pike, superman, front-rack carries, seated twists, mace modes and more) is
+  still to do, one movement at a time. `test/rsrig.spec.mjs` (every named variant differs from the plain movement)
+  is the guard that catches a new branch that forgot an option the old one honoured.
