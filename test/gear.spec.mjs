@@ -67,3 +67,17 @@ test('feat 656 — incline and decline presses, flies and push-ups use their ben
   expect(r.row.mats, 'a pad under the chest').toContain('pad'); expect(r.seal.mats).toContain('pad');
   expect(r.breath.hip, 'sat on a seat, not lying down').toBeGreaterThan(45);
 });
+
+test('feat 657 — a cable has its tower, a Smith exercise its bar and rails, the bags hang, sliders sit under the feet', async ({ page }) => {
+  const r = await page.evaluate((P) => { const props = eval(P), sp = id => { _rsRouted.delete(id); return rsRoutedSpec(id); }, out = { noTower: [], smith: {}, bags: {}, sliders: {} };
+    FAMILIES.forEach(f => (f.variations || []).forEach(v => { if (!v.uuid) return; const s = sp(v.id); if (s && s.equip === 'cable' && !props(s).length) out.noTower.push(v.id); }));
+    ['smith-squat', 'smith-split-squat', 'smith-reverse-lunge', 'smith-machine-shoulder-press', 'machine-bn-press'].forEach(id => { const s = sp(id); out.smith[id] = s.equip === 'barbell' && props(s).some(q => q[0] === 'cap' && Math.abs(q[1][2]) === 64 && q[2][1] > 200); });
+    ['boxing-heavy-bag', 'boxing-speed-bag', 'boxing-double-end'].forEach(id => { out.bags[id] = props(sp(id)).some(q => q[q.length - 1] === 'pad' || q[3] === 'pad'); }); out.shadow = props(sp('boxing-shadow')).length;
+    ['slider-mountain-climber', 'slider-reverse-lunge', 'slider-chest-fly', 'sliding-leg-curl'].forEach(id => { out.sliders[id] = sp(id).sliders; });
+    out.ytw = props(sp('prone-incline-ytw')).some(q => q[q.length - 1] === 'pad' || q[5] === 'pad');
+    out.all = ['smith-squat', 'cable-lateral', 'boxing-heavy-bag', 'boxing-speed-bag', 'slider-mountain-climber', 'prone-incline-ytw'].every(id => ['side', 'front', 'reel'].every(v => rsStageSvg(sp(id), 1, v, { fig: 'f', look: {} }).includes('<svg')));
+    return out; }, props);
+  expect(r.noTower, 'cable exercises with nothing for the cable to come from').toEqual([]);
+  expect(Object.values(r.smith).every(Boolean), JSON.stringify(r.smith)).toBe(true); expect(Object.values(r.bags).every(Boolean), JSON.stringify(r.bags)).toBe(true); expect(r.shadow, 'shadow boxing has no bag').toBe(0);
+  expect(r.sliders).toEqual({ 'slider-mountain-climber': 'feet', 'slider-reverse-lunge': 'feet', 'slider-chest-fly': 'hands', 'sliding-leg-curl': 'feet' }); expect(r.ytw).toBe(true); expect(r.all).toBe(true);
+});

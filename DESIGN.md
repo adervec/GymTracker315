@@ -5942,3 +5942,6 @@ Python 3, `npm ci`, then `playwright install chromium`), uploading the Playwrigh
   movement already does under another name. `bench-press` reads `tilt` as its `angle`; `rsRoutedSpec` reads `prone`
   as `support` and `sit` as `seat`. `push-up` and the dumbbell `fly` gained a real `tilt`. Before modelling
   something new, check the movement's own option names (`o.x` in its source) against what the route passes.
+- **feat 657:** a cable movement with no props gets `rsProp.tower` at its `lineFrom` (in `rsRoutedSpec`, so only
+  routed variations, not a bare `RS_MOTIONS` call). Smith exercises routed without a bar are pinned to the barbell
+  form of their movement. `rsProp.bag(x, kind)`; `o.sliders` ('feet' | 'hands') draws a disc under each.

@@ -372,6 +372,10 @@ const rsProp = {
      chair under a back extension is the roman chair under a side bend. Each is placed by the point of the body it
      carries (hx, hy = the hip joint), built from the same parts: 'machine' tube for frames (r 3), 'pad' for
      upholstery, a 4 cm 'machine' plate for a base. */
+  // a punching bag at x: 'heavy' hangs on a chain, 'speed' is a small bag under a platform, 'double' is strung between ceiling and floor
+  bag: (x, kind) => kind === 'speed' ? [['box', x - 20, x + 20, 184, 188, -20, 20, 'wood'], ['cap', [x, 184, 0], [x, 176, 0], 0.9, 0.9, 'iron'], ['ball', [x, 166, 0], 9, 'pad']]
+    : kind === 'double' ? [['cap', [x, 228, 0], [x, 150, 0], 0.7, 0.7, 'band'], ['ball', [x, 142, 0], 8, 'pad'], ['cap', [x, 134, 0], [x, 2, 0], 0.7, 0.7, 'band']]
+    : [['cap', [x, 228, 0], [x, 172, 0], 0.9, 0.9, 'iron'], ['cap', [x, 172, 0], [x, 74, 0], 17, 17, 'pad']],
   // the Smith machine's two rails, either side of the bar at x
   smith: (x) => [1, -1].reduce((a, sd) => a.concat([['cap', [x, 0, sd * 64], [x, 216, sd * 64], 2.6, 2.6, 'machine'], ['box', x - 16, x + 16, 0, 4, sd * 64 - 8, sd * 64 + 8, 'machine']]), [['cap', [x, 216, -64], [x, 216, 64], 2.4, 2.4, 'machine']]),
   // the anchor a suspension trainer hangs from: a post with an arm, standing on the side away from the lifter (dir 1: beyond +x)
@@ -1404,6 +1408,9 @@ function rsImplementFor(title, spec) {
 }
 (() => { const S = (ids, mode, extra) => ids.forEach(id => { RS_ROUTE[id] = ['suspension', 'band', Object.assign({ mode }, extra || {})]; }), G = (ids, straps) => ids.forEach(id => { RS_GEAR[id] = { straps }; });
   ['sbag-back-squat'].forEach(id => { RS_ROUTE[id] = ['squat', 'barbell', {}]; });   // feat 655 — on the back, where the name puts it
+  RS_ROUTE['smith-squat'] = ['squat', 'barbell', {}]; ['smith-split-squat', 'smith-reverse-lunge'].forEach(id => { RS_ROUTE[id] = ['lunge', 'barbell', {}]; }); ['machine-bn-press', 'smith-machine-shoulder-press'].forEach(id => { RS_ROUTE[id] = ['vertical-press', 'barbell', {}]; });   // feat 657 — a Smith exercise has the bar
+  RS_GEAR['prone-incline-ytw'] = { support: 1 }; RS_GEAR['boxing-heavy-bag'] = { bag: 'heavy' }; RS_GEAR['boxing-speed-bag'] = { bag: 'speed' }; RS_GEAR['boxing-double-end'] = { bag: 'double' };
+  ['sliding-leg-curl', 'slider-mountain-climber', 'slider-knee-tuck', 'slider-pike', 'slider-body-saw', 'slider-plank-jack', 'slider-hamstring-curl', 'slider-reverse-lunge', 'slider-lateral-lunge', 'slider-bear-crawl'].forEach(id => { RS_GEAR[id] = { sliders: 'feet' }; }); RS_GEAR['slider-chest-fly'] = { sliders: 'hands' };
   S(['trx-row', 'trx-mid-row', 'trx-explosive-row', 'trx-power-pull', 'trx-single-arm-row', 'ring-row'], 'row'); S(['trx-inverted-row'], 'row', { deep: 1 });
   S(['trx-high-row', 'trx-face-pull', 'trx-low-high-row'], 'highrow'); S(['trx-biceps-curl'], 'curl'); S(['trx-triceps-extension'], 'triceps');
   S(['trx-y-fly'], 'y'); S(['trx-t-fly', 'trx-reverse-fly'], 't'); S(['trx-w-fly'], 'w'); S(['trx-i-fly'], 'i');
@@ -1492,6 +1499,8 @@ function rsApplyMods(spec, o) {
     const p0 = spec.props, base = (J) => (typeof p0 === 'function' ? p0(J) : p0) || [];
     spec.props = (J) => { const u = _rv.norm([J.shd[0] - J.hip[0], J.shd[1] - J.hip[1], 0]), cf = [u[1], -u[0]], at = (t) => [J.hip[0] + u[0] * RS.trunk * t + cf[0] * 15, J.hip[1] + u[1] * RS.trunk * t + cf[1] * 15, 0], a = at(0.25), c = at(0.98);
       return base(J).concat([['cap', a, c, 5.5, 5.5, 'pad'], ['cap', [a[0], a[1], 9], [c[0], c[1], 9], 5, 5, 'pad'], ['cap', [a[0], a[1], -9], [c[0], c[1], -9], 5, 5, 'pad'], ['cap', [c[0] + 4, 0, 0], [c[0], c[1] - 5, 0], 3, 3, 'machine'], ['cap', [a[0] - 2, 0, 0], [a[0], a[1] - 5, 0], 3, 3, 'machine']]); }; }
+  if (o.bag) { const p0 = spec.props, base = (J) => (typeof p0 === 'function' ? p0(J) : p0) || []; spec.props = (J) => base(J).concat(rsProp.bag(o.bag === 'heavy' ? 66 : 58, o.bag)); }   // feat 657
+  if (o.sliders) spec.sliders = o.sliders;
   if (o.straps) {   /* feat 654 — a suspension trainer on a movement that is already right: the straps and what they hang from */
     let J0 = null; try { J0 = rsFrameAt(spec, 0); } catch (e) {}
     const xf = (J0 && J0.xf) || (q => q), AY = 226, p0 = spec.props, base = (J) => (typeof p0 === 'function' ? p0(J) : p0) || [];
@@ -1510,6 +1519,7 @@ function rsRoutedSpec(variationId) {
   try { const u = _rsIdToUuid.get(variationId), pin = RS_ROUTE[variationId], r = pin ? { motion: pin[0], equip: pin[1], opts: pin[2] } : (u && typeof motionForVariation === 'function' && motionForVariation(u)), mk = r && RS_MOTIONS[r.motion];
     const o = Object.assign({}, (r && r.opts) || {}, RS_GEAR[variationId] || {}); if (o.prone && o.support == null) o.support = 1; if (o.sit && o.seat == null) o.seat = 1;   /* feat 656 — the flat figure's words for a chest pad and a seat */ if (_rsBallIds.has(variationId)) o.ball = o.ball || 'sb';   // feat 626
     if (mk) { spec = mk(r.equip || 'none', o); if (spec) { spec.rig = true; spec.motion = r.motion; if (!spec.equip) spec.equip = 'none'; rsApplyMods(spec, o);
+      if (spec.equip === 'cable' && !spec.props) { const lf = Array.isArray(spec.lineFrom) ? spec.lineFrom : [100, 12, 0]; spec.props = rsProp.tower(lf[0] + (lf[0] < 0 ? -4 : 4), 206, lf[2] || 0); }   // feat 657 — a cable comes from a tower
       const inf = u && VAR_INDEX.get(u), gear = rsImplementFor(inf && inf.variation && inf.variation.title, spec);   // feat 655
       if (gear === 'smith') { let x = 0; try { x = rsFrameAt(spec, 0).bar[0]; } catch (e) {} const p0 = spec.props, base = (J) => (typeof p0 === 'function' ? p0(J) : p0) || []; spec.props = (J) => base(J).concat(rsProp.smith(x)); }
       else if (gear) { spec.gear = gear; if (gear === 'landmine' && (spec.motion === 'row' || spec.motion === 'hinge')) spec.gearBehind = true;   /* one side for the whole rep: chosen per frame, the bar swapped ends as the hands passed the hips */ if (spec.motion === 'carry' && (gear === 'sandbag' || gear === 'keg' || gear === 'stone')) spec.gearHug = true; } } } } catch (e) { spec = null; }   // a carried bag, keg or stone is hugged to the chest, not held by the thighs
@@ -1994,6 +2004,7 @@ function rsScene(spec, J, view, phase, fig, look) {
   // ---- the load ----
   SC = 1;
   const b = J.bar3 || J.bar, plate = k => RS_MAT['p' + k] || RS_MAT.p5, pr = k => spec.smallPlates ? Math.min(14, k >= 10 ? 14 : 10) : k >= 10 ? RS.plateR : 11.5;
+  if (spec.sliders) (spec.sliders === 'hands' ? J.arms.map(a => a.grip) : J.legs.map(l => l.ankle)).forEach(q => disc([q[0] + (spec.sliders === 'hands' ? 0 : 4), 1.2, q[2]], 9, 'y', RS_MAT.p20, 'plate', 1.6));   // feat 657 — a disc under each foot (or hand)
   if (spec.footStraps) J.legs.forEach((l, i) => { if (spec.footStraps.only != null && i !== spec.footStraps.only) return; const f = spec.footStraps.from, sd = i ? -1 : 1;   // feat 654 — a foot in each cradle
     capsule([f[0], f[1], sd * 2], [l.ankle[0], l.ankle[1] + 5, l.ankle[2]], 1.1, 1.1, RS_MAT.band, 'band', 0.4); capsule([l.ankle[0] - 5, l.ankle[1] + 1, l.ankle[2]], [l.ankle[0] + 5, l.ankle[1] + 1, l.ankle[2]], 1.6, 1.6, RS_MAT.iron, 'bar', 0.5); });
   if (spec.rig && spec.gear) {   /* feat 655 — the implement the exercise is named for, where the dumbbell (or the bar) would have been */
