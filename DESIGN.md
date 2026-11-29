@@ -5938,3 +5938,7 @@ Python 3, `npm ci`, then `playwright install chromium`), uploading the Playwrigh
   a gear: it adds `rsProp.smith(x)` rails to a barbell movement. Hands are NOT re-posed for the implement: a mace
   press holds the shaft level because the press has level hands. Add a word to `RS_IMPLEMENTS` and a branch in the
   load section to add one.
+- **Option names (feat 656):** many of the ignored options were only the flat figure's WORD for something the 3D
+  movement already does under another name. `bench-press` reads `tilt` as its `angle`; `rsRoutedSpec` reads `prone`
+  as `support` and `sit` as `seat`. `push-up` and the dumbbell `fly` gained a real `tilt`. Before modelling
+  something new, check the movement's own option names (`o.x` in its source) against what the route passes.

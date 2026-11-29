@@ -53,3 +53,17 @@ test('feat 655 — an exercise named for a sandbag, mace, club, plate, keg, ston
   ['keg', 'stone', 'log', 'yoke'].forEach(k => expect(r.by[k], k).toBeGreaterThan(0));
   expect(r.bag.back).toEqual(['barbell', 'sandbag']); expect(r.hug).toBe(true); expect(r.plain, 'a plain dumbbell squat is untouched').toBe(true); expect(r.all).toBe(true);
 });
+
+test('feat 656 — incline and decline presses, flies and push-ups use their bench or box; a chest-supported row has its pad; breathing drills sit', async ({ page }) => {
+  const r = await page.evaluate((P) => { const props = eval(P), q = id => { _rsRouted.delete(id); const s = rsRoutedSpec(id), a = rsFrameAt(s, 0), b = rsFrameAt(s, rsTotal(s) * 0.6), p = props(s);
+      return { trunk: Math.atan2(a.shd[1] - a.hip[1], a.shd[0] - a.hip[0]) * 180 / Math.PI, hand: a.arms[0].grip[1], foot: a.legs[0].ankle[1], hip: a.hip[1], mats: [...new Set(p.map(x => x[x.length - 1]))].sort().join(','), n: p.length, reach: a.reach !== false && b.reach !== false, supported: !!s.supported, seated: !!s.seated }; };
+    return { inc: q('db-incline'), dec: q('bb-decline'), pin: q('incline-push-up'), pde: q('decline-push-up'), pfl: (() => { const s = RS_MOTIONS['push-up']('none', {}); s.rig = true; const a = rsFrameAt(s, 0); return { hand: a.arms[0].grip[1], foot: a.legs[0].ankle[1] }; })(),
+      fly: q('incline-db-fly'), row: q('chest-supported-db-row'), seal: q('seal-row'), breath: q('box-breathing') }; }, props);
+  expect(Math.abs(r.inc.trunk), 'an incline press reclines, it does not lie flat').toBeLessThan(160); expect(Math.abs(r.inc.trunk)).toBeGreaterThan(130); expect(r.inc.reach).toBe(true);
+  expect(r.dec.hip, 'a decline press has the hips above the flat bench height').toBeGreaterThan(55);
+  expect(r.pin.hand, 'incline push-up: hands on the box').toBeGreaterThan(r.pfl.hand + 30); expect(r.pin.mats).toBe('wood'); expect(r.pin.reach).toBe(true);
+  expect(r.pde.foot, 'decline push-up: feet on the box').toBeGreaterThan(r.pfl.foot + 30); expect(r.pde.hand).toBeLessThan(10); expect(r.pde.reach).toBe(true);
+  expect(Math.abs(r.fly.trunk)).toBeLessThan(160); expect(r.fly.mats).toContain('pad');
+  expect(r.row.mats, 'a pad under the chest').toContain('pad'); expect(r.seal.mats).toContain('pad');
+  expect(r.breath.hip, 'sat on a seat, not lying down').toBeGreaterThan(45);
+});

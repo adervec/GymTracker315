@@ -423,7 +423,7 @@ RS_MOTIONS['squat'] = (eq, o) => {
 
 // ---- bench press (flat, incline, decline; bar or dumbbells) ----
 RS_MOTIONS['bench-press'] = (eq, o) => {
-  eq = _mEq(eq, ['barbell', 'dumbbell', 'kettlebell'], 'barbell'); const inc = +o.angle || 0, R = Math.PI / 180, th = 177 - inc, fl = !!o.floor, pel = fl ? [20, 11] : inc > 0 ? [16, 52] : [20, 51 + (inc < 0 ? 8 : 0)];
+  eq = _mEq(eq, ['barbell', 'dumbbell', 'kettlebell'], 'barbell'); const inc = +o.angle || (o.tilt > 12 ? 30 : o.tilt > 0 ? 18 : o.tilt < 0 ? -14 : 0), R = Math.PI / 180, th = 177 - inc, fl = !!o.floor,   /* feat 656 — the catalogue says tilt (the flat figure's word): an incline or a decline bench */ pel = fl ? [20, 11] : inc > 0 ? [16, 52] : [20, 51 + (inc < 0 ? 8 : 0)];
   const up = [Math.cos(th * R), Math.sin(th * R)], cf = [up[1], -up[0]], sh = [pel[0] + up[0] * RS.trunk, pel[1] + up[1] * RS.trunk], wide = eq === 'barbell' ? 40 : 30;
   const reach = Math.sqrt(RS.arm ** 2 - (wide - 8 - RS.shHalf) ** 2), low = fl ? 30 : o.stopShort ? 20 : 14, bot = [sh[0] + cf[0] * low - up[0] * 9, sh[1] + cf[1] * low - up[1] * 9], topB = [sh[0], sh[1] + reach];
   const legs = o.legsUp ? { f: 92, a: 3, k: 4, hint: [0, 1, 0] } : fl ? { to: [pel[0] + 42, RS.ankleY, 14], pole: [0, 1, 0.2] } : { to: [pel[0] + 40, RS.ankleY, 24], pole: [0.4, 1, 0.3] }, body = { pelvis: pel, trunk: th, legs, look: 0 };
@@ -493,6 +493,13 @@ RS_MOTIONS['biceps-curl'] = (eq, o) => {
 // ---- push-up ----
 RS_MOTIONS['push-up'] = (eq, o) => {
   const R = Math.PI / 180, L = RS.shank + RS.thigh, pose = (deg) => { const u = [Math.cos(deg * R), Math.sin(deg * R)]; return { pelvis: [u[0] * L, 19 + u[1] * L], trunk: deg, legs: { to: [0, 19, 8], pole: [0, 1, 0], fdir: -76 }, look: -10 }; };
+  if (o.tilt) {   /* feat 656 — incline: the hands on a box, the body steeper and the load lighter; decline: the feet on the box and the hands on the floor */
+    const up = o.tilt > 0, H = 44, B = L + RS.trunk, fy = 19 + (up ? 0 : H), hy = 3 + (up ? H : 0), ang = sh => Math.asin(Math.max(-0.9, Math.min(0.9, (sh - fy) / B))) / R, dT = ang(hy + 62), dB = ang(hy + 13), hx2 = Math.cos(dT * R) * B + 2;
+    const ps = deg => { const u = [Math.cos(deg * R), Math.sin(deg * R)]; return { pelvis: [u[0] * L, fy + u[1] * L], trunk: deg, legs: { to: [0, fy, 8], pole: [0, 1, 0], fdir: -76 }, look: -10, arms: { to: [hx2, hy, 27], pole: [-1, 0.5, 0.7] } }; };
+    return _mSpec({ keys: [[0, ps(dB)], [1, ps(dT)]], equip: 'none', track: 'shd', cam: { dx: -92, k: 0.86, fx: 0 }, props: up ? rsProp.box(hx2 - 16, hx2 + 16, H, 40) : rsProp.box(-22, 12, H + 12, 30) },
+      { t: [2.0, 0.3, 1.2, 0.5], m: up ? { pecs: 1, triceps: 0.8, delts: 0.5, abs: 0.5 } : { pecs: 1, delts: 0.9, triceps: 0.85, abs: 0.7 }, lab: ['Lower', 'Bottom', 'Press', 'Top'],
+        cue: up ? ['Lower the chest to the edge of the box, body one straight line.', 'Chest at the box, elbows about 45 degrees from the ribs.', 'Push the box away; the hips rise with the shoulders.', 'Arms straight. Lower the box as it gets easy.'] : ['Lower slowly: with the feet up more of your weight is on the hands.', 'Nose near the floor, hips level with the shoulders, no sag.', 'Press up without letting the hips pike.', 'Arms straight, abs tight.'] });
+  }
   const dh = o.deficit ? 12 : 0, hx = Math.cos(20 * R) * (L + RS.trunk) + 2, arms = { to: [hx, 3 + dh, 27], pole: [-1, 0.5, 0.7] };
   return _mSpec({ keys: [[0, Object.assign(pose(dh ? 1.2 : 3.2), { arms })], [1, Object.assign(pose(dh ? 23.5 : 20), { arms })]], equip: 'none', track: 'shd', cam: { dx: -92, k: 0.9, fx: 0 }, deficit: !!dh,
     props: dh ? [['box', hx - 12, hx + 12, 0, dh - 2, 17, 37, 'wood'], ['box', hx - 12, hx + 12, 0, dh - 2, -37, -17, 'wood']] : null },
@@ -619,8 +626,8 @@ RS_MOTIONS['face-pull'] = (eq, o) => {
 RS_MOTIONS['fly'] = (eq, o) => {
   eq = _mEq(eq, ['dumbbell', 'kettlebell', 'cable', 'band'], 'cable');
   if (eq === 'dumbbell' || eq === 'kettlebell') {
-    const body = _mSupine(45), sx = 20 - RS.trunk;
-    return _mSpec({ keys: [[0, Object.assign({}, body, { arms: { f: 180, a: 80, e: 22, hint: [0, 1, 0] } })], [1, Object.assign({}, body, { arms: { f: 180, a: 6, e: 14, hint: [0, 1, 0] } })]], equip: eq, load: 14, dbAxis: 'x', kbUp: true, props: rsProp.bench(sx - 30, 38, 45) },
+    const inc = o.tilt > 0 ? 30 : 0, body = inc ? { pelvis: [16, 52], trunk: 177 - inc, legs: { to: [56, RS.ankleY, 24], pole: [0.4, 1, 0.3] }, look: 0 } : _mSupine(45), sx = 20 - RS.trunk;   // feat 656 — an incline fly lies on the incline bench
+    return _mSpec({ keys: [[0, Object.assign({}, body, { arms: { f: 180, a: 80, e: 22, hint: [0, 1, 0] } })], [1, Object.assign({}, body, { arms: { f: 180, a: 6, e: 14, hint: [0, 1, 0] } })]], equip: eq, load: 14, dbAxis: 'x', kbUp: true, props: inc ? rsProp.incline(10, 40, 46, inc + 3, 84) : rsProp.bench(sx - 30, 38, 45) },
       { t: [2.4, 0.3, 1.3, 0.5], m: { pecs: 1, delts: 0.5, biceps: 0.3 }, lab: ['Open', 'Stretch', 'Close', 'Squeeze'],
         cue: ['Open the arms wide in an arc, elbows slightly bent and fixed.', 'Stop when the chest is stretched and the hands are level with it. Blades pinned.', 'Hug a barrel: the hands sweep up and in on the same arc.', 'Squeeze the chest; stop before the weights touch.'] });
   }
@@ -1501,7 +1508,7 @@ function rsRoutedSpec(variationId) {
   if (!_rsIdToUuid) { _rsIdToUuid = new Map(); ((typeof FAMILIES !== 'undefined' && FAMILIES) || []).forEach(f => (f.variations || []).forEach(v => { if (v.uuid && !_rsIdToUuid.has(v.id)) { _rsIdToUuid.set(v.id, v.uuid); if (f.id === 'swiss-ball-work') _rsBallIds.add(v.id); } })); }
   let spec = null;
   try { const u = _rsIdToUuid.get(variationId), pin = RS_ROUTE[variationId], r = pin ? { motion: pin[0], equip: pin[1], opts: pin[2] } : (u && typeof motionForVariation === 'function' && motionForVariation(u)), mk = r && RS_MOTIONS[r.motion];
-    const o = Object.assign({}, (r && r.opts) || {}, RS_GEAR[variationId] || {}); if (_rsBallIds.has(variationId)) o.ball = o.ball || 'sb';   // feat 626
+    const o = Object.assign({}, (r && r.opts) || {}, RS_GEAR[variationId] || {}); if (o.prone && o.support == null) o.support = 1; if (o.sit && o.seat == null) o.seat = 1;   /* feat 656 — the flat figure's words for a chest pad and a seat */ if (_rsBallIds.has(variationId)) o.ball = o.ball || 'sb';   // feat 626
     if (mk) { spec = mk(r.equip || 'none', o); if (spec) { spec.rig = true; spec.motion = r.motion; if (!spec.equip) spec.equip = 'none'; rsApplyMods(spec, o);
       const inf = u && VAR_INDEX.get(u), gear = rsImplementFor(inf && inf.variation && inf.variation.title, spec);   // feat 655
       if (gear === 'smith') { let x = 0; try { x = rsFrameAt(spec, 0).bar[0]; } catch (e) {} const p0 = spec.props, base = (J) => (typeof p0 === 'function' ? p0(J) : p0) || []; spec.props = (J) => base(J).concat(rsProp.smith(x)); }
