@@ -5879,3 +5879,21 @@ Python 3, `npm ci`, then `playwright install chromium`), uploading the Playwrigh
   the stored shape, unused, so old exports still import. Kept: `autoLoadSupported` and the `bioIdb*` handle store
   (the AI Brief export folder, the cloud token and the anatomy chart use them), `autoSaveSetStatus` (the status
   badge), and every manual import and export.
+- **Seated postures (feat 647):** `RS_MOTIONS.seat` with opts `half`, `lotus`, `seiza`, `chair` (none = cross-legged).
+  Only the breath moves (trunk 1.2 degrees, a little spine curl, the gaze). Feet that cross the midline are written
+  with a negative z for the right leg. No catalogue exercise routes to it yet: it exists for figure.js users.
+- **Exercise page, second pass (feat 648):** a set with reps in, that is not the active one and not the one opened by
+  a tap (`modalState.setOpen`), gets `.set-block.done`: its row is hidden and its `.set-chip` shows. The rows stay in
+  the DOM in set order (every index lookup depends on it); newest-first is now `order: -i` in a wrapping flex row, not
+  column-reverse. `setChipState(i)` is the one rule, used by the template and by `paintActiveSet` (live). `#trk-coach`
+  wraps the live grade, the suggestion, the plateau note and the neighbour hints (best e1RM) and flattens them with
+  CSS; their ids and handlers are unchanged. `#trk-footer-close` kept its id and handler but is now the `.modal-back`
+  arrow, a child of the sheet, so it serves the picker and cardio modes too.
+- **Avatar (feat 649):** `state.rsAvatar = { m: {...}, f: {...} }`, each `{ skin, hair, style, hat, hatColor }`.
+  `rsLook(fig, over)` is the only reader and takes known names or `#rrggbb` (the value is synced, so outside data).
+  `rsLookMats` derives lit / mid / shadow / far / soft tones plus the warm shadow and rim from ONE colour; gold maps
+  to the hand-picked `RS_MAT` arrays, so the default figure is byte-identical. Dark skins get a brighter rim, a
+  shallower shadow and light eyes. Hats are rings of small balls like the mane's locks (they sort and hide the same
+  way), which is why they look knitted. A free colour can make the red muscle glow hard to read: accepted, the
+  swatches are the checked set. `opts.look` on `rsStageSvg` overrides the stored look (figure.js passes it).
+  No schema bump: an absent `rsAvatar` is the default look.

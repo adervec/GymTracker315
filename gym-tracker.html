@@ -3025,6 +3025,17 @@ body.workout-active.on-workout-page .topbar-shortcut-row { display: flex; } /* f
   .ex-search { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; } .ex-search a { text-decoration: none; display: inline-block; }
   .rs { --rs-floor: color-mix(in srgb, #a58a66 26%, transparent); display: flex; flex-direction: column; gap: 6px; width: 100%; max-width: 460px; margin: 0 auto; text-align: start; }   /* feat 615 */
   .rs-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+  .rs-av { margin: 6px 0 2px; padding: 8px 10px; border: 1px solid var(--border2); border-radius: 9px; background: var(--bg2); }
+  .rs-av-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 700; color: var(--text2); margin-bottom: 4px; }
+  .rs-av-reset { font: inherit; font-size: 11px; font-weight: 400; background: none; border: 1px solid var(--border2); border-radius: 7px; color: var(--text3); padding: 3px 9px; min-height: 28px; cursor: pointer; }
+  .rs-av-row { display: flex; align-items: center; gap: 8px; padding: 4px 0; }
+  .rs-av-l { flex: 0 0 76px; font-size: 11px; color: var(--text3); }
+  .rs-av-c { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .rs-av .rs-seg { flex-wrap: wrap; }
+  .rs-sw { width: 28px; height: 28px; border-radius: 14px; border: 2px solid var(--border2); padding: 0; cursor: pointer; box-sizing: border-box; display: inline-block; overflow: hidden; }
+  .rs-sw.on { border-color: var(--text); box-shadow: 0 0 0 2px var(--accent); }
+  .rs-sw-c { background: conic-gradient(#e33, #ee3, #3c3, #3cc, #33e, #c3c, #e33); position: relative; }
+  .rs-sw-c input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; padding: 0; border: 0; }
   .rs-seg { display: inline-flex; border: 1px solid var(--border2); border-radius: 9px; overflow: hidden; }
   .rs-seg button, .rs-speed, .rs-play { font: inherit; font-size: 12px; padding: 5px 11px; background: none; border: 0; color: var(--text3); cursor: pointer; min-height: 30px; }
   .rs-seg button.active { background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--text); font-weight: 600; }
@@ -3717,6 +3728,24 @@ body.workout-active.on-workout-page .topbar-shortcut-row { display: flex; } /* f
   .set-num { font-size: 12px; color: #666; text-align: center; font-weight: 700; }
   .set-input { padding: 9px 10px; font-size: 16.5px; text-align: center; }
   .set-row.set-active .set-input { font-size: 22px; font-weight: 700; padding: 12px 10px; }
+  /* feat 648 — exercise page, second pass */
+  .sets-scroll, .sets-scroll.newest-first { display: flex; flex-flow: row wrap; align-content: flex-start; gap: 0 6px; }
+  #trk-sets-container .set-block { flex: 0 0 100%; min-width: 0; max-width: 100%; }
+  .sets-scroll.newest-first > .set-block:first-of-type { margin-bottom: 0; }
+  #trk-sets-container .set-block.done { flex: 0 0 auto; margin: 4px 0; }
+  .set-block.done > :not(.set-chip), .set-block:not(.done) > .set-chip { display: none; }
+  .set-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 4px 11px 4px 5px; border-radius: 16px; border: 1px solid var(--border2); background: var(--bg3); color: var(--text); font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; font-variant-numeric: tabular-nums; }
+  .set-chip i { font-style: normal; font-size: 11px; font-weight: 700; min-width: 20px; height: 20px; line-height: 20px; text-align: center; border-radius: 10px; background: var(--bg4, var(--border2)); color: var(--text3); }
+  .set-chip.overload-pr, .set-chip.overload-progress, .set-chip.overload-mild { border-color: var(--good, #4caf7a); } .set-chip.overload-down, .set-chip.overload-mild-down { border-color: var(--warn, #e0883a); }
+  #trk-coach { margin-top: 8px; padding: 0 !important; border: 1px solid var(--border2); border-radius: 9px; background: var(--bg2); overflow: hidden; }
+  #trk-coach:not(:has(> :not([style*="display:none"]):not([style*="display: none"]):not(:empty))) { display: none; }
+  #trk-coach > :empty { display: none !important; }
+  #trk-coach > * { margin: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; padding: 8px 11px !important; }
+  #trk-coach > * + * { border-top: 1px solid var(--border2) !important; }
+  .modal-back { position: absolute; inset-block-start: calc(16px + env(safe-area-inset-top, 0px)); inset-inline-start: 18px; z-index: 6; width: 38px; height: 38px; border-radius: 19px; border: 1px solid var(--border2); background: var(--bg3); color: var(--text); font-size: 19px; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  [dir="rtl"] .modal-back { transform: scaleX(-1); }
+  #trk-modal-body > :first-child { padding-inline-start: 54px; min-height: 46px; }
+  #trk-modal-body > .selected-exercise .ex-actions { margin-inline-start: -42px; }
   .set-row:not(.set-active) { padding: 3px 0; } .set-row:not(.set-active) .set-input { padding: 5px 8px; font-size: 15px; } /* feat 249 — bump the weight/reps figures (was 15px) for legibility while logging */
   /* feat 149 — brief border flash when a set/reps value changes (box-shadow ring; .set-input border-color is
      !important elsewhere, which would beat an animated border-color, so we animate the ring instead). */
@@ -5376,8 +5405,8 @@ select.wl-in { padding: 7px 6px; }
     <button class="mf-btn mf-more" id="trk-footer-more" title="More: copy, clear" data-t-attr="title" aria-expanded="false"><span class="mf-icon">⋯</span></button>
     <button class="mf-btn" id="trk-copy-last" title="Tap: copy weight to next set · Hold: copy previous reps into the open set" data-t-attr="title"><span class="mf-icon">📋</span><span class="mf-label" data-t>Copy</span></button>
     <button class="mf-btn" id="trk-modal-clear" title="Clear all sets" data-t-attr="title"><span class="mf-icon">🗑</span><span class="mf-label" data-t>Clear</span></button>
-    <button class="mf-btn" id="trk-footer-close" title="Close" data-t-attr="title"><span class="mf-icon">✕</span><span class="mf-label" data-t>Close</span></button>
   </div>
+  <button class="modal-back" id="trk-footer-close" title="Close" aria-label="Close" data-t-attr="title,aria-label">←</button>
 </div>
 
 <div class="modal-backdrop" id="trk-notes-backdrop"></div>
@@ -18891,6 +18920,27 @@ RS_MOTIONS['floor-stretch'] = (eq, o) => {
       cue: ['Come up slowly, one vertebra at a time.', 'Sit on the sit bones with the legs long and the spine tall.', 'Hinge forward from the hips and reach for the feet; the chest leads, not the head.', 'Breathe out and sink a little further with each breath. No bouncing.'] });
 };
 
+RS_MOTIONS['seat'] = (eq, o) => {
+  /* feat 647 — sitting still: cross-legged (the default), half lotus, full lotus, seiza (kneeling, sat on the heels)
+     and on a chair. Nothing moves but the breath. A foot's target is written for the right leg; the left mirrors it,
+     so a negative z is a foot that has crossed the midline. */
+  const kind = o.seiza ? 'seiza' : o.chair ? 'chair' : o.lotus ? 'lotus' : o.half ? 'half' : 'cross';
+  const under = { to: [20, 7.5, -4], pole: [0.55, 0.12, 1], fdir: 0 }, onThigh = { to: [15, 25, -9], pole: [0.75, -0.5, 1], fdir: -55 };
+  const set = {
+    cross: { py: 17, legs: [under, { to: [27, 7.5, -3], pole: [0.55, 0.12, 1], fdir: 0 }], hand: [28, 20, 34], props: rsProp.mat(-45, 60).concat([['box', -19, 9, 0, 7, -17, 17, 'pad']]) },
+    half: { py: 17, legs: [onThigh, under], hand: [31, 18, 29], props: rsProp.mat(-45, 60).concat([['box', -19, 9, 0, 7, -17, 17, 'pad']]) },
+    lotus: { py: 17, legs: [onThigh, { to: [17, 26, -8], pole: [0.75, -0.5, 1], fdir: -55 }], hand: [34, 16, 24], props: rsProp.mat(-45, 60).concat([['box', -19, 9, 0, 7, -17, 17, 'pad']]) },
+    seiza: { py: 18, legs: { f: 73, a: 3, k: 163, hint: [0, -1, 0], fdir: 180 }, hand: [24, 24, 10], props: rsProp.mat(-45, 70) },
+    chair: { py: 56, legs: { to: [40, RS.ankleY, 11], pole: [0.3, 1, 0.2] }, hand: [26, 62, 11], props: rsProp.seat(-16, 18, 50, { h: 46, lean: 3 }) },
+  }[kind];
+  const key = (k) => ({ pelvis: [0, set.py], trunk: 89.4 + 1.2 * k, curl: 0.015 - 0.03 * k, legs: set.legs, arms: { to: [set.hand[0], set.hand[1] + 0.8 * k, set.hand[2]], pole: [-0.5, -1, 0.7] }, look: 5 - 5 * k });
+  return Object.assign({ zs: 12, keys: [[0, key(0)], [1, key(1)]], equip: 'none', noPath: true, seated: kind === 'chair', props: set.props, cam: { k: kind === 'chair' ? 0.95 : 1.15 } },
+    _mSeq([['Breathe in', 4, 0, 1, { abs: 0.15, erectors: 0.2 }, 'In through the nose. The belly moves first; the spine grows a little taller.'],
+      ['Pause', 1.5, 1, 1, { erectors: 0.2 }, 'A soft pause at the top. Shoulders down, jaw loose, hands heavy.'],
+      ['Breathe out', 6, 1, 0, { abs: 0.3, erectors: 0.15 }, 'A long, unhurried breath out. Let the weight settle into the seat.'],
+      ['Rest', 1.5, 0, 0, { erectors: 0.15 }, 'Rest empty for a moment before the next breath comes by itself.']], [0, 2]));
+};
+
 RS_MOTIONS['rest'] = (eq, o) => {
   const up = o.kneel ? 'kneel' : (o.seat || o.ball) ? 'sit' : '', R0 = 30;   // feat 626 — sat or knelt (on a ball) instead of lying down
   const body = up === 'kneel' ? { pelvis: [0, (o.ball ? 2 * R0 - 3 : 0) + 5.6 + RS.thigh], trunk: 90, legs: { f: 0, a: 4, k: 96, hint: [-1, 0, 0], fdir: 180 }, look: 0 } : up === 'sit' ? { pelvis: [0, 56], trunk: 90, legs: { to: [40, RS.ankleY, 14], pole: [0.3, 1, 0.2] }, look: 0 } : { pelvis: [20, 11], trunk: 180, legs: _mKneesUp, look: 0 };
@@ -18993,6 +19043,41 @@ const RS_MAT = {
   p25: ['#f0625a', '#c9302c', '#8a1b18'], p20: ['#5b9bea', '#2c6cc4', '#17427f'], p15: ['#f4d35e', '#d6a91c', '#96730a'], p10: ['#5fc27a', '#2f9a4e', '#1a6630'], p5: ['#f2f2f2', '#bdbdbd', '#7a7a7a'],
 };
 const RS_MUSCLE_IDLE = '#b0584c', RS_MUSCLE_HOT = '#ff3b2f';
+/* feat 649 — THE AVATAR. Each figure has its own look: a skin (a statue material or a natural tone, or any colour),
+   a hair colour, a hair style and a hat. Gold skin with the gold mane is the default and is drawn from the hand-picked
+   tones exactly as before; every other skin is DERIVED from one colour (lit, mid, shadow, the far side, the soft
+   variants, and its own warm shadow and rim light, which for gold are constants). A stored look is outside data (it
+   syncs), so rsLook takes only names it knows and six-digit hex colours. */
+[RS_MAT.skin, RS_MAT.skinFar, RS_MAT.skinS, RS_MAT.skinFarS].forEach(m => { m.sk = true; });
+const RS_SKIN_TONES = { gold: null, bronze: '#b06a35', silver: '#aab1bb', marble: '#dcd6ca', porcelain: '#f0cdb4', fair: '#e2b08c', tan: '#c68a5c', brown: '#96603a', deep: '#6a4128', ebony: '#472c20' };
+const RS_HAIR_TONES = { gold: null, black: '#2a2523', brown: '#5b3a21', blonde: '#d8b266', red: '#a44420', grey: '#8f9296', white: '#e8e6e1', blue: '#3b6fc4', pink: '#d55c9a' };
+const RS_HAT_TONES = { red: '#c9302c', blue: '#2c6cc4', green: '#2f9a4e', black: '#2b2d33', white: '#e9e9e6', purple: '#7a4fc0' };
+const RS_HAIR_STYLES = ['mane', 'ponytail', 'crop', 'bun', 'bald'], RS_HATS = ['none', 'cap', 'beanie', 'headband', 'bandana'];
+// i18n-keys: Gold | Bronze | Silver | Marble | Porcelain | Fair | Tan | Brown | Deep | Ebony | Black | Blonde | Red | Grey | White | Blue | Pink | Green | Purple | Mane | Ponytail | Short crop | Bun | Bald | None | Cap | Beanie | Headband | Bandana
+const RS_AV_LABEL = { gold: 'Gold', bronze: 'Bronze', silver: 'Silver', marble: 'Marble', porcelain: 'Porcelain', fair: 'Fair', tan: 'Tan', brown: 'Brown', deep: 'Deep', ebony: 'Ebony', black: 'Black', blonde: 'Blonde', red: 'Red', grey: 'Grey', white: 'White', blue: 'Blue', pink: 'Pink', green: 'Green', purple: 'Purple',
+  mane: 'Mane', ponytail: 'Ponytail', crop: 'Short crop', bun: 'Bun', bald: 'Bald', none: 'None', cap: 'Cap', beanie: 'Beanie', headband: 'Headband', bandana: 'Bandana' };
+const _rsHex = v => (typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v)) ? v.toLowerCase() : null;
+function rsLook(fig, over) {
+  const a = over || (((typeof state !== 'undefined' && state && state.rsAvatar) || {})[fig === 'f' ? 'f' : 'm']) || {};
+  const pick = (v, table, d) => (typeof v === 'string' && Object.prototype.hasOwnProperty.call(table, v)) ? v : (_rsHex(v) || d);
+  return { skin: pick(a.skin, RS_SKIN_TONES, 'gold'), hair: pick(a.hair, RS_HAIR_TONES, 'gold'), style: RS_HAIR_STYLES.includes(a.style) ? a.style : (fig === 'f' ? 'ponytail' : 'mane'),
+    hat: RS_HATS.includes(a.hat) ? a.hat : 'none', hatColor: pick(a.hatColor, RS_HAT_TONES, 'red') };
+}
+const _rsLookC = new Map();
+function rsLookMats(L) {
+  const key = L.skin + '|' + L.hair + '|' + L.hatColor; let M = _rsLookC.get(key); if (M) return M;
+  const W = '#ffffff', K = '#000000', hex = (table, v) => Object.prototype.hasOwnProperty.call(table, v) ? table[v] : v, sc = hex(RS_SKIN_TONES, L.skin), hc = hex(RS_HAIR_TONES, L.hair), tc = hex(RS_HAT_TONES, L.hatColor);
+  M = { skin: RS_MAT.skin, skinFar: RS_MAT.skinFar, skinS: RS_MAT.skinS, skinFarS: RS_MAT.skinFarS, mane: RS_MAT.mane, eye: RS_MAT.hair, mouth: '#6b4208' };
+  if (sc) { const ch = [1, 3, 5].map(i => parseInt(sc.slice(i, i + 2), 16)), dark = (0.3 * ch[0] + 0.59 * ch[1] + 0.11 * ch[2]) < 110;   /* a dark skin on the dark stage gets a brighter rim and a softer shadow, so its edge still reads */
+    const lit = rsMix(sc, W, dark ? 0.5 : 0.42), sh = rsMix(sc, K, dark ? 0.4 : 0.5), mid2 = rsMix(sc, lit, 0.22), sh2 = rsMix(sc, sh, 0.4);
+    const mk = a => Object.assign(a, { sk: true, warm: rsMix(sc, K, 0.5), rim: rsMix(sc, W, dark ? 0.8 : 0.55) });
+    M.skin = mk([lit, sc, sh]); M.skinFar = mk([rsMix(lit, K, 0.12), rsMix(sc, K, 0.18), rsMix(sh, K, 0.24)]);
+    M.skinS = mk([lit, mid2, sh2]); M.skinFarS = mk([rsMix(lit, K, 0.12), rsMix(mid2, K, 0.16), rsMix(sh2, K, 0.2)]);
+    M.eye = dark ? ['#f4efe6', '#d8d0c2', '#8a8274'] : ['#6a5a4c', '#2a1d14', '#0d0806']; M.mouth = rsMix(sh, '#5a1a14', 0.45); }
+  if (hc) M.mane = [rsMix(hc, W, 0.34), rsMix(hc, W, 0.08), rsMix(hc, K, 0.38)];
+  M.hat = [rsMix(tc, W, 0.3), tc, rsMix(tc, K, 0.45)];
+  if (_rsLookC.size > 80) _rsLookC.clear(); _rsLookC.set(key, M); return M;
+}
 function rsProject(view, cam) {
   const free = !!view && view.yaw != null, v = free ? view : RS_VIEWS[view] || RS_VIEWS.three, cy = Math.cos(v.yaw * Math.PI / 180), sy = Math.sin(v.yaw * Math.PI / 180), cp = Math.cos(v.pitch * Math.PI / 180), sp = Math.sin(v.pitch * Math.PI / 180);
   const wideV = view === 'front' || view === 'back', K = 1.42 * ((cam && cam.k) || 1), OY = 268 + ((cam && cam.dy) || 0);
@@ -19009,7 +19094,8 @@ let _rsUid = 0;
    and shoulders, fuller hips and glutes, a cropped top, and a ponytail in place of the mane. SC scales every radius
    and every offset of the part being drawn, so the muscles stay on the limb they belong to. */
 function rsFigure() { return (typeof state !== 'undefined' && state && state.rsFigure === 'f') ? 'f' : 'm'; }
-function rsScene(spec, J, view, phase, fig) {
+function rsScene(spec, J, view, phase, fig, look) {
+  const LK = rsLook(fig, look), MT = rsLookMats(LK);
   const FEM = fig === 'f'; let SC = 1;
   const P0 = rsProject(view, spec.cam); let XF = null; const P = (q) => XF ? P0(XF(q)) : P0(q), items = [], defs = [], uid = 'rs' + ((_rsUid = (_rsUid + 1) % 1e6)) + 'g'; let gid = 0;   // ids are unique per render: several stages share a page
   const f = n => (Math.round(n * 100) / 100).toString();   /* hundredths: at tenths a long straight edge (a machine rail) moved in steps of a sixth of a pixel, which shimmered under a slow camera */
@@ -19017,16 +19103,16 @@ function rsScene(spec, J, view, phase, fig) {
      lit from that side whatever way it points, with a sheen where the light lands, a warm turn into shadow on skin and
      a cool rim on the dark edge. No outlines: forms are separated by their shading. Muscles are soft bellies (a
      highlight and a dark edge that fade out), and a working muscle glows from its middle instead of wearing a sticker. */
-  const LX = -0.5, LY = -0.866, isSkin = m => m === RS_MAT.skin || m === RS_MAT.skinFar || !!m.sk;
-  const stops = m => m._st || (m._st = [[0, rsMix(m[1], m[0], 0.5)], [0.14, m[0]], [0.22, rsMix(m[0], '#ffffff', m === RS_MAT.shorts ? 0.1 : isSkin(m) ? 0.62 : 0.55)], [0.31, m[0]], [0.56, m[1]], [0.72, isSkin(m) ? rsMix(m[1], '#8a4a00', 0.34) : rsMix(m[1], m[2], 0.5)], [0.9, m[2]], [1, isSkin(m) ? rsMix(m[2], '#ffcf6a', 0.36) : rsMix(m[2], '#7d9cc4', 0.3)]]
+  const LX = -0.5, LY = -0.866, isSkin = m => !!m.sk;
+  const stops = m => m._st || (m._st = [[0, rsMix(m[1], m[0], 0.5)], [0.14, m[0]], [0.22, rsMix(m[0], '#ffffff', m === RS_MAT.shorts ? 0.1 : isSkin(m) ? 0.62 : 0.55)], [0.31, m[0]], [0.56, m[1]], [0.72, isSkin(m) ? rsMix(m[1], (m.warm || '#8a4a00'), 0.34) : rsMix(m[1], m[2], 0.5)], [0.9, m[2]], [1, isSkin(m) ? rsMix(m[2], (m.rim || '#ffcf6a'), 0.36) : rsMix(m[2], '#7d9cc4', 0.3)]]
     .map(x => `<stop offset="${x[0]}" stop-color="${x[1]}"/>`).join(''));
-  const rstops = m => m._rs || (m._rs = [[0, rsMix(m[0], '#ffffff', m === RS_MAT.shorts ? 0.1 : isSkin(m) ? 0.66 : 0.6)], [0.12, m[0]], [0.5, m[1]], [0.72, isSkin(m) ? rsMix(m[1], '#8a4a00', 0.32) : rsMix(m[1], m[2], 0.5)], [0.92, m[2]], [1, isSkin(m) ? rsMix(m[2], '#ffcf6a', 0.34) : rsMix(m[2], '#7d9cc4', 0.28)]]
+  const rstops = m => m._rs || (m._rs = [[0, rsMix(m[0], '#ffffff', m === RS_MAT.shorts ? 0.1 : isSkin(m) ? 0.66 : 0.6)], [0.12, m[0]], [0.5, m[1]], [0.72, isSkin(m) ? rsMix(m[1], (m.warm || '#8a4a00'), 0.32) : rsMix(m[1], m[2], 0.5)], [0.92, m[2]], [1, isSkin(m) ? rsMix(m[2], (m.rim || '#ffcf6a'), 0.34) : rsMix(m[2], '#7d9cc4', 0.28)]]
     .map(x => `<stop offset="${x[0]}" stop-color="${x[1]}"/>`).join(''));
   /* feat 626 — a limb used to be lit on one edge or the other, so its shading swapped sides in a single frame as it swung
      past the light's direction. Now the sheen slides across: c is how squarely the limb's +n edge faces the light
      (−1…1, taken a sixty-fourth at a time: at sixteenths a big thigh visibly stepped), and the same profile is laid out either side of wherever the sheen falls. */
   const cstops = (m, c) => { const q = Math.max(-64, Math.min(64, Math.round(c * 64))); m._cs = m._cs || {}; if (m._cs[q]) return m._cs[q];
-    const kn = m._kn || (m._kn = [[0, rsMix(m[0], '#ffffff', m === RS_MAT.shorts ? 0.1 : isSkin(m) ? 0.62 : 0.55)], [0.09, m[0]], [0.34, m[1]], [0.5, isSkin(m) ? rsMix(m[1], '#8a4a00', 0.34) : rsMix(m[1], m[2], 0.5)], [0.68, m[2]], [0.78, isSkin(m) ? rsMix(m[2], '#ffcf6a', 0.36) : rsMix(m[2], '#7d9cc4', 0.3)]]);
+    const kn = m._kn || (m._kn = [[0, rsMix(m[0], '#ffffff', m === RS_MAT.shorts ? 0.1 : isSkin(m) ? 0.62 : 0.55)], [0.09, m[0]], [0.34, m[1]], [0.5, isSkin(m) ? rsMix(m[1], (m.warm || '#8a4a00'), 0.34) : rsMix(m[1], m[2], 0.5)], [0.68, m[2]], [0.78, isSkin(m) ? rsMix(m[2], (m.rim || '#ffcf6a'), 0.36) : rsMix(m[2], '#7d9cc4', 0.3)]]);
     const oh = 0.5 - 0.28 * q / 64, colAt = d => { for (let i = 1; i < kn.length; i++) if (d <= kn[i][0]) return rsMix(kn[i - 1][1], kn[i][1], Math.round((d - kn[i - 1][0]) / (kn[i][0] - kn[i - 1][0]) * 20) / 20); return kn[kn.length - 1][1]; };
     const st = [[0, colAt(oh)]]; for (let i = kn.length - 1; i >= 0; i--) if (oh - kn[i][0] > 0.001) st.push([oh - kn[i][0], kn[i][1]]);
     for (let i = 1; i < kn.length; i++) if (oh + kn[i][0] < 0.999) st.push([oh + kn[i][0], kn[i][1]]); st.push([1, colAt(1 - oh)]);
@@ -19066,7 +19152,7 @@ function rsScene(spec, J, view, phase, fig) {
   // a bump: a muscle that rises out of the form under it. Its edge fades away, so it reads as a swell of the same
   // surface and never as a ball stuck on; two shared gradients (near side, far side) serve every bump.
   const bumpId = new Map();   // one shared gradient for each tone of skin a bump is drawn in
-  const bump = (c, r, mat, cls, bias, ry) => { r *= SC; if (ry) ry *= SC; const C = P(c), m = isSkin(mat) ? mat : RS_MAT.skin; let bid = bumpId.get(m);
+  const bump = (c, r, mat, cls, bias, ry) => { r *= SC; if (ry) ry *= SC; const C = P(c), m = isSkin(mat) ? mat : MT.skin; let bid = bumpId.get(m);
     if (!bid) { bid = uid + 'b' + bumpId.size; bumpId.set(m, bid); defs.push(`<radialGradient id="${bid}" cx=".5" cy=".5" r=".5" fx=".34" fy=".24"><stop offset="0" stop-color="${rsMix(m[0], '#ffffff', 0.6)}"/><stop offset=".2" stop-color="${m[0]}"/><stop offset=".62" stop-color="${m[1]}" stop-opacity=".92"/><stop offset=".86" stop-color="${rsMix(m[1], m[2], 0.55)}" stop-opacity=".5"/><stop offset="1" stop-color="${m[2]}" stop-opacity="0"/></radialGradient>`); }
     add(C[2] + (bias || 0), `<ellipse class="rs-${cls}" cx="${f(C[0])}" cy="${f(C[1])}" rx="${f(r * C[3])}" ry="${f((ry || r) * C[3])}" fill="url(#${bid})"/>`, c, bias || 0); };
   // a crease: the line where two forms meet (between the abs, under the chest, down the spine)
@@ -19144,7 +19230,7 @@ function rsScene(spec, J, view, phase, fig) {
   const farQ = sd => { const k = _rsClamp((P([0, 0, 0])[2] - P([0, 0, sd])[2] - 0.02) / 0.3, 0, 1); return Math.round(k * k * (3 - 2 * k) * 16); };
   const tone = (A, B, q) => q <= 0 ? A : q >= 16 ? B : ((A._tn || (A._tn = {}))[q] || (A._tn[q] = Object.assign(A.map((c, i) => rsMix(c, B[i], q / 16)), { sk: isSkin(A) })));
   const far = sd => farQ(sd) >= 8;
-  const skin = sd => tone(RS_MAT.skin, RS_MAT.skinFar, farQ(sd)), soft = sd => tone(RS_MAT.skinS, RS_MAT.skinFarS, farQ(sd));
+  const skin = sd => tone(MT.skin, MT.skinFar, farQ(sd)), soft = sd => tone(MT.skinS, MT.skinFarS, farQ(sd));
   const at3 = (a, b, t) => [_rsLerp(a[0], b[0], t), _rsLerp(a[1], b[1], t), _rsLerp(a[2] || 0, b[2] || 0, t)];
   const off = (pt, v, d, dz) => [pt[0] + v[0] * d * SC, pt[1] + v[1] * d * SC, (pt[2] || 0) + (dz || 0) * SC];
   /* the side a limb's muscles sit on is square to the limb as seen from the side. A limb pointing at the viewer has no such side, so a fixed one stands in; the two are blended as the limb shortens (they used to switch at one length, and the muscles jumped) */
@@ -19207,40 +19293,56 @@ function rsScene(spec, J, view, phase, fig) {
     muscle('obliques', sp[0], sp[2], 0.5, 0.56, 0.26, 0.4, sd * 11.6, false, 10.4);
     muscle('pecs', sp[2], sp[3], 0.66, 0.4, 0.3, 0.98, sd * 8.2, false, 13.4); muscle('pecs', sp[2], sp[3], 0.3, 0.42, 0.32, 1.0, sd * 9.0, false, 13.4); flush();
   });
-  capsule([J.shd[0], J.shd[1], (J.zc || 0) + RS.shHalf - SHN], [J.shd[0], J.shd[1], (J.zc || 0) - RS.shHalf + SHN], FEM ? 6.6 : 8.2, FEM ? 6.6 : 8.2, RS_MAT.skin, 'man', -0.2);
+  capsule([J.shd[0], J.shd[1], (J.zc || 0) + RS.shHalf - SHN], [J.shd[0], J.shd[1], (J.zc || 0) - RS.shHalf + SHN], FEM ? 6.6 : 8.2, FEM ? 6.6 : 8.2, MT.skin, 'man', -0.2);
   { // the lines a lean torso shows
     crease(T(0.25, chestF, 9.6), T(1.95, chestF, 10.6), 0.7, 0.5);
     crease(T(2.32, chestF, 13.4), T(2.95, chestF, 12.2), 0.8, 0.5);
     [1, -1].forEach(sd => { crease(T(2.12, chestF, 12.4, sd * 2), T(2.2, chestF, 10.2, sd * 14.5), 0.9, 0.5); crease(T(1.7, chestF, 6.5, sd * 9.4), T(0.5, chestF, 8.6, sd * 6.6), 0.6, 0.3);
       crease(T(2.75, backF, 10.6, sd * 5), T(2.05, backF, 10.4, sd * 12.5), 0.7, 0.32); });
-    ball(T(0.42, chestF, 10.4), 0.9, RS_MAT.hair, 'navel', 0.95);
+    ball(T(0.42, chestF, 10.4), 0.9, MT.eye, 'navel', 0.95);
     crease(T(0.3, backF, 9.6), T(2.9, backF, 10.4), 1.0, 0.5);
   }
   // the neck and its cords, then the head: every part of the head is placed in the head's own frame
-  SC = FEM ? 0.8 : 1; capsule(J.neck, at3(J.neck, J.head, 0.6), 6.6, 6.0, RS_MAT.skin, 'man');
+  SC = FEM ? 0.8 : 1; capsule(J.neck, at3(J.neck, J.head, 0.6), 6.6, 6.0, MT.skin, 'man');
   { const hx = J.head[0] - J.neck[0], hy = J.head[1] - J.neck[1], hl = Math.hypot(hx, hy) || 1, hu = [hx / hl, hy / hl], fw = [hu[1], -hu[0]];
     const hp = (fo, uo, z) => [J.head[0] + fw[0] * fo + hu[0] * uo, J.head[1] + fw[1] * fo + hu[1] * uo, z || 0];
     [1, -1].forEach(sd => { capsule(hp(-1.5, -6.5, sd * 5.6), off(off(sp[3], chestF, 8.4, sd * 1.8), up, 4), 1.8, 1.6, soft(sd), 'man', 0.2);       // the cord from ear to collarbone
       capsule(off(off(sp[3], chestF, 9.2, sd * 1.6), up, 2.6), [J.shd[0] + chestF[0] * 4, J.shd[1] + chestF[1] * 4 + 3, sd * (RS.shHalf - 3)], 1.3, 1.2, soft(sd), 'man', 0.34); });   // the collarbone
-    SC = FEM ? 0.95 : 1; open([J.head]); GK = 'base'; ball(J.head, 9.4, RS_MAT.skin, 'man head', 0, 11.2);
-    ball(hp(3.6, -7.2), 6.6, RS_MAT.skin, 'man jaw', 0.02, 5.2); GK = 'detail'; bump(hp(6.4, -9.0), 2.6, RS_MAT.skin, 'man chin', 0.04);
+    SC = FEM ? 0.95 : 1; open([J.head]); GK = 'base'; ball(J.head, 9.4, MT.skin, 'man head', 0, 11.2);
+    ball(hp(3.6, -7.2), 6.6, MT.skin, 'man jaw', 0.02, 5.2); GK = 'detail'; bump(hp(6.4, -9.0), 2.6, MT.skin, 'man chin', 0.04);
     [1, -1].forEach(sd => { bump(hp(5.6, -1.6, sd * 5.4), 2.8, skin(sd), 'man cheek', 0.03); ball(hp(-0.6, -0.4, sd * 9.0), 2.2, skin(sd), 'man ear', 0.02, 3);
-      ball(hp(7.4, 1.5, sd * 3.5), 1.05, RS_MAT.hair, 'eye', 0.05); crease(hp(8.0, 3.3, sd * 1.6), hp(7.3, 3.6, sd * 5.4), 1.1, 0.9, 0.06, RS_MAT.hair[2]); });
-    ball(hp(8.4, 0.4), 1.5, RS_MAT.skin, 'man nose', 0.05, 2.6); ball(hp(9.4, -1.7), 2.0, RS_MAT.skin, 'man nose', 0.06);
-    crease(hp(8.3, -5.0, -2.4), hp(8.3, -5.0, 2.4), 0.7, 0.6, 0.07, '#6b4208');
+      ball(hp(7.4, 1.5, sd * 3.5), 1.05, MT.eye, 'eye', 0.05); crease(hp(8.0, 3.3, sd * 1.6), hp(7.3, 3.6, sd * 5.4), 1.1, 0.9, 0.06, MT.eye[2]); });
+    ball(hp(8.4, 0.4), 1.5, MT.skin, 'man nose', 0.05, 2.6); ball(hp(9.4, -1.7), 2.0, MT.skin, 'man nose', 0.06);
+    crease(hp(8.3, -5.0, -2.4), hp(8.3, -5.0, 2.4), 0.7, 0.6, 0.07, MT.mouth);
     // the mane: a cap of small locks on the skull (each one only shows when it is on the camera's side), a wave in
     // front, and long locks falling behind the neck to the top of the back
-    const lock = (th, uo, ring, r) => ball(hp(ring * Math.cos(th * Math.PI / 180), uo, ring * Math.sin(th * Math.PI / 180)), r, RS_MAT.mane, 'hair', 0.01, r * 1.15);
-    for (let th = 0; th < 360; th += 60) lock(th, 9.6, 3.6, 4.6);
-    for (let th = 52; th <= 308; th += 32) lock(th, 6.6, 7.6, 4.5);
-    for (let th = 104; th <= 256; th += 30.4) lock(th, 2.2, 9.0, 4.3);
-    for (let th = 128; th <= 232; th += 26) lock(th, -2.6, 8.2, 3.9);
-    lock(24, 8.8, 6.4, 3.6); lock(-24, 8.8, 6.4, 3.6); ball(hp(6.4, 9.6), 3.4, RS_MAT.mane, 'hair', 0.02, 2.6);
+    /* feat 649 — the hair is one of five styles, whichever figure wears it, and a hat is built the way the hair is: from
+       small round pieces placed around the skull, each drawn only when it is on the camera's side. A cap or a beanie
+       takes the place of the hair on top; a headband or a bandana sits over it. */
+    const ST = LK.style, HT = LK.hat, cover = HT === 'cap' || HT === 'beanie', kr = ST === 'crop' ? 0.74 : 1;
+    const ringAt = (th, uo, ring, r, mat, bias) => ball(hp(ring * Math.cos(th * Math.PI / 180), uo, ring * Math.sin(th * Math.PI / 180)), r, mat, 'hair', bias == null ? 0.01 : bias, r * 1.15);
+    const lock = (th, uo, ring, r) => ringAt(th, uo, ring, r * kr, MT.mane);
+    if (ST !== 'bald') {
+      if (!cover) { for (let th = 0; th < 360; th += 60) lock(th, 9.6, 3.6, 4.6);
+        for (let th = 52; th <= 308; th += 32) lock(th, 6.6, 7.6, 4.5);
+        lock(24, 8.8, 6.4, 3.6); lock(-24, 8.8, 6.4, 3.6); if (ST !== 'crop') ball(hp(6.4, 9.6), 3.4, MT.mane, 'hair', 0.02, 2.6); }
+      if (HT !== 'beanie') for (let th = 104; th <= 256; th += 30.4) lock(th, 2.2, 9.0, 4.3);
+      for (let th = 128; th <= 232; th += 26) lock(th, -2.6, 8.2, 3.9);
+    }
+    if (cover) { for (let th = 0; th < 360; th += 60) ringAt(th, 10.4, 3.6, 4.9, MT.hat, 0.02);
+      for (let th = 15; th < 360; th += 30) ringAt(th, 8.0, 7.3, 4.6, MT.hat, 0.02);
+      for (let th = 0; th < 360; th += 24) ringAt(th, 5.6, 9.1, 3.7, MT.hat, 0.02);
+      if (HT === 'cap') { [-4.8, 0, 4.8].forEach(z => capsule(hp(7.4, 4.9, z), hp(15.6, 3.6, z * 0.82), 2.4, 1.8, MT.hat, 'hair', 0.04)); ball(hp(-0.4, 14.2), 1.5, MT.hat, 'hair', 0.03); }
+      else { for (let th = 0; th < 360; th += 20) ringAt(th, 2.6, 9.9, 3.1, MT.hat, 0.03); ball(hp(-0.6, 15.8), 3.3, MT.hat, 'hair', 0.03); } }
+    else if (HT === 'headband') { for (let th = 0; th < 360; th += 18) ringAt(th, 5.2, 9.5, 2.0, MT.hat, 0.03); }
+    else if (HT === 'bandana') { for (let th = 0; th < 360; th += 20) ringAt(th, 5.8, 9.5, 2.8, MT.hat, 0.03);
+      [1, -1].forEach(sd => capsule(hp(-9.6, 5.6, sd * 1.2), hp(-15.5, 1.4, sd * 3.6), 2.0, 1.1, MT.hat, 'hair', 0.03)); }
     flush();
-    if (FEM) { const q0 = hp(-9.4, 4.8), q1 = hp(-17.5, -2), q2 = [J.neck[0] + backF[0] * 14 - up[0] * 4, J.neck[1] + backF[1] * 14 - up[1] * 4, 0], q3 = T(2.2, backF, 17, 0);   // a ponytail, tied high
-      ball(q0, 4.8, RS_MAT.mane, 'hair', 0.02); capsule(q0, q1, 3.8, 3.5, RS_MAT.mane, 'hair', -0.02); capsule(q1, q2, 3.5, 3.0, RS_MAT.mane, 'hair', -0.02); capsule(q2, q3, 3.0, 1.5, RS_MAT.mane, 'hair', -0.02); }
-    else [-7.4, -3.7, 0, 3.7, 7.4].forEach(z => { const a = hp(-8.4, -2.4, z), m = off(off(J.neck, backF, 8.6, z * 1.1), up, 1.5), e = T(2.5, backF, 12.2, z * 1.25);
-      capsule(a, m, 3.7, 3.2, RS_MAT.mane, 'hair', -0.02); capsule(m, e, 3.2, 1.9, RS_MAT.mane, 'hair', -0.02); }); }
+    if (ST === 'ponytail') { const q0 = hp(-9.4, 4.8), q1 = hp(-17.5, -2), q2 = [J.neck[0] + backF[0] * 14 - up[0] * 4, J.neck[1] + backF[1] * 14 - up[1] * 4, 0], q3 = T(2.2, backF, 17, 0);   // a ponytail, tied high
+      ball(q0, 4.8, MT.mane, 'hair', 0.02); capsule(q0, q1, 3.8, 3.5, MT.mane, 'hair', -0.02); capsule(q1, q2, 3.5, 3.0, MT.mane, 'hair', -0.02); capsule(q2, q3, 3.0, 1.5, MT.mane, 'hair', -0.02); }
+    else if (ST === 'mane') { [-7.4, -3.7, 0, 3.7, 7.4].forEach(z => { const a = hp(-8.4, -2.4, z), m = off(off(J.neck, backF, 8.6, z * 1.1), up, 1.5), e = T(2.5, backF, 12.2, z * 1.25);
+      capsule(a, m, 3.7, 3.2, MT.mane, 'hair', -0.02); capsule(m, e, 3.2, 1.9, MT.mane, 'hair', -0.02); }); }
+    else if (ST === 'bun') { ball(hp(-10.4, 7.4), 5.3, MT.mane, 'hair', 0.02); ball(hp(-8.4, 5.2), 3.4, MT.mane, 'hair', 0.02); } }
   SC = FEM ? 0.78 : 1;
   J.arms.forEach((a, i) => { const sd = i ? -1 : 1, sk = skin(sd), sks = soft(sd), el = a.el || at3(a.sh, a.grip, RS.upArm / RS.arm);
     const ab = [el[0] - a.sh[0], el[1] - a.sh[1]], al = Math.hypot(ab[0], ab[1]) || 1, afront = sideOf(-ab[1] / al, ab[0] / al, al, 8, 1);
@@ -19419,7 +19521,7 @@ function rsStageSvg(spec, t, view, opts) {
   /* the glow of the working muscles is the mean of the last third of a second, so it rises and fades across a phase
      boundary however short the phases are (a two-phase blend jumped when a phase lasted less than the fade) */
   let ph = at.phase; if (spec.phases.length > 1) { const m = {}, N = 20; for (let k = 0; k < N; k++) { const q = rsAt(spec, t - k * 0.015).phase.m || {}; Object.keys(q).forEach(n => { m[n] = (m[n] || 0) + q[n] / N; }); } ph = { m }; }
-  const sc = rsScene(spec, J, V, ph, opts.fig || rsFigure());
+  const sc = rsScene(spec, J, V, ph, opts.fig || rsFigure(), opts.look);
   const path = []; if (!opts.noPath) { for (let i = 0; i <= 24; i++) { const j = rsFrame(spec, i / 24), q = rsProject(V, spec.cam)((j.xf || (x => x))([j.bar[0], j.bar[1], (wide || (spec.rig && spec.equip !== 'barbell')) ? ((j.bar3 && spec.rig && spec.equip !== 'barbell') ? j.bar3[2] || 0 : 0) : 70])); path.push(q[0].toFixed(1) + ' ' + q[1].toFixed(1)); } }
   const now = sc.P([J.bar[0], J.bar[1], (wide || (spec.rig && spec.equip !== 'barbell')) ? ((J.bar3 && spec.rig && spec.equip !== 'barbell') ? J.bar3[2] || 0 : 0) : 70]);
   const body = rsSmoothOrder(spec, t, cam ? 'reel' : view, opts.fig || rsFigure(), sc.items, cam ? cam.run : undefined);   // a cut starts a new run: nothing fades across it
@@ -19449,8 +19551,10 @@ function repStudioHtml(uuid) {
   return `<div class="rs" data-rs="${escapeAttr(info.variation.id)}" data-view="${spec.view0 || 'three'}" data-playing="1" data-speed="1">
     <div class="rs-top"><div class="rs-seg" role="group" aria-label="${escapeAttr(t('View'))}">${[['side', t('Side')], ['three', t('3D')], ['front', t('Front')], ['back', t('Back')], ['reel', t('Reel')]].map(([v, l]) => `<button type="button" class="${v === (spec.view0 || 'three') ? 'active' : ''}" data-rs-view="${v}">${l}</button>`).join('')}</div>
       <div class="rs-seg" role="group" aria-label="${escapeAttr(t('Figure'))}">${[['m', t('Male')], ['f', t('Female')]].map(([v, l]) => `<button type="button" class="${v === rsFigure() ? 'active' : ''}" data-rs-fig="${v}">${l}</button>`).join('')}</div>
-      <button type="button" class="rs-speed" data-rs-speed title="${escapeAttr(t('Playback speed'))}">1×</button></div>
+      <button type="button" class="rs-speed" data-rs-speed title="${escapeAttr(t('Playback speed'))}">1×</button>
+      <button type="button" class="rs-speed rs-av-btn" data-rs-av aria-expanded="false" title="${escapeAttr(t('Skin, hair and hat'))}">🎨 ${t('Look')}</button></div>
     <div class="rs-stage" aria-live="off"></div>
+    <div class="rs-av" data-rs-avp hidden></div>
     <div class="rs-legend">${lg('lg-man', t('Lifter'))}${lg('lg-muscle', t('Working muscle'))}${spec.rig && (spec.equip === 'none' || spec.equip === 'machine') ? '' : lg('lg-bar', t('Bar')) + lg('lg-plate', t('Weight'))}${spec.rack || spec.equip === 'cable' || spec.equip === 'machine' || spec.props ? lg('lg-machine', t('Equipment')) : ''}${spec.noPath ? '' : lg('lg-path', spec.rig && spec.equip !== 'barbell' ? t('Path') : t('Bar path'))}</div>
     <div class="rs-ctl"><button type="button" class="rs-play" data-rs-play aria-label="${escapeAttr(t('Pause'))}">⏸</button>
       <div class="rs-bar" data-rs-bar role="slider" tabindex="0" aria-label="${escapeAttr(t('Position in the rep'))}" aria-valuemin="0" aria-valuemax="${T.toFixed(1)}" aria-valuenow="0"><span class="rs-fill"></span>${ticks}</div>
@@ -19463,6 +19567,21 @@ function repStudioHtml(uuid) {
   </div>`;
 }
 // paint one player at its own time; called by the loop and after every control
+function rsAvatarHtml() {
+  const fig = rsFigure(), L = rsLook(fig), sw = (k, table, gold) => Object.keys(table).map(n => `<button type="button" class="rs-sw${L[k] === n ? ' on' : ''}" data-av-k="${k}" data-av-v="${n}" style="background:${table[n] || gold}" title="${escapeAttr(t(RS_AV_LABEL[n]))}" aria-label="${escapeAttr(t(RS_AV_LABEL[n]))}" aria-pressed="${L[k] === n}"></button>`).join('')
+    + `<label class="rs-sw rs-sw-c${_rsHex(L[k]) ? ' on' : ''}" title="${escapeAttr(t('Any colour'))}"><input type="color" data-av-k="${k}" value="${_rsHex(L[k]) || table[L[k]] || gold}" aria-label="${escapeAttr(t('Any colour'))}"></label>`;
+  const seg = (k, list) => `<div class="rs-seg">${list.map(n => `<button type="button" class="${L[k] === n ? 'active' : ''}" data-av-k="${k}" data-av-v="${n}">${t(RS_AV_LABEL[n])}</button>`).join('')}</div>`;
+  const row = (label, html) => `<div class="rs-av-row"><span class="rs-av-l">${label}</span><div class="rs-av-c">${html}</div></div>`;
+  return `<div class="rs-av-h">${fig === 'f' ? t('The female figure') : t('The male figure')}<button type="button" class="rs-av-reset" data-av-reset>${t('Reset')}</button></div>`
+    + row(t('Skin'), sw('skin', RS_SKIN_TONES, '#d9a22e')) + row(t('Hair colour'), sw('hair', RS_HAIR_TONES, '#cf8f25')) + row(t('Hair'), seg('style', RS_HAIR_STYLES))
+    + row(t('Hat'), seg('hat', RS_HATS)) + (L.hat !== 'none' ? row(t('Hat colour'), sw('hatColor', RS_HAT_TONES, '#c9302c')) : '');
+}
+function rsAvatarSet(k, v) {   // one field of the look of the figure on show; null clears the whole look
+  const fig = rsFigure(), all = Object.assign({}, state.rsAvatar || {});
+  if (k == null) delete all[fig]; else all[fig] = Object.assign({}, rsLook(fig), { [k]: v });
+  state.rsAvatar = all; if (typeof saveState === 'function') saveState();
+  document.querySelectorAll('.rs').forEach(r => { if (r.querySelector('.rs-stage svg')) rsPaint(r); const pn = r.querySelector('[data-rs-avp]'); if (pn && !pn.hidden) pn.innerHTML = rsAvatarHtml(); });
+}
 function rsPaint(el) {
   const spec = repStudioSpec(el.dataset.rs); if (!spec) return;
   const T = rsTotal(spec), tt = ((+el._rsT || 0) % T + T) % T, at = rsAt(spec, tt);
@@ -19493,7 +19612,11 @@ function rsBind(root) {
     el.addEventListener('click', stop);
     el.querySelector('[data-rs-play]').addEventListener('click', () => rsSetPlaying(el, el.dataset.playing !== '1'));
     el.querySelectorAll('[data-rs-fig]').forEach(b => b.addEventListener('click', () => { state.rsFigure = b.dataset.rsFig === 'f' ? 'f' : 'm'; if (typeof saveState === 'function') saveState();   // feat 628 — one choice for every player on the page
-      document.querySelectorAll('.rs').forEach(r => { r.querySelectorAll('[data-rs-fig]').forEach(x => x.classList.toggle('active', x.dataset.rsFig === state.rsFigure)); if (r.querySelector('.rs-stage svg')) rsPaint(r); }); }));
+      document.querySelectorAll('.rs').forEach(r => { r.querySelectorAll('[data-rs-fig]').forEach(x => x.classList.toggle('active', x.dataset.rsFig === state.rsFigure)); if (r.querySelector('.rs-stage svg')) rsPaint(r); const pn = r.querySelector('[data-rs-avp]'); if (pn && !pn.hidden) pn.innerHTML = rsAvatarHtml(); }); }));
+    { const avb = el.querySelector('[data-rs-av]'), avp = el.querySelector('[data-rs-avp]');
+      if (avb && avp) { avb.addEventListener('click', () => { avp.hidden = !avp.hidden; avb.setAttribute('aria-expanded', String(!avp.hidden)); if (!avp.hidden) avp.innerHTML = rsAvatarHtml(); });
+        avp.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.hasAttribute('data-av-reset')) rsAvatarSet(null); else if (b.dataset.avK) rsAvatarSet(b.dataset.avK, b.dataset.avV); });
+        avp.addEventListener('change', e => { const c = e.target; if (c && c.type === 'color' && c.dataset.avK && _rsHex(c.value)) rsAvatarSet(c.dataset.avK, c.value); }); } }
     el.querySelectorAll('[data-rs-view]').forEach(b => b.addEventListener('click', () => { el.dataset.view = b.dataset.rsView; el.querySelectorAll('[data-rs-view]').forEach(x => x.classList.toggle('active', x === b)); rsPaint(el); }));
     el.querySelector('[data-rs-speed]').addEventListener('click', e => { const next = { '1': '0.5', '0.5': '0.25', '0.25': '1' }[el.dataset.speed] || '1'; el.dataset.speed = next; e.currentTarget.textContent = next === '1' ? '1×' : next === '0.5' ? '½×' : '¼×'; });
     const bar = el.querySelector('[data-rs-bar]'), seek = e => { const r = bar.getBoundingClientRect(), rtl = getComputedStyle(bar).direction === 'rtl'; let k = (e.clientX - r.left) / (r.width || 1); if (rtl) k = 1 - k; el._rsT = _rsClamp(k, 0, 0.9999) * T; rsSetPlaying(el, false); rsPaint(el); };
@@ -34414,7 +34537,7 @@ function openLogModal() {
   if (typeof suggestionResetForSheet === 'function') suggestionResetForSheet(); // feat 477
   if (typeof targetsResetForSheet === 'function') targetsResetForSheet(); // feat 478
   reapAbandonedSet(); // feat 51 — clean up a stale open set after a long gap
-  modalState.open = true;
+  modalState.open = true; modalState.setOpen = null;
   modalState.isEditing = false;
   modalState.editingSessionDate = null;
   modalState.showPicker = !pending.varUuid;
@@ -36135,7 +36258,9 @@ function renderSetsForm() {
     if (runStart && i > 0) rowClass += ' sub-change';
     const mark = runStart ? `<div class="set-sub-mark${i > 0 ? ' change' : ''}">${i > 0 ? '↪ ' : ''}${escapeHtml(subLabel(effSub(s)))}</div>` : '';
     const markTop = mark && !newestSetFirst(), markBottom = mark && newestSetFirst();   // the label sits where the run begins in reading order
-    return `<div class="set-block">
+    const chip = setChipState(i);
+    return `<div class="set-block${chip.done ? ' done' : ''}"${newestSetFirst() ? ` style="order:${-i}"` : ''}>
+      <button type="button" class="set-chip ${(rowClass.match(/overload-\w+/) || [''])[0]}" data-set-open="${i}" title="${escapeAttr(t('Set {n}: tap to change it', { n: i + 1 }))}">${chip.html}</button>
       ${markTop ? mark : ''}
       <div class="${rowClass}">
         <div class="set-num">${i + 1}</div>
@@ -36318,6 +36443,7 @@ function renderSetsForm() {
         </div>
       </div>`;
     })()}
+    <div class="coach-card" id="trk-coach">
     ${(() => { const h = liveGradeInnerHtml(); return `<div class="live-grade" id="trk-live-grade"${h ? '' : ' style="display:none"'}>${h}</div>`; })()}
     ${suggestion ? (() => { // feat 477 — read it once, then it gets out of the way
       const open = suggestionOpen();
@@ -36330,9 +36456,9 @@ function renderSetsForm() {
       <div class="suggestion-text">${suggestion.text}</div>
     </div>`; })() : ''}
     ${(() => { if (modalState.isEditing) return ''; const pl = plateauAdvice(pending.varUuid, pending.subUuid); return pl ? `<div class="plateau-note">🧱 <b>${escapeHtml(pl.title)}:</b> ${escapeHtml(pl.text)}</div>` : ''; })()}
-    ${tipsHtml}
-
     <div id="trk-neighbor-hints"></div>
+    </div>
+    ${tipsHtml}
 
     <!-- feat 58 — Add Set moved to the footer button row -->
 
@@ -37514,6 +37640,7 @@ function subPickerOpen() { return !!modalState.subOpen; }
 document.addEventListener('click', (e) => {
   const el = e.target && e.target.closest ? e.target : null; if (!el) return;
   if (el.closest('#trk-sub-toggle')) { modalState.subOpen = !modalState.subOpen; renderModal(); return; }
+  const chip = el.closest('#trk-sets-container [data-set-open]'); if (chip) { modalState.setOpen = +chip.dataset.setOpen; renderModal(); return; }
   if (el.closest('[data-sub-pick]')) { modalState.subOpen = false; return; }                      // choosing closes it (the chip's own handler then re-renders)
   const more = el.closest('#trk-footer-more'); if (more) { const f = document.getElementById('trk-modal-footer'), on = !f.classList.contains('more'); f.classList.toggle('more', on); more.setAttribute('aria-expanded', on); return; }
   if (el.closest('#trk-copy-last, #trk-modal-clear')) { const f = document.getElementById('trk-modal-footer'); if (f) { f.classList.remove('more'); const m = document.getElementById('trk-footer-more'); if (m) m.setAttribute('aria-expanded', 'false'); } }
@@ -37605,7 +37732,20 @@ function paintActiveSet() {
   const rows = document.querySelectorAll('#trk-sets-container .set-row');
   if (!rows.length) return;
   const idx = (typeof modalState !== 'undefined' && modalState.isEditing) ? -1 : activeSetIndex(pending.sets);
-  rows.forEach((row, i) => row.classList.toggle('set-active', i === idx));
+  rows.forEach((row, i) => { row.classList.toggle('set-active', i === idx);
+    const blk = row.closest('.set-block'), chip = blk && blk.querySelector('.set-chip'), st = setChipState(i); if (!chip) return;
+    blk.classList.toggle('done', st.done); if (chip.innerHTML !== st.html) chip.innerHTML = st.html;
+    chip.className = 'set-chip ' + ((row.className.match(/overload-\w+/) || [''])[0]); });
+}
+/* feat 648 — A FINISHED SET IS A CHIP. A set with its reps in, that is not the one you are on, folds to "1 · 185×6":
+   the strip of chips is the workout so far, and the set you are doing keeps the room. Tap a chip and that set opens
+   as a full row again (one at a time). The row is still in the page, in the same place, only hidden, so every lookup
+   by set number works as before. */
+function setChipState(i) {
+  const s = (pending.sets || [])[i] || {}, r = parseFloat(s.r), w = parseFloat(s.w);
+  const idx = modalState.isEditing ? -1 : activeSetIndex(pending.sets);
+  const done = r > 0 && i !== idx && modalState.setOpen !== i;
+  return { done, html: `<i>${i + 1}</i>${r > 0 ? escapeHtml(fmtSetFor(pending.varUuid, isNaN(w) ? 0 : w, s.r)) : ''}` };
 }
 /* feat 593 — ATTACHMENTS FOLLOW THE SET. Switching the attachment chip used to re-label every set in the sheet, because
    a set without its own `subUuid` saved under whatever was selected at Save. Now a switch first stamps each set you
@@ -38998,7 +39138,7 @@ document.addEventListener('keydown', e => {
 document.addEventListener('click', uiTapFeedback, true);
 
 // feat 53 — single source of truth for the build stamp; auto-rewritten by the .githooks pre-commit hook.
-const APP_BUILD = 'build 535 · 2026-11-29 07:16';
+const APP_BUILD = 'build 536 · 2026-11-29 07:47';
 
 /* ============================================================
    REST TIMER RUNTIME (feat 51) — global bar + 1s tick.

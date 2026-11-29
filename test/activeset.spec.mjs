@@ -133,7 +133,7 @@ test('feat 463 — with newest-first on, the marker still lands on the right SET
     // DOM order is untouched by feat 457, so the marker is on DOM row 1 = set 2
     return { domIdx: rows.indexOf(active), num: active.querySelector('.set-num').textContent,
       // and on screen it is NOT the topmost row (set 3 is, under newest-first)
-      topmost: rows.slice().sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top)[0]
+      topmost: rows.slice().sort((a, b) => a.closest('.set-block').getBoundingClientRect().top - b.closest('.set-block').getBoundingClientRect().top)[0]   /* feat 648 — a finished set is a chip, so a set's place on screen is its block's */
         .querySelector('.set-num').textContent };
   });
   expect(r.domIdx).toBe(1);

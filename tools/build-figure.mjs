@@ -12,10 +12,11 @@ export const text = `/* figure.js — the GymTracker posing rig: a gold figure t
    No app state, no storage, no network.
      figure.motions                              -> ['squat', 'row', …]
      figure.spec(motion, equip?, opts?)          -> a movement (equip: 'none' | 'barbell' | 'dumbbell' | …)
-     figure.svg(spec, t, view, { figure })       -> '<svg…>'   view: side | three | front | back | reel; figure: 'm' | 'f'
+     figure.svg(spec, t, view, { figure, look }) -> '<svg…>'   view: side | three | front | back | reel; figure: 'm' | 'f'
+     look (optional): { skin, hair, style, hat, hatColor }; figure.looks lists the names, and a colour may be '#rrggbb'
      figure.total(spec)                          -> seconds in one rep
-     figure.mount(el, { motion, equip, opts, view, figure, speed, loop, onPhase }) -> { play, pause, setView, destroy }
-     figure.gif({ motion, equip, opts, views, figure }, { size, fps, speed, path, onProgress }) -> Promise<Blob>
+     figure.mount(el, { motion, equip, opts, view, figure, look, speed, loop, onPhase }) -> { play, pause, setView, destroy }
+     figure.gif({ motion, equip, opts, views, figure, look }, { size, fps, speed, path, onProgress }) -> Promise<Blob>
    The movement format itself is not stable yet: build movements with figure.spec, not by hand. */
 (function () {
 'use strict';
@@ -28,13 +29,14 @@ const mk = (motion, equip, opts) => { const f = RS_MOTIONS[motion]; if (!f) thro
 const fig = f => (f === 'f' ? 'f' : 'm');
 const api = {
   motions: Object.keys(RS_MOTIONS), views: Object.keys(RS_VIEWS).concat('reel'),
+  looks: { skin: Object.keys(RS_SKIN_TONES), hair: Object.keys(RS_HAIR_TONES), style: RS_HAIR_STYLES.slice(), hat: RS_HATS.slice(), hatColor: Object.keys(RS_HAT_TONES) },
   spec: mk, total: s => rsTotal(s),
   svg: (s, time, view, o) => RS_GIF_STYLE + rsStageSvg(s, time, view || 'three', Object.assign({}, o, { fig: fig(o && o.figure) })),
   mount(el, o) {
     o = o || {}; const s = o.spec || mk(o.motion, o.equip, o.opts), reel = () => view === 'reel';
     let view = o.view || 'three', time = 0, raf = 0, last = 0, label = null, dead = false;
     const len = () => (reel() ? rsReelLen(s) : rsTotal(s));
-    const paint = () => { el.innerHTML = api.svg(s, time, view, { figure: o.figure, label: o.label });
+    const paint = () => { el.innerHTML = api.svg(s, time, view, { figure: o.figure, look: o.look, label: o.label });
       const l = rsAt(s, time).phase.label; if (l !== label) { label = l; if (o.onPhase) o.onPhase(l, time); } };
     const tick = ts => { raf = 0; if (dead) return; time += Math.min(0.1, (ts - (last || ts)) / 1000) * (o.speed || 1); last = ts;
       if (o.loop === false && time >= len()) { time = len() - 1e-3; paint(); return; }
@@ -44,8 +46,8 @@ const api = {
       destroy() { ctl.pause(); dead = true; el.innerHTML = ''; } };
     paint(); if (o.autoplay !== false) ctl.play(); return ctl;
   },
-  async gif(what, o) { o = o || {}; const s = what.spec || mk(what.motion, what.equip, what.opts), keep = state.rsFigure; state.rsFigure = fig(what.figure);
-    try { return await rsGifBuild(s, what.views || ['three'], { size: o.size || 320, fps: o.fps || 15, speed: o.speed || 1, path: !!o.path }, o.onProgress); } finally { state.rsFigure = keep; } },
+  async gif(what, o) { o = o || {}; const s = what.spec || mk(what.motion, what.equip, what.opts), keep = state.rsFigure, keepA = state.rsAvatar; state.rsFigure = fig(what.figure); state.rsAvatar = what.look ? { m: what.look, f: what.look } : null;
+    try { return await rsGifBuild(s, what.views || ['three'], { size: o.size || 320, fps: o.fps || 15, speed: o.speed || 1, path: !!o.path }, o.onProgress); } finally { state.rsFigure = keep; state.rsAvatar = keepA; } },
 };
 (typeof window !== 'undefined' ? window : globalThis).figure = api;
 })();

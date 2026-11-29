@@ -45,14 +45,14 @@ test('feat 457 — newest first flips the visual order only; DOM order and set n
     const weights = () => [...c.querySelectorAll('.set-input[data-field="w"]')].map(i => i.value);
     // visual order = sorted by on-screen y position
     const visualNums = () => [...c.querySelectorAll('.set-row')]
-      .map(el => ({ y: el.getBoundingClientRect().top, n: el.querySelector('.set-num').textContent }))
-      .sort((a, b) => a.y - b.y).map(x => x.n);
+      .map(el => { const r = el.closest('.set-block').getBoundingClientRect(); return { y: r.top, x: r.left, n: el.querySelector('.set-num').textContent }; })   /* feat 648 — a finished set is a chip: a set's place on screen is its block's, read top to bottom then start to end */
+      .sort((a, b) => a.y - b.y || a.x - b.x).map(x => x.n);
     const on = { cls: c.className, dom: domNums(), visual: visualNums(), w: weights() };
     state.workoutControls.newestSetFirst = false; renderModal();
     const c2 = document.getElementById('trk-sets-container');
     const off = { cls: c2.className,
       dom: [...c2.querySelectorAll('.set-num')].map(n => n.textContent),
-      visual: [...c2.querySelectorAll('.set-row')].map(el => ({ y: el.getBoundingClientRect().top, n: el.querySelector('.set-num').textContent })).sort((a, b) => a.y - b.y).map(x => x.n) };
+      visual: [...c2.querySelectorAll('.set-row')].map(el => { const r = el.closest('.set-block').getBoundingClientRect(); return { y: r.top, x: r.left, n: el.querySelector('.set-num').textContent }; }).sort((a, b) => a.y - b.y || a.x - b.x).map(x => x.n) };
     return { on, off };
   });
   expect(r.on.cls).toContain('newest-first');

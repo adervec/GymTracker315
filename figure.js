@@ -3,10 +3,11 @@
    No app state, no storage, no network.
      figure.motions                              -> ['squat', 'row', …]
      figure.spec(motion, equip?, opts?)          -> a movement (equip: 'none' | 'barbell' | 'dumbbell' | …)
-     figure.svg(spec, t, view, { figure })       -> '<svg…>'   view: side | three | front | back | reel; figure: 'm' | 'f'
+     figure.svg(spec, t, view, { figure, look }) -> '<svg…>'   view: side | three | front | back | reel; figure: 'm' | 'f'
+     look (optional): { skin, hair, style, hat, hatColor }; figure.looks lists the names, and a colour may be '#rrggbb'
      figure.total(spec)                          -> seconds in one rep
-     figure.mount(el, { motion, equip, opts, view, figure, speed, loop, onPhase }) -> { play, pause, setView, destroy }
-     figure.gif({ motion, equip, opts, views, figure }, { size, fps, speed, path, onProgress }) -> Promise<Blob>
+     figure.mount(el, { motion, equip, opts, view, figure, look, speed, loop, onPhase }) -> { play, pause, setView, destroy }
+     figure.gif({ motion, equip, opts, views, figure, look }, { size, fps, speed, path, onProgress }) -> Promise<Blob>
    The movement format itself is not stable yet: build movements with figure.spec, not by hand. */
 (function () {
 'use strict';
@@ -1304,6 +1305,27 @@ RS_MOTIONS['floor-stretch'] = (eq, o) => {
       cue: ['Come up slowly, one vertebra at a time.', 'Sit on the sit bones with the legs long and the spine tall.', 'Hinge forward from the hips and reach for the feet; the chest leads, not the head.', 'Breathe out and sink a little further with each breath. No bouncing.'] });
 };
 
+RS_MOTIONS['seat'] = (eq, o) => {
+  /* feat 647 — sitting still: cross-legged (the default), half lotus, full lotus, seiza (kneeling, sat on the heels)
+     and on a chair. Nothing moves but the breath. A foot's target is written for the right leg; the left mirrors it,
+     so a negative z is a foot that has crossed the midline. */
+  const kind = o.seiza ? 'seiza' : o.chair ? 'chair' : o.lotus ? 'lotus' : o.half ? 'half' : 'cross';
+  const under = { to: [20, 7.5, -4], pole: [0.55, 0.12, 1], fdir: 0 }, onThigh = { to: [15, 25, -9], pole: [0.75, -0.5, 1], fdir: -55 };
+  const set = {
+    cross: { py: 17, legs: [under, { to: [27, 7.5, -3], pole: [0.55, 0.12, 1], fdir: 0 }], hand: [28, 20, 34], props: rsProp.mat(-45, 60).concat([['box', -19, 9, 0, 7, -17, 17, 'pad']]) },
+    half: { py: 17, legs: [onThigh, under], hand: [31, 18, 29], props: rsProp.mat(-45, 60).concat([['box', -19, 9, 0, 7, -17, 17, 'pad']]) },
+    lotus: { py: 17, legs: [onThigh, { to: [17, 26, -8], pole: [0.75, -0.5, 1], fdir: -55 }], hand: [34, 16, 24], props: rsProp.mat(-45, 60).concat([['box', -19, 9, 0, 7, -17, 17, 'pad']]) },
+    seiza: { py: 18, legs: { f: 73, a: 3, k: 163, hint: [0, -1, 0], fdir: 180 }, hand: [24, 24, 10], props: rsProp.mat(-45, 70) },
+    chair: { py: 56, legs: { to: [40, RS.ankleY, 11], pole: [0.3, 1, 0.2] }, hand: [26, 62, 11], props: rsProp.seat(-16, 18, 50, { h: 46, lean: 3 }) },
+  }[kind];
+  const key = (k) => ({ pelvis: [0, set.py], trunk: 89.4 + 1.2 * k, curl: 0.015 - 0.03 * k, legs: set.legs, arms: { to: [set.hand[0], set.hand[1] + 0.8 * k, set.hand[2]], pole: [-0.5, -1, 0.7] }, look: 5 - 5 * k });
+  return Object.assign({ zs: 12, keys: [[0, key(0)], [1, key(1)]], equip: 'none', noPath: true, seated: kind === 'chair', props: set.props, cam: { k: kind === 'chair' ? 0.95 : 1.15 } },
+    _mSeq([['Breathe in', 4, 0, 1, { abs: 0.15, erectors: 0.2 }, 'In through the nose. The belly moves first; the spine grows a little taller.'],
+      ['Pause', 1.5, 1, 1, { erectors: 0.2 }, 'A soft pause at the top. Shoulders down, jaw loose, hands heavy.'],
+      ['Breathe out', 6, 1, 0, { abs: 0.3, erectors: 0.15 }, 'A long, unhurried breath out. Let the weight settle into the seat.'],
+      ['Rest', 1.5, 0, 0, { erectors: 0.15 }, 'Rest empty for a moment before the next breath comes by itself.']], [0, 2]));
+};
+
 RS_MOTIONS['rest'] = (eq, o) => {
   const up = o.kneel ? 'kneel' : (o.seat || o.ball) ? 'sit' : '', R0 = 30;   // feat 626 — sat or knelt (on a ball) instead of lying down
   const body = up === 'kneel' ? { pelvis: [0, (o.ball ? 2 * R0 - 3 : 0) + 5.6 + RS.thigh], trunk: 90, legs: { f: 0, a: 4, k: 96, hint: [-1, 0, 0], fdir: 180 }, look: 0 } : up === 'sit' ? { pelvis: [0, 56], trunk: 90, legs: { to: [40, RS.ankleY, 14], pole: [0.3, 1, 0.2] }, look: 0 } : { pelvis: [20, 11], trunk: 180, legs: _mKneesUp, look: 0 };
@@ -1406,6 +1428,41 @@ const RS_MAT = {
   p25: ['#f0625a', '#c9302c', '#8a1b18'], p20: ['#5b9bea', '#2c6cc4', '#17427f'], p15: ['#f4d35e', '#d6a91c', '#96730a'], p10: ['#5fc27a', '#2f9a4e', '#1a6630'], p5: ['#f2f2f2', '#bdbdbd', '#7a7a7a'],
 };
 const RS_MUSCLE_IDLE = '#b0584c', RS_MUSCLE_HOT = '#ff3b2f';
+/* feat 649 — THE AVATAR. Each figure has its own look: a skin (a statue material or a natural tone, or any colour),
+   a hair colour, a hair style and a hat. Gold skin with the gold mane is the default and is drawn from the hand-picked
+   tones exactly as before; every other skin is DERIVED from one colour (lit, mid, shadow, the far side, the soft
+   variants, and its own warm shadow and rim light, which for gold are constants). A stored look is outside data (it
+   syncs), so rsLook takes only names it knows and six-digit hex colours. */
+[RS_MAT.skin, RS_MAT.skinFar, RS_MAT.skinS, RS_MAT.skinFarS].forEach(m => { m.sk = true; });
+const RS_SKIN_TONES = { gold: null, bronze: '#b06a35', silver: '#aab1bb', marble: '#dcd6ca', porcelain: '#f0cdb4', fair: '#e2b08c', tan: '#c68a5c', brown: '#96603a', deep: '#6a4128', ebony: '#472c20' };
+const RS_HAIR_TONES = { gold: null, black: '#2a2523', brown: '#5b3a21', blonde: '#d8b266', red: '#a44420', grey: '#8f9296', white: '#e8e6e1', blue: '#3b6fc4', pink: '#d55c9a' };
+const RS_HAT_TONES = { red: '#c9302c', blue: '#2c6cc4', green: '#2f9a4e', black: '#2b2d33', white: '#e9e9e6', purple: '#7a4fc0' };
+const RS_HAIR_STYLES = ['mane', 'ponytail', 'crop', 'bun', 'bald'], RS_HATS = ['none', 'cap', 'beanie', 'headband', 'bandana'];
+// i18n-keys: Gold | Bronze | Silver | Marble | Porcelain | Fair | Tan | Brown | Deep | Ebony | Black | Blonde | Red | Grey | White | Blue | Pink | Green | Purple | Mane | Ponytail | Short crop | Bun | Bald | None | Cap | Beanie | Headband | Bandana
+const RS_AV_LABEL = { gold: 'Gold', bronze: 'Bronze', silver: 'Silver', marble: 'Marble', porcelain: 'Porcelain', fair: 'Fair', tan: 'Tan', brown: 'Brown', deep: 'Deep', ebony: 'Ebony', black: 'Black', blonde: 'Blonde', red: 'Red', grey: 'Grey', white: 'White', blue: 'Blue', pink: 'Pink', green: 'Green', purple: 'Purple',
+  mane: 'Mane', ponytail: 'Ponytail', crop: 'Short crop', bun: 'Bun', bald: 'Bald', none: 'None', cap: 'Cap', beanie: 'Beanie', headband: 'Headband', bandana: 'Bandana' };
+const _rsHex = v => (typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v)) ? v.toLowerCase() : null;
+function rsLook(fig, over) {
+  const a = over || (((typeof state !== 'undefined' && state && state.rsAvatar) || {})[fig === 'f' ? 'f' : 'm']) || {};
+  const pick = (v, table, d) => (typeof v === 'string' && Object.prototype.hasOwnProperty.call(table, v)) ? v : (_rsHex(v) || d);
+  return { skin: pick(a.skin, RS_SKIN_TONES, 'gold'), hair: pick(a.hair, RS_HAIR_TONES, 'gold'), style: RS_HAIR_STYLES.includes(a.style) ? a.style : (fig === 'f' ? 'ponytail' : 'mane'),
+    hat: RS_HATS.includes(a.hat) ? a.hat : 'none', hatColor: pick(a.hatColor, RS_HAT_TONES, 'red') };
+}
+const _rsLookC = new Map();
+function rsLookMats(L) {
+  const key = L.skin + '|' + L.hair + '|' + L.hatColor; let M = _rsLookC.get(key); if (M) return M;
+  const W = '#ffffff', K = '#000000', hex = (table, v) => Object.prototype.hasOwnProperty.call(table, v) ? table[v] : v, sc = hex(RS_SKIN_TONES, L.skin), hc = hex(RS_HAIR_TONES, L.hair), tc = hex(RS_HAT_TONES, L.hatColor);
+  M = { skin: RS_MAT.skin, skinFar: RS_MAT.skinFar, skinS: RS_MAT.skinS, skinFarS: RS_MAT.skinFarS, mane: RS_MAT.mane, eye: RS_MAT.hair, mouth: '#6b4208' };
+  if (sc) { const ch = [1, 3, 5].map(i => parseInt(sc.slice(i, i + 2), 16)), dark = (0.3 * ch[0] + 0.59 * ch[1] + 0.11 * ch[2]) < 110;   /* a dark skin on the dark stage gets a brighter rim and a softer shadow, so its edge still reads */
+    const lit = rsMix(sc, W, dark ? 0.5 : 0.42), sh = rsMix(sc, K, dark ? 0.4 : 0.5), mid2 = rsMix(sc, lit, 0.22), sh2 = rsMix(sc, sh, 0.4);
+    const mk = a => Object.assign(a, { sk: true, warm: rsMix(sc, K, 0.5), rim: rsMix(sc, W, dark ? 0.8 : 0.55) });
+    M.skin = mk([lit, sc, sh]); M.skinFar = mk([rsMix(lit, K, 0.12), rsMix(sc, K, 0.18), rsMix(sh, K, 0.24)]);
+    M.skinS = mk([lit, mid2, sh2]); M.skinFarS = mk([rsMix(lit, K, 0.12), rsMix(mid2, K, 0.16), rsMix(sh2, K, 0.2)]);
+    M.eye = dark ? ['#f4efe6', '#d8d0c2', '#8a8274'] : ['#6a5a4c', '#2a1d14', '#0d0806']; M.mouth = rsMix(sh, '#5a1a14', 0.45); }
+  if (hc) M.mane = [rsMix(hc, W, 0.34), rsMix(hc, W, 0.08), rsMix(hc, K, 0.38)];
+  M.hat = [rsMix(tc, W, 0.3), tc, rsMix(tc, K, 0.45)];
+  if (_rsLookC.size > 80) _rsLookC.clear(); _rsLookC.set(key, M); return M;
+}
 function rsProject(view, cam) {
   const free = !!view && view.yaw != null, v = free ? view : RS_VIEWS[view] || RS_VIEWS.three, cy = Math.cos(v.yaw * Math.PI / 180), sy = Math.sin(v.yaw * Math.PI / 180), cp = Math.cos(v.pitch * Math.PI / 180), sp = Math.sin(v.pitch * Math.PI / 180);
   const wideV = view === 'front' || view === 'back', K = 1.42 * ((cam && cam.k) || 1), OY = 268 + ((cam && cam.dy) || 0);
@@ -1422,7 +1479,8 @@ let _rsUid = 0;
    and shoulders, fuller hips and glutes, a cropped top, and a ponytail in place of the mane. SC scales every radius
    and every offset of the part being drawn, so the muscles stay on the limb they belong to. */
 function rsFigure() { return (typeof state !== 'undefined' && state && state.rsFigure === 'f') ? 'f' : 'm'; }
-function rsScene(spec, J, view, phase, fig) {
+function rsScene(spec, J, view, phase, fig, look) {
+  const LK = rsLook(fig, look), MT = rsLookMats(LK);
   const FEM = fig === 'f'; let SC = 1;
   const P0 = rsProject(view, spec.cam); let XF = null; const P = (q) => XF ? P0(XF(q)) : P0(q), items = [], defs = [], uid = 'rs' + ((_rsUid = (_rsUid + 1) % 1e6)) + 'g'; let gid = 0;   // ids are unique per render: several stages share a page
   const f = n => (Math.round(n * 100) / 100).toString();   /* hundredths: at tenths a long straight edge (a machine rail) moved in steps of a sixth of a pixel, which shimmered under a slow camera */
@@ -1430,16 +1488,16 @@ function rsScene(spec, J, view, phase, fig) {
      lit from that side whatever way it points, with a sheen where the light lands, a warm turn into shadow on skin and
      a cool rim on the dark edge. No outlines: forms are separated by their shading. Muscles are soft bellies (a
      highlight and a dark edge that fade out), and a working muscle glows from its middle instead of wearing a sticker. */
-  const LX = -0.5, LY = -0.866, isSkin = m => m === RS_MAT.skin || m === RS_MAT.skinFar || !!m.sk;
-  const stops = m => m._st || (m._st = [[0, rsMix(m[1], m[0], 0.5)], [0.14, m[0]], [0.22, rsMix(m[0], '#ffffff', m === RS_MAT.shorts ? 0.1 : isSkin(m) ? 0.62 : 0.55)], [0.31, m[0]], [0.56, m[1]], [0.72, isSkin(m) ? rsMix(m[1], '#8a4a00', 0.34) : rsMix(m[1], m[2], 0.5)], [0.9, m[2]], [1, isSkin(m) ? rsMix(m[2], '#ffcf6a', 0.36) : rsMix(m[2], '#7d9cc4', 0.3)]]
+  const LX = -0.5, LY = -0.866, isSkin = m => !!m.sk;
+  const stops = m => m._st || (m._st = [[0, rsMix(m[1], m[0], 0.5)], [0.14, m[0]], [0.22, rsMix(m[0], '#ffffff', m === RS_MAT.shorts ? 0.1 : isSkin(m) ? 0.62 : 0.55)], [0.31, m[0]], [0.56, m[1]], [0.72, isSkin(m) ? rsMix(m[1], (m.warm || '#8a4a00'), 0.34) : rsMix(m[1], m[2], 0.5)], [0.9, m[2]], [1, isSkin(m) ? rsMix(m[2], (m.rim || '#ffcf6a'), 0.36) : rsMix(m[2], '#7d9cc4', 0.3)]]
     .map(x => `<stop offset="${x[0]}" stop-color="${x[1]}"/>`).join(''));
-  const rstops = m => m._rs || (m._rs = [[0, rsMix(m[0], '#ffffff', m === RS_MAT.shorts ? 0.1 : isSkin(m) ? 0.66 : 0.6)], [0.12, m[0]], [0.5, m[1]], [0.72, isSkin(m) ? rsMix(m[1], '#8a4a00', 0.32) : rsMix(m[1], m[2], 0.5)], [0.92, m[2]], [1, isSkin(m) ? rsMix(m[2], '#ffcf6a', 0.34) : rsMix(m[2], '#7d9cc4', 0.28)]]
+  const rstops = m => m._rs || (m._rs = [[0, rsMix(m[0], '#ffffff', m === RS_MAT.shorts ? 0.1 : isSkin(m) ? 0.66 : 0.6)], [0.12, m[0]], [0.5, m[1]], [0.72, isSkin(m) ? rsMix(m[1], (m.warm || '#8a4a00'), 0.32) : rsMix(m[1], m[2], 0.5)], [0.92, m[2]], [1, isSkin(m) ? rsMix(m[2], (m.rim || '#ffcf6a'), 0.34) : rsMix(m[2], '#7d9cc4', 0.28)]]
     .map(x => `<stop offset="${x[0]}" stop-color="${x[1]}"/>`).join(''));
   /* feat 626 — a limb used to be lit on one edge or the other, so its shading swapped sides in a single frame as it swung
      past the light's direction. Now the sheen slides across: c is how squarely the limb's +n edge faces the light
      (−1…1, taken a sixty-fourth at a time: at sixteenths a big thigh visibly stepped), and the same profile is laid out either side of wherever the sheen falls. */
   const cstops = (m, c) => { const q = Math.max(-64, Math.min(64, Math.round(c * 64))); m._cs = m._cs || {}; if (m._cs[q]) return m._cs[q];
-    const kn = m._kn || (m._kn = [[0, rsMix(m[0], '#ffffff', m === RS_MAT.shorts ? 0.1 : isSkin(m) ? 0.62 : 0.55)], [0.09, m[0]], [0.34, m[1]], [0.5, isSkin(m) ? rsMix(m[1], '#8a4a00', 0.34) : rsMix(m[1], m[2], 0.5)], [0.68, m[2]], [0.78, isSkin(m) ? rsMix(m[2], '#ffcf6a', 0.36) : rsMix(m[2], '#7d9cc4', 0.3)]]);
+    const kn = m._kn || (m._kn = [[0, rsMix(m[0], '#ffffff', m === RS_MAT.shorts ? 0.1 : isSkin(m) ? 0.62 : 0.55)], [0.09, m[0]], [0.34, m[1]], [0.5, isSkin(m) ? rsMix(m[1], (m.warm || '#8a4a00'), 0.34) : rsMix(m[1], m[2], 0.5)], [0.68, m[2]], [0.78, isSkin(m) ? rsMix(m[2], (m.rim || '#ffcf6a'), 0.36) : rsMix(m[2], '#7d9cc4', 0.3)]]);
     const oh = 0.5 - 0.28 * q / 64, colAt = d => { for (let i = 1; i < kn.length; i++) if (d <= kn[i][0]) return rsMix(kn[i - 1][1], kn[i][1], Math.round((d - kn[i - 1][0]) / (kn[i][0] - kn[i - 1][0]) * 20) / 20); return kn[kn.length - 1][1]; };
     const st = [[0, colAt(oh)]]; for (let i = kn.length - 1; i >= 0; i--) if (oh - kn[i][0] > 0.001) st.push([oh - kn[i][0], kn[i][1]]);
     for (let i = 1; i < kn.length; i++) if (oh + kn[i][0] < 0.999) st.push([oh + kn[i][0], kn[i][1]]); st.push([1, colAt(1 - oh)]);
@@ -1479,7 +1537,7 @@ function rsScene(spec, J, view, phase, fig) {
   // a bump: a muscle that rises out of the form under it. Its edge fades away, so it reads as a swell of the same
   // surface and never as a ball stuck on; two shared gradients (near side, far side) serve every bump.
   const bumpId = new Map();   // one shared gradient for each tone of skin a bump is drawn in
-  const bump = (c, r, mat, cls, bias, ry) => { r *= SC; if (ry) ry *= SC; const C = P(c), m = isSkin(mat) ? mat : RS_MAT.skin; let bid = bumpId.get(m);
+  const bump = (c, r, mat, cls, bias, ry) => { r *= SC; if (ry) ry *= SC; const C = P(c), m = isSkin(mat) ? mat : MT.skin; let bid = bumpId.get(m);
     if (!bid) { bid = uid + 'b' + bumpId.size; bumpId.set(m, bid); defs.push(`<radialGradient id="${bid}" cx=".5" cy=".5" r=".5" fx=".34" fy=".24"><stop offset="0" stop-color="${rsMix(m[0], '#ffffff', 0.6)}"/><stop offset=".2" stop-color="${m[0]}"/><stop offset=".62" stop-color="${m[1]}" stop-opacity=".92"/><stop offset=".86" stop-color="${rsMix(m[1], m[2], 0.55)}" stop-opacity=".5"/><stop offset="1" stop-color="${m[2]}" stop-opacity="0"/></radialGradient>`); }
     add(C[2] + (bias || 0), `<ellipse class="rs-${cls}" cx="${f(C[0])}" cy="${f(C[1])}" rx="${f(r * C[3])}" ry="${f((ry || r) * C[3])}" fill="url(#${bid})"/>`, c, bias || 0); };
   // a crease: the line where two forms meet (between the abs, under the chest, down the spine)
@@ -1557,7 +1615,7 @@ function rsScene(spec, J, view, phase, fig) {
   const farQ = sd => { const k = _rsClamp((P([0, 0, 0])[2] - P([0, 0, sd])[2] - 0.02) / 0.3, 0, 1); return Math.round(k * k * (3 - 2 * k) * 16); };
   const tone = (A, B, q) => q <= 0 ? A : q >= 16 ? B : ((A._tn || (A._tn = {}))[q] || (A._tn[q] = Object.assign(A.map((c, i) => rsMix(c, B[i], q / 16)), { sk: isSkin(A) })));
   const far = sd => farQ(sd) >= 8;
-  const skin = sd => tone(RS_MAT.skin, RS_MAT.skinFar, farQ(sd)), soft = sd => tone(RS_MAT.skinS, RS_MAT.skinFarS, farQ(sd));
+  const skin = sd => tone(MT.skin, MT.skinFar, farQ(sd)), soft = sd => tone(MT.skinS, MT.skinFarS, farQ(sd));
   const at3 = (a, b, t) => [_rsLerp(a[0], b[0], t), _rsLerp(a[1], b[1], t), _rsLerp(a[2] || 0, b[2] || 0, t)];
   const off = (pt, v, d, dz) => [pt[0] + v[0] * d * SC, pt[1] + v[1] * d * SC, (pt[2] || 0) + (dz || 0) * SC];
   /* the side a limb's muscles sit on is square to the limb as seen from the side. A limb pointing at the viewer has no such side, so a fixed one stands in; the two are blended as the limb shortens (they used to switch at one length, and the muscles jumped) */
@@ -1620,40 +1678,56 @@ function rsScene(spec, J, view, phase, fig) {
     muscle('obliques', sp[0], sp[2], 0.5, 0.56, 0.26, 0.4, sd * 11.6, false, 10.4);
     muscle('pecs', sp[2], sp[3], 0.66, 0.4, 0.3, 0.98, sd * 8.2, false, 13.4); muscle('pecs', sp[2], sp[3], 0.3, 0.42, 0.32, 1.0, sd * 9.0, false, 13.4); flush();
   });
-  capsule([J.shd[0], J.shd[1], (J.zc || 0) + RS.shHalf - SHN], [J.shd[0], J.shd[1], (J.zc || 0) - RS.shHalf + SHN], FEM ? 6.6 : 8.2, FEM ? 6.6 : 8.2, RS_MAT.skin, 'man', -0.2);
+  capsule([J.shd[0], J.shd[1], (J.zc || 0) + RS.shHalf - SHN], [J.shd[0], J.shd[1], (J.zc || 0) - RS.shHalf + SHN], FEM ? 6.6 : 8.2, FEM ? 6.6 : 8.2, MT.skin, 'man', -0.2);
   { // the lines a lean torso shows
     crease(T(0.25, chestF, 9.6), T(1.95, chestF, 10.6), 0.7, 0.5);
     crease(T(2.32, chestF, 13.4), T(2.95, chestF, 12.2), 0.8, 0.5);
     [1, -1].forEach(sd => { crease(T(2.12, chestF, 12.4, sd * 2), T(2.2, chestF, 10.2, sd * 14.5), 0.9, 0.5); crease(T(1.7, chestF, 6.5, sd * 9.4), T(0.5, chestF, 8.6, sd * 6.6), 0.6, 0.3);
       crease(T(2.75, backF, 10.6, sd * 5), T(2.05, backF, 10.4, sd * 12.5), 0.7, 0.32); });
-    ball(T(0.42, chestF, 10.4), 0.9, RS_MAT.hair, 'navel', 0.95);
+    ball(T(0.42, chestF, 10.4), 0.9, MT.eye, 'navel', 0.95);
     crease(T(0.3, backF, 9.6), T(2.9, backF, 10.4), 1.0, 0.5);
   }
   // the neck and its cords, then the head: every part of the head is placed in the head's own frame
-  SC = FEM ? 0.8 : 1; capsule(J.neck, at3(J.neck, J.head, 0.6), 6.6, 6.0, RS_MAT.skin, 'man');
+  SC = FEM ? 0.8 : 1; capsule(J.neck, at3(J.neck, J.head, 0.6), 6.6, 6.0, MT.skin, 'man');
   { const hx = J.head[0] - J.neck[0], hy = J.head[1] - J.neck[1], hl = Math.hypot(hx, hy) || 1, hu = [hx / hl, hy / hl], fw = [hu[1], -hu[0]];
     const hp = (fo, uo, z) => [J.head[0] + fw[0] * fo + hu[0] * uo, J.head[1] + fw[1] * fo + hu[1] * uo, z || 0];
     [1, -1].forEach(sd => { capsule(hp(-1.5, -6.5, sd * 5.6), off(off(sp[3], chestF, 8.4, sd * 1.8), up, 4), 1.8, 1.6, soft(sd), 'man', 0.2);       // the cord from ear to collarbone
       capsule(off(off(sp[3], chestF, 9.2, sd * 1.6), up, 2.6), [J.shd[0] + chestF[0] * 4, J.shd[1] + chestF[1] * 4 + 3, sd * (RS.shHalf - 3)], 1.3, 1.2, soft(sd), 'man', 0.34); });   // the collarbone
-    SC = FEM ? 0.95 : 1; open([J.head]); GK = 'base'; ball(J.head, 9.4, RS_MAT.skin, 'man head', 0, 11.2);
-    ball(hp(3.6, -7.2), 6.6, RS_MAT.skin, 'man jaw', 0.02, 5.2); GK = 'detail'; bump(hp(6.4, -9.0), 2.6, RS_MAT.skin, 'man chin', 0.04);
+    SC = FEM ? 0.95 : 1; open([J.head]); GK = 'base'; ball(J.head, 9.4, MT.skin, 'man head', 0, 11.2);
+    ball(hp(3.6, -7.2), 6.6, MT.skin, 'man jaw', 0.02, 5.2); GK = 'detail'; bump(hp(6.4, -9.0), 2.6, MT.skin, 'man chin', 0.04);
     [1, -1].forEach(sd => { bump(hp(5.6, -1.6, sd * 5.4), 2.8, skin(sd), 'man cheek', 0.03); ball(hp(-0.6, -0.4, sd * 9.0), 2.2, skin(sd), 'man ear', 0.02, 3);
-      ball(hp(7.4, 1.5, sd * 3.5), 1.05, RS_MAT.hair, 'eye', 0.05); crease(hp(8.0, 3.3, sd * 1.6), hp(7.3, 3.6, sd * 5.4), 1.1, 0.9, 0.06, RS_MAT.hair[2]); });
-    ball(hp(8.4, 0.4), 1.5, RS_MAT.skin, 'man nose', 0.05, 2.6); ball(hp(9.4, -1.7), 2.0, RS_MAT.skin, 'man nose', 0.06);
-    crease(hp(8.3, -5.0, -2.4), hp(8.3, -5.0, 2.4), 0.7, 0.6, 0.07, '#6b4208');
+      ball(hp(7.4, 1.5, sd * 3.5), 1.05, MT.eye, 'eye', 0.05); crease(hp(8.0, 3.3, sd * 1.6), hp(7.3, 3.6, sd * 5.4), 1.1, 0.9, 0.06, MT.eye[2]); });
+    ball(hp(8.4, 0.4), 1.5, MT.skin, 'man nose', 0.05, 2.6); ball(hp(9.4, -1.7), 2.0, MT.skin, 'man nose', 0.06);
+    crease(hp(8.3, -5.0, -2.4), hp(8.3, -5.0, 2.4), 0.7, 0.6, 0.07, MT.mouth);
     // the mane: a cap of small locks on the skull (each one only shows when it is on the camera's side), a wave in
     // front, and long locks falling behind the neck to the top of the back
-    const lock = (th, uo, ring, r) => ball(hp(ring * Math.cos(th * Math.PI / 180), uo, ring * Math.sin(th * Math.PI / 180)), r, RS_MAT.mane, 'hair', 0.01, r * 1.15);
-    for (let th = 0; th < 360; th += 60) lock(th, 9.6, 3.6, 4.6);
-    for (let th = 52; th <= 308; th += 32) lock(th, 6.6, 7.6, 4.5);
-    for (let th = 104; th <= 256; th += 30.4) lock(th, 2.2, 9.0, 4.3);
-    for (let th = 128; th <= 232; th += 26) lock(th, -2.6, 8.2, 3.9);
-    lock(24, 8.8, 6.4, 3.6); lock(-24, 8.8, 6.4, 3.6); ball(hp(6.4, 9.6), 3.4, RS_MAT.mane, 'hair', 0.02, 2.6);
+    /* feat 649 — the hair is one of five styles, whichever figure wears it, and a hat is built the way the hair is: from
+       small round pieces placed around the skull, each drawn only when it is on the camera's side. A cap or a beanie
+       takes the place of the hair on top; a headband or a bandana sits over it. */
+    const ST = LK.style, HT = LK.hat, cover = HT === 'cap' || HT === 'beanie', kr = ST === 'crop' ? 0.74 : 1;
+    const ringAt = (th, uo, ring, r, mat, bias) => ball(hp(ring * Math.cos(th * Math.PI / 180), uo, ring * Math.sin(th * Math.PI / 180)), r, mat, 'hair', bias == null ? 0.01 : bias, r * 1.15);
+    const lock = (th, uo, ring, r) => ringAt(th, uo, ring, r * kr, MT.mane);
+    if (ST !== 'bald') {
+      if (!cover) { for (let th = 0; th < 360; th += 60) lock(th, 9.6, 3.6, 4.6);
+        for (let th = 52; th <= 308; th += 32) lock(th, 6.6, 7.6, 4.5);
+        lock(24, 8.8, 6.4, 3.6); lock(-24, 8.8, 6.4, 3.6); if (ST !== 'crop') ball(hp(6.4, 9.6), 3.4, MT.mane, 'hair', 0.02, 2.6); }
+      if (HT !== 'beanie') for (let th = 104; th <= 256; th += 30.4) lock(th, 2.2, 9.0, 4.3);
+      for (let th = 128; th <= 232; th += 26) lock(th, -2.6, 8.2, 3.9);
+    }
+    if (cover) { for (let th = 0; th < 360; th += 60) ringAt(th, 10.4, 3.6, 4.9, MT.hat, 0.02);
+      for (let th = 15; th < 360; th += 30) ringAt(th, 8.0, 7.3, 4.6, MT.hat, 0.02);
+      for (let th = 0; th < 360; th += 24) ringAt(th, 5.6, 9.1, 3.7, MT.hat, 0.02);
+      if (HT === 'cap') { [-4.8, 0, 4.8].forEach(z => capsule(hp(7.4, 4.9, z), hp(15.6, 3.6, z * 0.82), 2.4, 1.8, MT.hat, 'hair', 0.04)); ball(hp(-0.4, 14.2), 1.5, MT.hat, 'hair', 0.03); }
+      else { for (let th = 0; th < 360; th += 20) ringAt(th, 2.6, 9.9, 3.1, MT.hat, 0.03); ball(hp(-0.6, 15.8), 3.3, MT.hat, 'hair', 0.03); } }
+    else if (HT === 'headband') { for (let th = 0; th < 360; th += 18) ringAt(th, 5.2, 9.5, 2.0, MT.hat, 0.03); }
+    else if (HT === 'bandana') { for (let th = 0; th < 360; th += 20) ringAt(th, 5.8, 9.5, 2.8, MT.hat, 0.03);
+      [1, -1].forEach(sd => capsule(hp(-9.6, 5.6, sd * 1.2), hp(-15.5, 1.4, sd * 3.6), 2.0, 1.1, MT.hat, 'hair', 0.03)); }
     flush();
-    if (FEM) { const q0 = hp(-9.4, 4.8), q1 = hp(-17.5, -2), q2 = [J.neck[0] + backF[0] * 14 - up[0] * 4, J.neck[1] + backF[1] * 14 - up[1] * 4, 0], q3 = T(2.2, backF, 17, 0);   // a ponytail, tied high
-      ball(q0, 4.8, RS_MAT.mane, 'hair', 0.02); capsule(q0, q1, 3.8, 3.5, RS_MAT.mane, 'hair', -0.02); capsule(q1, q2, 3.5, 3.0, RS_MAT.mane, 'hair', -0.02); capsule(q2, q3, 3.0, 1.5, RS_MAT.mane, 'hair', -0.02); }
-    else [-7.4, -3.7, 0, 3.7, 7.4].forEach(z => { const a = hp(-8.4, -2.4, z), m = off(off(J.neck, backF, 8.6, z * 1.1), up, 1.5), e = T(2.5, backF, 12.2, z * 1.25);
-      capsule(a, m, 3.7, 3.2, RS_MAT.mane, 'hair', -0.02); capsule(m, e, 3.2, 1.9, RS_MAT.mane, 'hair', -0.02); }); }
+    if (ST === 'ponytail') { const q0 = hp(-9.4, 4.8), q1 = hp(-17.5, -2), q2 = [J.neck[0] + backF[0] * 14 - up[0] * 4, J.neck[1] + backF[1] * 14 - up[1] * 4, 0], q3 = T(2.2, backF, 17, 0);   // a ponytail, tied high
+      ball(q0, 4.8, MT.mane, 'hair', 0.02); capsule(q0, q1, 3.8, 3.5, MT.mane, 'hair', -0.02); capsule(q1, q2, 3.5, 3.0, MT.mane, 'hair', -0.02); capsule(q2, q3, 3.0, 1.5, MT.mane, 'hair', -0.02); }
+    else if (ST === 'mane') { [-7.4, -3.7, 0, 3.7, 7.4].forEach(z => { const a = hp(-8.4, -2.4, z), m = off(off(J.neck, backF, 8.6, z * 1.1), up, 1.5), e = T(2.5, backF, 12.2, z * 1.25);
+      capsule(a, m, 3.7, 3.2, MT.mane, 'hair', -0.02); capsule(m, e, 3.2, 1.9, MT.mane, 'hair', -0.02); }); }
+    else if (ST === 'bun') { ball(hp(-10.4, 7.4), 5.3, MT.mane, 'hair', 0.02); ball(hp(-8.4, 5.2), 3.4, MT.mane, 'hair', 0.02); } }
   SC = FEM ? 0.78 : 1;
   J.arms.forEach((a, i) => { const sd = i ? -1 : 1, sk = skin(sd), sks = soft(sd), el = a.el || at3(a.sh, a.grip, RS.upArm / RS.arm);
     const ab = [el[0] - a.sh[0], el[1] - a.sh[1]], al = Math.hypot(ab[0], ab[1]) || 1, afront = sideOf(-ab[1] / al, ab[0] / al, al, 8, 1);
@@ -1832,7 +1906,7 @@ function rsStageSvg(spec, t, view, opts) {
   /* the glow of the working muscles is the mean of the last third of a second, so it rises and fades across a phase
      boundary however short the phases are (a two-phase blend jumped when a phase lasted less than the fade) */
   let ph = at.phase; if (spec.phases.length > 1) { const m = {}, N = 20; for (let k = 0; k < N; k++) { const q = rsAt(spec, t - k * 0.015).phase.m || {}; Object.keys(q).forEach(n => { m[n] = (m[n] || 0) + q[n] / N; }); } ph = { m }; }
-  const sc = rsScene(spec, J, V, ph, opts.fig || rsFigure());
+  const sc = rsScene(spec, J, V, ph, opts.fig || rsFigure(), opts.look);
   const path = []; if (!opts.noPath) { for (let i = 0; i <= 24; i++) { const j = rsFrame(spec, i / 24), q = rsProject(V, spec.cam)((j.xf || (x => x))([j.bar[0], j.bar[1], (wide || (spec.rig && spec.equip !== 'barbell')) ? ((j.bar3 && spec.rig && spec.equip !== 'barbell') ? j.bar3[2] || 0 : 0) : 70])); path.push(q[0].toFixed(1) + ' ' + q[1].toFixed(1)); } }
   const now = sc.P([J.bar[0], J.bar[1], (wide || (spec.rig && spec.equip !== 'barbell')) ? ((J.bar3 && spec.rig && spec.equip !== 'barbell') ? J.bar3[2] || 0 : 0) : 70]);
   const body = rsSmoothOrder(spec, t, cam ? 'reel' : view, opts.fig || rsFigure(), sc.items, cam ? cam.run : undefined);   // a cut starts a new run: nothing fades across it
@@ -1926,13 +2000,14 @@ const mk = (motion, equip, opts) => { const f = RS_MOTIONS[motion]; if (!f) thro
 const fig = f => (f === 'f' ? 'f' : 'm');
 const api = {
   motions: Object.keys(RS_MOTIONS), views: Object.keys(RS_VIEWS).concat('reel'),
+  looks: { skin: Object.keys(RS_SKIN_TONES), hair: Object.keys(RS_HAIR_TONES), style: RS_HAIR_STYLES.slice(), hat: RS_HATS.slice(), hatColor: Object.keys(RS_HAT_TONES) },
   spec: mk, total: s => rsTotal(s),
   svg: (s, time, view, o) => RS_GIF_STYLE + rsStageSvg(s, time, view || 'three', Object.assign({}, o, { fig: fig(o && o.figure) })),
   mount(el, o) {
     o = o || {}; const s = o.spec || mk(o.motion, o.equip, o.opts), reel = () => view === 'reel';
     let view = o.view || 'three', time = 0, raf = 0, last = 0, label = null, dead = false;
     const len = () => (reel() ? rsReelLen(s) : rsTotal(s));
-    const paint = () => { el.innerHTML = api.svg(s, time, view, { figure: o.figure, label: o.label });
+    const paint = () => { el.innerHTML = api.svg(s, time, view, { figure: o.figure, look: o.look, label: o.label });
       const l = rsAt(s, time).phase.label; if (l !== label) { label = l; if (o.onPhase) o.onPhase(l, time); } };
     const tick = ts => { raf = 0; if (dead) return; time += Math.min(0.1, (ts - (last || ts)) / 1000) * (o.speed || 1); last = ts;
       if (o.loop === false && time >= len()) { time = len() - 1e-3; paint(); return; }
@@ -1942,8 +2017,8 @@ const api = {
       destroy() { ctl.pause(); dead = true; el.innerHTML = ''; } };
     paint(); if (o.autoplay !== false) ctl.play(); return ctl;
   },
-  async gif(what, o) { o = o || {}; const s = what.spec || mk(what.motion, what.equip, what.opts), keep = state.rsFigure; state.rsFigure = fig(what.figure);
-    try { return await rsGifBuild(s, what.views || ['three'], { size: o.size || 320, fps: o.fps || 15, speed: o.speed || 1, path: !!o.path }, o.onProgress); } finally { state.rsFigure = keep; } },
+  async gif(what, o) { o = o || {}; const s = what.spec || mk(what.motion, what.equip, what.opts), keep = state.rsFigure, keepA = state.rsAvatar; state.rsFigure = fig(what.figure); state.rsAvatar = what.look ? { m: what.look, f: what.look } : null;
+    try { return await rsGifBuild(s, what.views || ['three'], { size: o.size || 320, fps: o.fps || 15, speed: o.speed || 1, path: !!o.path }, o.onProgress); } finally { state.rsFigure = keep; state.rsAvatar = keepA; } },
 };
 (typeof window !== 'undefined' ? window : globalThis).figure = api;
 })();
