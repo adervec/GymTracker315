@@ -2291,6 +2291,31 @@ function rsReelCam(spec, t) {
     default: return { yaw: pl.g * (-50 + 68 * e(u)), pitch: 12 - 3 * e(u), z: 1.5 - 0.5 * e((u - 0.45) / 0.55), cut: 'a', run, shot: n }; }
 }
 // the whole stage as SVG: the scene, the bar's path through the rep, and where the bar is now
+/* feat 666 — FILTERS. The animation can be watched through a look: film noir, sepia, a thermal camera, an X-ray, neon,
+   a comic book, night vision, a blueprint, pop art or just the outlines. Each is an SVG filter written INTO the stage
+   (not a CSS effect on the page), so it is in every frame the GIF wizard exports too. Only the drawn shapes are
+   filtered; the stage behind them stays. One choice for every player, synced with the settings. */
+const _LUM = '<feColorMatrix type="matrix" values="0.3 0.59 0.11 0 0 0.3 0.59 0.11 0 0 0.3 0.59 0.11 0 0 0 0 0 1 0"/>';
+const _tbl = (r, g, b) => `<feComponentTransfer><feFuncR type="table" tableValues="${r}"/><feFuncG type="table" tableValues="${g}"/><feFuncB type="table" tableValues="${b}"/></feComponentTransfer>`;
+const RS_FILTERS = {
+  none: '',
+  noir: _LUM + '<feComponentTransfer><feFuncR type="linear" slope="1.45" intercept="-0.2"/><feFuncG type="linear" slope="1.45" intercept="-0.2"/><feFuncB type="linear" slope="1.45" intercept="-0.2"/></feComponentTransfer>',
+  sepia: '<feColorMatrix type="matrix" values="0.393 0.769 0.189 0 0 0.349 0.686 0.168 0 0 0.272 0.534 0.131 0 0 0 0 0 1 0"/><feComponentTransfer><feFuncR type="linear" slope="1.08"/><feFuncB type="linear" slope="0.86"/></feComponentTransfer>',
+  thermal: _LUM + _tbl('0 0.08 0.55 0.95 1 1', '0 0 0.04 0.32 0.82 1', '0.25 0.62 0.72 0.18 0.05 0.85'),
+  xray: '',
+  neon: '<feColorMatrix type="saturate" values="2.4" result="s"/><feGaussianBlur in="s" stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="s"/></feMerge>',
+  comic: '<feColorMatrix type="saturate" values="1.5" result="s"/><feComponentTransfer in="s" result="p"><feFuncR type="discrete" tableValues="0.05 0.4 0.75 1"/><feFuncG type="discrete" tableValues="0.05 0.4 0.75 1"/><feFuncB type="discrete" tableValues="0.05 0.4 0.75 1"/></feComponentTransfer><feMorphology in="SourceAlpha" operator="dilate" radius="0.9" result="d"/><feFlood flood-color="#0b0b0f"/><feComposite in2="d" operator="in" result="ink"/><feMerge><feMergeNode in="ink"/><feMergeNode in="p"/></feMerge>',
+  night: _LUM + '<feComponentTransfer><feFuncR type="linear" slope="0.22" intercept="0.02"/><feFuncG type="linear" slope="1.35" intercept="0.06"/><feFuncB type="linear" slope="0.28" intercept="0.03"/></feComponentTransfer><feGaussianBlur stdDeviation="0.5"/>',
+  blueprint: _LUM + _tbl('0.08 0.55 0.92', '0.22 0.72 0.97', '0.5 0.9 1'),
+  pop: '<feColorMatrix type="saturate" values="2.8"/><feComponentTransfer><feFuncR type="discrete" tableValues="0 0.5 1"/><feFuncG type="discrete" tableValues="0 0.5 1"/><feFuncB type="discrete" tableValues="0.1 0.6 1"/></feComponentTransfer>',
+  outline: _LUM + '<feConvolveMatrix order="3" kernelMatrix="-1 -1 -1 -1 8 -1 -1 -1 -1" preserveAlpha="true"/><feComponentTransfer><feFuncR type="linear" slope="3.2"/><feFuncG type="linear" slope="3.2"/><feFuncB type="linear" slope="3.6" intercept="0.05"/></feComponentTransfer>',
+};
+RS_FILTERS.xray = '<feColorMatrix type="matrix" values="0.3 0.59 0.11 0 0 0.3 0.59 0.11 0 0 0.3 0.59 0.11 0 0 0 0 0 1 0" result="l"/><feComponentTransfer in="l" result="x"><feFuncR type="table" tableValues="0.02 0.2 0.75"/><feFuncG type="table" tableValues="0.08 0.75 1"/><feFuncB type="table" tableValues="0.18 0.95 1"/></feComponentTransfer><feGaussianBlur in="x" stdDeviation="1.6" result="g"/><feMerge><feMergeNode in="g"/><feMergeNode in="x"/></feMerge>';
+const RS_FILTER_NAMES = Object.keys(RS_FILTERS);
+// i18n-keys: Filter | No filter | Film noir | Sepia | Thermal | X-ray | Neon | Comic | Night vision | Blueprint | Pop art | Outline
+const RS_FILTER_LABEL = { none: 'No filter', noir: 'Film noir', sepia: 'Sepia', thermal: 'Thermal', xray: 'X-ray', neon: 'Neon', comic: 'Comic', night: 'Night vision', blueprint: 'Blueprint', pop: 'Pop art', outline: 'Outline' };
+function rsFilter() { const v = typeof state !== 'undefined' && state && state.rsFilter; return RS_FILTER_NAMES.includes(v) ? v : 'none'; }
+let _rsFltN = 0;
 function rsStageSvg(spec, t, view, opts) {
   opts = opts || {}; if (view === 'reel' && typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches) view = 'three';   // a moving camera is motion the reader asked not to have
   const cam = view === 'reel' ? rsReelCam(spec, t) : null, V = cam || view; { const T = rsTotal(spec) || 1; t = ((t % T) + T) % T; }
@@ -2308,8 +2333,10 @@ function rsStageSvg(spec, t, view, opts) {
     if (J.head) { const hd = sc.P([J.head[0], J.head[1], J.head[2] || 0]), m = 15;   /* feat 644 — the head stays in the picture: the frame slides toward it (a frame this size always has room for the head and most of the work) */
       x = _rsClamp(_rsClamp(x, hd[0] + m - w, hd[0] - m), -6, 324 - w); y = _rsClamp(_rsClamp(y, hd[1] + m - h, hd[1] - m), 0, 300 - h); }
     vb = [x, y, w, h].map(v => v.toFixed(1)).join(' '); }
-  return `<svg class="rs-svg" viewBox="${vb}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${escapeAttr(opts.label || '')}"><defs>${sc.defs.join('')}</defs>${body}
-    ${path.length && !spec.pinned && !spec.noPath ? `<path class="rs-path" d="M${path.join(' L')}" fill="none"/><circle class="rs-path-now" cx="${now[0].toFixed(1)}" cy="${now[1].toFixed(1)}" r="2.6"/>` : ''}</svg>`;
+  const FN = RS_FILTER_NAMES.includes(opts.filter) ? opts.filter : (opts.filter === undefined ? rsFilter() : 'none'), FX = RS_FILTERS[FN], fid = FX ? 'rsf' + (++_rsFltN) : '';   // feat 666
+  const fdef = FX ? `<filter id="${fid}" filterUnits="userSpaceOnUse" x="-60" y="-60" width="480" height="420" color-interpolation-filters="sRGB">${FX}</filter>` : '';
+  return `<svg class="rs-svg${FX ? ' rs-f-' + FN : ''}" viewBox="${vb}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${escapeAttr(opts.label || '')}"><defs>${sc.defs.join('')}${fdef}</defs>${FX ? `<g filter="url(#${fid})">` : ''}${body}
+    ${path.length && !spec.pinned && !spec.noPath ? `<path class="rs-path" d="M${path.join(' L')}" fill="none"/><circle class="rs-path-now" cx="${now[0].toFixed(1)}" cy="${now[1].toFixed(1)}" r="2.6"/>` : ''}${FX ? '</g>' : ''}</svg>`;
 }
 
 function rsGifEncode(w, h, frames, palette) {

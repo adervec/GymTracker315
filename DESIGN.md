@@ -5989,3 +5989,8 @@ Python 3, `npm ci`, then `playwright install chromium`), uploading the Playwrigh
   Saved page with a framed preview. `rsAvatar`, `rsFigure` and `rsAvatars` are now in SETTINGS_KEYS, so they sync.
   Records come back from the cloud: `rsSavedList` drops malformed ones and every look goes through `rsLook` before
   use; names are escaped. Actions go through the app's sheets (choiceDialog, promptDialog, confirmDialog).
+- **Filters (feat 666):** `RS_FILTERS[name]` is the inner markup of an SVG `<filter>`; `rsStageSvg` writes it into
+  the stage's own `<defs>` (a fresh `rsfN` id per drawing) and wraps the scene in `<g filter>`. Being inside the
+  SVG, it is in every GIF frame; a CSS filter on the page would not be. `opts.filter` overrides `state.rsFilter`
+  (synced); 'none' adds nothing. Only drawn shapes are filtered, not the stage background. The blur-based ones
+  (neon, X-ray, night) cost the most per frame.
