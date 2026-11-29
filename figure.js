@@ -1443,6 +1443,7 @@ const RS_HAT_TONES = { red: '#c9302c', blue: '#2c6cc4', green: '#2f9a4e', black:
      ['v', up0, up1, ring0, ring1, r0, r1, from, to, step, mat]   a ring of staves (a crown, a cone, a top hat)
      ['o', up, ring, r, from, to, step, mat]            a smooth hoop round the head (a band, a brim's edge)
      ['a', fwd, R, r, from, to, step, mat]              an arc of balls over the top, ear to ear;  ['A', …] the same, smooth
+     ['C', up0, up1, r0, r1, mat]                       one smooth round crown standing on the head, flat at both ends (a cone when r1 is small)
      ['b', fwd, up, side, r, mat]   a ball      ['q', …]  the same on both sides
      ['c', f0, u0, s0, f1, u1, s1, r0, r1, mat]   a capsule      ['s', …]  the same on both sides
    mat: h the hat colour, a its darker trim, m the hair colour, g gold, w white, k black, r red, s steel, d wood.
@@ -1458,26 +1459,26 @@ const RS_HAT_X = {
   visor: { pieces: [['r', 5.4, 9.5, 1.9, -110, 110, 20, 'h']].concat(_pk(1, 'h')) },
   flatcap: { cover: 'top', pieces: [['r', 8.8, 5.6, 5.0, 0, 359, 60, 'h'], ['r', 6.6, 9.0, 3.6, 30, 330, 25, 'h'], ['b', 9.0, 6.8, 0, 4.2, 'h'], ['c', 9, 5.2, -3.5, 13, 4.6, -3, 1.9, 1.5, 'a'], ['c', 9, 5.2, 3.5, 13, 4.6, 3, 1.9, 1.5, 'a']] },
   peaked: { cover: 'top', pieces: _hd('h').concat([['r', 10.2, 8.8, 3.0, 0, 359, 24, 'h'], ['o', 6.2, 9.4, 1.5, 0, 359, 20, 'k'], ['b', 9.6, 8.4, 0, 1.6, 'g']], _pk(1, 'k')) },
-  sailor: { cover: 'top', pieces: [['v', 5.6, 9.2, 9.0, 9.9, 2.4, 2.4, 0, 359, 30, 'w'], ['r', 9.8, 5.2, 4.2, 0, 359, 60, 'w'], ['b', 0, 10.2, 0, 4.2, 'w']] },
-  bucket: { cover: 'top', pieces: [['v', 6.2, 11.2, 8.8, 7.2, 2.7, 2.7, 0, 359, 30, 'h'], ['r', 11.4, 3.8, 3.4, 0, 359, 72, 'h'], ['b', 0, 11.6, 0, 3.6, 'h'], ['o', 4.6, 11.8, 2.4, 0, 359, 20, 'h'], ['o', 5.0, 9.8, 2.2, 0, 359, 20, 'h']] },
+  sailor: { cover: 'top', pieces: [['C', 5.6, 9.2, 9.4, 10.8, 'w'], ['C', 9.2, 12.4, 9.0, 8.0, 'w'], ['o', 9.2, 10.8, 1.1, 0, 359, 20, 'h']] },
+  bucket: { cover: 'top', pieces: [['C', 6.0, 11.6, 10.0, 8.6, 'h'], ['o', 4.6, 11.8, 2.4, 0, 359, 20, 'h'], ['o', 5.0, 9.8, 2.2, 0, 359, 20, 'h']] },
   bowler: { cover: 'top', pieces: _hd('h').concat(_br(5.0, 11.8, 2.2, 'h'), [['o', 6.4, 9.5, 1.5, 0, 359, 20, 'a']]) },
-  fedora: { cover: 'top', pieces: [['v', 5.6, 12.6, 8.2, 6.6, 2.8, 2.8, 0, 359, 30, 'h'], ['r', 12.8, 3.4, 3.2, 0, 359, 72, 'h'], ['b', 0, 12.6, 0, 3.4, 'h'], ['o', 6.4, 8.6, 1.5, 0, 359, 20, 'a']].concat(_br(5.2, 13.0, 2.2, 'h')) },
-  cowboy: { cover: 'top', pieces: [['v', 5.6, 13.4, 8.2, 6.2, 2.8, 2.8, 0, 359, 30, 'h'], ['r', 13.6, 3.2, 3.2, 0, 359, 72, 'h'], ['b', 0, 13.2, 0, 3.2, 'h'], ['o', 6.4, 8.6, 1.5, 0, 359, 20, 'd'], ['o', 5.4, 14.8, 2.2, 0, 359, 18, 'h'], ['o', 5.3, 12.0, 2.2, 0, 359, 20, 'h'], ['o', 5.2, 9.8, 2.2, 0, 359, 20, 'h'], ['q', 0, 7.6, 15.4, 2.4, 'h'], ['q', 0, 9.4, 15.0, 1.8, 'h']] },
-  tophat: { cover: 'top', pieces: [['v', 5.6, 17.4, 7.6, 8.0, 2.7, 2.7, 0, 359, 30, 'h'], ['r', 17.6, 4.4, 3.2, 0, 359, 60, 'h'], ['b', 0, 17.8, 0, 3.6, 'h'], ['o', 6.8, 8.3, 1.6, 0, 359, 20, 'a']].concat(_br(5.2, 12.2, 2.2, 'h')) },
-  boater: { cover: 'top', pieces: [['v', 5.6, 9.8, 8.5, 8.5, 2.6, 2.6, 0, 359, 30, 'h'], ['r', 10.0, 4.8, 3.6, 0, 359, 60, 'h'], ['b', 0, 10.2, 0, 4.0, 'h'], ['o', 6.6, 9.1, 1.5, 0, 359, 20, 'r']].concat(_br(5.2, 13.6, 2.0, 'h')) },
-  sombrero: { cover: 'top', pieces: [['v', 5.6, 15.4, 7.6, 2.4, 3.0, 2.2, 0, 359, 36, 'h'], ['b', 0, 16.4, 0, 2.6, 'h'], ['o', 5.0, 17.6, 2.4, 0, 359, 15, 'h'], ['o', 4.8, 14.6, 2.4, 0, 359, 18, 'h'], ['o', 4.8, 11.6, 2.4, 0, 359, 20, 'h'], ['o', 6.4, 19.4, 1.5, 0, 359, 15, 'a'], ['o', 6.4, 8.0, 1.4, 0, 359, 24, 'a']] },
+  fedora: { cover: 'top', pieces: [['C', 5.6, 12.8, 9.6, 8.0, 'h'], ['c', -5, 13.0, 0, 5, 13.0, 0, 2.6, 2.2, 'a'], ['o', 6.6, 9.7, 1.5, 0, 359, 20, 'a']].concat(_br(5.2, 13.0, 2.2, 'h')) },
+  cowboy: { cover: 'top', pieces: [['C', 5.6, 13.6, 9.6, 7.6, 'h'], ['c', -4.5, 13.8, 0, 4.5, 13.8, 0, 2.6, 2.2, 'a'], ['o', 6.6, 9.7, 1.5, 0, 359, 20, 'd'], ['o', 5.4, 14.8, 2.2, 0, 359, 18, 'h'], ['o', 5.3, 12.0, 2.2, 0, 359, 20, 'h'], ['o', 5.2, 9.8, 2.2, 0, 359, 20, 'h'], ['q', 0, 7.6, 15.4, 2.4, 'h'], ['q', 0, 9.4, 15.0, 1.8, 'h']] },
+  tophat: { cover: 'top', pieces: [['C', 5.6, 17.6, 9.0, 9.6, 'h'], ['o', 7.0, 9.3, 1.7, 0, 359, 20, 'a']].concat(_br(5.2, 12.4, 2.2, 'h')) },
+  boater: { cover: 'top', pieces: [['C', 5.6, 11.8, 9.8, 9.8, 'h'], ['o', 7.4, 10.0, 1.6, 0, 359, 20, 'r']].concat(_br(5.2, 13.6, 2.0, 'h')) },
+  sombrero: { cover: 'top', pieces: [['C', 5.6, 15.0, 9.2, 3.4, 'h'], ['b', 0, 15.4, 0, 3.4, 'h'], ['o', 5.0, 17.6, 2.4, 0, 359, 15, 'h'], ['o', 4.8, 14.6, 2.4, 0, 359, 18, 'h'], ['o', 4.8, 11.6, 2.4, 0, 359, 20, 'h'], ['o', 6.4, 19.4, 1.5, 0, 359, 15, 'a'], ['o', 7.0, 8.8, 1.4, 0, 359, 24, 'a']] },
   pith: { cover: 'top', pieces: _hd('h').concat([['o', 4.8, 12.2, 2.4, 0, 359, 20, 'h'], ['o', 5.0, 10.0, 2.2, 0, 359, 20, 'h'], ['b', 0, 15.0, 0, 1.6, 'h'], ['o', 6.6, 9.5, 1.4, 0, 359, 20, 'a']]) },
-  beret: { cover: 'top', pieces: [['r', 10.0, 5.0, 5.2, 0, 359, 45, 'h'], ['r', 8.4, 9.8, 3.6, 0, 359, 22, 'h'], ['o', 6.0, 9.3, 1.9, 0, 359, 20, 'a'], ['b', 0, 14.2, 0, 1.0, 'h']] },
-  fez: { cover: 'top', pieces: [['v', 6.0, 13.6, 7.4, 6.0, 2.6, 2.6, 0, 359, 30, 'h'], ['r', 13.8, 3.0, 3.0, 0, 359, 72, 'h'], ['b', 0, 13.8, 0, 3.2, 'h'], ['c', 0, 14.6, 0, -6, 13.2, 3, 0.6, 0.6, 'k'], ['c', -6, 13.2, 3, -7, 8, 3.4, 0.6, 1.3, 'k']] },
+  beret: { cover: 'top', pieces: [['C', 6.4, 9.4, 9.6, 11.4, 'h'], ['r', 10.2, 5.4, 5.0, 0, 359, 45, 'h'], ['b', 2, 10.6, 3, 6.4, 'h'], ['o', 6.0, 9.4, 1.8, 0, 359, 20, 'a'], ['c', 0, 13.6, 0, 0, 15.4, 0, 0.6, 0.5, 'h']] },
+  fez: { cover: 'top', pieces: [['C', 6.0, 13.8, 8.8, 7.2, 'h'], ['c', 0, 14.2, 0, -6, 13.4, 3, 0.6, 0.6, 'k'], ['c', -6, 13.4, 3, -7.4, 8, 3.6, 0.6, 1.3, 'k']] },
   turban: { cover: 'top', pieces: [['r', 6.4, 9.6, 4.2, 0, 359, 24, 'h'], ['r', 9.6, 7.4, 4.8, 10, 359, 36, 'h'], ['r', 12.2, 3.4, 4.6, 0, 359, 72, 'h'], ['b', 9.8, 8.2, 0, 1.6, 'g']] },
   ushanka: { cover: 'all', pieces: _hd('h').concat([['q', 0, -1, 9.9, 4.2, 'h'], ['q', 0.4, -5.2, 9.3, 3.5, 'h'], ['o', 6.4, 9.7, 2.8, -100, 100, 20, 'a']]) },
-  santa: { cover: 'top', pieces: [['o', 5.8, 9.6, 2.9, 0, 359, 18, 'w'], ['v', 6.6, 13.0, 8.2, 4.0, 3.0, 3.0, 0, 359, 36, 'h'], ['c', 0, 13, 0, -7, 15.2, 4, 3.8, 2.4, 'h'], ['c', -7, 15.2, 4, -12, 9.4, 6, 2.4, 1.4, 'h'], ['b', -12.4, 7.6, 6.2, 2.6, 'w']] },
-  chef: { cover: 'top', pieces: [['v', 5.6, 9.6, 8.7, 8.7, 2.5, 2.5, 0, 359, 30, 'w'], ['r', 12.4, 6.6, 5.2, 0, 359, 45, 'w'], ['b', 0, 15.6, 0, 6.2, 'w']] },
-  party: { pieces: [['v', 7.0, 22.0, 6.0, 0.4, 2.6, 0.8, 0, 359, 40, 'h'], ['b', 0, 22.8, 0, 1.9, 'w'], ['o', 7.4, 6.4, 1.4, 0, 359, 30, 'a']] },
-  wizard: { cover: 'top', pieces: [['v', 5.8, 20.0, 7.8, 2.2, 2.9, 1.6, 0, 359, 36, 'h'], ['c', 0, 20, 0, -4.5, 26, 0, 2.2, 0.5, 'h'], ['o', 6.6, 8.2, 1.5, 0, 359, 20, 'g']].concat(_br(5.2, 14.0, 2.3, 'h')) },
-  cone: { cover: 'top', pieces: [['v', 6.0, 22.0, 6.6, 1.4, 2.8, 1.4, 0, 359, 36, 'h'], ['o', 12.6, 4.6, 1.5, 0, 359, 30, 'w'], ['o', 17.0, 3.0, 1.3, 0, 359, 40, 'w'], ['b', 0, 22.4, 0, 1.5, 'h']].concat(_br(5.4, 10.8, 2.2, 'h')) },
-  mortarboard: { cover: 'top', pieces: [['r', 7.4, 8.5, 3.2, 0, 359, 30, 'h']].concat([-9, -4.5, 0, 4.5, 9].map(z => ['c', -10, 11.8, z, 10, 11.8, z, 2.4, 2.4, 'h']), [['c', 0, 13.4, 0, 8, 12.8, 9.6, 0.5, 0.5, 'g'], ['c', 8, 12.8, 9.6, 8.6, 6, 10, 0.5, 1.2, 'g']]) },
-  crown: { pieces: [['r', 6.2, 9.4, 2.2, 0, 359, 18, 'g'], ['v', 7.0, 12.6, 9.4, 9.9, 1.9, 0.5, 0, 359, 45, 'g'], ['r', 13.0, 9.9, 1.1, 0, 359, 45, 'r']] },
+  santa: { cover: 'top', pieces: [['o', 5.8, 9.6, 2.9, 0, 359, 18, 'w'], ['C', 6.6, 13.0, 9.6, 5.4, 'h'], ['c', 0, 13, 0, -7, 15.2, 4, 4.6, 2.6, 'h'], ['c', -7, 15.2, 4, -12, 9.4, 6, 2.6, 1.4, 'h'], ['b', -12.4, 7.6, 6.2, 2.6, 'w']] },
+  chef: { cover: 'top', pieces: [['C', 5.6, 10.0, 9.6, 9.6, 'w'], ['r', 12.8, 6.6, 5.4, 0, 359, 45, 'w'], ['b', 0, 16.0, 0, 6.4, 'w']] },
+  party: { pieces: [['C', 7.2, 22.0, 6.6, 0.6, 'h'], ['b', 0, 22.8, 0, 1.9, 'w'], ['o', 8.0, 6.4, 1.3, 0, 359, 30, 'a'], ['o', 13.0, 4.2, 1.0, 0, 359, 40, 'w']] },
+  wizard: { cover: 'top', pieces: [['C', 5.8, 20.0, 9.2, 2.6, 'h'], ['c', 0, 20, 0, -4.5, 26, 0, 2.6, 0.5, 'h'], ['o', 7.0, 8.9, 1.5, 0, 359, 20, 'g'], ['b', 8.4, 12, 3, 1.1, 'g'], ['b', 5.6, 15.4, -3.4, 0.9, 'g']].concat(_br(5.2, 14.0, 2.3, 'h')) },
+  cone: { cover: 'top', pieces: [['C', 6.0, 22.0, 7.8, 1.6, 'h'], ['o', 12.6, 5.4, 1.5, 0, 359, 30, 'w'], ['o', 17.0, 3.7, 1.3, 0, 359, 40, 'w']].concat(_br(5.4, 11.4, 2.2, 'h')) },
+  mortarboard: { cover: 'top', pieces: [['C', 6.4, 11.4, 9.3, 8.6, 'h']].concat([-9, -4.5, 0, 4.5, 9].map(z => ['c', -10, 12.2, z, 10, 12.2, z, 2.4, 2.4, 'h']), [['b', 0, 14.2, 0, 1.2, 'g'], ['c', 0, 14.2, 0, 8, 13.2, 9.6, 0.5, 0.5, 'g'], ['c', 8, 13.2, 9.6, 8.6, 6, 10, 0.5, 1.3, 'g']]) },
+  crown: { pieces: [['o', 6.2, 9.6, 2.2, 0, 359, 18, 'g'], ['o', 8.4, 9.7, 1.6, 0, 359, 18, 'g'], ['v', 8.4, 14.0, 9.7, 10.2, 2.6, 0.7, 0, 359, 45, 'g'], ['r', 14.4, 10.2, 1.3, 0, 359, 45, 'r'], ['r', 7.2, 10.4, 1.1, 22.5, 359, 45, 'h']] },
   tiara: { pieces: [['r', 6.6, 9.4, 1.5, -70, 70, 14, 's'], ['c', 9.2, 7.5, 0, 9.8, 11, 0, 1.4, 0.4, 's'], ['b', 9.9, 11.6, 0, 1.2, 'r']] },
   laurel: { pieces: [['v', 5.0, 7.4, 9.7, 9.9, 1.6, 0.5, 35, 325, 14.5, 'h'], ['v', 5.4, 3.4, 9.8, 10.0, 1.4, 0.5, 42, 318, 23, 'a'], ['o', 5.2, 9.5, 0.8, 35, 325, 14.5, 'd']] },
   flowers: { pieces: [['r', 6.2, 9.6, 2.2, 0, 359, 30, 'h'], ['r', 6.2, 9.6, 2.0, 15, 359, 30, 'w'], ['r', 6.2, 9.6, 0.9, 0, 359, 30, 'g']] },
@@ -1503,12 +1504,12 @@ const RS_HAT_X = {
   ufo: { pieces: [['o', 13.0, 14.0, 1.6, 0, 359, 15, 's'], ['o', 13.2, 11.0, 2.2, 0, 359, 18, 's'], ['o', 13.4, 7.6, 2.4, 0, 359, 24, 's'], ['b', 0, 14.4, 0, 5.6, 'h'], ['r', 12.2, 13.0, 0.9, 0, 359, 45, 'g'], ['c', 0, 10.8, 0, 0, 12.6, 0, 1.2, 1.2, 'k']] },
   aviator: { cover: 'all', pieces: _hd('d').concat([['r', 2.4, 9.8, 3.6, 60, 300, 24, 'd'], ['q', 0.6, -3.4, 9.3, 3.4, 'd'], ['o', 7.6, 9.6, 1.2, 0, 359, 20, 'k'], ['q', 8.2, 7.8, 3.4, 2.7, 's'], ['q', 8.6, 7.8, 3.4, 1.8, 'h']]) },
   tinfoil: { cover: 'top', pieces: [['v', 5.8, 15.5, 8.6, 1.6, 3.0, 1.6, 0, 359, 40, 's'], ['v', 6.4, 10.0, 9.4, 10.6, 1.6, 0.4, 20, 359, 40, 's'], ['c', 0, 15.5, 0, 2.5, 19, 1, 1.6, 0.3, 's']] },
-  pail: { cover: 'top', pieces: [['v', 5.4, 15.5, 8.4, 9.8, 2.8, 2.8, 0, 359, 30, 's'], ['o', 15.8, 9.9, 1.2, 0, 359, 20, 's'], ['r', 15.2, 5.0, 3.6, 0, 359, 60, 'k'], ['b', 0, 15.0, 0, 4.0, 'k'], ['A', 0, 20.0, 0.6, -30, 30, 10, 'k'], ['s', 0, 15.8, 9.9, 0, 17.3, 10.0, 0.6, 0.6, 'k']] },
+  pail: { cover: 'top', pieces: [['C', 5.4, 15.6, 9.6, 11.0, 's'], ['o', 15.8, 10.9, 1.2, 0, 359, 20, 's'], ['o', 9.0, 10.2, 0.7, 0, 359, 20, 'k'], ['A', 0, 20.5, 0.6, -32, 32, 8, 'k'], ['s', 0, 15.8, 10.9, 0, 17.4, 10.9, 0.6, 0.6, 'k']] },
   feather: { pieces: [['o', 5.6, 9.5, 1.6, 0, 359, 18, 'd'], ['c', -6, 6, 6.6, -9, 15, 8.4, 0.5, 0.4, 'w'], ['c', -6.6, 8, 7.0, -9.4, 18.5, 8.8, 2.4, 0.5, 'h'], ['b', -5.8, 6, 6.8, 1.3, 'g']] },
   sprout: { pieces: [['c', 0, 11, 0, 0, 15, 0, 0.7, 0.6, 'h'], ['s', 0, 15, 0, 0, 18.4, 5.2, 0.8, 2.6, 'h'], ['s', 0, 18.4, 5.2, 0, 17.6, 8.4, 2.6, 0.3, 'h']] },
   earmuffs: { pieces: [['A', 0, 11.8, 1.2, -80, 80, 16, 'k'], ['q', 0, -0.6, 10.8, 4.6, 'h'], ['r', -0.6, 0, 0, 0, 0, 1, 'h']].slice(0, 2).concat([[-2.6, 1.6], [2.6, 1.6], [-2.6, -2.8], [2.6, -2.8]].map(o => ['q', o[0], o[1], 11.6, 2.6, 'h'])) },
-  witch: { cover: 'top', pieces: [['v', 5.8, 17.0, 7.8, 3.0, 2.9, 2.0, 0, 359, 36, 'h'], ['c', 0, 17, 0, -3, 22, 2, 2.6, 1.4, 'h'], ['c', -3, 22, 2, -8, 23.5, 4, 1.4, 0.4, 'h'], ['o', 6.8, 8.3, 1.6, 0, 359, 20, 'k'], ['b', 8.4, 7.0, 0, 1.6, 'g']].concat(_br(5.0, 16.5, 2.3, 'h')) },
-  nightcap: { cover: 'top', pieces: [['o', 5.8, 9.6, 2.4, 0, 359, 18, 'h'], ['v', 6.6, 12.4, 8.2, 4.4, 3.0, 3.0, 0, 359, 36, 'h'], ['c', 0, 12.4, 0, -6, 15.5, -3, 3.8, 2.6, 'h'], ['c', -6, 15.5, -3, -13, 11, -5, 2.6, 1.6, 'h'], ['c', -13, 11, -5, -15.5, 3, -6, 1.6, 0.8, 'h'], ['b', -15.8, 1.6, -6, 2.2, 'w']] },
+  witch: { cover: 'top', pieces: [['C', 5.8, 17.0, 9.2, 3.6, 'h'], ['c', 0, 17, 0, -3, 22, 2, 3.4, 1.6, 'h'], ['c', -3, 22, 2, -8, 23.5, 4, 1.6, 0.4, 'h'], ['o', 7.0, 8.9, 1.6, 0, 359, 20, 'k'], ['b', 8.9, 7.0, 0, 1.7, 'g']].concat(_br(5.0, 16.5, 2.3, 'h')) },
+  nightcap: { cover: 'top', pieces: [['o', 5.8, 9.6, 2.4, 0, 359, 18, 'h'], ['C', 6.6, 12.4, 9.6, 5.8, 'h'], ['c', 0, 12.4, 0, -6, 15.5, -3, 4.8, 2.8, 'h'], ['c', -6, 15.5, -3, -13, 11, -5, 2.8, 1.6, 'h'], ['c', -13, 11, -5, -15.5, 3, -6, 1.6, 0.8, 'h'], ['b', -15.8, 1.6, -6, 2.2, 'w']] },
   bow: { pieces: [['s', -3, 11.2, 0.5, -3, 13.8, 6.2, 1.2, 3.3, 'h'], ['b', -3, 11.4, 0, 1.9, 'a']] },
 };
 const RS_HAIR_X = {
@@ -1648,13 +1649,13 @@ function rsScene(spec, J, view, phase, fig, look) {
       if (v < 1) items.push({ depth: D + Math.min(-0.02, dz + x.bias), svg: x.svg, id: x.id });
       if (v > 0) items.push({ depth: D + lift + (lift || under(x) ? 0.02 + sq(dz + x.bias) : Math.max(0.02, dz + x.bias)), svg: v < 1 ? `<g opacity="${(v * v * (3 - 2 * v)).toFixed(3)}">${x.svg}</g>` : x.svg, id: x.id + '#f' }); }); };
   // a tapered, shaded limb between two 3D points
-  const capsule = (a, b, ra, rb, mat, cls, bias, flat) => {   // flat: 'b' squares off the far end (a hem), so it cannot overlap the next section of the limb
+  const capsule = (a, b, ra, rb, mat, cls, bias, flat) => {   // flat: 'b' squares off the far end (a hem), so it cannot overlap the next section of the limb; 'ab' squares off both (a hat's crown)
     ra *= SC; rb *= SC; const A = P(a), B = P(b), K = A[3], dx = B[0] - A[0], dy = B[1] - A[1], d = Math.hypot(dx, dy) || 1e-3, nx = -dy / d, ny = dx / d;
     const mx = (A[0] + B[0]) / 2, my = (A[1] + B[1]) / 2, R = Math.max(ra, rb) * K;
     const g = d < 1 ? rgrad(mat, mx, my, R) : gradC(mat, mx + nx * R, my + ny * R, mx - nx * R, my - ny * R, nx * LX + ny * LY);
     const len = Math.hypot(b[0] - a[0], b[1] - a[1], (b[2] || 0) - (a[2] || 0)), n = Math.max(1, Math.min(5, Math.round(len / 14)));   // feat 622 — short sections sort truer than one long piece
     for (let k = 0; k < n; k++) { const t0 = k / n, t1 = (k + 1) / n, X0 = A[0] + dx * t0, Y0 = A[1] + dy * t0, X1 = A[0] + dx * t1, Y1 = A[1] + dy * t1, Ra = (ra + (rb - ra) * t0) * K, Rb = (ra + (rb - ra) * t1) * K;
-      add(A[2] + (B[2] - A[2]) * (t0 + t1) / 2 + (bias || 0), `<path class="rs-${cls}" fill="url(#${g})" d="M${f(X0 + nx * Ra)} ${f(Y0 + ny * Ra)} L${f(X1 + nx * Rb)} ${f(Y1 + ny * Rb)} ${flat === 'b' && k === n - 1 ? 'L' : `A${f(Rb)} ${f(Rb)} 0 0 0 `}${f(X1 - nx * Rb)} ${f(Y1 - ny * Rb)} L${f(X0 - nx * Ra)} ${f(Y0 - ny * Ra)} A${f(Ra)} ${f(Ra)} 0 0 0 ${f(X0 + nx * Ra)} ${f(Y0 + ny * Ra)} Z"/>`, G ? [a[0] + (b[0] - a[0]) * (t0 + t1) / 2, a[1] + (b[1] - a[1]) * (t0 + t1) / 2, (a[2] || 0) + ((b[2] || 0) - (a[2] || 0)) * (t0 + t1) / 2] : null, bias || 0, len / n / 2); }
+      add(A[2] + (B[2] - A[2]) * (t0 + t1) / 2 + (bias || 0), `<path class="rs-${cls}" fill="url(#${g})" d="M${f(X0 + nx * Ra)} ${f(Y0 + ny * Ra)} L${f(X1 + nx * Rb)} ${f(Y1 + ny * Rb)} ${flat && flat.includes('b') && k === n - 1 ? 'L' : `A${f(Rb)} ${f(Rb)} 0 0 0 `}${f(X1 - nx * Rb)} ${f(Y1 - ny * Rb)} L${f(X0 - nx * Ra)} ${f(Y0 - ny * Ra)} ${flat && flat.includes('a') && k === 0 ? 'L' : `A${f(Ra)} ${f(Ra)} 0 0 0 `}${f(X0 + nx * Ra)} ${f(Y0 + ny * Ra)} Z"/>`, G ? [a[0] + (b[0] - a[0]) * (t0 + t1) / 2, a[1] + (b[1] - a[1]) * (t0 + t1) / 2, (a[2] || 0) + ((b[2] || 0) - (a[2] || 0)) * (t0 + t1) / 2] : null, bias || 0, len / n / 2); }
   };
   const ball = (c, r, mat, cls, bias, ry) => { r *= SC; if (ry) ry *= SC; const C = P(c), R = r * C[3]; add(C[2] + (bias || 0), `<ellipse class="rs-${cls}" cx="${f(C[0])}" cy="${f(C[1])}" rx="${f(R)}" ry="${f((ry || r) * C[3])}" fill="url(#${rgrad(mat, C[0], C[1], Math.max(R, (ry || r) * C[3]))})"/>`, c, bias || 0); };
   // a bump: a muscle that rises out of the form under it. Its edge fades away, so it reads as a swell of the same
@@ -1832,16 +1833,17 @@ function rsScene(spec, J, view, phase, fig, look) {
     const ringAt = (th, uo, ring, r, mat, bias) => ball(hp(ring * Math.cos(th * Math.PI / 180), uo, ring * Math.sin(th * Math.PI / 180)), r, mat, 'hair', bias == null ? 0.01 : bias, r * 1.15);
     const lock = (th, uo, ring, r) => ringAt(th, uo, ring, r * kr, MT.mane);
     const HM = { h: MT.hat, a: MT.hat2, m: MT.mane, g: RS_MAT.band, w: RS_MAT.p5, k: RS_MAT.iron, r: RS_MAT.p25, s: RS_MAT.steel, d: RS_MAT.wood }, D2R = Math.PI / 180;
-    const drawP = list => (list || []).forEach(q => { const m = HM[q[q.length - 1]] || MT.hat, k = q[0];   // feat 650 — one part of a hat, a hair style or a beard
+    const drawP = list => (list || []).forEach((q, i, all) => { const m = HM[q[q.length - 1]] || MT.hat, k = q[0];   // feat 650 — one part of a hat, a hair style or a beard
       if (k === 'r') { for (let th = q[4]; th <= q[5]; th += q[6]) ringAt(th, q[1], q[2], q[3], m, 0.02); }
       else if (k === 'v') { for (let th = q[7]; th <= q[8]; th += q[9]) { const c = Math.cos(th * D2R), sn = Math.sin(th * D2R); capsule(hp(q[3] * c, q[1], q[3] * sn), hp(q[4] * c, q[2], q[4] * sn), q[5], q[6], m, 'hair', 0.03); } }
+      else if (k === 'C') { GK = 'cover'; capsule(hp(0, q[1], 0), hp(0, q[2], 0), q[3], q[4], m, 'hair', 0.02, 'ab'); GK = 'top'; }   /* a crown's middle is on the head's own axis, where a detail is half in front and half behind: it is a COVER, like the shorts on a thigh, and what is drawn after it (its band, its brim) goes on top of it */
       else if (k === 'o') { const at = th => hp(q[2] * Math.cos(th * D2R), q[1], q[2] * Math.sin(th * D2R)); for (let th = q[4]; th < q[5]; th += q[6]) capsule(at(th), at(Math.min(th + q[6], q[5] + (q[5] - q[4] >= 359 ? 1 : 0))), q[3], q[3], m, 'hair', 0.03); }
       else if (k === 'A') { const at = ph => hp(q[1], q[2] * Math.cos(ph * D2R), q[2] * Math.sin(ph * D2R)); for (let ph = q[4]; ph < q[5]; ph += q[6]) capsule(at(ph), at(Math.min(ph + q[6], q[5])), q[3], q[3], m, 'hair', 0.03); }
       else if (k === 'a') { for (let ph = q[4]; ph <= q[5]; ph += q[6]) ball(hp(q[1], q[2] * Math.cos(ph * D2R), q[2] * Math.sin(ph * D2R)), q[3], m, 'hair', 0.03); }
       else if (k === 'b') ball(hp(q[1], q[2], q[3]), q[4], m, 'hair', 0.03);
       else if (k === 'q') [1, -1].forEach(sd => ball(hp(q[1], q[2], sd * q[3]), q[4], m, 'hair', 0.03));
       else if (k === 'c') capsule(hp(q[1], q[2], q[3]), hp(q[4], q[5], q[6]), q[7], q[8], m, 'hair', 0.03);
-      else if (k === 's') [1, -1].forEach(sd => capsule(hp(q[1], q[2], sd * q[3]), hp(q[4], q[5], sd * q[6]), q[7], q[8], m, 'hair', 0.03)); });
+      else if (k === 's') [1, -1].forEach(sd => capsule(hp(q[1], q[2], sd * q[3]), hp(q[4], q[5], sd * q[6]), q[7], q[8], m, 'hair', 0.03)); if (i === all.length - 1) GK = 'detail'; });
     if (base !== 'none') {
       if (!cover) { for (let th = 0; th < 360; th += 60) lock(th, 9.6, 3.6, 4.6);
         for (let th = 52; th <= 308; th += 32) lock(th, 6.6, 7.6, 4.5);

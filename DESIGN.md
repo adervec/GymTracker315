@@ -5910,3 +5910,9 @@ Python 3, `npm ci`, then `playwright install chromium`), uploading the Playwrigh
   `A` (the same over the top). Use them for anything that should read as one smooth line (a band, a brim, a strap);
   keep `r` beads for things that ARE separate (jewels, flowers, locks). `_br` builds a brim as concentric hoops.
   `_hd` (and the hand-written cap and beanie) lift the lowest ring across the brow so a dome never hides the eyes.
+- **Smooth crowns (feat 652):** part kind `C` is one capsule up the head's axis with BOTH ends flat (`capsule(...,
+  'ab')`). It must be drawn as a `cover` (like the shorts): a detail whose middle is on its bone's axis is, by the
+  grouping rule, half in front and half behind, which showed as a translucent crown with the skull through it.
+  Everything a hat lists after its `C` is drawn as `top`, so bands and brims sit over the crown; list the crown first.
+  When checking looks on a contact sheet, build a fresh movement for every view: one reused spec cross-fades from
+  its previous frame and leaves ghosts that are not in the app.

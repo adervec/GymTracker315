@@ -31,7 +31,7 @@ test('feat 649 — gold is untouched; another skin is derived from one colour; s
       hatSigs: new Set(RS_HATS.map(h => sig({ hat: h, style: 'bald' }))).size, hairSigs: new Set(RS_HAIR_STYLES.map(st => sig({ style: st }))).size, beardSigs: new Set(RS_BEARDS.map(b => sig({ beard: b, style: 'bald' }))).size,
       unnamed: RS_HATS.concat(RS_HAIR_STYLES, RS_BEARDS).filter(k => !RS_AV_LABEL[k]),
       badParts: Object.values(RS_HAT_X).flatMap(x => x.pieces).concat(Object.values(RS_HAIR_X).flatMap(x => (x.pieces || []).concat(x.low || [], Array.isArray(x.post) ? x.post : [])), Object.values(RS_BEARD_X).flat())
-        .filter(q => !({ r: 8, o: 8, v: 11, a: 8, A: 8, b: 6, q: 6, c: 10, s: 10 })[q[0]] || q.length !== ({ r: 8, o: 8, v: 11, a: 8, A: 8, b: 6, q: 6, c: 10, s: 10 })[q[0]] || !'hamgwkrsd'.includes(q[q.length - 1]) || q.slice(1, -1).some(v => typeof v !== 'number' || !isFinite(v))).length,
+        .filter(q => !({ r: 8, o: 8, v: 11, a: 8, A: 8, C: 6, b: 6, q: 6, c: 10, s: 10 })[q[0]] || q.length !== ({ r: 8, o: 8, v: 11, a: 8, A: 8, C: 6, b: 6, q: 6, c: 10, s: 10 })[q[0]] || !'hamgwkrsd'.includes(q[q.length - 1]) || q.slice(1, -1).some(v => typeof v !== 'number' || !isFinite(v))).length,
       coverHides: n(draw({ hat: 'tophat', style: 'mohawk' })) < n(draw({ hat: 'tophat', style: 'bald' })) + 12, beardAdds: n(draw({ beard: 'full' })) > n(draw({ beard: 'none' })) };
     return out; });
   expect(r.same, 'the default look is the figure as it was').toBe(true); expect(r.gold).toBe(true);
