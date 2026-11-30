@@ -19255,6 +19255,8 @@ function rsImplementFor(title, spec) {
     'clean-and-jerk': ['barbell', { over: 1 }], 'kb-long-cycle': ['kettlebell', { over: 1 }], 'axle-clean-press': ['barbell', { over: 1 }], 'mace-clean-press': ['dumbbell', { over: 1 }], 'sbag-clean-press': ['dumbbell', { over: 1 }],
     'yb-clean-press': ['dumbbell', { over: 1 }], 'kb-clean-and-press-complex': ['kettlebell', { over: 1 }], 'plate-ground-to-overhead': ['dumbbell', { over: 1 }], 'sbag-ground-to-overhead': ['dumbbell', { over: 1 }] })
     .forEach(([id, [e, op]]) => { RS_ROUTE[id] = ['oly', e, op]; });
+  Object.entries({ 'pistol-squat': {}, 'dragon-pistol-squat': {}, 'ms-banded-hip-single-leg-squat': {}, 'box-pistol-squat': { kind: 'box' }, 'shrimp-squat': { kind: 'shrimp' }, 'sprinter-squat': { kind: 'skater' },
+    'single-leg-wall-sit': { kind: 'wall' }, 'sb-single-leg-wall-squat': { kind: 'wall' }, 'trx-single-leg-squat': { trx: 1 } }).forEach(([id, op]) => { RS_ROUTE[id] = ['pistol', 'none', op]; });   // feat 681
   RS_ROUTE['band-around-bar'] = ['squat', 'barbell', { barBands: 1 }]; RS_ROUTE['overcoming-iso'] = ['squat', 'barbell', { barBands: 1, tempo: 'hold' }];   // feat 678
   RS_ROUTE['mace-reverse-lever'] = ['mace-wrist', 'none', {}]; RS_ROUTE['mace-pronation-supination'] = ['mace-wrist', 'none', { rot: 1 }]; RS_ROUTE['yb-around-body'] = ['around-body', 'none', {}];   // feat 671
   RS_ROUTE['doorway-pec'] = ['wall-stretch', 'none', {}]; RS_ROUTE['trx-pec-stretch'] = ['wall-stretch', 'none', { trx: 1 }]; RS_ROUTE['wall-shoulder-stretch'] = ['wall-stretch', 'none', { kind: 'hinge' }];   // feat 672
@@ -19490,6 +19492,34 @@ RS_MOTIONS['rope'] = (eq, o) => {
       return pts.slice(1).map((q, i) => ['cap', pts[i], q, 0.6, 0.6, 'cable', 0.3]).concat([a, b].map(g => ['cap', [g[0], g[1] - 4, g[2]], [g[0], g[1] + 5, g[2]], 1.3, 1.3, 'pad'])); } },
     _mSeq([['Jump', 0.22 * turns, 0, 0.5, { calves: 1, quads: 0.4, delts: 0.3, forearms: 0.5 }, o.double ? 'A slightly higher bounce; the wrists whip the rope round twice before you land.' : o.alt ? 'Skip from foot to foot like a boxer, landing light on the balls of the feet.' : o.single ? 'Hop on one foot, the other knee up; small, quick, quiet hops.' : 'A small bounce on the balls of the feet as the rope passes under them.'],
       ['Turn', 0.22 * turns, 0.5, 1, { calves: 0.8, forearms: 0.6, delts: 0.3 }, 'Elbows in by the ribs, hands at the hips: the wrists turn the rope, not the arms.']], [0, 1]));
+};
+
+/* feat 681 — ONE LEG. The pistol (the free leg straight out in front), the box pistol (sitting back to a box), the
+   shrimp (the free foot held behind, the back knee kissing the floor), the skater (the free leg behind, the body leaning
+   over), and the single-leg wall sit. The standing foot stays planted; the other leg never touches down. */
+RS_MOTIONS['pistol'] = (eq, o) => {
+  const k = o.kind || 'pistol', stand = { to: [0, RS.ankleY, 10], pole: [1, 0.15, 0.3] }, hands = o.trx ? { to: [42, 122, 16], pole: [0, -1, 0.4] } : { to: [46, 118, 14], pole: [0, -1, 0.4] };
+  let A, B, props = null, lab = ['Stand', 'Top', 'Lower', 'Bottom'], t = [1.4, 0.4, 2.2, 0.5], cue;
+  if (k === 'shrimp') {
+    A = { pelvis: [-2, RS_HIP - 2], trunk: 86, legs: [stand, { f: -8, a: 4, k: 100 }], arms: [hands, { f: -34, a: 10, e: 12 }] };
+    B = { pelvis: [-8, 50], trunk: 62, legs: [{ to: [0, RS.ankleY, 10], pole: [1, 0.3, 0.3] }, { f: 4, a: 4, k: 118 }], arms: [hands, { f: -40, a: 10, e: 14 }] };
+    cue = ['Drive up through the standing foot, still holding the back foot.', 'On one leg, the other foot held behind you in the hand.', 'Bend the standing knee and lower until the back knee touches the floor.', 'Back knee just kisses the floor; chest leans over the front foot.'];
+  } else if (k === 'skater') {
+    A = { pelvis: [-2, RS_HIP - 2], trunk: 86, legs: [stand, { f: -10, a: 4, k: 70 }], arms: hands };
+    B = { pelvis: [-12, 58], trunk: 50, legs: [{ to: [0, RS.ankleY, 10], pole: [1, 0.3, 0.3] }, { f: -6, a: 4, k: 96 }], arms: { to: [52, 86, 14], pole: [0, -1, 0.4] } };
+    cue = ['Stand back up tall on the one leg.', 'On one leg, the other knee bent and the foot behind you.', 'Lean the chest forward and lower until the back knee nearly reaches the floor.', 'Hover the back knee just above the floor, arms reaching forward.'];
+  } else if (k === 'wall') {
+    const W = { pelvis: [-18, 52], trunk: 92, legs: [{ to: [26, RS.ankleY, 10], pole: [1, 0.3, 0.3] }, { f: 88, a: 4, k: 4 }], arms: { to: [4, 92, 24], pole: [0, -1, 0.3] } };
+    A = W; B = Object.assign({}, W, { pelvis: [-18, 51] }); props = rsProp.wall(-36); t = [1.0, 0.5, 1.0, 20]; lab = ['Release', 'Set', 'Sit', 'Hold'];
+    cue = ['Put the free foot down and stand up the wall.', 'Back flat on the wall, the standing knee over the ankle at a right angle.', 'Lift the other leg straight out in front.', 'Hold, thigh level, the knee over the toes; breathe.'];
+  } else {   // the pistol, and the box pistol
+    const box = k === 'box';
+    A = { pelvis: [-2, RS_HIP - 2], trunk: 88, legs: [stand, { f: 40, a: 4, k: 10 }], arms: hands };
+    B = { pelvis: box ? [-22, 56] : [-16, 40], trunk: box ? 66 : 62, legs: [{ to: [0, RS.ankleY, 10], pole: [1, 0.3, 0.3] }, { f: box ? 104 : 110, a: 4, k: 4 }], arms: { to: [56, 92, 14], pole: [0, -1, 0.4] } };
+    if (box) props = [['box', -40, -4, 0, 46, -22, 22, 'wood']];
+    cue = ['Drive up through the whole standing foot; the free leg stays off the floor.', 'Balanced on one leg, the other a little in front, arms reaching forward.', box ? 'Sit back and down under control until you touch the box.' : 'Sit down on the one leg, the free leg lifting straight out in front.', box ? 'Touch the box without resting on it, then stand.' : 'All the way down, the heel flat and the free leg level, chest tall.'];
+  }
+  return _mSpec({ keys: [[0, A], [1, B]], equip: o.trx ? 'none' : 'none', track: 'hip', props }, { start: 'bottom', t, m: { quads: 1, glutes: 0.9, adductors: 0.5, abs: 0.5, calves: 0.4 }, lab, cue });
 };
 
 RS_MOTIONS['generic'] = (eq, o) => {
@@ -40048,7 +40078,7 @@ document.addEventListener('keydown', e => {
 document.addEventListener('click', uiTapFeedback, true);
 
 // feat 53 — single source of truth for the build stamp; auto-rewritten by the .githooks pre-commit hook.
-const APP_BUILD = 'build 566 · 2026-11-30 18:30';
+const APP_BUILD = 'build 567 · 2026-11-30 18:52';
 
 /* ============================================================
    REST TIMER RUNTIME (feat 51) — global bar + 1s tick.

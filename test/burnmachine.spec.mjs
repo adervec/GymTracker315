@@ -99,3 +99,11 @@ test('feat 680 — snatches and jerks finish overhead, pulls stop at the shrug, 
   r.pull.forEach(x => { expect(x.over).toBe(false); expect(x.rack).toBe(false); });
   expect(r.clean.rack, 'the clean still ends racked on the shoulders').toBe(true); expect(r.back.rack, 'the jerk comes back to the rack, not back through the catch').toBe(true); expect(r.split, 'the split jerk catches in a split').toBeGreaterThan(40);
 });
+
+test('feat 681 — one-leg squats stand on one leg: the other foot never touches the floor', async ({ page }) => {
+  const r = await page.evaluate(() => ['pistol-squat', 'box-pistol-squat', 'shrimp-squat', 'sprinter-squat', 'single-leg-wall-sit', 'trx-single-leg-squat'].map(id => { _rsRouted.delete(id); const s = rsRoutedSpec(id);
+    let free = 1e9, stand = 0, deep = 1e9; for (let i = 0; i <= 10; i++) { const J = rsFrame(s, i / 10), x = J.xf || (q => q); free = Math.min(free, x(J.legs[1].ankle)[1]); stand = Math.max(stand, Math.abs(x(J.legs[0].ankle)[1] - RS.ankleY)); deep = Math.min(deep, J.hip[1]); }
+    return { id, motion: s.motion, free, stand, deep }; }));
+  r.forEach(x => { expect(x.motion, x.id).toBe('pistol'); expect(x.free, x.id + ': the free foot stays off the floor').toBeGreaterThan(18); expect(x.stand, x.id + ': the standing foot stays planted').toBeLessThan(1.5); });
+  expect(r[0].deep, 'a pistol goes all the way down').toBeLessThan(45);
+});
