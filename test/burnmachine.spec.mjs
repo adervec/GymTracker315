@@ -80,3 +80,12 @@ test('feat 678 — names on their own movement: floor leg raises lie down, rever
     return { wrong, lying, hang: head('hanging-leg-raise', 0) > 120, bands, empty: ['taichi-brush-knee', 'zhan-zhuang'].map(id => sp(id).equip) }; });
   expect(r.wrong).toEqual([]); expect(r.lying, 'floor leg raises lie on the floor').toEqual([]); expect(r.hang).toBe(true); expect(r.bands).toBe(2); expect(r.empty).toEqual(['none', 'none']);
 });
+
+test('feat 679 — the jump rope: the rope goes over the head and under the feet, the feet leave the floor as it passes, doubles turn twice', async ({ page }) => {
+  const r = await page.evaluate(() => { const sp = id => { _rsRouted.delete(id); return rsRoutedSpec(id); };
+    const rope = id => { const s = sp(id), at = t => { const J = rsFrame(s, t), pr = s.props(J).filter(q => q[5] === 'cable'), ys = pr.map(q => q[2][1]); return { top: Math.max(...ys), low: Math.min(...ys), foot: Math.min(...J.legs.map(l => l.ankle[1])), head: J.head[1] }; };
+      return { motion: s.motion, over: at(0), under: at(0.5), T: rsTotal(s) }; };
+    return { basic: rope('jump-rope'), dbl: rope('double-under'), ids: ['jr-boxer-skip', 'jr-single-leg', 'jr-criss-cross', 'jr-triple-unders'].map(id => sp(id).motion) }; });
+  const b = r.basic; expect(b.motion).toBe('rope'); expect(b.over.top, 'over the head').toBeGreaterThan(b.over.head); expect(b.under.low, 'under the feet').toBeLessThan(4);
+  expect(b.under.foot, 'feet off the floor as it passes').toBeGreaterThan(b.over.foot + 2); expect(r.dbl.T).toBeGreaterThan(b.T); expect(r.ids).toEqual(['rope', 'rope', 'rope', 'rope']);
+});

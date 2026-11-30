@@ -19215,6 +19215,9 @@ function rsImplementFor(title, spec) {
     'trx-oblique-crunch': ['mountain-climber', 'none', { tuck: 1 }], 'club-bent-press': ['side-bend', 'dumbbell', { windmill: 1 }], 'kb-bent-press': ['side-bend', 'kettlebell', { windmill: 1 }],
     'shotgun-row': ['seated-row', 'cable', { uni: 1 }], 'meadows-row': ['row', 'barbell', { uni: 1 }], 'chest-supported-rear-delt-raise': ['rear-delt', 'dumbbell', { support: 1 }], 'cable-high-row': ['face-pull', 'cable', {}],
     'frankenstein-walks': ['leg-swing', 'none', { fwd: 1 }], 'pilates-hundred': ['leg-raise', 'none', { tempo: 'hold' }] }).forEach(([id, r]) => { RS_ROUTE[id] = r; });
+  ['jump-rope', 'jr-basic-bounce', 'jr-cordless', 'jr-freestyle', 'jr-front-back', 'jr-heavy-rope', 'jr-speed-intervals', 'jr-tabata-emom', 'jr-side-swing'].forEach(id => { RS_ROUTE[id] = ['rope', 'none', {}]; });   // feat 679
+  ['boxing-jump-rope', 'jr-boxer-skip', 'jr-high-knees'].forEach(id => { RS_ROUTE[id] = ['rope', 'none', { alt: 1 }]; }); ['double-under', 'jr-double-unders', 'jr-triple-unders'].forEach(id => { RS_ROUTE[id] = ['rope', 'none', { double: 1 }]; });
+  RS_ROUTE['jr-single-leg'] = ['rope', 'none', { single: 1 }]; RS_ROUTE['jr-criss-cross'] = ['rope', 'none', { cross: 1 }];
   RS_ROUTE['band-around-bar'] = ['squat', 'barbell', { barBands: 1 }]; RS_ROUTE['overcoming-iso'] = ['squat', 'barbell', { barBands: 1, tempo: 'hold' }];   // feat 678
   RS_ROUTE['mace-reverse-lever'] = ['mace-wrist', 'none', {}]; RS_ROUTE['mace-pronation-supination'] = ['mace-wrist', 'none', { rot: 1 }]; RS_ROUTE['yb-around-body'] = ['around-body', 'none', {}];   // feat 671
   RS_ROUTE['doorway-pec'] = ['wall-stretch', 'none', {}]; RS_ROUTE['trx-pec-stretch'] = ['wall-stretch', 'none', { trx: 1 }]; RS_ROUTE['wall-shoulder-stretch'] = ['wall-stretch', 'none', { kind: 'hinge' }];   // feat 672
@@ -19430,6 +19433,26 @@ RS_MOTIONS['taichi'] = (eq, o) => {
     lab = ['Sink', 'Hands low', 'Float up', 'Shoulder height']; cue = ['Press the hands down as the knees bend and the weight sinks.', 'Feet shoulder-width, knees soft, arms hanging.', 'Let the arms float up in front, wrists leading, to shoulder height.', 'Shoulders down, elbows soft. Breathe in as they rise, out as they sink.'];
   }
   return _mSpec({ keys: [[0, A], [1, B]], equip: 'none', noPath: true, zs: 20 }, { start: 'bottom', t, m, lab, cue });
+};
+
+/* feat 679 — THE JUMP ROPE. The rope sweeps over the head and under the feet from the hands at the hips; the feet
+   leave the floor just as it passes under them. Turned by the wrists, a small bounce on the balls of the feet. Options:
+   alt (the boxer skip, one foot then the other), single (one leg), double (two turns a jump), cross (criss-cross). */
+RS_MOTIONS['rope'] = (eq, o) => {
+  const turns = o.double ? 2 : 1, st = _mStand({ zs: 10 }), HY = 96, HX = 10, ZH = 24, R = 30;
+  const lift = s => { const th = 2 * Math.PI * turns * s; return (o.double ? 9 : 5) * Math.max(0, -Math.cos(o.double ? Math.PI * 2 * s : th)); };
+  const key = s => { const th = 2 * Math.PI * turns * s, h = lift(s), w = 3, hand = sd => ({ to: [HX + w * Math.sin(th), HY + h + w * Math.cos(th), (o.cross && Math.cos(th) > 0.5 ? -8 : ZH)], pole: [0, -1, 0.5] });
+    const up = o.single ? [{ to: [0, RS.ankleY + h, 10], pole: [1, 0.1, 0.35] }, { to: [-14, 46 + h, 10], pole: [1, 0.2, 0.3] }]
+      : o.alt ? [{ to: [0, RS.ankleY + h, 10], pole: [1, 0.1, 0.35] }, { to: [2, RS.ankleY + h + 6 * Math.max(0, Math.sin(th)), 10], pole: [1, 0.1, 0.35] }]
+      : { to: [0, RS.ankleY + h, 10], pole: [1, 0.1, 0.35] };
+    return [s, Object.assign({}, st, { pelvis: [-1, RS_HIP - 2 + h], legs: up, arms: [hand(1), hand(-1)] })]; };
+  const N = o.double ? 16 : 8;
+  return Object.assign({ zs: 10, keys: Array.from({ length: N + 1 }, (_, i) => key(i / N)), equip: 'none', noPath: true, cam: { k: 0.82 },
+    props: J => { const th = 2 * Math.PI * turns * J.s, a = J.arms[0].grip, b = J.arms[1].grip, mid = [HX + R * Math.sin(th) * 1.3, HY + (HY - 2) * Math.cos(th), 0], pts = [];
+      for (let i = 0; i <= 12; i++) { const u = i / 12, e = Math.sqrt(Math.sin(Math.PI * u)), base = [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u]; pts.push([base[0] + (mid[0] - (a[0] + b[0]) / 2) * e, Math.max(0.6, base[1] + (mid[1] - (a[1] + b[1]) / 2) * e), base[2]]); }
+      return pts.slice(1).map((q, i) => ['cap', pts[i], q, 0.6, 0.6, 'cable', 0.3]).concat([a, b].map(g => ['cap', [g[0], g[1] - 4, g[2]], [g[0], g[1] + 5, g[2]], 1.3, 1.3, 'pad'])); } },
+    _mSeq([['Jump', 0.22 * turns, 0, 0.5, { calves: 1, quads: 0.4, delts: 0.3, forearms: 0.5 }, o.double ? 'A slightly higher bounce; the wrists whip the rope round twice before you land.' : o.alt ? 'Skip from foot to foot like a boxer, landing light on the balls of the feet.' : o.single ? 'Hop on one foot, the other knee up; small, quick, quiet hops.' : 'A small bounce on the balls of the feet as the rope passes under them.'],
+      ['Turn', 0.22 * turns, 0.5, 1, { calves: 0.8, forearms: 0.6, delts: 0.3 }, 'Elbows in by the ribs, hands at the hips: the wrists turn the rope, not the arms.']], [0, 1]));
 };
 
 RS_MOTIONS['generic'] = (eq, o) => {
@@ -39988,7 +40011,7 @@ document.addEventListener('keydown', e => {
 document.addEventListener('click', uiTapFeedback, true);
 
 // feat 53 — single source of truth for the build stamp; auto-rewritten by the .githooks pre-commit hook.
-const APP_BUILD = 'build 564 · 2026-11-30 17:45';
+const APP_BUILD = 'build 565 · 2026-11-30 17:54';
 
 /* ============================================================
    REST TIMER RUNTIME (feat 51) — global bar + 1s tick.
