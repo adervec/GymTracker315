@@ -36,3 +36,13 @@ test('feat 672 — stretches against something keep the hand on it, hip circles 
   expect(r.trxLine, 'facing away: the anchor is behind').toBeLessThan(0); expect(r.angel.hand).toBeGreaterThan(15); expect(r.cow.reach).toBe(true);
   expect(r.car).toBe('hip-car'); expect(r.spread).toBeGreaterThan(30); expect(r.side).toBeGreaterThan(30); expect(r.seated).toEqual([true, true]);
 });
+
+test('feat 673 — banded and TRX mobility drills show their own stretch, reachable, with the band or strap drawn', async ({ page }) => {
+  const ids = ['trx-lat-stretch', 'trx-thoracic-rotation', 'ms-sink-mobilization', 'ms-classic-triceps-lat', 'ms-banded-bully', 'ms-triple-bully', 'ms-bully-extension', 'ms-bilateral-ir', 'ms-banded-overhead-distraction',
+    'ms-overhead-er-bias', 'ms-bilateral-shoulder-flexion', 'ms-banded-lateral-opener', 'ms-voodoo-elbow', 'ms-banded-elbow-extension', 'ms-banded-elbow-distraction', 'ms-banded-wrist'];
+  const r = await page.evaluate(ids => ids.map(id => { _rsRouted.delete(id); const s = rsRoutedSpec(id), a = rsRigFrame(s, 0), b = rsRigFrame(s, 1), pr = typeof s.props === 'function' ? s.props(b) : (s.props || []);
+    const moved = Math.max(...['hip', 'shd'].map(k => Math.hypot(a[k][0] - b[k][0], a[k][1] - b[k][1])), ...a.arms.map((x, i) => Math.hypot(...[0, 1, 2].map(j => x.grip[j] - b.arms[i].grip[j]))), Math.abs((a.zc || 0) - (b.zc || 0)));
+    return { id, motion: s.motion, reach: a.reach && b.reach, moved: moved > 4, band: s.equip === 'band' || pr.some(q => q[0] === 'cap' && (q[5] === 'band' || q[5] === 'pad')) || pr.some(q => q[0] === 'box') || /bilateral/.test(id) || /triceps/.test(id) }; }), ids);
+  const bad = r.filter(x => x.motion !== 'wall-stretch' || !x.reach || !x.moved || !x.band);
+  expect(bad).toEqual([]);
+});

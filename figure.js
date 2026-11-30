@@ -1542,13 +1542,18 @@ function rsImplementFor(title, spec) {
   return (eq === 'dumbbell' || eq === 'kettlebell' || eq === 'ball' || eq === 'barbell') ? g : null;
 }
 (() => { const S = (ids, mode, extra) => ids.forEach(id => { RS_ROUTE[id] = ['suspension', 'band', Object.assign({ mode }, extra || {})]; }), G = (ids, straps) => ids.forEach(id => { RS_GEAR[id] = { straps }; });
-  ['sbag-back-squat'].forEach(id => { RS_ROUTE[id] = ['squat', 'barbell', {}]; });
+  ['sbag-back-squat'].forEach(id => { RS_ROUTE[id] = ['squat', 'barbell', {}]; });   // feat 655 — on the back, where the name puts it
   RS_ROUTE['burn-machine-rotation'] = ['burn', 'none', {}]; RS_ROUTE['burn-machine-extended'] = ['burn', 'none', { lvl: 'ext' }]; RS_ROUTE['burn-machine-overhead'] = ['burn', 'none', { lvl: 'over' }];   // feat 670
   RS_ROUTE['mace-reverse-lever'] = ['mace-wrist', 'none', {}]; RS_ROUTE['mace-pronation-supination'] = ['mace-wrist', 'none', { rot: 1 }]; RS_ROUTE['yb-around-body'] = ['around-body', 'none', {}];   // feat 671
   RS_ROUTE['doorway-pec'] = ['wall-stretch', 'none', {}]; RS_ROUTE['trx-pec-stretch'] = ['wall-stretch', 'none', { trx: 1 }]; RS_ROUTE['wall-shoulder-stretch'] = ['wall-stretch', 'none', { kind: 'hinge' }];   // feat 672
   RS_ROUTE['trx-shoulder-opener'] = ['wall-stretch', 'none', { kind: 'hinge', trx: 1 }]; RS_ROUTE['wall-angel'] = ['wall-stretch', 'none', { kind: 'angel' }]; RS_ROUTE['wall-slide'] = ['wall-stretch', 'none', { kind: 'angel' }];
   RS_ROUTE['cow-face-arms'] = ['wall-stretch', 'none', { kind: 'cow' }]; RS_ROUTE['hip-circles'] = ['hip-car', 'none', {}];
-  RS_ROUTE['resonance-breathing'] = ['rest', 'none', { seat: 1 }]; RS_ROUTE['cyclic-sighing'] = ['rest', 'none', { seat: 1 }];   // feat 655 — on the back, where the name puts it
+  RS_ROUTE['resonance-breathing'] = ['rest', 'none', { seat: 1 }];
+  [['trx-lat-stretch', { kind: 'lat' }], ['trx-thoracic-rotation', { kind: 'twist' }], ['ms-sink-mobilization', { kind: 'sink' }], ['ms-classic-triceps-lat', { kind: 'tri' }], ['ms-banded-bully', { kind: 'bully' }],
+    ['ms-triple-bully', { kind: 'bully', triple: 1 }], ['ms-bully-extension', { kind: 'bully', ext: 1 }], ['ms-bilateral-ir', { kind: 'bully', both: 1 }], ['ms-banded-overhead-distraction', { kind: 'over' }], ['ms-overhead-er-bias', { kind: 'over', er: 1 }],
+    ['ms-bilateral-shoulder-flexion', { kind: 'hinge' }], ['ms-banded-lateral-opener', { kind: 'opener' }], ['ms-voodoo-elbow', { kind: 'elbow' }], ['ms-banded-elbow-extension', { kind: 'elbow', dist: 1 }],
+    ['ms-banded-elbow-distraction', { kind: 'elbow', dist: 1 }], ['ms-banded-wrist', { kind: 'elbow', wrist: 1 }]].forEach(([id, op]) => { RS_ROUTE[id] = ['wall-stretch', 'none', op]; });   // feat 673
+  RS_ROUTE['cyclic-sighing'] = ['rest', 'none', { seat: 1 }];
   ['hack-squat', 'hack-squat-machine', 'hack-squat-1leg', 'reverse-hack-squat'].forEach(id => { RS_ROUTE[id] = ['hack-squat', 'machine', {}]; }); RS_ROUTE['hack-squat-high-feet'] = ['hack-squat', 'machine', { feet: 'high' }]; RS_ROUTE['hack-squat-low-feet'] = ['hack-squat', 'machine', { feet: 'low' }];   // feat 660
   ['bulgarian-split-squat', 'plate-bulgarian-split', 'sbag-split-squat'].forEach(id => { RS_GEAR[id] = { rearUp: 1 }; });
   RS_ROUTE['smith-squat'] = ['squat', 'barbell', {}]; ['smith-split-squat', 'smith-reverse-lunge'].forEach(id => { RS_ROUTE[id] = ['lunge', 'barbell', {}]; }); ['machine-bn-press', 'smith-machine-shoulder-press'].forEach(id => { RS_ROUTE[id] = ['vertical-press', 'barbell', {}]; });   // feat 657 — a Smith exercise has the bar
@@ -1559,7 +1564,7 @@ function rsImplementFor(title, spec) {
   S(['trx-y-fly'], 'y'); S(['trx-t-fly', 'trx-reverse-fly'], 't'); S(['trx-w-fly'], 'w'); S(['trx-i-fly'], 'i');
   S(['trx-chest-press', 'trx-clock-press', 'trx-press-rotation', 'trx-single-arm-chest-press'], 'press'); S(['trx-push-up', 'ring-push-up'], 'press', { deep: 1 }); S(['trx-chest-fly', 'ring-fly'], 'pressfly');
   G(['trx-squat', 'trx-single-leg-squat', 'trx-overhead-squat', 'trx-sumo-squat', 'trx-jump-squat', 'trx-deep-squat', 'trx-front-lunge', 'trx-side-lunge', 'trx-step-back-lunge', 'trx-hip-hinge', 'trx-single-leg-deadlift',
-    'trx-lat-stretch', 'trx-thoracic-rotation',   /* feat 672 — the pec stretch and shoulder opener draw their own anchor */ 'trx-hamstring-stretch', 'trx-fallout', 'trx-sprinter-start', 'feet-elevated-ring-push-up'], 'hands');
+    /* feat 672-673 — the TRX stretches draw their own anchor */ 'trx-hamstring-stretch', 'trx-fallout', 'trx-sprinter-start', 'feet-elevated-ring-push-up'], 'hands');
   G(['trx-pike', 'trx-knee-tuck', 'trx-mountain-climber', 'trx-atomic-push-up', 'trx-hamstring-curl', 'trx-hamstring-runner', 'trx-hip-press', 'trx-single-leg-hip-press', 'trx-plank', 'trx-side-plank', 'trx-body-saw', 'trx-hip-drop',
     'trx-oblique-crunch', 'trx-reverse-crunch'], 'feet');
   G(['trx-split-squat', 'trx-balance-lunge', 'trx-crossing-balance-lunge', 'trx-hip-flexor-stretch', 'trx-burpee'], 'rear'); })();
@@ -1640,6 +1645,54 @@ RS_MOTIONS['wall-stretch'] = (eq, o) => {
     m = { traps: 0.8, delts: 0.6 }; lab = ['Slide down', 'Goalpost', 'Slide up', 'Y'];
     cue = ['Slide the arms back down to the goalpost, pulling the shoulder blades down.', 'Head, upper back and low back on the wall; elbows and wrists touch it too.',
       'Slide the arms up the wall toward a Y without letting the wrists or low back lift off.', 'As high as contact allows. Ribs down.'];
+  } else if (k === 'lat') {   // feat 673 — TRX lat stretch: both hands high on the straps, the hips pushed out to the side
+    const arms = { to: [40, 186, 4], pole: [0, -1, 0.3] };
+    A = Object.assign({}, st, { arms }); B = Object.assign({}, st, { lean: 24, pz: -8, arms }); extra = { equip: 'band', lineFrom: [130, 214, 3], lineSplit: true, cam: { k: 0.82 } }; props = rsProp.anchor(130, 214, 1);
+    m = { lats: 0.9, obliques: 0.6 }; lab = ['Return', 'Hands up', 'Hips out', 'Hold'];
+    cue = ['Bring the hips back under you.', 'Face the anchor, both handles high, arms straight.', 'Push the hips out to one side and let the side body lengthen into a C.', 'Hold and breathe into the stretched side. Then the other way.'];
+  } else if (k === 'twist') {   // feat 673 — TRX thoracic rotation: one hand on the strap, the chest turning open
+    A = Object.assign({}, st, { arms: [{ to: [44, 140, 4], pole: [0, -1, 0.4] }, { to: [44, 140, 4], pole: [0, -1, 0.4] }] });
+    B = Object.assign({}, st, { twist: 50, arms: [{ to: [44, 140, 4], pole: [0, -1, 0.4] }, { to: [-24, 142, 50], pole: [0, -1, 0.4] }] });
+    props = J => rsProp.anchor(130, 150, 1).concat([['cap', J.arms[0].grip, [130, 150, 0], 0.9, 0.9, 'band']]); t = [2.0, 0.5, 2.0, 1.5];
+    m = { obliques: 0.8, traps: 0.5, delts: 0.4 }; lab = ['Return', 'Hands together', 'Open', 'Hold'];
+    cue = ['Bring the free hand back to the strap.', 'Side-on to the anchor, both hands on one handle, hips square.', 'Sweep the free arm open and turn the chest after it, eyes following the hand.', 'Hold open; the hips stay facing forward. Then the other side.'];
+  } else if (k === 'sink') {   // feat 673 — sink: hands on a counter behind, the body lowering away from them
+    const arms = { to: [-24, 90, 17], pole: [-1, 0.2, 0.3] }, legs = { to: [14, RS.ankleY, 11], pole: [1, 0.1, 0.3] };
+    A = Object.assign({}, st, { pelvis: [1, 92], arms, legs }); B = Object.assign({}, st, { pelvis: [2, 74], trunk: 86, arms, legs }); props = [['box', -44, -26, 0, 87, -34, 34, 'wood']];
+    m = { pecs: 0.6, delts: 0.7, biceps: 0.3 }; lab = ['Rise', 'Hands set', 'Sink', 'Hold'];
+    cue = ['Stand back up out of the stretch.', 'Hands on a counter behind you at hip height, fingers forward.', 'Bend the knees and let the body sink away from the hands; the chest stays up.', 'Hold where the front of the shoulders opens, without pain.'];
+  } else if (k === 'tri') {   // feat 673 — the triceps and lat stretch: a hand behind the neck, the other pulling the elbow
+    const arms = l => [{ to: [-8, 166, 3], pole: [0, 1, 0.3] }, { to: [-2, 180, -14 + l], pole: [0.2, -0.6, 0.6] }];
+    A = Object.assign({}, st, { arms: arms(0) }); B = Object.assign({}, st, { lean: -8, arms: arms(-2) }); t = [2.0, 3.0, 2.0, 3.0];
+    m = { triceps: 0.8, lats: 0.8 }; lab = ['Ease', 'Set', 'Pull', 'Hold'];
+    cue = ['Ease the pull off the elbow.', 'One hand down behind the neck, elbow pointing up.', 'The other hand pulls the elbow behind the head; lean a little away from it.', 'Hold: long down the back of the arm and the side. Then the other arm.'];
+  } else if (k === 'bully') {   // feat 673 — the bully: the hand behind the back, a band round the front of the shoulder pulling it back
+    const both = !!o.both, ext = !!o.ext, hand = d => ({ to: [-17 - d - (ext ? 6 : 0), 104 + d + (ext ? 6 : 0), 4], pole: [-1, 0.1, 0.5] });
+    A = Object.assign({}, st, { arms: both ? [hand(0), hand(0)] : [hand(0), _mHang] }); B = Object.assign({}, st, both ? { arms: [hand(6), hand(6)] } : { pelvis: [8, RS_HIP - 1], trunk: 84, arms: [hand(0), _mHang] });
+    if (!both) props = J => rsProp.tower(-96, 170, 20).concat([['cap', [J.arms[0].sh[0] + 5, J.arms[0].sh[1] - 2, J.arms[0].sh[2] + 1], [-96, 146, 20], 1.3, 1.3, 'band']].concat(o.triple ? [['cap', J.arms[0].grip, [-96, 60, 20], 1.1, 1.1, 'band']] : []));
+    m = { pecs: 0.5, delts: 0.7 }; lab = both ? ['Lower', 'Hands set', 'Lift', 'Hold'] : ['Step back', 'Set', 'Step away', 'Hold'];
+    cue = both ? ['Lower the hands back to the low back.', 'Both hands behind the back, backs of the hands on the low back.', 'Ease the elbows forward and the hands away from the back.', 'Hold, shoulders down, chest up.']
+      : ['Step back toward the anchor to ease the pull.', 'Hand behind the back, the band round the front of the shoulder, anchored behind you.', 'Step away so the band draws the shoulder back into the socket.', 'Hold and breathe; move the arm a little to find the tight spots.'];
+  } else if (k === 'over') {   // feat 673 — banded overhead distraction: the band pulls the hand away, the body hinges under it
+    const arms = [{ to: [56, 182, 16], pole: [0, -1, 0.4] }, { to: [30, 88, 18], pole: [0, -1, 0.4] }];
+    A = Object.assign({}, st, { trunk: 80, arms }); B = Object.assign({}, st, { pelvis: [-14, RS_HIP - 2], trunk: 40, look: -14, arms });
+    props = J => rsProp.tower(100, 196, 16).concat([['cap', J.arms[0].grip, [100, 182, 16], 1.3, 1.3, 'band']]);
+    m = { lats: 0.9, delts: 0.6 }; lab = ['Rise', 'Band set', 'Sink', 'Hold'];
+    cue = ['Come up to ease the pull.', o.er ? 'Band anchored high, hand through it, palm turned up: the arm turned out.' : 'Band anchored high, hand through it, arm straight.', 'Step back and hinge; let the band pull the arm overhead and out of the socket.', 'Hold, ribs down; move a little to find the tight spots.'];
+  } else if (k === 'opener') {   // feat 673 — banded lateral opener: the band pulls the arm out to the side, the body leans away
+    const arms = [{ to: [4, 150, 72], pole: [0, -1, 0.2] }, _mHang];
+    A = Object.assign({}, st, { arms }); B = Object.assign({}, st, { lean: -10, arms });
+    props = J => rsProp.tower(4, 170, 124).concat([['cap', J.arms[0].grip, [4, 150, 124], 1.3, 1.3, 'band']]);
+    m = { pecs: 0.7, delts: 0.6 }; lab = ['Return', 'Band set', 'Lean away', 'Hold'];
+    cue = ['Come back upright.', 'Band anchored to the side at shoulder height, the arm out straight in it.', 'Lean and turn away so the band pulls the arm wide and back.', 'Hold where the front of the shoulder and chest open.'];
+  } else if (k === 'elbow') {   // feat 673 — the elbow (or wrist) flossed or banded, bending and straightening
+    const arm = e => [{ f: 24, a: 8, e }, _mHang]; A = Object.assign({}, st, { arms: arm(138) }); B = Object.assign({}, st, { arms: arm(4) }); t = [1.6, 0.4, 1.6, 0.4];
+    props = J => { const a = J.arms[0], at = o.wrist ? a.grip : a.el, dir = _rv.sub(o.wrist ? a.el : a.sh, at), u = _rv.mul(dir, 1 / (_rv.len(dir) || 1));
+      if (o.dist) return rsProp.tower(a.el[0], 170, 110).concat([['cap', _rv.add(a.el, _rv.mul(u, -4)), [a.el[0], a.el[1], 110], 1.3, 1.3, 'band']]);
+      return [-1, 0, 1].map(i => ['cap', _rv.add(at, _rv.mul(u, i * 3 - 1.4)), _rv.add(at, _rv.mul(u, i * 3 + 1.4)), 4.1, 4.1, 'pad']); };
+    m = o.wrist ? { forearms: 0.8 } : { biceps: 0.5, triceps: 0.5, forearms: 0.4 }; lab = ['Bend', 'Bent', 'Straighten', 'Straight'];
+    cue = o.dist ? ['Bend the elbow back up.', 'Band round the forearm just below the elbow, anchored to the side, pulling the joint open.', 'Straighten the arm fully against the pull.', 'Hold the end range, then bend again.']
+      : [o.wrist ? 'Curl the wrist and fingers back.' : 'Bend the elbow fully.', o.wrist ? 'Floss band wrapped round the wrist, firm, not numb.' : 'Floss band wrapped round the elbow, firm, not numb.', o.wrist ? 'Take the wrist through extension and rotation.' : 'Straighten all the way; then turn the hand both ways.', 'Two minutes at most, then off. Colour comes back fast.'];
   } else {   // cow-face arms: one hand down behind the neck, the other up the back, reaching for each other
     const pose = g => [{ to: [-11, 156 - g, 5], pole: [0.1, 1, 0.3] }, { to: [-12, 128 + g, -1], pole: [0, -1, 0.3] }];
     A = Object.assign({}, st, { arms: pose(0) }); B = Object.assign({}, st, { arms: pose(6) }); t = [2.0, 3.0, 2.0, 3.0];
