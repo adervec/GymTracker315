@@ -70,6 +70,7 @@ test('the Summary page reveals the breakdown on tapping a grade badge', async ({
 });
 
 test('weekSummary assigns a letter grade + points; busier weeks score higher; rest weeks are ungraded', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-11-25T12:00:00'));   // midweek: "hours ago" must stay inside this week (it failed at 00:34 on a Monday)
   const r = await page.evaluate(() => {
     const u = (() => { for (const [x] of VAR_INDEX) if (exMode(x).mode === 'standard') return x; })();
     state.program = null;
