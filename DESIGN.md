@@ -6003,6 +6003,7 @@ Python 3, `npm ci`, then `playwright install chromium`), uploading the Playwrigh
 - **More stretch kinds (feat 673):** `wall-stretch` also takes `lat`, `twist`, `sink`, `tri`, `bully` (`both`, `ext`, `triple`), `over` (`er`), `opener` and `elbow` (`dist`, `wrist`), routed from one list in the `RS_ROUTE` block.
 - **Tai chi and the jaw (feat 674):** `RS_MOTIONS.taichi` (`form`: start, cloud, push); the neck motion's `pos:'jaw'` (`jaw`: open, side, or the clench; `gum` for the mastic hold).
 - **The last mobility drills (feat 675):** `wall-stretch` kinds `ballwall` (`first`), `capsule` (`super`), `rack`, `scap`, and `elbow` with `sh` for a shoulder floss. Only arm circles and the shoulder passthrough keep the circling `mobility` motion, and a test holds that.
+- **Reach fixes (feat 676):** the rotation twist sign was backwards (the chest turned away from the hands); low ends sit at knee height with the hips at `RS_HIP - 9.5` (above the 84 the seat/kneel mods need). Floor-reaching keys in lunge-stretch, slam, burpee and tire-flip were lowered, and the machine press clamps its lockout to 61.5 from the shoulder. Check misses with an `rsIk3` wrapper: anything under 2 is invisible.
   (plate, harness). Without `pos` it is the old standing nod (chin tucks, stretches, the jaw). Hands holding a plate
   are aimed from the rig's own head sums (`headAt`), and the plate is placed from `J` (`headOf`), so they agree.
   The rig has a sideways head tilt, `hs` (degrees, + toward +z), used by side-lying and banded side bends; the face

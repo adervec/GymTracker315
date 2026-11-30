@@ -676,7 +676,7 @@ RS_MOTIONS['chest-press'] = (eq, o) => {
 
 RS_MOTIONS['machine-press'] = (eq, o) => {
   const inc = +o.angle || 0, body = Object.assign(_mSeat(98), { look: 4 });
-  return _mSpec({ keys: [[0, Object.assign({}, body, { arms: { to: [12, -9 + inc * 0.25, 8], rel: true, pole: [-0.5, -0.4, 1] } })], [1, Object.assign({}, body, { arms: { to: [61, -6 + inc * 0.8, 2], rel: true, pole: [-0.2, -0.5, 1] } })]], equip: 'machine', load: 60,
+  return _mSpec({ keys: [[0, Object.assign({}, body, { arms: { to: [12, -9 + inc * 0.25, 8], rel: true, pole: [-0.5, -0.4, 1] } })], [1, Object.assign({}, body, { arms: { to: (q => q.map(v => v * Math.min(1, 61.5 / Math.hypot(q[0], q[1]))))([61, -6 + inc * 0.8, 2]), rel: true, pole: [-0.2, -0.5, 1] } })]], equip: 'machine', load: 60,
     props: (J) => rsProp.seat(-14, 18, 50, { h: 70, lean: 8 }).concat([['cap', [-34, 0, 0], [-34, 178, 0], 4, 4, 'machine'], ['cap', [-34, 176, -30], [-34, 176, 30], 3, 3, 'machine']], J.arms.map((a, i) => ['cap', [-34, 176, (i ? -1 : 1) * 30], [a.grip[0], a.grip[1] + 14, a.grip[2]], 2, 2, 'machine']), J.arms.map(a => ['cap', [a.grip[0], a.grip[1] + 14, a.grip[2]], [a.grip[0], a.grip[1] - 6, a.grip[2]], 1.8, 1.8, 'machine'])) },
     { start: 'bottom', t: [2.0, 0.3, 1.2, 0.5], m: { pecs: 1, triceps: 0.75, delts: 0.6 }, lab: ['Return', 'Loaded', 'Press', 'Lockout'],
       cue: ['Lower until the handles are level with the chest; keep the stack off the rest.', 'Seat set so the handles line up with mid-chest. Blades back against the pad.', 'Press forward and squeeze the chest; the shoulders stay on the pad.', 'Straighten without slamming the elbows.'] });
@@ -980,7 +980,7 @@ RS_MOTIONS['balance'] = (eq, o) => {
 
 RS_MOTIONS['lunge-stretch'] = (eq, o) => {
   const legs = [{ to: [40, RS.ankleY, 10], pole: [1, 0.4, 0.2] }, { to: [-58, 16, 10], pole: [0.4, -1, 0.1], fdir: -62 }];
-  return _mSpec({ keys: [[0, { pelvis: [0, 40], trunk: 44, legs, arms: [{ to: [46, 3, 26], pole: [-0.5, 0.4, 1] }, { to: [46, 3, 26], pole: [-0.5, 0.4, 1] }], look: 0, twist: 0 }], [1, { pelvis: [0, 40], trunk: 50, legs, arms: [{ to: [22, 160, 30], pole: [-0.5, 0.4, 1] }, { to: [46, 3, 26], pole: [-0.5, 0.4, 1] }], look: -20, twist: 40 }]], equip: 'none', noPath: true, cam: { dx: 6 } },
+  return _mSpec({ keys: [[0, { pelvis: [0, 33], trunk: 44, legs, arms: [{ to: [46, 3, 26], pole: [-0.5, 0.4, 1] }, { to: [46, 3, 26], pole: [-0.5, 0.4, 1] }], look: 0, twist: 0 }], [1, { pelvis: [0, 24], trunk: 46, legs, arms: [{ to: [36, 120, 30], pole: [-0.5, 0.4, 1] }, { to: [42, 3, 26], pole: [-0.5, 0.4, 1] }], look: -20, twist: 40 }]], equip: 'none', noPath: true, cam: { dx: 6 } },
     { start: 'bottom', t: [2.0, 1.0, 2.0, 2.0], m: { glutes: 0.5, adductors: 0.6, obliques: 0.6, quads: 0.5, hams: 0.4 }, lab: ['Return', 'Lunge', 'Open', 'Reach'],
       cue: ['Bring the hand back down beside the front foot.', 'Long lunge, both hands inside the front foot, back knee off the floor.', 'Rotate the chest toward the front knee and sweep that arm up.', 'Reach for the ceiling and follow the hand with the eyes. Breathe out.'] });
 };
@@ -1080,8 +1080,8 @@ RS_MOTIONS['side-bend'] = (eq, o) => {
 
 RS_MOTIONS['rotation'] = (eq, o) => {
   eq = _mEq(eq, ['cable', 'band', 'dumbbell', 'kettlebell', 'plate'], 'cable'); const body = _mStand({ zs: 20 }), held = eq === 'dumbbell' || eq === 'kettlebell' || eq === 'plate';
-  const hi = o.plane === 'up', a = hi ? [22, 62, 46] : [22, 158, 46], b = hi ? [26, 166, -46] : [26, 66, -46];
-  return _mSpec({ keys: [[0, Object.assign({}, body, { twist: 44, arms: [{ to: a, pole: [0, -1, 0.5] }, o.alt ? { f: -8, a: 12, e: 96 } : { to: [a[0], a[1], -a[2]], pole: [0, -1, 0.5] }] })], [1, Object.assign({}, body, { twist: -44, pelvis: [-1, hi ? RS_HIP - 0.4 : RS_HIP - 6], arms: [{ to: b, pole: [0, -1, 0.5] }, o.alt ? { f: -8, a: 12, e: 96 } : { to: [b[0], b[1], -b[2]], pole: [0, -1, 0.5] }] })]], alt: !!o.alt,
+  const hi = o.plane === 'up', a = hi ? [24, 92, 40] : [22, 158, 46], b = hi ? [26, 166, -46] : [28, 92, -40];   // feat 676 — the low end at the knee, within reach
+  return _mSpec({ keys: [[0, Object.assign({}, body, { twist: -44, pelvis: [-1, hi ? RS_HIP - 9.5 : RS_HIP - 0.4], arms: [{ to: a, pole: [0, -1, 0.5] }, o.alt ? { f: -8, a: 12, e: 96 } : { to: [a[0], a[1], -a[2]], pole: [0, -1, 0.5] }] })], [1, Object.assign({}, body, { twist: 44, pelvis: [-1, hi ? RS_HIP - 0.4 : RS_HIP - 9.5], arms: [{ to: b, pole: [0, -1, 0.5] }, o.alt ? { f: -8, a: 12, e: 96 } : { to: [b[0], b[1], -b[2]], pole: [0, -1, 0.5] }] })]], alt: !!o.alt,
     equip: held ? (eq === 'plate' ? 'plate' : eq) : eq, load: 18, oneDb: true, kbOne: true, dbAxis: 'y', plateR: 14, uni: !held, view0: 'front', zs: 20, cam: { k: 0.82 }, lineFrom: [0, hi ? 10 : 200, 118],
     props: held ? null : [['cap', [0, 0, 122], [0, 206, 122], 4, 4, 'machine']] },
     { start: 'bottom', t: [2.0, 0.3, 1.1, 0.6], m: { obliques: 1, abs: 0.7, delts: 0.5, glutes: 0.4, lats: 0.3 }, lab: ['Return', 'Loaded', 'Rotate', 'Finish'],
@@ -1272,8 +1272,8 @@ RS_MOTIONS['jump'] = (eq, o) => {
 
 RS_MOTIONS['burpee'] = (eq, o) => {
   const st = [0, RS.ankleY], K = [
-    [0, [-1, RS_HIP - 0.4], 88, st, 0, [1, 81, 24], [0, -1, 0.3]], [0.18, [-22, 42], 50, st, 0, [40, 3, 20], [-0.3, 0.3, 1]], [0.4, [-10.7, 49.3], 20, [-93.8, 19], -76, [40, 3, 20], [-1, 0.3, 0.6]],
-    [0.62, [-22, 42], 50, st, 0, [40, 3, 20], [-0.3, 0.3, 1]], [0.82, [-1, 116], 90, [0, 28], -62, [0, 232, 16], [0.4, -0.3, 1]], [1, [-1, RS_HIP - 0.4], 88, st, 0, [1, 81, 24], [0, -1, 0.3]]];
+    [0, [-1, RS_HIP - 0.4], 88, st, 0, [1, 81, 24], [0, -1, 0.3]], [0.18, [-20, 32], 40, st, 0, [36, 3, 20], [-0.3, 0.3, 1]], [0.4, [-10.7, 49.3], 20, [-93.8, 19], -76, [40, 3, 20], [-1, 0.3, 0.6]],
+    [0.62, [-20, 32], 40, st, 0, [36, 3, 20], [-0.3, 0.3, 1]], [0.82, [-1, 116], 90, [0, 28], -62, [0, 232, 16], [0.4, -0.3, 1]], [1, [-1, RS_HIP - 0.4], 88, st, 0, [1, 81, 24], [0, -1, 0.3]]];
   return Object.assign({ zs: 13, keys: K.map(k => [k[0], { pelvis: k[1], trunk: k[2], legs: { to: [k[3][0], k[3][1], 12], pole: k[0] === 0.4 ? [0, 1, 0] : [1, 0.1, 0.3], fdir: k[4] }, arms: { to: k[5], pole: k[6] } }]), equip: 'none', track: 'hip', cam: { k: 0.7, dx: 24 } },
     _mSeq([['Drop', 0.5, 0, 0.18, { quads: 0.6, glutes: 0.5 }, 'Hands to the floor just in front of the feet.'],
       ['Kick back', 0.4, 0.18, 0.4, { abs: 0.8, delts: 0.6, pecs: 0.5, triceps: 0.5 }, 'Jump the feet back to a straight plank. No sagging hips.'],
@@ -1284,7 +1284,7 @@ RS_MOTIONS['burpee'] = (eq, o) => {
 
 RS_MOTIONS['slam'] = (eq, o) => {
   const feet = _mFeet(16), reach = RS.arm - 3;
-  return Object.assign({ zs: 16, keys: [[0, { pelvis: [-16, 70], trunk: 52, legs: feet, arms: { to: [16, 22, 8], pole: [0, -1, 0.6] }, look: 20 }], [0.5, { pelvis: [-9, 86], trunk: 74, legs: feet, arms: { to: [44, 120, 8], pole: [0.2, -0.8, 0.7] }, look: 6 }], [1, { pelvis: [-1, RS_HIP + 1], trunk: 92, legs: Object.assign({}, feet, { to: [0, RS.ankleY + 3, 16], fdir: -18 }), arms: { to: [-4, RS_HIP + 1 + RS.trunk + reach, 8], pole: [0.5, -0.3, 1] }, look: -8 }]], equip: 'ball', ballR: 12, load: 9, cam: { k: 0.72 } },
+  return Object.assign({ zs: 16, keys: [[0, { pelvis: [-16, 58], trunk: 40, legs: feet, arms: { to: [16, 28, 8], pole: [0, -1, 0.6] }, look: 20 }], [0.5, { pelvis: [-9, 86], trunk: 74, legs: feet, arms: { to: [44, 120, 8], pole: [0.2, -0.8, 0.7] }, look: 6 }], [1, { pelvis: [-1, RS_HIP + 1], trunk: 92, legs: Object.assign({}, feet, { to: [0, RS.ankleY + 3, 16], fdir: -18 }), arms: { to: [-4, RS_HIP + 1 + RS.trunk + reach, 8], pole: [0.5, -0.3, 1] }, look: -8 }]], equip: 'ball', ballR: 12, load: 9, cam: { k: 0.72 } },
     _mSeq([['Lift', 0.9, 0, 1, { delts: 0.8, traps: 0.5, glutes: 0.6, quads: 0.5, abs: 0.5 }, 'Scoop the ball up and reach tall, rising onto the toes.'],
       ['Overhead', 0.2, 1, 1, { abs: 0.7, lats: 0.7, delts: 0.5 }, 'Fully stretched: arms long, ribs down.'],
       ['Slam', 0.3, 1, 0, { abs: 1, lats: 1, triceps: 0.6, glutes: 0.5 }, 'Throw the ball at the floor with the whole body: hips back, abs crunch, arms follow through.'],
@@ -1312,7 +1312,7 @@ RS_MOTIONS['load'] = (eq, o) => {
 RS_MOTIONS['tire-flip'] = (eq, o) => {
   const legs = (x) => [{ to: [x, RS.ankleY, 12], pole: [1, 0.1, 0.3] }, { to: [x - 34, 12, 12], pole: [1, -0.4, 0.2], fdir: -40 }];
   const tire = (J) => { const g = J.bar3, e = [150, 15, 0]; return [-30, 0, 30].map(z => ['cap', [g[0] + 4, g[1], z], [e[0], e[1], z], 15, 15, 'iron', -0.2]); };
-  return Object.assign({ zs: 14, keys: [[0, { pelvis: [-24, 50], trunk: 46, legs: legs(8), arms: { to: [30, 14, 22], pole: [0, -1, 0.4] }, look: -10 }], [0.55, { pelvis: [10, 88], trunk: 60, legs: legs(30), arms: { to: [66, 104, 22], pole: [0, -1, 0.6] } }], [1, { pelvis: [34, 90], trunk: 62, legs: legs(52), arms: { to: [112, 128, 22], pole: [-0.4, -1, 0.6] } }]], equip: 'none', props: tire, cam: { k: 0.8, dx: -50 } },
+  return Object.assign({ zs: 14, keys: [[0, { pelvis: [-24, 44], trunk: 40, legs: legs(8), arms: { to: [30, 14, 22], pole: [0, -1, 0.4] }, look: -10 }], [0.55, { pelvis: [10, 88], trunk: 60, legs: legs(30), arms: { to: [66, 104, 22], pole: [0, -1, 0.6] } }], [1, { pelvis: [34, 90], trunk: 62, legs: legs(52), arms: { to: [112, 128, 22], pole: [-0.4, -1, 0.6] } }]], equip: 'none', props: tire, cam: { k: 0.8, dx: -50 } },
     _mSeq([['Set', 0.8, 0, 0, { erectors: 0.6, quads: 0.5, biceps: 0.5 }, 'Chest against the tire, hands under it, hips low, back flat.'],
       ['Lift', 1.1, 0, 0.55, Object.assign({}, _mPull, { biceps: 0.6 }), 'Drive forward and up at 45°, like a tackle: push with the legs, do not curl it.'],
       ['Push over', 0.9, 0.55, 1, { pecs: 0.8, delts: 0.8, triceps: 0.8, quads: 0.7, glutes: 0.6 }, 'Flip the hands, step in and push it over.'],
