@@ -1543,7 +1543,8 @@ function rsImplementFor(title, spec) {
 }
 (() => { const S = (ids, mode, extra) => ids.forEach(id => { RS_ROUTE[id] = ['suspension', 'band', Object.assign({ mode }, extra || {})]; }), G = (ids, straps) => ids.forEach(id => { RS_GEAR[id] = { straps }; });
   ['sbag-back-squat'].forEach(id => { RS_ROUTE[id] = ['squat', 'barbell', {}]; });
-  RS_ROUTE['burn-machine-rotation'] = ['burn', 'none', {}]; RS_ROUTE['burn-machine-extended'] = ['burn', 'none', { lvl: 'ext' }]; RS_ROUTE['burn-machine-overhead'] = ['burn', 'none', { lvl: 'over' }];   // feat 670   // feat 655 — on the back, where the name puts it
+  RS_ROUTE['burn-machine-rotation'] = ['burn', 'none', {}]; RS_ROUTE['burn-machine-extended'] = ['burn', 'none', { lvl: 'ext' }]; RS_ROUTE['burn-machine-overhead'] = ['burn', 'none', { lvl: 'over' }];   // feat 670
+  RS_ROUTE['mace-reverse-lever'] = ['mace-wrist', 'none', {}]; RS_ROUTE['mace-pronation-supination'] = ['mace-wrist', 'none', { rot: 1 }]; RS_ROUTE['yb-around-body'] = ['around-body', 'none', {}];   // feat 671   // feat 655 — on the back, where the name puts it
   ['hack-squat', 'hack-squat-machine', 'hack-squat-1leg', 'reverse-hack-squat'].forEach(id => { RS_ROUTE[id] = ['hack-squat', 'machine', {}]; }); RS_ROUTE['hack-squat-high-feet'] = ['hack-squat', 'machine', { feet: 'high' }]; RS_ROUTE['hack-squat-low-feet'] = ['hack-squat', 'machine', { feet: 'low' }];   // feat 660
   ['bulgarian-split-squat', 'plate-bulgarian-split', 'sbag-split-squat'].forEach(id => { RS_GEAR[id] = { rearUp: 1 }; });
   RS_ROUTE['smith-squat'] = ['squat', 'barbell', {}]; ['smith-split-squat', 'smith-reverse-lunge'].forEach(id => { RS_ROUTE[id] = ['lunge', 'barbell', {}]; }); ['machine-bn-press', 'smith-machine-shoulder-press'].forEach(id => { RS_ROUTE[id] = ['vertical-press', 'barbell', {}]; });   // feat 657 — a Smith exercise has the bar
@@ -1583,6 +1584,30 @@ RS_MOTIONS['burn'] = (eq, o) => {
       return out; } },
     _mSeq([['Over the top', 0.3, 0, 0.5, { delts: 1, forearms: 0.8, traps: 0.5 }, o.lvl === 'over' ? 'Frame overhead, ribs down: spin the handles hand over hand without letting the arms drift forward.' : o.lvl === 'ext' ? 'Arms straight out in front: the long lever is the point. Spin without letting the frame sink.' : 'Frame at chest height, elbows soft: spin hand over hand, like a speed bag.'],
       ['Round the bottom', 0.3, 0.5, 1, { delts: 1, forearms: 0.8, biceps: 0.4 }, 'Keep the rhythm even; the shoulders burn, the trunk stays still. Breathe.']], [0, 1]));
+};
+
+/* feat 671 — WRIST LEVERS: one hand on the mace handle, forearm level, the ball tipped by the wrist alone. The reverse
+   lever lowers the ball back toward the face and lifts it upright; pronation and supination tip it side to side. */
+RS_MOTIONS['mace-wrist'] = (eq, o) => {
+  const body = _mStand({ zs: 14 }), side = !!o.rot, L = 50, arm = { to: [44, 112, 16], pole: [0, -1, 0.4] };
+  return _mSpec({ keys: [[0, Object.assign({}, body, { arms: [arm, _mHang] })], [1, Object.assign({}, body, { arms: [arm, _mHang] })]], equip: 'none', noPath: true, zs: 14,
+    props: J => { const g = J.arms[0].grip, a = (side ? -40 + 80 * J.s : 90 + 38 * J.s) * Math.PI / 180,
+      d = side ? [0, Math.cos(a), Math.sin(a)] : [Math.cos(a), Math.sin(a), 0], tip = [g[0] + d[0] * L, g[1] + d[1] * L, g[2] + d[2] * L];
+      return [['cap', [g[0] - d[0] * 9, g[1] - d[1] * 9, g[2] - d[2] * 9], tip, 1.6, 1.6, 'steel', 0.3], ['ball', tip, 8, 'iron', 0.3]]; } },
+    { start: 'bottom', t: side ? [1.6, 0.4, 1.6, 0.4] : [2.6, 0.4, 1.4, 0.4], m: { forearms: 1, biceps: 0.2 }, lab: side ? ['Tip in', 'Thumb side', 'Tip out', 'Little-finger side'] : ['Lower', 'Ball back', 'Raise', 'Upright'],
+      cue: side ? ['Turn the forearm to tip the ball back the other way, slowly.', 'Elbow at the side, forearm level; only the forearm turns.', 'Tip the ball across, past upright, under control.', 'Pause at the end of the turn; the elbow does not swing out.']
+        : ['Lower the ball back toward the face slowly: this eccentric is the point.', 'As far as the wrist allows, ball behind the hand.', 'Lift the ball back up with the wrist alone.', 'Mace upright, forearm still level.'] });
+};
+
+/* feat 671 — AROUND THE BODY: the bell passed hand to hand round the waist, one way, for good. */
+RS_MOTIONS['around-body'] = (eq, o) => {
+  const body = _mStand({ zs: 14 }), R = 23, Y = 92, at = a => [R * Math.cos(a), Y, R * Math.sin(a)];
+  const key = s => { const a = -s * 2 * Math.PI, p = at(a), z = p[2], hold = sd => ({ to: [p[0] + 3, Y + 4, sd * (p[2] - sd * 3)], pole: [0, -1, 0.6] }), free = () => ({ to: [6, 88, 26], pole: [0, -1, 0.5] });   // the second arm's targets are mirrored by the rig
+    const both = Math.abs(z) < 9; return [s, Object.assign({}, body, { arms: [both || z > 0 ? hold(1) : free(1), both || z < 0 ? hold(-1) : free(-1)] })]; };
+  return Object.assign({ zs: 14, keys: [0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875, 1].map(key), equip: 'none', noPath: true,
+    props: J => { const a = -J.s * 2 * Math.PI, p = at(a); return [['ball', [p[0], Y - 4, p[2]], 7.5, 'iron', 0.3], ['cap', [p[0], Y + 4, p[2] - 4], [p[0], Y + 4, p[2] + 4], 1.4, 1.4, 'steel']]; } },
+    _mSeq([['Front to back', 0.9, 0, 0.5, { abs: 0.8, obliques: 0.9, delts: 0.5, forearms: 0.5 }, 'Pass the bell from hand to hand in front, then swing it round the side and reach back for it.'],
+      ['Back to front', 0.9, 0.5, 1, { abs: 0.8, obliques: 0.9, delts: 0.5, forearms: 0.5 }, 'Hand it over behind the back and bring it round the other side. Hips square, trunk braced: the bell moves, you do not.']], [0, 1]));
 };
 
 RS_MOTIONS['generic'] = (eq, o) => {
