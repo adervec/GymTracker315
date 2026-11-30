@@ -25,3 +25,14 @@ test('feat 671 — the mace wrist levers tip the ball with the hand still; aroun
   [r.rev, r.rot].forEach(l => { expect(l.motion).toBe('mace-wrist'); expect(l.still).toBe(true); expect(l.tip).toBeGreaterThan(25); expect(l.clear, 'the ball stays clear of the head').toBe(true); });
   expect(r.around).toBe('around-body'); r.gap.forEach(g => expect(g, 'a hand on the bell').toBeLessThan(8));
 });
+
+test('feat 672 — stretches against something keep the hand on it, hip circles travel round, breathing drills sit', async ({ page }) => {
+  const r = await page.evaluate(() => { const sp = id => { _rsRouted.delete(id); return rsRoutedSpec(id); };
+    const fixed = id => { const s = sp(id), a = rsRigFrame(s, 0), b = rsRigFrame(s, 1); return { motion: s.motion, reach: a.reach && b.reach, hand: Math.hypot(...[0, 1, 2].map(i => a.arms[0].grip[i] - b.arms[0].grip[i])), hip: Math.hypot(a.hip[0] - b.hip[0], a.hip[1] - b.hip[1]) }; };
+    const car = sp('hip-circles'), feet = [0, 0.25, 0.5, 0.75].map(t => rsRigFrame(car, t).legs[0].ankle);
+    return { door: fixed('doorway-pec'), wall: fixed('wall-shoulder-stretch'), trx: fixed('trx-shoulder-opener'), trxLine: sp('trx-pec-stretch').lineFrom[0], angel: fixed('wall-angel'), cow: fixed('cow-face-arms'),
+      car: car.motion, spread: Math.max(...feet.map(f => f[1])) - Math.min(...feet.map(f => f[1])), side: Math.max(...feet.map(f => Math.abs(f[2]))), seated: ['resonance-breathing', 'cyclic-sighing'].map(id => !!sp(id).seated) }; });
+  [r.door, r.wall, r.trx].forEach(f => { expect(f.motion).toBe('wall-stretch'); expect(f.reach).toBe(true); expect(f.hand, 'the hand stays on the frame, wall or strap').toBeLessThan(1); expect(f.hip, 'the body moves').toBeGreaterThan(5); });
+  expect(r.trxLine, 'facing away: the anchor is behind').toBeLessThan(0); expect(r.angel.hand).toBeGreaterThan(15); expect(r.cow.reach).toBe(true);
+  expect(r.car).toBe('hip-car'); expect(r.spread).toBeGreaterThan(30); expect(r.side).toBeGreaterThan(30); expect(r.seated).toEqual([true, true]);
+});

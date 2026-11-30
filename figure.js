@@ -1544,7 +1544,11 @@ function rsImplementFor(title, spec) {
 (() => { const S = (ids, mode, extra) => ids.forEach(id => { RS_ROUTE[id] = ['suspension', 'band', Object.assign({ mode }, extra || {})]; }), G = (ids, straps) => ids.forEach(id => { RS_GEAR[id] = { straps }; });
   ['sbag-back-squat'].forEach(id => { RS_ROUTE[id] = ['squat', 'barbell', {}]; });
   RS_ROUTE['burn-machine-rotation'] = ['burn', 'none', {}]; RS_ROUTE['burn-machine-extended'] = ['burn', 'none', { lvl: 'ext' }]; RS_ROUTE['burn-machine-overhead'] = ['burn', 'none', { lvl: 'over' }];   // feat 670
-  RS_ROUTE['mace-reverse-lever'] = ['mace-wrist', 'none', {}]; RS_ROUTE['mace-pronation-supination'] = ['mace-wrist', 'none', { rot: 1 }]; RS_ROUTE['yb-around-body'] = ['around-body', 'none', {}];   // feat 671   // feat 655 — on the back, where the name puts it
+  RS_ROUTE['mace-reverse-lever'] = ['mace-wrist', 'none', {}]; RS_ROUTE['mace-pronation-supination'] = ['mace-wrist', 'none', { rot: 1 }]; RS_ROUTE['yb-around-body'] = ['around-body', 'none', {}];   // feat 671
+  RS_ROUTE['doorway-pec'] = ['wall-stretch', 'none', {}]; RS_ROUTE['trx-pec-stretch'] = ['wall-stretch', 'none', { trx: 1 }]; RS_ROUTE['wall-shoulder-stretch'] = ['wall-stretch', 'none', { kind: 'hinge' }];   // feat 672
+  RS_ROUTE['trx-shoulder-opener'] = ['wall-stretch', 'none', { kind: 'hinge', trx: 1 }]; RS_ROUTE['wall-angel'] = ['wall-stretch', 'none', { kind: 'angel' }]; RS_ROUTE['wall-slide'] = ['wall-stretch', 'none', { kind: 'angel' }];
+  RS_ROUTE['cow-face-arms'] = ['wall-stretch', 'none', { kind: 'cow' }]; RS_ROUTE['hip-circles'] = ['hip-car', 'none', {}];
+  RS_ROUTE['resonance-breathing'] = ['rest', 'none', { seat: 1 }]; RS_ROUTE['cyclic-sighing'] = ['rest', 'none', { seat: 1 }];   // feat 655 — on the back, where the name puts it
   ['hack-squat', 'hack-squat-machine', 'hack-squat-1leg', 'reverse-hack-squat'].forEach(id => { RS_ROUTE[id] = ['hack-squat', 'machine', {}]; }); RS_ROUTE['hack-squat-high-feet'] = ['hack-squat', 'machine', { feet: 'high' }]; RS_ROUTE['hack-squat-low-feet'] = ['hack-squat', 'machine', { feet: 'low' }];   // feat 660
   ['bulgarian-split-squat', 'plate-bulgarian-split', 'sbag-split-squat'].forEach(id => { RS_GEAR[id] = { rearUp: 1 }; });
   RS_ROUTE['smith-squat'] = ['squat', 'barbell', {}]; ['smith-split-squat', 'smith-reverse-lunge'].forEach(id => { RS_ROUTE[id] = ['lunge', 'barbell', {}]; }); ['machine-bn-press', 'smith-machine-shoulder-press'].forEach(id => { RS_ROUTE[id] = ['vertical-press', 'barbell', {}]; });   // feat 657 — a Smith exercise has the bar
@@ -1555,7 +1559,7 @@ function rsImplementFor(title, spec) {
   S(['trx-y-fly'], 'y'); S(['trx-t-fly', 'trx-reverse-fly'], 't'); S(['trx-w-fly'], 'w'); S(['trx-i-fly'], 'i');
   S(['trx-chest-press', 'trx-clock-press', 'trx-press-rotation', 'trx-single-arm-chest-press'], 'press'); S(['trx-push-up', 'ring-push-up'], 'press', { deep: 1 }); S(['trx-chest-fly', 'ring-fly'], 'pressfly');
   G(['trx-squat', 'trx-single-leg-squat', 'trx-overhead-squat', 'trx-sumo-squat', 'trx-jump-squat', 'trx-deep-squat', 'trx-front-lunge', 'trx-side-lunge', 'trx-step-back-lunge', 'trx-hip-hinge', 'trx-single-leg-deadlift',
-    'trx-pec-stretch', 'trx-lat-stretch', 'trx-shoulder-opener', 'trx-thoracic-rotation', 'trx-hamstring-stretch', 'trx-fallout', 'trx-sprinter-start', 'feet-elevated-ring-push-up'], 'hands');
+    'trx-lat-stretch', 'trx-thoracic-rotation',   /* feat 672 — the pec stretch and shoulder opener draw their own anchor */ 'trx-hamstring-stretch', 'trx-fallout', 'trx-sprinter-start', 'feet-elevated-ring-push-up'], 'hands');
   G(['trx-pike', 'trx-knee-tuck', 'trx-mountain-climber', 'trx-atomic-push-up', 'trx-hamstring-curl', 'trx-hamstring-runner', 'trx-hip-press', 'trx-single-leg-hip-press', 'trx-plank', 'trx-side-plank', 'trx-body-saw', 'trx-hip-drop',
     'trx-oblique-crunch', 'trx-reverse-crunch'], 'feet');
   G(['trx-split-squat', 'trx-balance-lunge', 'trx-crossing-balance-lunge', 'trx-hip-flexor-stretch', 'trx-burpee'], 'rear'); })();
@@ -1608,6 +1612,51 @@ RS_MOTIONS['around-body'] = (eq, o) => {
     props: J => { const a = -J.s * 2 * Math.PI, p = at(a); return [['ball', [p[0], Y - 4, p[2]], 7.5, 'iron', 0.3], ['cap', [p[0], Y + 4, p[2] - 4], [p[0], Y + 4, p[2] + 4], 1.4, 1.4, 'steel']]; } },
     _mSeq([['Front to back', 0.9, 0, 0.5, { abs: 0.8, obliques: 0.9, delts: 0.5, forearms: 0.5 }, 'Pass the bell from hand to hand in front, then swing it round the side and reach back for it.'],
       ['Back to front', 0.9, 0.5, 1, { abs: 0.8, obliques: 0.9, delts: 0.5, forearms: 0.5 }, 'Hand it over behind the back and bring it round the other side. Hips square, trunk braced: the bell moves, you do not.']], [0, 1]));
+};
+
+/* feat 672 — STRETCHES AGAINST SOMETHING. A forearm on a door frame and a step through it; hands on a wall (or on the
+   straps) and a hinge until the arms are in line with the back; the back to a wall, arms sliding from a goalpost to a
+   Y; the cow-face clasp behind the back. Where a hand rests on something, it stays put and the body moves. */
+RS_MOTIONS['wall-stretch'] = (eq, o) => {
+  const k = o.kind || 'pec', trx = !!o.trx, st = _mStand({ zs: 11 }); let A, B, props = null, lab, cue, t = [3.0, 2.0, 3.0, 1.0], m = { pecs: 0.5, delts: 0.6 }, extra = {};
+  if (k === 'pec') {
+    const hand = trx ? { to: [-12, 150, 62], pole: [0, -1, 0.4] } : { to: [-6, 178, 52], pole: [0, -0.3, 1] }, arms = trx ? hand : [hand, _mHang];
+    A = Object.assign({}, st, { arms }); B = Object.assign({}, st, { pelvis: [9, RS_HIP - 1], trunk: trx ? 80 : 86, arms });
+    if (trx) { extra = { equip: 'band', lineFrom: [-90, 214, 3], lineSplit: true }; props = rsProp.anchor(-90, 214, -1); }
+    else props = [['cap', [-8, 0, 58], [-8, 206, 58], 2.6, 2.6, 'wood'], ['cap', [-8, 206, 58], [-8, 206, 150], 2.6, 2.6, 'wood']];
+    lab = ['Step back', 'Set', 'Step through', 'Hold'];
+    cue = [trx ? 'Ease back toward the anchor and let the straps take the arms in.' : 'Step back out of the doorway to ease the stretch.', trx ? 'Face away from the anchor, a handle in each hand, arms wide.' : 'Forearm on the door frame, elbow at shoulder height.',
+      trx ? 'Lean forward and let the arms open wide and back; the chest opens.' : 'Step through the doorway until the chest and front of the shoulder stretch.', 'Hold and breathe; no pain in the front of the shoulder. Try the elbow higher and lower.'];
+  } else if (k === 'hinge') {
+    const arms = { to: [86, 140, 13], pole: [0, -1, 0.4] };
+    A = Object.assign({}, st, { pelvis: [-4, RS_HIP - 1], trunk: 55, look: -10, arms }); B = Object.assign({}, st, { pelvis: [-16, RS_HIP - 3], trunk: 18, look: -20, arms });
+    if (trx) { extra = { equip: 'band', lineFrom: [150, 214, 3], lineSplit: true }; props = rsProp.anchor(150, 214, 1); } else props = rsProp.wall(90);
+    m = { lats: 0.8, delts: 0.5, traps: 0.3 }; lab = ['Rise', 'Hands set', 'Sink', 'Hold'];
+    cue = ['Come up a little to ease off.', trx ? 'Face the anchor, handles overhead, arms straight.' : 'Hands on the wall above head height, arms straight.',
+      'Push the hips back and let the chest sink between the arms, back flat.', 'Hold: a long stretch down the lats and the backs of the arms.'];
+  } else if (k === 'angel') {
+    const W = { to: [-4, 176, 50], pole: [0, -0.3, 1] }, Y = { to: [-4, 197, 36], pole: [0, -0.3, 1] };
+    A = Object.assign({}, st, { pelvis: [-1, RS_HIP - 3], arms: W }); B = Object.assign({}, st, { pelvis: [-1, RS_HIP - 3], arms: Y }); props = rsProp.wall(-18); t = [2.4, 0.5, 2.4, 0.5];
+    m = { traps: 0.8, delts: 0.6 }; lab = ['Slide down', 'Goalpost', 'Slide up', 'Y'];
+    cue = ['Slide the arms back down to the goalpost, pulling the shoulder blades down.', 'Head, upper back and low back on the wall; elbows and wrists touch it too.',
+      'Slide the arms up the wall toward a Y without letting the wrists or low back lift off.', 'As high as contact allows. Ribs down.'];
+  } else {   // cow-face arms: one hand down behind the neck, the other up the back, reaching for each other
+    const pose = g => [{ to: [-11, 156 - g, 5], pole: [0.1, 1, 0.3] }, { to: [-12, 128 + g, -1], pole: [0, -1, 0.3] }];
+    A = Object.assign({}, st, { arms: pose(0) }); B = Object.assign({}, st, { arms: pose(6) }); t = [2.0, 3.0, 2.0, 3.0];
+    m = { triceps: 0.6, delts: 0.6, lats: 0.4 }; lab = ['Ease', 'Reach', 'Clasp', 'Hold'];
+    cue = ['Ease the hands apart a little and breathe.', 'Top elbow pointing up, the hand down behind the neck; the other hand up the back.', 'Walk the fingers toward each other; clasp, or hold a towel between them.', 'Hold, head tall, elbow not pushing the head forward. Then the other side.'];
+  }
+  return _mSpec(Object.assign({ keys: [[0, A], [1, B]], equip: 'none', noPath: true, zs: 11, props }, extra), { start: 'bottom', t, m, lab, cue });
+};
+
+/* feat 672 — HIP CIRCLES (CARs): on one leg, a hand on a post, the knee drawn up, out, round behind and down. */
+RS_MOTIONS['hip-car'] = (eq, o) => {
+  const st = _mStand({ zs: 10 }), P = [[0, 7, 10, [1, 0.1, 0.3]], [42, 52, 12, [1, 0.3, 0.2]], [8, 54, 52, [0.3, 0.2, 1]], [-34, 64, 22, [0, -0.5, 1]], [0, 7, 10, [1, 0.1, 0.3]]];
+  const at = s => { const f = s * 4, i = Math.min(3, Math.floor(f)), u = f - i, a = P[i], b = P[i + 1], l = (x, y) => x + (y - x) * u; return { to: [l(a[0], b[0]), l(a[1], b[1]), l(a[2], b[2])], pole: [l(a[3][0], b[3][0]), l(a[3][1], b[3][1]), l(a[3][2], b[3][2])] }; };
+  const key = s => [s, Object.assign({}, st, { legs: [at(s), { to: [0, RS.ankleY, 10], pole: [1, 0.1, 0.35] }], arms: [{ f: 4, a: 14, e: 70 }, { to: [12, 112, 46], pole: [0, -1, 0.4] }] })];
+  return Object.assign({ zs: 10, keys: [0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875, 1].map(key), equip: 'none', noPath: true, props: rsProp.tower(14, 120, -52) },
+    _mSeq([['Up and out', 2.4, 0, 0.5, { glutes: 0.7, quads: 0.5, adductors: 0.4 }, 'Draw the knee up in front, then open it out to the side as far as it goes; the pelvis stays level.'],
+      ['Round and down', 2.4, 0.5, 1, { glutes: 0.9, hams: 0.4 }, 'Take the knee round behind you and lower it. Slow: make the biggest circle the hip owns. Then reverse, and the other leg.']], [0, 1]));
 };
 
 RS_MOTIONS['generic'] = (eq, o) => {

@@ -5999,6 +5999,7 @@ Python 3, `npm ci`, then `playwright install chromium`), uploading the Playwrigh
 - **Front neck bridge (feat 669):** `pos:'bridge'`; a pose's `fix(b)` hook runs after the keyed values are set, here placing the pelvis so the head rests on the mat at a fixed spot whatever the neck angle, so the body pivots over the head.
 - **Burn machine (feat 670):** `RS_MOTIONS.burn` (`lvl`: chest, `ext`, `over`) loops one way with 9 keys and `_mSeq`, like the bike. Pinned in `RS_ROUTE` because `MOTION_VARS` outranks `MOTION_ROUTE` and the flat figure has no burn motion.
 - **Mace wrist levers and around-the-body (feat 671):** `RS_MOTIONS['mace-wrist']` (`rot` tips sideways) and `RS_MOTIONS['around-body']`. In an `arms` array the rig mirrors the second arm's z (target and pole), so give both arms in the first arm's frame.
+- **Stretches against something (feat 672):** `RS_MOTIONS['wall-stretch']` (`kind`: pec, hinge, angel, cow; `trx` swaps the frame or wall for straps and an anchor) and `RS_MOTIONS['hip-car']`. The hand on the frame/wall/strap is a fixed target, so the body moves and the hand stays. The two TRX stretches are out of the generic strap rule (`RS_GEAR` 'hands') because they draw their own anchor.
   (plate, harness). Without `pos` it is the old standing nod (chin tucks, stretches, the jaw). Hands holding a plate
   are aimed from the rig's own head sums (`headAt`), and the plate is placed from `J` (`headOf`), so they agree.
   The rig has a sideways head tilt, `hs` (degrees, + toward +z), used by side-lying and banded side bends; the face
