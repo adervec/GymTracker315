@@ -58,3 +58,15 @@ test('feat 674 — tai chi and Systema flows move the waist and weight; jaw dril
   expect(r.jaw.map(j => j.motion)).toEqual(['neck', 'neck', 'neck', 'neck']);
   expect(r.jaw[0].near, 'a fist under the chin').toBeLessThan(18); expect(r.jaw[1].near, 'a palm on the jaw').toBeLessThan(18); expect(r.jaw[2].near, 'nothing at the head').toBeGreaterThan(40);
 });
+
+test('feat 675 — the rib, capsule, floss, front-rack and scapula drills have their own stretch; nothing in mobility is left on arm circles but the circles', async ({ page }) => {
+  const r = await page.evaluate(() => { const sp = id => { _rsRouted.delete(id); return rsRoutedSpec(id); };
+    const ids = ['ms-overhead-rib', 'ms-first-rib', 'ms-shoulder-capsule', 'ms-super-d-capsule', 'ms-voodoo-superfriend', 'ms-super-front-rack', 'ms-organizing-scapula'];
+    const each = ids.map(id => { const s = sp(id), a = rsRigFrame(s, 0), b = rsRigFrame(s, 1); return { id, motion: s.motion, reach: a.reach && b.reach, moved: Math.max(Math.abs((b.hs || 0) - (a.hs || 0)) * 30, ...a.arms.map((x, i) => Math.hypot(...[0, 1, 2].map(j => x.grip[j] - b.arms[i].grip[j]))), ...a.arms.map((x, i) => Math.hypot(...[0, 1, 2].map(j => x.el[j] - b.arms[i].el[j])))) > 4 }; });
+    const left = []; FAMILIES.forEach(f => f.variations.forEach(v => { try { const s = sp(v.id); if (s && s.motion === 'mobility') left.push(v.id); } catch (e) {} }));
+    const ball = sp('ms-shoulder-capsule'), J = rsRigFrame(ball, 0), shY = J.arms[0].sh[1];
+    return { each, left, lying: shY < 25 }; });
+  expect(r.each.filter(x => x.motion !== 'wall-stretch' || !x.reach || !x.moved)).toEqual([]);
+  expect(r.lying, 'the capsule mob is on the back').toBe(true);
+  expect(r.left.filter(id => !/circles|passthrough/.test(id)), 'only the arm and shoulder circles still use the circling stand').toEqual([]);
+});

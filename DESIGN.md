@@ -6002,6 +6002,7 @@ Python 3, `npm ci`, then `playwright install chromium`), uploading the Playwrigh
 - **Stretches against something (feat 672):** `RS_MOTIONS['wall-stretch']` (`kind`: pec, hinge, angel, cow; `trx` swaps the frame or wall for straps and an anchor) and `RS_MOTIONS['hip-car']`. The hand on the frame/wall/strap is a fixed target, so the body moves and the hand stays. The two TRX stretches are out of the generic strap rule (`RS_GEAR` 'hands') because they draw their own anchor.
 - **More stretch kinds (feat 673):** `wall-stretch` also takes `lat`, `twist`, `sink`, `tri`, `bully` (`both`, `ext`, `triple`), `over` (`er`), `opener` and `elbow` (`dist`, `wrist`), routed from one list in the `RS_ROUTE` block.
 - **Tai chi and the jaw (feat 674):** `RS_MOTIONS.taichi` (`form`: start, cloud, push); the neck motion's `pos:'jaw'` (`jaw`: open, side, or the clench; `gum` for the mastic hold).
+- **The last mobility drills (feat 675):** `wall-stretch` kinds `ballwall` (`first`), `capsule` (`super`), `rack`, `scap`, and `elbow` with `sh` for a shoulder floss. Only arm circles and the shoulder passthrough keep the circling `mobility` motion, and a test holds that.
   (plate, harness). Without `pos` it is the old standing nod (chin tucks, stretches, the jaw). Hands holding a plate
   are aimed from the rig's own head sums (`headAt`), and the plate is placed from `J` (`headOf`), so they agree.
   The rig has a sideways head tilt, `hs` (degrees, + toward +z), used by side-lying and banded side bends; the face
