@@ -46,3 +46,15 @@ test('feat 673 — banded and TRX mobility drills show their own stretch, reacha
   const bad = r.filter(x => x.motion !== 'wall-stretch' || !x.reach || !x.moved || !x.band);
   expect(bad).toEqual([]);
 });
+
+test('feat 674 — tai chi and Systema flows move the waist and weight; jaw drills put a hand at the jaw, or none for a clench', async ({ page }) => {
+  const r = await page.evaluate(() => { const sp = id => { _rsRouted.delete(id); return rsRoutedSpec(id); };
+    const tc = ['taichi-commencement', 'taichi-cloud-hands', 'taichi-grasp-sparrows-tail', 'systema-tension-wave', 'systema-fluid-flow'].map(id => { const s = sp(id), a = rsRigFrame(s, 0), b = rsRigFrame(s, 1);
+      return { motion: s.motion, reach: a.reach && b.reach, hip: Math.hypot(a.hip[0] - b.hip[0], a.hip[1] - b.hip[1]), hand: Math.hypot(...[0, 1, 2].map(i => a.arms[0].grip[i] - b.arms[0].grip[i])) }; });
+    const jaw = ['resisted-jaw-opening', 'resisted-lateral-jaw-shift', 'jaw-iso-clench', 'jaw-mastic-hold'].map(id => { const s = sp(id), J = rsRigFrame(s, 0.5), x = J.xf || (q => q), h = x(J.head);
+      return { motion: s.motion, near: Math.min(...J.arms.map(a => Math.hypot(...[0, 1, 2].map(i => x(a.grip)[i] - (h[i] || 0))))) }; });
+    return { tc, jaw }; });
+  r.tc.forEach(t => { expect(t.motion).toBe('taichi'); expect(t.reach).toBe(true); expect(t.hand).toBeGreaterThan(20); });
+  expect(r.jaw.map(j => j.motion)).toEqual(['neck', 'neck', 'neck', 'neck']);
+  expect(r.jaw[0].near, 'a fist under the chin').toBeLessThan(18); expect(r.jaw[1].near, 'a palm on the jaw').toBeLessThan(18); expect(r.jaw[2].near, 'nothing at the head').toBeGreaterThan(40);
+});

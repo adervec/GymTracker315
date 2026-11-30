@@ -806,6 +806,15 @@ RS_MOTIONS['neck'] = (eq, o) => {
     lab = ['Return', 'Head back', 'Curl', 'Chin down'];
     cue = ['Let the pad push the head back slowly, the stack never touching down.', 'Forehead on the pad, shoulders down, hands on the handles.', 'Nod the chin toward the chest against the pad; only the neck moves.',
       'Pause, then return. Turn the seat to train the back and both sides the same way.'];
+  } else if (pos === 'jaw') {   // feat 674 — the jaw: a fist under the chin, a palm on the side of the jaw, or just the clench
+    const j = o.jaw || 'clench'; base = _mStand(); A = { look: j === 'open' ? -2 : 0 }; B = { look: j === 'open' ? -6 : 0 };
+    if (j === 'open' || j === 'side') { const at = b => j === 'open' ? headAt(b)(HR * 0.5, -(HR + 2.2), 0) : headAt(b)(HR * 0.45, -HR * 0.5, HR + 2.4);
+      base.arms = b => [{ to: at(b), pole: j === 'open' ? [0.4, -1, 0.5] : [-0.2, -0.5, 1] }, { f: 0, a: 6, e: 8 }]; }
+    t = j === 'clench' ? [1.0, 1.0, 1.0, 5.0] : [2.0, 0.6, 2.0, 2.0];
+    lab = j === 'clench' ? ['Release', 'Rest', 'Bite', 'Hold'] : ['Close', 'Set', j === 'open' ? 'Open' : 'Shift', 'Hold'];
+    cue = j === 'open' ? ['Close the mouth slowly against nothing.', 'Fist or two fingers under the chin, head level.', 'Open the mouth slowly against the hand.', 'Hold near the end of comfortable range; stop at any click or pain.']
+      : j === 'side' ? ['Let the jaw slide back to the middle.', 'Palm on the side of the jaw, head level.', 'Slide the lower jaw sideways into the hand.', 'Hold, then the other side. Gentle effort only.']
+      : ['Release the bite completely; let the jaw hang.', 'Teeth apart, tongue on the roof of the mouth.', o.gum ? 'Chew the gum on the back teeth, both sides.' : 'Bite down evenly on the back teeth.', o.gum ? 'Keep chewing at an even pace; switch sides.' : 'Hold the clench, breathing; nothing else tightens.'];
   } else {   // 'hand': the palm on the forehead, the head pushing into it
     base = _mStand(); A = { look: 1 }; B = { look: -1 };
     const at = b => headAt(b)(HR + 2.6, 3, 3);
@@ -1554,6 +1563,8 @@ function rsImplementFor(title, spec) {
     ['ms-bilateral-shoulder-flexion', { kind: 'hinge' }], ['ms-banded-lateral-opener', { kind: 'opener' }], ['ms-voodoo-elbow', { kind: 'elbow' }], ['ms-banded-elbow-extension', { kind: 'elbow', dist: 1 }],
     ['ms-banded-elbow-distraction', { kind: 'elbow', dist: 1 }], ['ms-banded-wrist', { kind: 'elbow', wrist: 1 }]].forEach(([id, op]) => { RS_ROUTE[id] = ['wall-stretch', 'none', op]; });   // feat 673
   RS_ROUTE['cyclic-sighing'] = ['rest', 'none', { seat: 1 }];
+  RS_ROUTE['taichi-commencement'] = ['taichi', 'none', {}]; RS_ROUTE['taichi-cloud-hands'] = ['taichi', 'none', { form: 'cloud' }]; RS_ROUTE['taichi-grasp-sparrows-tail'] = ['taichi', 'none', { form: 'push' }];   // feat 674
+  RS_ROUTE['systema-tension-wave'] = ['taichi', 'none', {}]; RS_ROUTE['systema-fluid-flow'] = ['taichi', 'none', { form: 'cloud' }];
   ['hack-squat', 'hack-squat-machine', 'hack-squat-1leg', 'reverse-hack-squat'].forEach(id => { RS_ROUTE[id] = ['hack-squat', 'machine', {}]; }); RS_ROUTE['hack-squat-high-feet'] = ['hack-squat', 'machine', { feet: 'high' }]; RS_ROUTE['hack-squat-low-feet'] = ['hack-squat', 'machine', { feet: 'low' }];   // feat 660
   ['bulgarian-split-squat', 'plate-bulgarian-split', 'sbag-split-squat'].forEach(id => { RS_GEAR[id] = { rearUp: 1 }; });
   RS_ROUTE['smith-squat'] = ['squat', 'barbell', {}]; ['smith-split-squat', 'smith-reverse-lunge'].forEach(id => { RS_ROUTE[id] = ['lunge', 'barbell', {}]; }); ['machine-bn-press', 'smith-machine-shoulder-press'].forEach(id => { RS_ROUTE[id] = ['vertical-press', 'barbell', {}]; });   // feat 657 — a Smith exercise has the bar
@@ -1710,6 +1721,26 @@ RS_MOTIONS['hip-car'] = (eq, o) => {
   return Object.assign({ zs: 10, keys: [0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875, 1].map(key), equip: 'none', noPath: true, props: rsProp.tower(14, 120, -52) },
     _mSeq([['Up and out', 2.4, 0, 0.5, { glutes: 0.7, quads: 0.5, adductors: 0.4 }, 'Draw the knee up in front, then open it out to the side as far as it goes; the pelvis stays level.'],
       ['Round and down', 2.4, 0.5, 1, { glutes: 0.9, hams: 0.4 }, 'Take the knee round behind you and lower it. Slow: make the biggest circle the hip owns. Then reverse, and the other leg.']], [0, 1]));
+};
+
+/* feat 674 — TAI CHI: soft knees, the weight sinking and shifting, the arms moving with the waist. Commencement floats
+   the arms up and sinks; cloud hands turns the waist side to side, the hands passing high and low; grasp the sparrow's
+   tail rocks back and pushes forward from a bow stance. */
+RS_MOTIONS['taichi'] = (eq, o) => {
+  const f = o.form || 'start', wide = { to: [0, RS.ankleY, 20], pole: [1, 0.15, 0.4] }; let A, B, lab, cue, t = [3.0, 0.6, 3.0, 0.6], m = { quads: 0.5, glutes: 0.3, delts: 0.3 };
+  if (f === 'cloud') {
+    const hi = { to: [46, 150, 10], pole: [0, -1, 0.5] }, lo = { to: [38, 104, 10], pole: [0, -1, 0.5] };
+    A = { pelvis: [-1, 88], trunk: 88, twist: 28, legs: wide, arms: [hi, lo] }; B = { pelvis: [-1, 88], trunk: 88, twist: -28, legs: wide, arms: [lo, hi] }; m = { obliques: 0.6, quads: 0.5, delts: 0.4 };
+    lab = ['Turn back', 'Left', 'Turn', 'Right']; cue = ['Turn the waist back the other way; the hands swap, top to bottom.', 'Knees soft, weight even, the upper hand at face height.', 'Turn from the waist; the arms ride on it like clouds passing.', 'The eyes follow the upper hand. Slow, even, breathing.'];
+  } else if (f === 'push') {
+    const legs = [{ to: [30, RS.ankleY, 12], pole: [1, 0.15, 0.3] }, { to: [-30, RS.ankleY, 12], pole: [1, 0.15, 0.3], fdir: -30 }];
+    A = { pelvis: [-8, 84], trunk: 92, legs, arms: { to: [34, 126, 14], pole: [0, -1, 0.5] } }; B = { pelvis: [8, 84], trunk: 86, legs, arms: { to: [68, 130, 14], pole: [0, -1, 0.5] } };
+    lab = ['Sit back', 'Back', 'Push', 'Forward']; cue = ['Shift the weight back into the rear leg; the hands draw in toward the chest.', 'Sit into the back leg, the front knee soft.', 'Shift forward into a bow stance and push the hands out at chest height.', 'Front knee over the foot, back leg long; the push comes from the legs.'];
+  } else {
+    A = { pelvis: [-1, 93], trunk: 88, legs: wide, arms: { to: [22, 88, 18], pole: [0, -1, 0.4] } }; B = { pelvis: [-1, 86], trunk: 88, legs: wide, arms: { to: [60, 136, 18], pole: [0, -1, 0.4] } };
+    lab = ['Sink', 'Hands low', 'Float up', 'Shoulder height']; cue = ['Press the hands down as the knees bend and the weight sinks.', 'Feet shoulder-width, knees soft, arms hanging.', 'Let the arms float up in front, wrists leading, to shoulder height.', 'Shoulders down, elbows soft. Breathe in as they rise, out as they sink.'];
+  }
+  return _mSpec({ keys: [[0, A], [1, B]], equip: 'none', noPath: true, zs: 20 }, { start: 'bottom', t, m, lab, cue });
 };
 
 RS_MOTIONS['generic'] = (eq, o) => {
