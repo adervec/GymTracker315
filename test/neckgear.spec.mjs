@@ -48,3 +48,15 @@ test('feat 667 — the names say plate or harness, the new harness lifts are in 
   expect(r.added).toEqual(['neck-training time plate', 'neck-training time ', 'neck-training standard plate', 'neck-training standard ', 'neck-training standard ']);
   expect(r.unique).toBe(true);
 });
+
+test('feat 668 — band-only neck lifts loop a band round the head to a post, the rotation turns the head, the 4-way machine has a pad and a stack', async ({ page }) => {
+  const r = await page.evaluate(() => { const fr = (id, s) => { _rsRouted.delete(id); const sp = rsRoutedSpec(id), J = rsRigFrame(sp, s); return { J, pr: sp.props(J), x: J.xf || (q => q) }; };
+    const mats = (id, s) => fr(id, s).pr.map(q => q[q[0] === 'box' ? 7 : q[0] === 'cap' ? 5 : q[0] === 'ball' ? 3 : 4]);
+    const headY = (id, s) => { const f = fr(id, s); return f.x(f.J.head)[1]; };
+    return { loops: ['band-neck-flexion', 'band-neck-extension', 'banded-neck-rotation'].filter(id => { const m = mats(id, 0.5); return !(m.includes('band') && !m.includes('pad')); }),
+      turn: [fr('banded-neck-rotation', 0).J.hy || 0, fr('banded-neck-rotation', 1).J.hy || 0], ext: headY('band-neck-extension', 1) - headY('band-neck-extension', 0), flex: headY('band-neck-flexion', 1) - headY('band-neck-flexion', 0),
+      machine: (m => m.includes('pad') && m.includes('iron'))(mats('four-way-neck-machine', 0.5)), nod: headY('four-way-neck-machine', 1) - headY('four-way-neck-machine', 0) }; });
+  expect(r.loops, 'a band, no harness').toEqual([]);
+  expect(r.turn[0]).toBe(0); expect(r.turn[1]).toBeGreaterThan(0.9);
+  expect(r.flex).toBeLessThan(-2); expect(r.nod).toBeLessThan(-2); expect(r.machine).toBe(true);
+});
