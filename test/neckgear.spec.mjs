@@ -60,3 +60,10 @@ test('feat 668 — band-only neck lifts loop a band round the head to a post, th
   expect(r.turn[0]).toBe(0); expect(r.turn[1]).toBeGreaterThan(0.9);
   expect(r.flex).toBeLessThan(-2); expect(r.nod).toBeLessThan(-2); expect(r.machine).toBe(true);
 });
+
+test('feat 669 — the front neck bridge rests the head on the mat with the hips high, and rolls on the head', async ({ page }) => {
+  const r = await page.evaluate(() => { const id = 'front-neck-bridge'; _rsRouted.delete(id); const sp = rsRoutedSpec(id);
+    return [0, 0.5, 1].map(s => { const J = rsRigFrame(sp, s), x = J.xf || (q => q), h = x(J.head); return { low: h[1] - RS.headR, hip: J.hip[1], hx: h[0] }; }); });
+  r.forEach(f => { expect(Math.abs(f.low - 1.6)).toBeLessThan(1); expect(f.hip).toBeGreaterThan(30); });
+  expect(Math.abs(r[0].hx - r[2].hx)).toBeLessThan(1);
+});

@@ -18414,6 +18414,15 @@ RS_MOTIONS['neck'] = (eq, o) => {
       : ext ? ['Let the band draw the head back to level.', 'Face the post, the band round the forehead, the chin level.', 'Lift the chin and look up against the band; the shoulders stay put.', 'Pause, the neck long, then return slowly.']
       : side ? ['Let the band draw the head back upright.', 'Stand tall, the post to one side.', 'Tilt the ear away from the post, toward the other shoulder.', 'Pause, then return. Both sides.']
       : ['Let the band draw the head back to level.', 'Stand tall, the post behind you.', 'Nod the chin down against the band.', 'Pause with the chin tucked.'];
+  } else if (pos === 'bridge') {   // feat 669 — the wrestler's front bridge: face down, the forehead on the mat, feet behind, hands beside the head
+    const HX = 58, HY = HR + 1.6;
+    base = { trunk: -40, pelvis: [0, 0], fix: b => { const c = headAt(Object.assign({}, b, { pelvis: [0, 0] }))(0, 0, 0); b.pelvis = [HX - c[0], HY - c[1]];
+      b.legs = { to: [b.pelvis[0] - 70, RS.ankleY, 10], pole: [0, 1, 0.2] }; b.arms = { to: [HX - 12, 3, 19], pole: [-0.3, 1, 0.8] }; } };
+    A = { look: iso ? -22 : -30 }; B = { look: iso ? -18 : -8 };
+    props = () => rsProp.mat(-66, 94);
+    lab = iso ? ['Ease off', 'Set', 'Brace', 'Hold'] : ['Roll back', 'On the hairline', 'Roll forward', 'On the brow'];
+    cue = iso ? ['Lower the knees to the mat to finish.', 'Forehead on the padded mat, hands flat beside the head.', 'Lift the knees: weight shared between the forehead and the feet.', 'Hold still. The hands stay ready to take the weight.']
+      : ['Roll back toward the hairline, slowly, the hands ready.', 'Weight on the forehead and feet, hips high.', 'Roll forward toward the brow; the neck extends.', 'Small range, slow and pain-free. Knees down to finish.'];
   } else if (pos === 'machine') {   // feat 668 — the 4-way neck machine: the forehead against a pad on a lever, a stack behind
     base = { pelvis: [0, 56], trunk: 88, legs: { to: [40, RS.ankleY, 15], pole: [0.3, 1, 0.2] }, arms: { to: [16, 50, 21], pole: [-0.2, -1, 0.8] } }; A = { look: -12 }; B = { look: 34 };
     props = J => { const hf = headOf(J), pc = hf(HR + 2.6, 2, 0), pv = [J.neck[0] + 2, J.neck[1] + 4], out = [['cap', [pc[0], pc[1], -5], [pc[0], pc[1], 5], 3, 3, 'pad']];
@@ -18422,7 +18431,6 @@ RS_MOTIONS['neck'] = (eq, o) => {
         ['cap', [-42, 124, -28], [pv[0], pv[1] + 34, -28], 2.4, 2.4, 'machine'], ['cap', [-42, 120, -28], [-42, 54 + 8 * J.s, -28], 0.5, 0.5, 'cable', 0.3], ['box', -50, -34, 10, 48, -36, -20, 'iron'], ['box', -50, -34, 48 + 8 * J.s, 54 + 8 * J.s, -36, -20, 'iron'],
         ['cap', [16, 46, 21], [16, 56, 21], 1.2, 1.2, 'steel'], ['cap', [16, 46, -21], [16, 56, -21], 1.2, 1.2, 'steel']);
       return rsProp.seat(-16, 18, 50).concat(out); };
-    base.arms = [{ to: [16, 51, 21], pole: [-0.2, -1, 0.8] }, { to: [16, 51, -21], pole: [-0.2, -1, -0.8] }];
     lab = ['Return', 'Head back', 'Curl', 'Chin down'];
     cue = ['Let the pad push the head back slowly, the stack never touching down.', 'Forehead on the pad, shoulders down, hands on the handles.', 'Nod the chin toward the chest against the pad; only the neck moves.',
       'Pause, then return. Turn the seat to train the back and both sides the same way.'];
@@ -18433,8 +18441,8 @@ RS_MOTIONS['neck'] = (eq, o) => {
     lab = ['Release', 'Set', 'Push', 'Hold'];
     cue = ['Release the push slowly.', 'Palm on the forehead, the neck neutral.', 'Push the head into the hand while the hand pushes back: nothing moves.', 'Hold and breathe. Then the back of the head and both sides.'];
   }
-  const pose = s => { const b = Object.assign({}, base, { arms: undefined }); ['look', 'hs', 'hy'].forEach(k => { if (A[k] != null) b[k] = A[k] + (B[k] - A[k]) * s; });
-    const arms = typeof base.arms === 'function' ? base.arms(b) : base.arms; if (arms) b.arms = arms; else delete b.arms; return b; };
+  const pose = s => { const b = Object.assign({}, base, { arms: undefined }); ['look', 'hs', 'hy'].forEach(k => { if (A[k] != null) b[k] = A[k] + (B[k] - A[k]) * s; }); if (b.fix) { b.fix(b); delete b.fix; }
+    const arms = typeof base.arms === 'function' ? base.arms(b) : b.arms || base.arms; if (arms) b.arms = arms; else delete b.arms; return b; };
   return _mSpec({ keys: (iso ? [0, 1] : [0, 0.5, 1]).map(k => [k, pose(k)]), equip: 'none', track, props, gearKind: imp || pos },
     { start: 'bottom', t, m: { traps: 0.7 }, lab, cue });
 };
@@ -32237,6 +32245,7 @@ const MOTION_ROUTE = {
   'band-harness-lateral-flexion': ['neck', { pos: 'band', imp: 'harness', lat: 1 }, 'none'],
   'band-neck-flexion': ['neck', { pos: 'band', imp: 'band' }, 'none'], 'band-neck-extension': ['neck', { pos: 'band', imp: 'band', ext: 1 }, 'none'],   // feat 668
   'banded-neck-rotation': ['neck', { pos: 'band', imp: 'band', rot: 1 }, 'none'], 'four-way-neck-machine': ['neck', { pos: 'machine', load: 1 }, 'none'],
+  'front-neck-bridge': ['neck', { pos: 'bridge' }, 'none'],   // feat 669
   'glute-ham-raise': ['nordic', {}, 'none'], 'axle-clean-press': ['oly', {}, 'barbell'], 'hang-clean': ['oly', {}, 'barbell'],
   'hang-power-snatch': ['oly', {}, 'barbell'], 'hang-squat-clean': ['oly', {}, 'barbell'], 'kb-armor-building': ['oly'], 'kb-biathlon': ['oly'],
   'kb-bottoms-up-clean': ['oly'], 'kb-clean-and-press-complex': ['oly'], 'kb-clean-detailed': ['oly'], 'kb-clean-press-ladder': ['oly'],
@@ -39742,7 +39751,7 @@ document.addEventListener('keydown', e => {
 document.addEventListener('click', uiTapFeedback, true);
 
 // feat 53 — single source of truth for the build stamp; auto-rewritten by the .githooks pre-commit hook.
-const APP_BUILD = 'build 553 · 2026-11-30 12:45';
+const APP_BUILD = 'build 554 · 2026-11-30 13:09';
 
 /* ============================================================
    REST TIMER RUNTIME (feat 51) — global bar + 1s tick.

@@ -5996,6 +5996,7 @@ Python 3, `npm ci`, then `playwright install chromium`), uploading the Playwrigh
   (neon, X-ray, night) cost the most per frame.
 - **Neck gear (feat 667):** `RS_MOTIONS.neck` takes `pos` (supine, prone, side, seat, hinge, band, hand) and `imp`
 - **Head turn and band-only neck lifts (feat 668):** the rig takes `hy` (head yaw, degrees; `J.hy` in radians) beside `hs`; the renderer's head frame and the neck motion's `headOf` rotate forward/sideways offsets about the head's up axis. `pos:'band'` takes `imp:'band'` (a plain band loop, no harness), `ext` (post ahead) and `rot` (post to the side, the head turns). `pos:'machine'` is the 4-way neck station.
+- **Front neck bridge (feat 669):** `pos:'bridge'`; a pose's `fix(b)` hook runs after the keyed values are set, here placing the pelvis so the head rests on the mat at a fixed spot whatever the neck angle, so the body pivots over the head.
   (plate, harness). Without `pos` it is the old standing nod (chin tucks, stretches, the jaw). Hands holding a plate
   are aimed from the rig's own head sums (`headAt`), and the plate is placed from `J` (`headOf`), so they agree.
   The rig has a sideways head tilt, `hs` (degrees, + toward +z), used by side-lying and banded side bends; the face
