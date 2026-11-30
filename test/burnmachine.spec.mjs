@@ -70,3 +70,13 @@ test('feat 675 — the rib, capsule, floss, front-rack and scapula drills have t
   expect(r.lying, 'the capsule mob is on the back').toBe(true);
   expect(r.left.filter(id => !/circles|passthrough/.test(id)), 'only the arm and shoulder circles still use the circling stand').toEqual([]);
 });
+
+test('feat 678 — names on their own movement: floor leg raises lie down, reverse hypers swing the legs, tai chi forms are empty-handed, band around bar has its bands', async ({ page }) => {
+  const r = await page.evaluate(() => { const sp = id => { _rsRouted.delete(id); return rsRoutedSpec(id); }, head = (id, t) => { const s = sp(id), J = rsFrame(s, t); return (J.xf || (q => q))(J.head)[1]; };
+    const pins = { 'taichi-brush-knee': 'taichi', 'zhan-zhuang': 'taichi', 'reverse-hyper': 'reverse-hyper', 'kroc-row': 'row', 'inverted-row': 'inverted-row', 'push-press': 'vertical-press', 'belt-squat': 'squat', 'pilates-hundred': 'leg-raise' };
+    const wrong = Object.entries(pins).filter(([id, m]) => sp(id).motion !== m).map(([id]) => id);
+    const lying = ['lying-leg-raise', 'hollow-body-hold', 'v-up', 'flutter-kicks', 'pilates-hundred'].filter(id => head(id, 0) > 40);
+    const bands = (s => s.props(rsFrame(s, 0.5)).filter(q => q[5] === 'band').length)(sp('band-around-bar'));
+    return { wrong, lying, hang: head('hanging-leg-raise', 0) > 120, bands, empty: ['taichi-brush-knee', 'zhan-zhuang'].map(id => sp(id).equip) }; });
+  expect(r.wrong).toEqual([]); expect(r.lying, 'floor leg raises lie on the floor').toEqual([]); expect(r.hang).toBe(true); expect(r.bands).toBe(2); expect(r.empty).toEqual(['none', 'none']);
+});
