@@ -19170,7 +19170,8 @@ function rsImplementFor(title, spec) {
   return (eq === 'dumbbell' || eq === 'kettlebell' || eq === 'ball' || eq === 'barbell') ? g : null;
 }
 (() => { const S = (ids, mode, extra) => ids.forEach(id => { RS_ROUTE[id] = ['suspension', 'band', Object.assign({ mode }, extra || {})]; }), G = (ids, straps) => ids.forEach(id => { RS_GEAR[id] = { straps }; });
-  ['sbag-back-squat'].forEach(id => { RS_ROUTE[id] = ['squat', 'barbell', {}]; });   // feat 655 — on the back, where the name puts it
+  ['sbag-back-squat'].forEach(id => { RS_ROUTE[id] = ['squat', 'barbell', {}]; });
+  RS_ROUTE['burn-machine-rotation'] = ['burn', 'none', {}]; RS_ROUTE['burn-machine-extended'] = ['burn', 'none', { lvl: 'ext' }]; RS_ROUTE['burn-machine-overhead'] = ['burn', 'none', { lvl: 'over' }];   // feat 670   // feat 655 — on the back, where the name puts it
   ['hack-squat', 'hack-squat-machine', 'hack-squat-1leg', 'reverse-hack-squat'].forEach(id => { RS_ROUTE[id] = ['hack-squat', 'machine', {}]; }); RS_ROUTE['hack-squat-high-feet'] = ['hack-squat', 'machine', { feet: 'high' }]; RS_ROUTE['hack-squat-low-feet'] = ['hack-squat', 'machine', { feet: 'low' }];   // feat 660
   ['bulgarian-split-squat', 'plate-bulgarian-split', 'sbag-split-squat'].forEach(id => { RS_GEAR[id] = { rearUp: 1 }; });
   RS_ROUTE['smith-squat'] = ['squat', 'barbell', {}]; ['smith-split-squat', 'smith-reverse-lunge'].forEach(id => { RS_ROUTE[id] = ['lunge', 'barbell', {}]; }); ['machine-bn-press', 'smith-machine-shoulder-press'].forEach(id => { RS_ROUTE[id] = ['vertical-press', 'barbell', {}]; });   // feat 657 — a Smith exercise has the bar
@@ -19196,6 +19197,20 @@ RS_MOTIONS['rest'] = (eq, o) => {
       ['Hold', 4, 1, 1, {}, 'Hold for four. Shoulders and jaw stay soft.'],
       ['Breathe out', 4, 1, 0, { abs: 0.6 }, 'Out for four, slow and steady, until the ribs come all the way down.'],
       ['Hold', 4, 0, 0, { abs: 0.4 }, 'Hold empty for four before the next breath.']], [0, 2]));
+};
+
+/* feat 670 — THE BURN MACHINE: a weighted frame with two cranked handles, spun hand over hand like a speed bag, at
+   the chest, with the arms out straight, or overhead. The hands go round opposite each other, one way, for good. */
+RS_MOTIONS['burn'] = (eq, o) => {
+  const C = o.lvl === 'over' ? [22, 197] : o.lvl === 'ext' ? [52, 136] : [30, 124], r = 6.5, body = _mStand({ zs: 10 }), hand = (a, z) => [C[0] + r * Math.cos(a), C[1] + r * Math.sin(a), z];
+  const pole = o.lvl === 'over' ? [-0.3, -0.2, 1] : [0, -1, 0.6];
+  const key = s => { const a = Math.PI / 2 - s * 2 * Math.PI; return [s, Object.assign({}, body, { look: o.lvl === 'over' ? -18 : 0, arms: [{ to: hand(a, 9), pole }, { to: hand(a + Math.PI, 9), pole }] })]; };
+  return Object.assign({ zs: 10, keys: [0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875, 1].map(key), equip: 'none', noPath: true, cam: o.lvl === 'over' ? { k: 0.8, dy: 14 } : undefined,
+    props: J => { const g = J.arms.map(a => a.grip), out = [['cap', [C[0], C[1], -15], [C[0], C[1], 15], 1.4, 1.4, 'steel'], ['disc', [C[0], C[1], 0], 7.5, 'z', 'iron', 7]];
+      g.forEach(q => { const z = q[2] > 0 ? 1 : -1; out.push(['cap', [C[0], C[1], z * 13], [q[0], q[1], z * 13], 1.2, 1.2, 'machine'], ['cap', [q[0], q[1], z * 5], [q[0], q[1], z * 13], 1.5, 1.5, 'pad']); });
+      return out; } },
+    _mSeq([['Over the top', 0.3, 0, 0.5, { delts: 1, forearms: 0.8, traps: 0.5 }, o.lvl === 'over' ? 'Frame overhead, ribs down: spin the handles hand over hand without letting the arms drift forward.' : o.lvl === 'ext' ? 'Arms straight out in front: the long lever is the point. Spin without letting the frame sink.' : 'Frame at chest height, elbows soft: spin hand over hand, like a speed bag.'],
+      ['Round the bottom', 0.3, 0.5, 1, { delts: 1, forearms: 0.8, biceps: 0.4 }, 'Keep the rhythm even; the shoulders burn, the trunk stays still. Breathe.']], [0, 1]));
 };
 
 RS_MOTIONS['generic'] = (eq, o) => {
@@ -32203,7 +32218,7 @@ const MOTION_ROUTE = {
   'sb-hip-flexor-stretch': ['lunge-stretch'], 'spiderman-lunge': ['lunge-stretch', { twist: 1 }, 'none'], 'trx-hip-flexor-stretch': ['lunge-stretch'],
   'walking-lunges-warm': ['lunge-stretch'], 'world-greatest-stretch': ['lunge-stretch', { twist: 1 }, 'none'],
   'bulgarian-bag-spin': ['mace', { club: 1 }, 'dumbbell'], 'club-back-pendulum': ['mace', { club: 1, mode: 'pendulum' }, 'dumbbell'],
-  'club-booster': ['mace', { club: 1 }, 'dumbbell'], 'club-bull-rush': ['mace', { club: 1 }, 'dumbbell'],
+  'club-booster': ['mace', { club: 1 }, 'dumbbell'], 'indian-club-warmup': ['mace', { club: 1, mode: 'pendulum' }, 'dumbbell'], 'yb-flow': ['oly'],   // feat 670 'club-bull-rush': ['mace', { club: 1 }, 'dumbbell'],
   'club-double-arm-cast': ['mace', { club: 1, mode: 'cast' }, 'dumbbell'], 'club-front-pendulum': ['mace', { club: 1, mode: 'pendulum' }, 'dumbbell'],
   'club-gama-cast': ['mace', { club: 1, mode: 'cast' }, 'dumbbell'], 'club-head-cast': ['mace', { club: 1, mode: 'cast' }, 'dumbbell'],
   'club-inside-cast': ['mace', { club: 1, mode: 'cast' }, 'dumbbell'], 'club-inside-mill': ['mace', { club: 1 }, 'dumbbell'],
@@ -39751,7 +39766,7 @@ document.addEventListener('keydown', e => {
 document.addEventListener('click', uiTapFeedback, true);
 
 // feat 53 — single source of truth for the build stamp; auto-rewritten by the .githooks pre-commit hook.
-const APP_BUILD = 'build 554 · 2026-11-30 13:09';
+const APP_BUILD = 'build 555 · 2026-11-30 13:32';
 
 /* ============================================================
    REST TIMER RUNTIME (feat 51) — global bar + 1s tick.
