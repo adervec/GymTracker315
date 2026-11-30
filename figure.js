@@ -319,6 +319,7 @@ function rsRigFrame(spec, s) {
   const look = _rsLookOf(Q) * R, hd = [up[0] * Math.cos(look) + chestF[0] * Math.sin(look), up[1] * Math.cos(look) + chestF[1] * Math.sin(look)];
   J.neck = [shd[0] + up[0] * 2, shd[1] + up[1] * 2, shd[2]];
   J.head = [J.neck[0] + hd[0] * (RS.neck + RS.headR * 0.8), J.neck[1] + hd[1] * (RS.neck + RS.headR * 0.8), shd[2]];
+  if (Q.hs) { const a = Q.hs * R, L = RS.neck + RS.headR * 0.8; J.hs = a; J.head = [J.neck[0] + hd[0] * Math.cos(a) * L, J.neck[1] + hd[1] * Math.cos(a) * L, shd[2] + Math.sin(a) * L]; }   // feat 667 — the ear toward a shoulder
   const rotL = (v, on, deg) => { if (!on) return v; const r = ((deg != null ? deg : Q.trunk) - 90) * R, c = Math.cos(r), sn = Math.sin(r); return [v[0] * c - v[1] * sn, v[0] * sn + v[1] * c, v[2]]; };
   const side = (v, i) => (Array.isArray(v) && v.length === 2 && v[0] && typeof v[0] === 'object' && !Array.isArray(v[0])) ? v[i] : v;
   const mz = (v, sd) => [v[0], v[1], (v[2] || 0) * sd];
@@ -712,10 +713,85 @@ RS_MOTIONS['grip'] = (eq, o) => {
 };
 
 RS_MOTIONS['neck'] = (eq, o) => {
-  const body = _mStand();
-  return _mSpec({ keys: [[0, Object.assign({}, body, { look: -28 })], [1, Object.assign({}, body, { look: 34 })]], equip: 'none', track: 'head' },
-    { start: 'bottom', t: [2.5, 1.0, 2.5, 1.0], m: { traps: 0.6 }, lab: ['Back', 'Extended', 'Forward', 'Chin down'],
-      cue: ['Lift the chin slowly and look up; the shoulders stay down.', 'Long neck, no crunching at the base of the skull.', 'Tuck the chin and roll the head forward one segment at a time.', 'Chin toward the chest. Slow, small and pain-free.'] });
+  const pos = o.pos || '';
+  if (!pos) { const body = _mStand();   // chin tucks, stretches, the jaw: the head nodding, nothing in the hands
+    return _mSpec({ keys: [[0, Object.assign({}, body, { look: -28 })], [1, Object.assign({}, body, { look: 34 })]], equip: 'none', track: 'head' },
+      { start: 'bottom', t: [2.5, 1.0, 2.5, 1.0], m: { traps: 0.6 }, lab: ['Back', 'Extended', 'Forward', 'Chin down'],
+        cue: ['Lift the chin slowly and look up; the shoulders stay down.', 'Long neck, no crunching at the base of the skull.', 'Tuck the chin and roll the head forward one segment at a time.', 'Chin toward the chest. Slow, small and pain-free.'] }); }
+  /* feat 667 — WHAT LOADS THE NECK, DRAWN. A plate is held on the head with both hands (on the forehead lying face up,
+     on the back of the head face down, on the side lying on the side); a harness is straps over the head with a chain
+     to a plate hanging free; a band runs from the harness to a post; a hand pushes on the forehead. Each pose is the
+     rig's own sums, so the hands land on the plate. */
+  const R = Math.PI / 180, imp = o.imp || '', iso = !!o.iso, HR = RS.headR, L = RS.neck + HR * 0.8;
+  const headAt = b => { const up = [Math.cos(b.trunk * R), Math.sin(b.trunk * R)], cf = [up[1], -up[0]], lk = (b.look || 0) * R, a = (b.hs || 0) * R, cs = Math.cos(a), sn = Math.sin(a);
+    const hu = [up[0] * Math.cos(lk) + cf[0] * Math.sin(lk), up[1] * Math.cos(lk) + cf[1] * Math.sin(lk)], fw = [hu[1], -hu[0]], nk = [b.pelvis[0] + up[0] * (RS.trunk + 2), b.pelvis[1] + up[1] * (RS.trunk + 2)];
+    const c = [nk[0] + hu[0] * cs * L, nk[1] + hu[1] * cs * L, sn * L];
+    return (fo, uo, z) => [c[0] + fw[0] * fo + hu[0] * (uo * cs - z * sn), c[1] + fw[1] * fo + hu[1] * (uo * cs - z * sn), c[2] + uo * sn + z * cs]; };
+  const headOf = J => { const hx = J.head[0] - J.neck[0], hy = J.head[1] - J.neck[1], hl = Math.hypot(hx, hy) || 1, hu = [hx / hl, hy / hl], fw = [hu[1], -hu[0]], a = J.hs || 0, cs = Math.cos(a), sn = Math.sin(a), h = J.head, z0 = a ? h[2] : 0;
+    return (fo, uo, z) => [h[0] + fw[0] * fo + hu[0] * (uo * cs - z * sn), h[1] + fw[1] * fo + hu[1] * (uo * cs - z * sn), z0 + uo * sn + z * cs]; };
+  const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+  // the head harness: a strap round the head, one over the crown, and (hang) two chains to a ring and a plate hanging under it
+  const harness = (J, hang, X) => { const at = headOf(J), x = X || (q => q), out = [], RR = HR + 0.7, seg = (a, b, r, m) => out.push(['cap', x(a), x(b), r, r, m]);
+    const ring = Array.from({ length: 14 }, (_, i) => at(RR * Math.cos(i / 14 * 2 * Math.PI), 2, RR * Math.sin(i / 14 * 2 * Math.PI)));
+    ring.forEach((q, i) => seg(q, ring[(i + 1) % 14], 1.3, 'pad'));
+    const crown = [-90, -50, -18, 18, 50, 90].map(b => at(0, 2 + (RR - 0.6) * Math.cos(b * R), RR * Math.sin(b * R)));
+    crown.forEach((q, i) => { if (i) seg(crown[i - 1], q, 1.15, 'pad'); });
+    if (hang) { const sL = at(1.5, 0.5, RR), sR = at(1.5, 0.5, -RR), m = [(sL[0] + sR[0]) / 2, (sL[1] + sR[1]) / 2, 0], f = sub(at(1, 0, 0), at(0, 0, 0)), j = [m[0] + f[0] * 5, m[1] - 15, 0], pc = [j[0], j[1] - 40, 0];
+      seg(sL, j, 0.7, 'iron'); seg(sR, j, 0.7, 'iron'); out.push(['ball', x(j), 1.6, 'steel']); seg(j, [pc[0], pc[1] + 10, 0], 0.7, 'iron');
+      out.push(['disc', x(pc), 11, 'z', 'p10', 2.8]); }
+    return out; };
+  let base, A = null, B = null, lab, cue, t = iso ? [1.0, 1.0, 1.0, 5.0] : [2.4, 0.8, 2.0, 1.0], props, track = 'head';
+  if (pos === 'supine') {   // face up on a bench, the head off the end: flexion
+    base = { pelvis: [20, 51], trunk: 177, legs: { to: [60, RS.ankleY, 24], pole: [0.4, 1, 0.3] } }; A = { look: -30 }; B = { look: 48 };
+    const at = b => headAt(b)(HR + 1.6, 3, 0);
+    base.arms = b => imp === 'plate' ? { to: (q => [q[0], q[1] + 1.5, 9])(at(b)), pole: [0.3, 1, 0.8] } : { to: [6, 63, 7], pole: [0.2, 1, 0.6] };
+    props = J => { const hf = headOf(J); return rsProp.bench(-30, 62, 45).concat(imp === 'plate' ? [['disc', hf(HR + 1.6, 3, 0), 11, sub(hf(1, 0, 0), hf(0, 0, 0)), 'p10', 3.4]] : []); };
+    lab = ['Lower', 'Head back', 'Curl', 'Chin tucked'];
+    cue = [imp === 'plate' ? 'Lower the head back slowly, the plate held on the forehead with both hands.' : 'Lower the head back slowly over the end of the bench.', 'Just past level: a gentle stretch, never a hang.',
+      imp === 'plate' ? 'Nod the chin to the chest, the plate pinned to the forehead.' : 'Nod the chin to the chest.', 'Pause with the chin tucked; the shoulders stay on the bench.'];
+  } else if (pos === 'prone') {   // face down, the head off the end: extension
+    base = { pelvis: [-24, 51], trunk: 3, legs: { to: [-110, 49, 10], pole: [0, -1, 0.2] } }; A = { look: 42 }; B = { look: -24 };
+    const at = b => headAt(b)(-(HR + 1.6), 2, 0);
+    base.arms = b => imp === 'plate' ? { to: (q => [q[0], q[1] + 1.5, 9])(at(b)), pole: [-0.3, 1, 0.8] } : { to: [20, 30, 17], pole: [-0.3, -1, 0.6] };
+    props = J => { const hf = headOf(J); return rsProp.bench(-112, 26, 45).concat(imp === 'plate' ? [['disc', hf(-(HR + 1.6), 2, 0), 11, sub(hf(1, 0, 0), hf(0, 0, 0)), 'p10', 3.4]] : []); };
+    lab = ['Lower', 'Chin down', 'Lift', 'Level'];
+    cue = [imp === 'plate' ? 'Let the head lower toward the floor, the plate held on the back of the head.' : 'Let the head lower toward the floor under control.', 'Chin toward the chest at the bottom: a stretch, not a drop.',
+      imp === 'plate' ? 'Lift the head to look ahead; the plate rides on the back of the head.' : 'Lift the head to look ahead.', 'Pause level with the bench; no cranking back.'];
+  } else if (pos === 'side') {   // on the side, the head off the end: the ear toward the ceiling
+    const c = 62; base = { pelvis: [14, c], trunk: 178, roll: 90, rollC: c, look: 0, legs: { to: [100, c, 7], pole: [0, 1, 0] } }; A = { hs: 24 }; B = { hs: -34 };
+    const at = b => headAt(b)(1, 1.5, -(HR + 2.6));
+    base.arms = b => [{ to: [-12, c + 30, 17], pole: [0.2, 0.4, 1] }, imp === 'plate' ? { to: (q => [q[0], q[1], -q[2]])(at(b)), pole: [0.4, 1, 0.6] } : { to: [6, c + 8, 17], pole: [0.2, 1, 0.4] }];
+    props = J => { const hf = headOf(J), x = J.xf || (q => q); return rsProp.bench(-34, 112, 45).concat(imp === 'plate' ? [['disc', x(hf(1, 1.5, -(HR + 1.6))), 11, sub(x(hf(0, 0, -1)), x(hf(0, 0, 0))), 'p10', 3.4]] : []); };
+    lab = ['Lower', 'Ear down', 'Raise', 'Ear up'];
+    cue = ['Lower the ear toward the floor slowly.', 'A gentle stretch at the bottom; the shoulder stays on the bench.',
+      imp === 'plate' ? 'Raise the ear toward the ceiling, the plate held on the side of the head.' : 'Raise the ear toward the ceiling-side shoulder.', 'Pause, then lower. Both sides, the same reps.'];
+  } else if (pos === 'seat' || pos === 'hinge') {   // the head harness, a plate hanging from it: extension, or held level
+    base = pos === 'seat' ? { pelvis: [0, 56], trunk: 52, legs: { to: [40, RS.ankleY, 16], pole: [0.3, 1, 0.2] }, arms: { to: [31, 55, 15], pole: [-0.2, -1, 0.7] } }
+      : { pelvis: [-28, 86], trunk: 38, legs: { to: [4, RS.ankleY, 14], pole: [1, 0.1, 0.35] }, arms: { to: [-2, 60, 15], pole: [-0.2, -1, 0.7] } };
+    A = { look: iso ? 6 : 52 }; B = { look: iso ? -4 : -12 };
+    props = J => (pos === 'seat' ? rsProp.bench(-34, 16, 50) : []).concat(harness(J, true));
+    lab = iso ? ['Ease off', 'Settle', 'Brace', 'Hold'] : ['Lower', 'Chin down', 'Raise', 'Head up'];
+    cue = iso ? ['Ease off without letting the plate swing.', 'Chain straight, the plate still.', 'Bring the head level, eyes on a spot ahead.', 'Hold still: the plate hangs, the head does not move.']
+      : ['Let the plate draw the head down slowly, chin toward the chest.', 'A stretch at the bottom; the chain hangs still, no swinging.', 'Raise the head to look ahead, extending against the harness.', 'Pause with the head in line, not thrown back.'];
+  } else if (pos === 'band') {   // the harness tied to a post by a band: held, nodded or tilted against it
+    const side = !!o.lat; base = _mStand({ trunk: side ? 88 : 85 }); A = side ? { hs: 0, look: 0 } : { look: iso ? -2 : 0 }; B = side ? { hs: -26, look: 0 } : { look: iso ? 2 : 36 };
+    props = J => { const hf = headOf(J), a = side ? hf(0, 2, -(HR + 0.7)) : hf(-(HR + 0.7), 2, 0), post = side ? [J.head[0], 0, -84] : [-82, 0, 0], tip = [post[0], a[1], post[2]];
+      return rsProp.tower(post[0], 176, post[2]).concat(harness(J, false), [['cap', a, tip, 1.2, 1.2, 'band'], ['ball', a, 1.6, 'steel']]); };
+    lab = iso ? ['Ease off', 'Set', 'Brace', 'Hold'] : side ? ['Return', 'Upright', 'Tilt', 'Ear down'] : ['Return', 'Tall', 'Nod', 'Chin tucked'];
+    cue = iso ? ['Ease off: step back toward the post.', 'Stand tall, the band taut from the harness.', 'Step out until the band pulls; brace the head.', 'Hold still against the pull. Turn to face a new way each set: front, back, both sides.']
+      : side ? ['Let the band draw the head back upright.', 'Stand tall, the post to one side.', 'Tilt the ear away from the post, toward the other shoulder.', 'Pause, then return. Both sides.']
+      : ['Let the band draw the head back to level.', 'Stand tall, the post behind you.', 'Nod the chin down against the band.', 'Pause with the chin tucked.'];
+  } else {   // 'hand': the palm on the forehead, the head pushing into it
+    base = _mStand(); A = { look: 1 }; B = { look: -1 };
+    const at = b => headAt(b)(HR + 2.6, 3, 3);
+    base.arms = b => [{ to: at(b), pole: [0.3, -0.6, 1] }, { f: 0, a: 6, e: 8 }];
+    lab = ['Release', 'Set', 'Push', 'Hold'];
+    cue = ['Release the push slowly.', 'Palm on the forehead, the neck neutral.', 'Push the head into the hand while the hand pushes back: nothing moves.', 'Hold and breathe. Then the back of the head and both sides.'];
+  }
+  const pose = s => { const b = Object.assign({}, base, { arms: undefined }); ['look', 'hs'].forEach(k => { if (A[k] != null) b[k] = A[k] + (B[k] - A[k]) * s; });
+    const arms = typeof base.arms === 'function' ? base.arms(b) : base.arms; if (arms) b.arms = arms; else delete b.arms; return b; };
+  return _mSpec({ keys: (iso ? [0, 1] : [0, 0.5, 1]).map(k => [k, pose(k)]), equip: 'none', track, props, gearKind: imp || pos },
+    { start: 'bottom', t, m: { traps: 0.7 }, lab, cue });
 };
 
 // ================= batch 3: legs, hips, lower-body machines =================
@@ -1877,17 +1953,21 @@ function rsScene(spec, J, view, phase, fig, look) {
   const poly = (pts, mat, cls, depthBias, fillOverride) => { const Q = pts.map(P), depth = Q.reduce((a, q) => a + q[2], 0) / Q.length;
     const xs = Q.map(q => q[0]), ys = Q.map(q => q[1]), g = fillOverride || `url(#${grad(mat, Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys))})`;
     add(depth + (depthBias || 0), `<path class="rs-${cls}"${cls === 'wall' ? ' fill-opacity=".3"' : ''} fill="${g}" d="M${Q.map(q => f(q[0]) + ' ' + f(q[1])).join(' L')} Z"/>`); };
-  const disc = (c, r, axis, mat, cls, thick) => {                                   // a plate: a circle facing along z (or y when it lies flat)
-    const ring = (off) => Array.from({ length: 28 }, (_, i) => { const a = i / 28 * Math.PI * 2; return axis === 'y' ? [c[0] + r * Math.cos(a), c[1] + off, c[2] + r * Math.sin(a)] : axis === 'x' ? [c[0] + off, c[1] + r * Math.sin(a), c[2] + r * Math.cos(a)] : [c[0] + r * Math.cos(a), c[1] + r * Math.sin(a), c[2] + off]; });
+  const disc = (c, r, axis, mat, cls, thick) => {                                   // a plate: a circle facing along z (or y when it lies flat, or along any [x, y, z])
+    const AV = Array.isArray(axis) ? (() => { const l = Math.hypot(axis[0], axis[1], axis[2]) || 1, nn = [axis[0] / l, axis[1] / l, axis[2] / l], h = Math.abs(nn[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0], u0 = _rv.norm([nn[1] * h[2] - nn[2] * h[1], nn[2] * h[0] - nn[0] * h[2], nn[0] * h[1] - nn[1] * h[0]]);
+      return [nn, u0, [nn[1] * u0[2] - nn[2] * u0[1], nn[2] * u0[0] - nn[0] * u0[2], nn[0] * u0[1] - nn[1] * u0[0]]]; })() : null;
+    const dp = (rr, a, off) => AV ? [0, 1, 2].map(i => c[i] + AV[1][i] * rr * Math.cos(a) + AV[2][i] * rr * Math.sin(a) + AV[0][i] * off)
+      : axis === 'y' ? [c[0] + rr * Math.cos(a), c[1] + off, c[2] + rr * Math.sin(a)] : axis === 'x' ? [c[0] + off, c[1] + rr * Math.sin(a), c[2] + rr * Math.cos(a)] : [c[0] + rr * Math.cos(a), c[1] + rr * Math.sin(a), c[2] + off];
+    const ring = (off) => Array.from({ length: 28 }, (_, i) => { const a = i / 28 * Math.PI * 2; return dp(r, a, off); });
     const t = thick || 2.2, n = ring(-t / 2), fa = ring(t / 2), Pn = n.map(P), Pf = fa.map(P), near = (Pn[0][2] > Pf[0][2]) ? [Pn, Pf] : [Pf, Pn];
     const C = P(c), path = Q => 'M' + Q.map(q => f(q[0]) + ' ' + f(q[1])).join(' L') + ' Z';
     add(C[2] - 0.4, `<path class="rs-${cls} rim" fill="${mat[2]}" d="${path(near[1])}"/>`);
     add(C[2] + 0.4, `<path class="rs-${cls}" fill="url(#${rgrad(mat, C[0], C[1], r * C[3])})" stroke="${mat[2]}" stroke-width=".5" d="${path(near[0])}"/>`);
-    if (r > 8) { const o2 = (Pn[0][2] > Pf[0][2] ? -t / 2 : t / 2), ringAt = rr => Array.from({ length: 24 }, (_, i) => { const a = i / 24 * Math.PI * 2; return P(axis === 'y' ? [c[0] + rr * Math.cos(a), c[1] + o2, c[2] + rr * Math.sin(a)] : axis === 'x' ? [c[0] + o2, c[1] + rr * Math.sin(a), c[2] + rr * Math.cos(a)] : [c[0] + rr * Math.cos(a), c[1] + rr * Math.sin(a), c[2] + o2]); });
+    if (r > 8) { const o2 = (Pn[0][2] > Pf[0][2] ? -t / 2 : t / 2), ringAt = rr => Array.from({ length: 24 }, (_, i) => { const a = i / 24 * Math.PI * 2; return P(dp(rr, a, o2)); });
       add(C[2] + 0.45, `<path class="rs-${cls} lip" fill="none" stroke="${mat[0]}" stroke-opacity=".5" stroke-width="1.1" d="${path(ringAt(r * 0.9))}"/>`);
       add(C[2] + 0.46, `<path class="rs-${cls} lip" fill="none" stroke="${mat[2]}" stroke-opacity=".6" stroke-width=".6" d="${path(ringAt(r * 0.62))}"/>`);
       add(C[2] + 0.55, `<path class="rs-${cls} hub" fill="url(#${rgrad(RS_MAT.steel, C[0], C[1], r * 0.2 * C[3])})" d="${path(ringAt(r * 0.17))}"/>`); }
-    if (r > 8) { const inner = Array.from({ length: 20 }, (_, i) => { const a = i / 20 * Math.PI * 2, rr = r * 0.34, o = (Pn[0][2] > Pf[0][2] ? -t / 2 : t / 2); return P(axis === 'y' ? [c[0] + rr * Math.cos(a), c[1] + o, c[2] + rr * Math.sin(a)] : axis === 'x' ? [c[0] + o, c[1] + rr * Math.sin(a), c[2] + rr * Math.cos(a)] : [c[0] + rr * Math.cos(a), c[1] + rr * Math.sin(a), c[2] + o]); });
+    if (r > 8) { const inner = Array.from({ length: 20 }, (_, i) => { const a = i / 20 * Math.PI * 2, rr = r * 0.34, o = (Pn[0][2] > Pf[0][2] ? -t / 2 : t / 2); return P(dp(rr, a, o)); });
       add(C[2] + 0.5, `<path class="rs-${cls} hub" fill="none" stroke="${mat[0]}" stroke-opacity=".55" stroke-width=".7" d="${path(inner)}"/>`); }
   };
 
@@ -2020,7 +2100,8 @@ function rsScene(spec, J, view, phase, fig, look) {
   // the neck and its cords, then the head: every part of the head is placed in the head's own frame
   SC = FEM ? 0.8 : 1; capsule(J.neck, at3(J.neck, J.head, 0.6), 6.6, 6.0, MT.skin, 'man');
   { const hx = J.head[0] - J.neck[0], hy = J.head[1] - J.neck[1], hl = Math.hypot(hx, hy) || 1, hu = [hx / hl, hy / hl], fw = [hu[1], -hu[0]];
-    const hp = (fo, uo, z) => [J.head[0] + fw[0] * fo + hu[0] * uo, J.head[1] + fw[1] * fo + hu[1] * uo, z || 0];
+    const hs = J.hs || 0, hcs = Math.cos(hs), hsn = Math.sin(hs), hp = hs ? (fo, uo, z) => [J.head[0] + fw[0] * fo + hu[0] * (uo * hcs - (z || 0) * hsn), J.head[1] + fw[1] * fo + hu[1] * (uo * hcs - (z || 0) * hsn), J.head[2] + uo * hsn + (z || 0) * hcs]
+      : (fo, uo, z) => [J.head[0] + fw[0] * fo + hu[0] * uo, J.head[1] + fw[1] * fo + hu[1] * uo, z || 0];   // feat 667 — a tilted head carries its face with it
     [1, -1].forEach(sd => { capsule(hp(-1.5, -6.5, sd * 5.6), off(off(sp[3], chestF, 8.4, sd * 1.8), up, 4), 1.8, 1.6, soft(sd), 'man', 0.2);       // the cord from ear to collarbone
       capsule(off(off(sp[3], chestF, 9.2, sd * 1.6), up, 2.6), [J.shd[0] + chestF[0] * 4, J.shd[1] + chestF[1] * 4 + 3, sd * (RS.shHalf - 3)], 1.3, 1.2, soft(sd), 'man', 0.34); });   // the collarbone
     SC = FEM ? 0.95 : 1; open([J.head]); GK = 'base'; ball(J.head, 9.4, MT.skin, 'man head', 0, 11.2);
