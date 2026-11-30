@@ -89,3 +89,13 @@ test('feat 679 — the jump rope: the rope goes over the head and under the feet
   const b = r.basic; expect(b.motion).toBe('rope'); expect(b.over.top, 'over the head').toBeGreaterThan(b.over.head); expect(b.under.low, 'under the feet').toBeLessThan(4);
   expect(b.under.foot, 'feet off the floor as it passes').toBeGreaterThan(b.over.foot + 2); expect(r.dbl.T).toBeGreaterThan(b.T); expect(r.ids).toEqual(['rope', 'rope', 'rope', 'rope']);
 });
+
+test('feat 680 — snatches and jerks finish overhead, pulls stop at the shrug, the clean and jerk goes overhead after the clean, the clean still racks', async ({ page }) => {
+  const r = await page.evaluate(() => { const sp = id => { _rsRouted.delete(id); return rsRoutedSpec(id); };
+    const end = (id, at) => { const s = sp(id), J = rsFrame(s, at == null ? 1 : at), hy = Math.max(...J.arms.map(a => a.grip[1])); return { motion: s.motion, over: hy > J.head[1] + 10, rack: Math.abs(hy - J.shd[1]) < 25 && hy < J.head[1] }; };
+    const split = (s => { const J = rsFrame(s, 0.52); return Math.abs(J.legs[0].ankle[0] - J.legs[1].ankle[0]); })(sp('split-jerk'));
+    return { snatch: ['power-snatch', 'squat-snatch', 'kb-snatch', 'db-snatch'].map(id => end(id)), jerk: [end('push-jerk', 0.74), end('split-jerk', 0.74), end('clean-and-jerk'), end('kb-long-cycle')], back: end('split-jerk', 1), pull: ['clean-pull', 'snatch-pull'].map(id => end(id)), clean: end('power-clean'), split }; });
+  r.snatch.concat(r.jerk).forEach(x => { expect(x.motion).toBe('oly'); expect(x.over, 'locked out overhead').toBe(true); });
+  r.pull.forEach(x => { expect(x.over).toBe(false); expect(x.rack).toBe(false); });
+  expect(r.clean.rack, 'the clean still ends racked on the shoulders').toBe(true); expect(r.back.rack, 'the jerk comes back to the rack, not back through the catch').toBe(true); expect(r.split, 'the split jerk catches in a split').toBeGreaterThan(40);
+});
