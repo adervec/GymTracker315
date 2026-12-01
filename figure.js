@@ -1313,6 +1313,20 @@ RS_MOTIONS['jump'] = (eq, o) => {
     return Object.assign({ zs: 9, keys: [[0, { pelvis: [0, RS_HIP - 3], trunk: 88, legs: [dn(0), up], arms }], [0.5, { pelvis: [0, RS_HIP + 5], trunk: 88, legs: [dn(8), dn(8)], arms }], [1, { pelvis: [0, RS_HIP - 3], trunk: 88, legs: [up, dn(0)], arms }]], equip: 'none', track: 'hip', alt: true },
       _mSeq([['Hop', 0.3, 0, 1, { calves: 1, quads: 0.5, glutes: 0.4, abs: 0.4 }, 'Stay on the balls of the feet: a small quick hop from one foot to the other.'], ['Hop', 0.3, 1, 0, { calves: 1, quads: 0.5, glutes: 0.4, abs: 0.4 }, 'Soft knees, elbows close to the ribs, the wrists do the turning.']], [0, 1]));
   }
+  if (o.mode) {   /* feat 686 — JUMPS THAT DO NOT LAND ON A BOX: a jump squat (straight up and back down), a tuck jump (knees to the chest in the air), a broad jump (out along the floor, then walk back) and pogo hops (small, stiff, quick). single: on one leg. */
+    const m = o.mode, one = !!o.single, H = m === 'pogo' ? 8 : m === 'broad' ? 22 : 34, X = m === 'broad' ? 70 : 0;
+    const L = (x, y, fd, bend) => { const st = { to: [x, y, 12], pole: [1, 0.1, 0.3], fdir: fd || 0 }; return one ? [st, { to: [x - 24, y + 30, 12], pole: [1, 0.2, 0.2], fdir: -40 }] : bend ? { to: [x + 16, y + 34, 12], pole: [1, 0.3, 0.2], fdir: -10 } : st; };
+    const armsUp = { f: 150, a: 8, e: 10 }, armsBack = { f: -42, a: 8, e: 14 }, armsFwd = { f: 60, a: 8, e: 30 };
+    const K2 = m === 'pogo'
+      ? [[0, [-1, RS_HIP - 4], 88, L(0, RS.ankleY, -20), armsFwd], [0.5, [-1, RS_HIP - 4 + H], 88, L(0, RS.ankleY + H, -30), armsFwd], [1, [-1, RS_HIP - 4], 88, L(0, RS.ankleY, -20), armsFwd]]
+      : [[0, [-1, RS_HIP - 1], 88, L(0, RS.ankleY), { f: 10, a: 8, e: 10 }], [0.22, [-14, 62], 52, L(0, RS.ankleY), armsBack], [0.42, [X * 0.45, RS_HIP + H], 86, L(X * 0.45 + 2, RS.ankleY + H - 6, -30, m === 'tuck'), armsUp],
+        [0.6, [X - 12, 66], 58, L(X, RS.ankleY), armsFwd], [0.78, [X - 1, RS_HIP - 1], 88, L(X, RS.ankleY), { f: 10, a: 8, e: 10 }], [1, [-1, RS_HIP - 1], 88, L(0, RS.ankleY), { f: 10, a: 8, e: 10 }]];
+    if (m !== 'broad' && m !== 'pogo') K2.splice(4, 1);
+    return Object.assign({ zs: 12, keys: K2.map(k => [k[0], { pelvis: k[1], trunk: k[2], legs: k[3], arms: k[4] }]), equip: 'none', track: 'hip', cam: m === 'broad' ? { k: 0.72, dx: -34 } : { k: 0.78 } },
+      m === 'pogo' ? _mSeq([['Hop', 0.18, 0, 0.5, { calves: 1, quads: 0.3 }, one ? 'Quick stiff hops on one foot, the knee barely bending.' : 'Quick stiff hops off the ankles, knees barely bending, minimal time on the floor.'], ['Land', 0.18, 0.5, 1, { calves: 1 }, 'Land on the balls of the feet and bounce straight back up.']], [0, 1])
+      : _mSeq([['Load', 0.5, 0, 0.22, { glutes: 0.6, quads: 0.6, hams: 0.4 }, 'Dip quickly, arms swinging back, chest up.'], ['Jump', 0.3, 0.22, 0.42, { quads: 1, glutes: 1, calves: 0.9 }, m === 'tuck' ? 'Explode up and pull the knees to the chest at the top.' : m === 'broad' ? 'Swing the arms and drive out and forward along the floor.' : 'Drive straight up through the floor, arms reaching high.'],
+        ['Land', 0.3, 0.42, 0.6, { quads: 0.9, glutes: 0.7 }, 'Land softly, knees bending over the toes, hips back.'], ['Reset', m === 'broad' ? 1.2 : 0.6, 0.6, 1, { quads: 0.3 }, m === 'broad' ? 'Stand tall, then walk back to the start.' : 'Stand tall and reset before the next jump.']], [1, 3]));
+  }
   const B = o.kneel ? 0 : 50, K = o.kneel
     ? [[0, [-28, 39], 60, [-RS.shank, 4.6], 180, { f: -42, a: 8, e: 14 }], [0.3, [-10, 66], 86, [-30, 16], 120, { f: 150, a: 8, e: 10 }], [0.62, [-2, 76], 80, [2, 26], -16, { f: 120, a: 8, e: 30 }], [1, [-14, 62], 56, [0, RS.ankleY], 0, { f: 70, a: 8, e: 30 }]]   // from the knees to the feet
     : [[0, o.seat ? [-34, 47] : [-14, 62], o.seat ? 78 : 52, [0, RS.ankleY], 0, { f: -42, a: 8, e: 14 }], [0.3, [2, 99], 86, [0, 12], -34, { f: 150, a: 8, e: 10 }], [0.62, [34, 132], 80, [36, 78], -20, { f: 120, a: 8, e: 30 }], [1, [52, B + 68], 62, [66, B + RS.ankleY], 0, { f: 70, a: 8, e: 30 }]];
@@ -1660,6 +1674,25 @@ function rsImplementFor(title, spec) {
   Object.entries({ 'lacrosse-pec': 'pec', 'ms-barbell-shoulder-smash': 'pec', 'ms-global-gut-smash': 'gut', 'ms-targeted-gut-smash': 'gut', 'ms-jilly-gut-smash': 'gut', 'ms-plantar-smash': 'foot', 'ms-forefoot-strumming': 'foot', 'ms-forearm-double-ball': 'forearm' })
     .forEach(([id, at]) => { RS_ROUTE[id] = ['release', 'none', { at }]; });   // feat 684
   RS_ROUTE['ladder-icky-shuffle'] = ['ladder', 'none', { icky: 1 }]; RS_ROUTE['ladder-lateral-in-out'] = ['ladder', 'none', {}]; RS_ROUTE['ladder-two-in-two-out'] = ['ladder', 'none', {}]; RS_ROUTE['ladder-single-leg-hop'] = ['ladder', 'none', { single: 1 }];   // feat 685
+  Object.entries({ 'jump-squat': { mode: 'squat' }, 'jump-squat-180': { mode: 'squat' }, 'trap-bar-jump': { mode: 'squat' }, 'db-jump-squat': { mode: 'squat' }, 'kb-goblet-jump-squat': { mode: 'squat' }, 'kb-sumo-jump-squat': { mode: 'squat' },
+    'plate-jump-squat': { mode: 'squat' }, 'plate-overhead-jump-squat': { mode: 'squat' }, 'tuck-jump': { mode: 'tuck' }, 'broad-jump': { mode: 'broad' }, 'broad-jump-rebound': { mode: 'broad' }, 'frog-jump': { mode: 'broad' },
+    'single-leg-broad-jump': { mode: 'broad', single: 1 }, 'pogo-hops': { mode: 'pogo' }, 'single-leg-pogo': { mode: 'pogo', single: 1 }, 'hurdle-hops': { mode: 'squat' }, 'plate-hop-overs': { mode: 'squat' } })
+    .forEach(([id, op]) => { RS_ROUTE[id] = ['jump', 'none', op]; });   // feat 686
+  /* feat 687 — the second review: one weight where the name says one (suitcase work, a concentration curl), the single-leg
+     ball curl on one leg, stretches without a weight in the hand, the load where it is carried (hugged, front-racked), and
+     a handful of movements that had the wrong pattern. */
+  Object.entries({ 'suitcase-carry': ['carry', 'dumbbell', { uni: 1 }], 'sbag-suitcase-carry': ['carry', 'dumbbell', { uni: 1 }], 'suitcase-iso-hold': ['carry', 'kettlebell', { uni: 1, tempo: 'hold' }],
+    'kb-suitcase-deadlift': ['hinge', 'kettlebell', { uni: 1 }], 'yb-concentration-curl': ['biceps-curl', 'dumbbell', { uni: 1, support: 1 }],
+    'single-leg-ball-curl': ['bridge', 'none', { curl: 1, ball: 1, single: 1 }], 'sb-single-leg-curl': ['bridge', 'none', { curl: 1, ball: 1, single: 1 }],
+    'walking-lunges-warm': ['lunge', 'none', {}], 'split-squat-jump-bulgarian': ['lunge', 'none', {}],
+    'dead-bench': ['bench-press', 'barbell', { tempo: 'pause' }], 'jr-side-to-side': ['rope', 'none', {}], 'rear-delt-row': ['row', 'dumbbell', {}],
+    'wall-push-up': ['push-up', 'none', { tilt: 18 }], 'sb-wall-push-up': ['push-up', 'none', { tilt: 18 }], 'partner-floor-back-extension': ['prone-ext', 'none', {}], 'trx-reverse-crunch': ['mountain-climber', 'none', { tuck: 1 }],
+    'jerk-dip-squat': ['squat', 'barbell', { rack: 'front' }], 'plate-bear-hug-squat': ['squat', 'dumbbell', { rack: 'front' }], 'sandbag-carry': ['carry', 'dumbbell', { rack: 'front' }],
+    'sbag-shoulder-carry': ['carry', 'dumbbell', { rack: 'front' }], 'sbag-shouldered-squat': ['squat', 'dumbbell', { rack: 'front' }], 'sb-overhead-squat': ['squat', 'ball', { rack: 'overhead' }],
+    'sbag-bear-crawl-drag': ['quadruped', 'none', {}], 'med-ball-overhead-forward-throw': ['slam', 'ball', {}], 'landmine-linear-jammer': ['thruster', 'barbell', {}], 'sb-incline-press': ['bench-press', 'dumbbell', { tilt: 18 }],
+    'tibialis-leg-extension': ['calf-raise', 'none', { act: { shin: 1 }, seat: 1 }], 'elephant-walk': ['down-dog', 'none', { pike: 1 }], 'ms-banded-super-frog': ['quadruped', 'none', { child: 1 }],
+    'power-twister-behind-back': ['chest-press', 'cable', { behind: 1 }], 'z-press': ['vertical-press', 'barbell', { seat: 1 }], 'mace-z-press': ['vertical-press', 'dumbbell', { seat: 1 }], 'sbag-z-press': ['vertical-press', 'dumbbell', { seat: 1 }] })
+    .forEach(([id, r]) => { RS_ROUTE[id] = r; });
   RS_ROUTE['band-around-bar'] = ['squat', 'barbell', { barBands: 1 }]; RS_ROUTE['overcoming-iso'] = ['squat', 'barbell', { barBands: 1, tempo: 'hold' }];   // feat 678
   RS_ROUTE['mace-reverse-lever'] = ['mace-wrist', 'none', {}]; RS_ROUTE['mace-pronation-supination'] = ['mace-wrist', 'none', { rot: 1 }]; RS_ROUTE['yb-around-body'] = ['around-body', 'none', {}];   // feat 671
   RS_ROUTE['doorway-pec'] = ['wall-stretch', 'none', {}]; RS_ROUTE['trx-pec-stretch'] = ['wall-stretch', 'none', { trx: 1 }]; RS_ROUTE['wall-shoulder-stretch'] = ['wall-stretch', 'none', { kind: 'hinge' }];   // feat 672

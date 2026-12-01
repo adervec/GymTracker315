@@ -6013,6 +6013,7 @@ Python 3, `npm ci`, then `playwright install chromium`), uploading the Playwrigh
 - **Leg swings and shoulder rotation (feat 683):** `leg-swing` now reads `back`, `fwd`, `swing`, `side`, `add` and `tke` (it drew only the curl); a cable runs from a low pulley on the side the leg pulls away from. `RS_MOTIONS['shoulder-rot']` (`internal`), elbow pinned at the side.
 - **Releases (feat 684):** `RS_MOTIONS.release` (`at`: pec, gut, foot, forearm). Face-down legs bend the knee upward (pole up) or IK sinks it into the floor.
 - **Agility ladder (feat 685):** `RS_MOTIONS.ladder` (`icky`, `single`), stepping in place over a floor ladder so the loop closes.
+- **Jumps without a box (feat 686):** `jump` takes `mode` (squat, tuck, broad, pogo) and `single`; without a mode it is still the box jump.
   (plate, harness). Without `pos` it is the old standing nod (chin tucks, stretches, the jaw). Hands holding a plate
   are aimed from the rig's own head sums (`headAt`), and the plate is placed from `J` (`headOf`), so they agree.
   The rig has a sideways head tilt, `hs` (degrees, + toward +z), used by side-lying and banded side bends; the face

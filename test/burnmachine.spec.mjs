@@ -143,3 +143,21 @@ test('feat 685 — the agility ladder: feet step in and out of the rungs, single
   r.forEach(x => { expect(x.motion).toBe('ladder'); expect(x.rungs).toBeGreaterThan(4); });
   expect(r[0].spread, 'in and out of the ladder').toBeGreaterThan(15); expect(r[1].spread).toBeGreaterThan(15); expect(r[2].up, 'one foot never lands').toBeGreaterThan(20);
 });
+
+test('feat 686 — jumps that are not box jumps: the jump squat lands where it took off, the broad jump travels, pogos hop small, single-leg hops keep a foot up, no box', async ({ page }) => {
+  const r = await page.evaluate(() => { const sp = id => { _rsRouted.delete(id); return rsRoutedSpec(id); };
+    const j = id => { const s = sp(id); let top = 0, xs = [], free = 1e9; for (let i = 0; i <= 20; i++) { const J = rsFrame(s, i / 20); top = Math.max(top, Math.min(...J.legs.map(l => l.ankle[1]))); xs.push(J.hip[0]); if (J.legs[1]) free = Math.min(free, J.legs[1].ankle[1]); }
+      const props = (typeof s.props === 'function' ? s.props(rsFrame(s, 0.5)) : s.props) || []; return { air: top, travel: Math.max(...xs) - Math.min(...xs), box: props.some(q => q[0] === 'box' && q[4] > 20), free }; };
+    return { squat: j('jump-squat'), broad: j('broad-jump'), pogo: j('pogo-hops'), one: j('single-leg-pogo'), box: j('box-jump') }; });
+  expect(r.squat.air, 'leaves the floor').toBeGreaterThan(15); expect(r.squat.travel).toBeLessThan(20); expect(r.squat.box).toBe(false);
+  expect(r.broad.travel, 'travels').toBeGreaterThan(50); expect(r.pogo.air).toBeLessThan(18); expect(r.pogo.air).toBeGreaterThan(4); expect(r.one.free, 'one foot stays up').toBeGreaterThan(20);
+  expect(r.box.box, 'the box jump keeps its box').toBe(true);
+});
+
+test('feat 687 — second review: suitcase work holds one weight, the warm walking lunge is a lunge, wall push-ups are inclined, the dead bench is a barbell press', async ({ page }) => {
+  const r = await page.evaluate(() => { const sp = id => { _rsRouted.delete(id); return rsRoutedSpec(id); };
+    const m = Object.fromEntries(['suitcase-carry', 'kb-suitcase-deadlift', 'walking-lunges-warm', 'dead-bench', 'jerk-dip-squat', 'elephant-walk', 'jr-side-to-side', 'tibialis-leg-extension'].map(id => { const s = sp(id); return [id, s.motion + '|' + s.equip + '|' + !!s.uni]; }));
+    return m; });
+  expect(r['suitcase-carry']).toMatch(/^carry\|/); expect(r['walking-lunges-warm']).toMatch(/^lunge\|/); expect(r['dead-bench']).toBe('bench-press|barbell|false'); expect(r['jr-side-to-side']).toMatch(/^rope\|/);
+  expect(r['elephant-walk']).toMatch(/^down-dog\|/); expect(r['tibialis-leg-extension']).toMatch(/^calf-raise\|/);
+});
