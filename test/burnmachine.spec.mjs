@@ -169,3 +169,12 @@ test('feat 688 — single-leg machine and bridge work moves one leg: the other r
   r.forEach(x => { expect(x.leg1, x.id).toBe(true); });
   r.filter(x => !/calf|hip-thrust|hack/.test(x.id)).forEach(x => expect(x.rest, x.id + ': the other leg stays').toBeLessThan(x.work / 3));
 });
+
+test('feat 689 — the load where it is carried: overhead lunges lock out overhead, cable and band presses keep their cable or band, bear hugs hold at the chest', async ({ page }) => {
+  const r = await page.evaluate(() => { const sp = id => { _rsRouted.delete(id); return rsRoutedSpec(id); };
+    const hands = (id, t) => { const s = sp(id), J = rsFrame(s, t); return { y: Math.max(...J.arms.map(a => a.grip[1])), head: J.head[1], equip: s.equip, motion: s.motion }; };
+    return { ohl: hands('kb-overhead-lunge', 0), ohl2: hands('plate-overhead-lunge', 1), band: hands('band-overhead-press', 1), cable: hands('cable-shoulder-press', 1), hug: hands('kb-rack-walk', 0.5), suit: (s => ({ uni: !!s.uni }))(sp('suitcase-carry')), oh: hands('overhead-carry', 0.5), dbPress: hands('arnold-press', 1) }; });
+  expect(r.ohl.y, 'overhead at the bottom of the lunge').toBeGreaterThan(r.ohl.head); expect(r.ohl2.y).toBeGreaterThan(r.ohl2.head);
+  expect(r.band.equip).toBe('band'); expect(r.cable.equip).toBe('cable'); expect(r.band.y).toBeGreaterThan(r.band.head); expect(r.dbPress.equip).toBe('dumbbell');
+  expect(r.hug.y, 'hugged at the chest, not at the sides').toBeGreaterThan(95); expect(r.suit.uni, 'one suitcase weight').toBe(true); expect(r.oh.y).toBeGreaterThan(r.oh.head);
+});

@@ -445,12 +445,13 @@ RS_MOTIONS['bench-press'] = (eq, o) => {
 };
 
 // ---- overhead press ----
-RS_MOTIONS['vertical-press'] = (eq, o) => {
-  eq = _mEq(eq, ['barbell', 'dumbbell', 'kettlebell'], 'dumbbell'); const seat = !!o.seat, db = eq !== 'barbell';
+RS_MOTIONS['vertical-press'] = (eq, o) => {   // feat 689 — cable and band presses keep their cable or band
+  eq = _mEq(eq, ['barbell', 'dumbbell', 'kettlebell', 'cable', 'band'], 'dumbbell'); const seat = !!o.seat, db = eq !== 'barbell';
   const body = seat ? { pelvis: [-2, 56], trunk: 91, legs: { to: [40, RS.ankleY, 16], pole: [0.3, 1, 0.2] } } : { pelvis: [-1, RS_HIP - 0.4], trunk: 91, legs: _mFeet(14) };
   const reach = Math.sqrt(RS.arm ** 2 - (db ? 3 : 9) ** 2);
   return _mSpec({ keys: [[0, Object.assign({}, body, { barS: db ? [3, 2] : [9, -3], arms: { grip: db ? 34 : 29, pole: db ? [0.3, -1, 0.9] : [0.7, -1, 0.4] } })], [1, Object.assign({}, body, { trunk: 90, barS: [0, reach], arms: { grip: db ? 22 : 29, pole: [0.5, -1, 0.9] }, look: 0 })]],
-    equip: eq, seated: true, load: _mLoad(eq, [15, 10], 22), dbAxis: 'z', kbUp: true, cam: { k: 0.72 }, props: seat ? rsProp.seat(-16, 18, 50, { h: 62 }) : null },
+    equip: eq, seated: true, load: _mLoad(eq, [15, 10], 22), dbAxis: 'z', kbUp: true, cam: { k: 0.72 }, lineFrom: eq === 'band' ? [0, 2, 0] : eq === 'cable' ? [-30, 14, 0] : undefined, lineSplit: eq === 'cable' || eq === 'band',
+    props: (seat ? rsProp.seat(-16, 18, 50, { h: 62 }) : []).concat(eq === 'cable' ? rsProp.tower(-34, 60) : []) },
     { start: 'bottom', t: [1.8, 0.5, 1.3, 0.5], m: { delts: 1, triceps: 0.8, traps: 0.6, abs: 0.5, pecs: 0.3 }, lab: ['Lower', 'Rack', 'Press', 'Overhead'],
       cue: ['Pull the weight back down to the collarbone under control, elbows slightly forward.', 'Squeeze the glutes and abs so the ribs stay down. Forearms vertical, wrists over elbows.', 'Press straight up: head back out of the way, then through as the weight passes the forehead.', 'Finish over the mid-foot with the biceps by the ears; a small shrug up.'] });
 };
@@ -527,8 +528,9 @@ RS_MOTIONS['push-up'] = (eq, o) => {
 RS_MOTIONS['lunge'] = (eq, o) => {
   eq = _mEq(eq, ['barbell', 'dumbbell', 'kettlebell', 'none'], 'none');
   const df = o.deficit ? 8 : 0, bg = !!o.rearUp, legs = [{ to: [32, RS.ankleY, 10], pole: [1, 0.3, 0.2] }, bg ? { to: [-62, 52, 10], pole: [1, -1, 0.1], fdir: -150 } : { to: [-44, 17 - df, 10], pole: [1, -1, 0.1], fdir: -62 }];   // feat 626 — deficit: the front foot is on a block, so the back knee drops further; feat 660 — rearUp (Bulgarian): the back foot rests laces-down on a bench
-  const arms = eq === 'barbell' ? { grip: 40, pole: [-0.6, -1, 0.3] } : { f: 0, a: 9, e: 5 }, bar = eq === 'barbell' ? { barS: [-5, 3] } : {};
-  return _mSpec({ keys: [[0, Object.assign({ pelvis: [1, 51 - df * 0.6], trunk: 86, legs, arms }, bar)], [1, Object.assign({ pelvis: [-2, 84], trunk: 88, legs, arms }, bar)]], equip: eq, load: _mLoad(eq, [20, 10], 18), dbAxis: 'x', track: eq === 'barbell' ? null : 'hip',
+  const oh = o.rack === 'overhead';   // feat 689 — an overhead lunge: the load locked out overhead the whole way
+  const arms = eq === 'barbell' ? (oh ? { grip: 52, pole: [0, -1, 1] } : { grip: 40, pole: [-0.6, -1, 0.3] }) : oh ? { f: 176, a: 14, e: 4 } : { f: 0, a: 9, e: 5 }, bar = eq === 'barbell' ? (oh ? { barS: [0, 60] } : { barS: [-5, 3] }) : {};
+  return _mSpec({ keys: [[0, Object.assign({ pelvis: [1, 51 - df * 0.6], trunk: 86, legs, arms }, bar)], [1, Object.assign({ pelvis: [-2, 84], trunk: 88, legs, arms }, bar)]], equip: eq, cam: oh ? { k: 0.74 } : undefined, kbUp: oh, load: _mLoad(eq, [20, 10], 18), dbAxis: 'x', track: eq === 'barbell' ? null : 'hip',
     rise: df, deficit: !!df, props: bg ? rsProp.bench(-96, -52, 46) : df ? [['box', 12, 54, 0, df, -6, 26, 'wood']] : null },
     { t: [1.8, 0.3, 1.3, 0.5], m: { quads: 1, glutes: 0.9, adductors: 0.5, hams: 0.4, calves: 0.3, abs: 0.4 }, lab: ['Lower', 'Bottom', 'Drive', 'Stand'],
       cue: ['Drop the back knee straight down. Front shin near vertical, trunk tall.', 'Back knee hovers above the floor; weight through the whole front foot.', 'Push the floor away through the front heel and mid-foot: hips rise straight up.', 'Stand tall with the hips square to the front.'] });
@@ -1401,8 +1403,15 @@ RS_MOTIONS['sled'] = (eq, o) => {
 };
 
 RS_MOTIONS['carry'] = (eq, o) => {
-  eq = _mEq(eq, ['dumbbell', 'kettlebell', 'barbell'], 'dumbbell'); const body = { pelvis: [-1, 92], trunk: 89, arms: { f: 0, a: 8, e: 4 }, shrug: 1 }, fwd = { to: [22, RS.ankleY, 9], pole: [1, 0.1, 0.2] }, back = { to: [-26, 13, 9], pole: [1, -0.3, 0.2], fdir: -36 };
-  return _mSpec({ keys: [[0, Object.assign({}, body, { legs: [fwd, back] })], [1, Object.assign({}, body, { legs: [back, fwd] })]], equip: eq, load: _mLoad(eq, [25, 20], 36), dbAxis: 'x', noPath: true },
+  eq = _mEq(eq, ['dumbbell', 'kettlebell', 'barbell'], 'dumbbell');
+  /* feat 689 — WHERE THE LOAD IS CARRIED: at the sides (farmer's), one side only (suitcase: the trunk leans a touch away
+     and fights it), hugged or racked at the chest (front, zercher), or locked out overhead. It was always at the sides. */
+  const front = o.rack === 'front' || o.rack === 'zercher', oh = !!o.overhead, one = !!o.uni;
+  const side = { f: 0, a: 8, e: 4 }, chest = { to: [15, -13, -12.5], rel: true, pole: [0, -1, 0.8] }, up = { f: 176, a: 14, e: 4 };
+  const arms = oh ? (one ? [up, { f: 0, a: 30, e: 10 }] : up) : front ? chest : one ? [side, { f: 0, a: 26, e: 8 }] : side;
+  const body = { pelvis: [-1, 92], trunk: 89, lean: one && !oh ? -3 : 0, arms, shrug: front || oh ? 0 : 1 }, fwd = { to: [22, RS.ankleY, 9], pole: [1, 0.1, 0.2] }, back = { to: [-26, 13, 9], pole: [1, -0.3, 0.2], fdir: -36 };
+  return _mSpec({ keys: [[0, Object.assign({}, body, { legs: [fwd, back] })], [1, Object.assign({}, body, { legs: [back, fwd] })]], equip: eq, load: _mLoad(eq, [25, 20], 36), dbAxis: 'x', noPath: true,
+    uni: one || front, kbUp: oh, cam: oh ? { k: 0.76 } : undefined },   // uni: only the first hand draws its weight (one bell at the chest, or the one suitcase)
     { start: 'bottom', t: [0.55, 0.05, 0.55, 0.05], m: { forearms: 1, traps: 0.9, abs: 0.7, obliques: 0.6, glutes: 0.5, calves: 0.5 }, lab: ['Step', 'Left', 'Step', 'Right'],
       cue: ['Short, quick steps.', 'Stand tall: shoulders back and down, ribs stacked over the hips.', 'Crush the handles. The weights must not swing or pull you sideways.', 'Eyes ahead, breathe behind the brace.'] });
 };
@@ -1694,6 +1703,10 @@ function rsImplementFor(title, spec) {
     'power-twister-behind-back': ['chest-press', 'cable', { behind: 1 }], 'z-press': ['vertical-press', 'barbell', { seat: 1 }], 'mace-z-press': ['vertical-press', 'dumbbell', { seat: 1 }], 'sbag-z-press': ['vertical-press', 'dumbbell', { seat: 1 }] })
     .forEach(([id, r]) => { RS_ROUTE[id] = r; });
   RS_ROUTE['hack-squat-1leg'] = ['hack-squat', 'machine', { leg1: 1 }];   // feat 688
+  Object.entries({ 'plate-overhead-lunge': ['lunge', 'dumbbell', { rack: 'overhead' }], 'kb-overhead-lunge': ['lunge', 'kettlebell', { rack: 'overhead' }], 'plate-bear-hug-squat': ['squat', 'kettlebell', {}], 'sbag-shouldered-squat': ['squat', 'kettlebell', {}],
+    'sandbag-carry': ['carry', 'kettlebell', { rack: 'front' }], 'sbag-shoulder-carry': ['carry', 'kettlebell', { rack: 'front' }], 'keg-carry': ['carry', 'kettlebell', { rack: 'front' }], 'plate-bear-hug-carry': ['carry', 'kettlebell', { rack: 'front' }], 'plate-front-carry': ['carry', 'kettlebell', { rack: 'front' }],
+    'band-overhead-press': ['vertical-press', 'band', {}], 'cable-shoulder-press': ['vertical-press', 'cable', { seat: 1 }], 'cable-1arm-shoulder-press': ['vertical-press', 'cable', { uni: 1 }], 'cable-standing-shoulder-press': ['vertical-press', 'cable', {}] })
+    .forEach(([id, r]) => { RS_ROUTE[id] = r; });   // feat 689 — the load where it is carried
   RS_ROUTE['band-around-bar'] = ['squat', 'barbell', { barBands: 1 }]; RS_ROUTE['overcoming-iso'] = ['squat', 'barbell', { barBands: 1, tempo: 'hold' }];   // feat 678
   RS_ROUTE['mace-reverse-lever'] = ['mace-wrist', 'none', {}]; RS_ROUTE['mace-pronation-supination'] = ['mace-wrist', 'none', { rot: 1 }]; RS_ROUTE['yb-around-body'] = ['around-body', 'none', {}];   // feat 671
   RS_ROUTE['doorway-pec'] = ['wall-stretch', 'none', {}]; RS_ROUTE['trx-pec-stretch'] = ['wall-stretch', 'none', { trx: 1 }]; RS_ROUTE['wall-shoulder-stretch'] = ['wall-stretch', 'none', { kind: 'hinge' }];   // feat 672
