@@ -321,7 +321,7 @@ test('feat 703 — butterfly and straddle stretches, crow pose, the back lever, 
 test('feat 703 — every option a catalogue row declares is read by its 3D movement (no silent defaults)', async ({ page }) => {
   // A row whose option the 3D movement never reads plays the movement's default (feat 700 found ~140 such rows).
   // Rig-wide options are read by rsApplyMods. KNOWN lists what is still ignored: shrink it, never grow it.
-  const KNOWN = new Set(['machine-press.rock', 'prone-ext.superman', 'handstand.press', 'ski-erg.strict', 'machine-row.rock', 'leg-swing.curl', 'side-lying.clam', 'machine-back-ext.rock', 'rotation.swing', 'slam.swing', 'climb.rope', 'load.over', 'lunge-stretch.twist', 'grip.bucket', 'wrist-roller.low', 'throw.swing', 'chest-press.behind', 'planche.lean', 'oly.rack', 'neck.load']);
+  const KNOWN = new Set(['machine-press.rock', 'prone-ext.superman', 'handstand.press', 'ski-erg.strict', 'machine-row.rock', 'machine-back-ext.rock', 'climb.rope', 'load.over', 'lunge-stretch.twist', 'grip.bucket', 'wrist-roller.low', 'chest-press.behind', 'oly.rack', 'neck.load']);
   const r = await page.evaluate(() => { const shared = new Set(['tempo', 'grip', 'uni', 'alt', 'kneel', 'seat', 'deficit', 'wall', 'ball', 'support', 'bag', 'sliders', 'leg1', 'barBands', 'straps', 'prone', 'sit', 'act', 'dead', 'holdAt']);
     const src = {}, out = new Set();
     FAMILIES.forEach(f => f.variations.forEach(v => { let s = null; try { s = repStudioSpec(v.id); } catch (e) {} if (!s || !s.motion || !RS_MOTIONS[s.motion]) return;
@@ -383,4 +383,19 @@ test('feat 708 — assisted pull-ups and dips kneel on the pad, the low row pull
     return { pu: pad('lf-assisted-chin'), dp: pad('assisted-dip'), low: sp('seated-low-row-machine').lineFrom[1], ib: [ib.keys[0][1].trunk, J.legs[0].ankle[0] - J.hip[0]] }; });
   for (const v of [...r.pu, ...r.dp]) expect(Math.abs(v), 'the pad rides just under the knees').toBeLessThan(10);
   expect(r.low).toBeLessThan(20); expect(r.ib[0]).toBeGreaterThan(30); expect(r.ib[1], 'the feet behind the bench').toBeLessThan(-40);
+});
+
+test('feat 709 — the banded clamshell, standing leg curls, the full planche, the sledgehammer, kettlebell toss and golf swings', async ({ page }) => {
+  const r = await page.evaluate(() => { const sp = id => { _rsRouted.delete(id); return rsRoutedSpec(id); };
+    const cl = sp('banded-clamshell'), J = rsFrame(cl, 1), band = cl.props(J).find(q => q[5] === 'band');
+    const lc = sp('standing-cable-leg-curl'), JL = rsFrame(lc, 1), cab = lc.props(JL).find(q => q[5] === 'cable');
+    const pl = rsFrame(sp('straddle-planche-hold'), 1), lean = rsFrame(sp('planche-lean-hold'), 1);
+    const g = sp('cable-golf-swing'), hz = [0, 1].map(t => rsFrame(g, t).arms[0].grip[2]);
+    const sh = rsFrame(sp('sledgehammer-swings'), 1).arms.map(a => a.grip[2]), kb = sp('kb-swing-toss');
+    return { band: !!band, cab: !!cab, pl: [Math.min(...pl.legs.map(l => l.ankle[1])), Math.abs(pl.legs[0].ankle[2] - pl.legs[1].ankle[2])], lean: Math.min(...lean.legs.map(l => l.ankle[1])), hz, sh, kb: [kb.equip, rsFrame(kb, 1).arms[0].grip[1]] }; });
+  expect(r.band, 'a band round the knees').toBe(true); expect(r.cab, 'the cable to the ankle').toBe(true);
+  expect(r.pl[0], 'planche: the feet off the floor').toBeGreaterThan(40); expect(r.pl[1], 'straddled').toBeGreaterThan(30); expect(r.lean, 'the lean keeps the feet down').toBeLessThan(25);
+  expect(r.hz[0] * r.hz[1], 'golf: back shoulder to front shoulder').toBeLessThan(0);
+  expect(r.sh[0] * r.sh[1], 'both hands on the same side, over one shoulder').toBeGreaterThan(0);
+  expect(r.kb[0]).toBe('kettlebell'); expect(r.kb[1], 'let go at chest height').toBeLessThan(160);
 });
