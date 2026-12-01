@@ -249,3 +249,12 @@ test('feat 697 — the yoke sits on the shoulders, the ruck has its pack, arm-ov
   expect(r.yoke, 'hands up at the shoulders').toBeGreaterThan(-20); expect(r.pack).toBe(true);
   expect(Math.sign(r.hands[0][0] - r.hands[0][1])).not.toBe(Math.sign(r.hands[1][0] - r.hands[1][1])); expect(Math.abs(r.feet[0] - r.feet[1])).toBeLessThan(1);
 });
+
+test('feat 698 — the deck squat rolls onto the back and stands up, the tripod headstand is upside down on the head, the Roman chair side bend bends sideways', async ({ page }) => {
+  const r = await page.evaluate(() => { const sp = id => { _rsRouted.delete(id); return rsRoutedSpec(id); }, F = (id, t) => { const J = rsFrame(sp(id), t); return { J, x: J.xf || (q => q) }; };
+    const deck = [0, 0.5, 1].map(t => F('kb-deck-squat', t).J.head[1]);
+    const hs = F('tripod-headstand', 1).J, rs = [0, 1].map(t => { const f = F('roman-oblique-side-bend', t); return f.x(f.J.head)[1]; });
+    return { deck, hsHead: hs.head[1], hsFoot: Math.max(...hs.legs.map(l => l.ankle[1])), rs }; });
+  expect(r.deck[1], 'on the back').toBeLessThan(40); expect(r.deck[0]).toBeGreaterThan(140); expect(r.deck[2]).toBeGreaterThan(140);
+  expect(r.hsHead).toBeLessThan(20); expect(r.hsFoot, 'feet up').toBeGreaterThan(140); expect(Math.abs(r.rs[1] - r.rs[0]), 'the trunk bends up and down').toBeGreaterThan(20);
+});
