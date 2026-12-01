@@ -6025,6 +6025,7 @@ Python 3, `npm ci`, then `playwright install chromium`), uploading the Playwrigh
 - **Floor work (feat 696):** `floor-pose` kinds `sptwist`, `fig4`, `squeeze`, `armbar` (it now passes `extra` spec fields such as equipment); `crucifix` `hold`. Lying arms use floor targets, not angles (an angle arm hangs through the floor when the trunk lies down).
 - **Yoke, ruck, rope pull (feat 697):** `carry` `rack: 'back'` (barbell grip on the shoulders; the yoke frame comes from the title's implement) and `pack`; `RS_MOTIONS['rope-pull']`.
 - **Deck squat, headstand, Roman side bend (feat 698):** `RS_MOTIONS.deck`; `floor-pose` `headstand` (an inverted trunk points leg `f` 180 up) and `romanside` (on the side, a bend is a `lean`, which the roll turns upright).
+- **Mace balance, supine throw (feat 699):** `mace-wrist` `bal` (a small sway around upright); the supine throw is the floor bench press with the title's med ball.
   (plate, harness). Without `pos` it is the old standing nod (chin tucks, stretches, the jaw). Hands holding a plate
   are aimed from the rig's own head sums (`headAt`), and the plate is placed from `J` (`headOf`), so they agree.
   The rig has a sideways head tilt, `hs` (degrees, + toward +z), used by side-lying and banded side bends; the face

@@ -1762,6 +1762,8 @@ function rsImplementFor(title, spec) {
   RS_ROUTE['yoke-walk'] = ['carry', 'dumbbell', { rack: 'back' }]; RS_ROUTE['yoke-walk-carry'] = ['carry', 'dumbbell', { rack: 'back' }]; RS_ROUTE['rucking'] = ['carry', 'dumbbell', { pack: 1 }];   // feat 697
   RS_ROUTE['arm-over-arm-sled-pull'] = ['rope-pull', 'none', {}];
   RS_ROUTE['kb-deck-squat'] = ['deck', 'kettlebell', {}]; RS_ROUTE['tripod-headstand'] = ['floor-pose', 'none', { kind: 'headstand' }]; RS_ROUTE['roman-oblique-side-bend'] = ['floor-pose', 'none', { kind: 'romanside' }];   // feat 698
+  RS_ROUTE['med-ball-supine-chest-throw'] = ['bench-press', 'dumbbell', { floor: 1 }];   // feat 699 — on the floor, the ball pressed up (the title draws the ball)
+  RS_ROUTE['mace-balance'] = ['mace-wrist', 'none', { rot: 1, bal: 1 }];
   RS_ROUTE['band-around-bar'] = ['squat', 'barbell', { barBands: 1 }]; RS_ROUTE['overcoming-iso'] = ['squat', 'barbell', { barBands: 1, tempo: 'hold' }];   // feat 678
   RS_ROUTE['mace-reverse-lever'] = ['mace-wrist', 'none', {}]; RS_ROUTE['mace-pronation-supination'] = ['mace-wrist', 'none', { rot: 1 }]; RS_ROUTE['yb-around-body'] = ['around-body', 'none', {}];   // feat 671
   RS_ROUTE['doorway-pec'] = ['wall-stretch', 'none', {}]; RS_ROUTE['trx-pec-stretch'] = ['wall-stretch', 'none', { trx: 1 }]; RS_ROUTE['wall-shoulder-stretch'] = ['wall-stretch', 'none', { kind: 'hinge' }];   // feat 672
@@ -1823,11 +1825,11 @@ RS_MOTIONS['burn'] = (eq, o) => {
 RS_MOTIONS['mace-wrist'] = (eq, o) => {
   const body = _mStand({ zs: 14 }), side = !!o.rot, L = 50, arm = { to: [44, 112, 16], pole: [0, -1, 0.4] };
   return _mSpec({ keys: [[0, Object.assign({}, body, { arms: [arm, _mHang] })], [1, Object.assign({}, body, { arms: [arm, _mHang] })]], equip: 'none', noPath: true, zs: 14,
-    props: J => { const g = J.arms[0].grip, a = (side ? -40 + 80 * J.s : 90 + 38 * J.s) * Math.PI / 180,
+    props: J => { const g = J.arms[0].grip, a = (o.bal ? -7 + 14 * J.s : side ? -40 + 80 * J.s : 90 + 38 * J.s) * Math.PI / 180,   // bal: the mace balanced upright, swaying a little
       d = side ? [0, Math.cos(a), Math.sin(a)] : [Math.cos(a), Math.sin(a), 0], tip = [g[0] + d[0] * L, g[1] + d[1] * L, g[2] + d[2] * L];
       return [['cap', [g[0] - d[0] * 9, g[1] - d[1] * 9, g[2] - d[2] * 9], tip, 1.6, 1.6, 'steel', 0.3], ['ball', tip, 8, 'iron', 0.3]]; } },
-    { start: 'bottom', t: side ? [1.6, 0.4, 1.6, 0.4] : [2.6, 0.4, 1.4, 0.4], m: { forearms: 1, biceps: 0.2 }, lab: side ? ['Tip in', 'Thumb side', 'Tip out', 'Little-finger side'] : ['Lower', 'Ball back', 'Raise', 'Upright'],
-      cue: side ? ['Turn the forearm to tip the ball back the other way, slowly.', 'Elbow at the side, forearm level; only the forearm turns.', 'Tip the ball across, past upright, under control.', 'Pause at the end of the turn; the elbow does not swing out.']
+    { start: 'bottom', t: side ? [1.6, 0.4, 1.6, 0.4] : [2.6, 0.4, 1.4, 0.4], m: { forearms: 1, biceps: 0.2 }, lab: o.bal ? ['Correct', 'Upright', 'Correct', 'Upright'] : side ? ['Tip in', 'Thumb side', 'Tip out', 'Little-finger side'] : ['Lower', 'Ball back', 'Raise', 'Upright'],
+      cue: o.bal ? ['Small hand movements bring it back over the hand.', 'The mace stands upright on the hand; eyes on the head of it.', 'Feel it drift and catch it early with the wrist and fingers.', 'Breathe, stay soft; switch hands every set.'] : side ? ['Turn the forearm to tip the ball back the other way, slowly.', 'Elbow at the side, forearm level; only the forearm turns.', 'Tip the ball across, past upright, under control.', 'Pause at the end of the turn; the elbow does not swing out.']
         : ['Lower the ball back toward the face slowly: this eccentric is the point.', 'As far as the wrist allows, ball behind the hand.', 'Lift the ball back up with the wrist alone.', 'Mace upright, forearm still level.'] });
 };
 

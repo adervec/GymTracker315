@@ -258,3 +258,10 @@ test('feat 698 — the deck squat rolls onto the back and stands up, the tripod 
   expect(r.deck[1], 'on the back').toBeLessThan(40); expect(r.deck[0]).toBeGreaterThan(140); expect(r.deck[2]).toBeGreaterThan(140);
   expect(r.hsHead).toBeLessThan(20); expect(r.hsFoot, 'feet up').toBeGreaterThan(140); expect(Math.abs(r.rs[1] - r.rs[0]), 'the trunk bends up and down').toBeGreaterThan(20);
 });
+
+test('feat 699 — the supine med-ball throw lies on the floor; the mace balance keeps the mace near upright', async ({ page }) => {
+  const r = await page.evaluate(() => { const sp = id => { _rsRouted.delete(id); return rsRoutedSpec(id); }, mb = sp('mace-balance');
+    const tilt = [0, 1].map(t => { const J = rsFrame(mb, t), b = mb.props(J).find(q => q[0] === 'ball')[1], g = J.arms[0].grip; return Math.atan2(Math.hypot(b[0] - g[0], b[2] - g[2]), b[1] - g[1]) * 180 / Math.PI; });
+    return { lying: rsFrame(sp('med-ball-supine-chest-throw'), 0.5).hip[1], tilt, cue: mb.phases.map(p => p.cue).join(' ') }; });
+  expect(r.lying).toBeLessThan(25); r.tilt.forEach(a => expect(a, 'near upright').toBeLessThan(12)); expect(r.cue).toMatch(/upright/);
+});
