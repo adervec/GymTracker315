@@ -188,3 +188,9 @@ test('feat 690 — the Sots press presses from the bottom of the squat, the cruc
   r.cru.forEach(k => { expect(Math.abs(k.el - k.sh), 'elbows at shoulder height').toBeLessThan(10); expect(k.wide).toBeGreaterThan(40); });
   expect(r.zHip, 'sat on the floor').toBeLessThan(20); expect(r.zHand).toBeGreaterThan(r.zHead); expect(r.tri).toBe('bw-tri');
 });
+
+test('feat 691 — one-arm TRX rows and presses use one strap and one arm; the massage gun is a seated sweep', async ({ page }) => {
+  const r = await page.evaluate(() => { const sp = id => { _rsRouted.delete(id); return rsRoutedSpec(id); };
+    return { row: !!sp('trx-single-arm-row').uni, press: !!sp('trx-single-arm-chest-press').uni, two: !!sp('trx-row').uni, gun: (s => s.motion + ' ' + rsFrame(s, 0.5).hip[1].toFixed(0))(sp('massage-gun')) }; });
+  expect(r.row).toBe(true); expect(r.press).toBe(true); expect(r.two).toBe(false); expect(r.gun).toMatch(/^release 5\d$/);
+});

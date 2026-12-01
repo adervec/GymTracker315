@@ -1710,6 +1710,7 @@ function rsImplementFor(title, spec) {
     .forEach(([id, r]) => { RS_ROUTE[id] = r; });   // feat 689 — the load where it is carried
   RS_ROUTE['sots-press'] = ['sots', 'barbell', {}]; RS_ROUTE['kb-sots-press'] = ['sots', 'kettlebell', {}]; RS_ROUTE['crucifix-curl'] = ['crucifix', 'cable', {}]; RS_ROUTE['bodyweight-triceps-extension'] = ['bw-tri', 'none', {}];   // feat 690
   RS_ROUTE['z-press'] = ['vertical-press', 'barbell', { floor: 1 }]; RS_ROUTE['mace-z-press'] = ['vertical-press', 'dumbbell', { floor: 1 }]; RS_ROUTE['sbag-z-press'] = ['vertical-press', 'dumbbell', { floor: 1 }];
+  RS_ROUTE['massage-gun'] = ['release', 'none', { at: 'gun' }];   // feat 691
   RS_ROUTE['band-around-bar'] = ['squat', 'barbell', { barBands: 1 }]; RS_ROUTE['overcoming-iso'] = ['squat', 'barbell', { barBands: 1, tempo: 'hold' }];   // feat 678
   RS_ROUTE['mace-reverse-lever'] = ['mace-wrist', 'none', {}]; RS_ROUTE['mace-pronation-supination'] = ['mace-wrist', 'none', { rot: 1 }]; RS_ROUTE['yb-around-body'] = ['around-body', 'none', {}];   // feat 671
   RS_ROUTE['doorway-pec'] = ['wall-stretch', 'none', {}]; RS_ROUTE['trx-pec-stretch'] = ['wall-stretch', 'none', { trx: 1 }]; RS_ROUTE['wall-shoulder-stretch'] = ['wall-stretch', 'none', { kind: 'hinge' }];   // feat 672
@@ -1730,10 +1731,10 @@ function rsImplementFor(title, spec) {
   RS_ROUTE['smith-squat'] = ['squat', 'barbell', {}]; ['smith-split-squat', 'smith-reverse-lunge'].forEach(id => { RS_ROUTE[id] = ['lunge', 'barbell', {}]; }); ['machine-bn-press', 'smith-machine-shoulder-press'].forEach(id => { RS_ROUTE[id] = ['vertical-press', 'barbell', {}]; });   // feat 657 — a Smith exercise has the bar
   RS_GEAR['prone-incline-ytw'] = { support: 1 }; RS_GEAR['boxing-heavy-bag'] = { bag: 'heavy' }; RS_GEAR['boxing-speed-bag'] = { bag: 'speed' }; RS_GEAR['boxing-double-end'] = { bag: 'double' };
   ['sliding-leg-curl', 'slider-mountain-climber', 'slider-knee-tuck', 'slider-pike', 'slider-body-saw', 'slider-plank-jack', 'slider-hamstring-curl', 'slider-reverse-lunge', 'slider-lateral-lunge', 'slider-bear-crawl'].forEach(id => { RS_GEAR[id] = { sliders: 'feet' }; }); RS_GEAR['slider-chest-fly'] = { sliders: 'hands' };
-  S(['trx-row', 'trx-mid-row', 'trx-explosive-row', 'trx-power-pull', 'trx-single-arm-row', 'ring-row'], 'row'); S(['trx-inverted-row'], 'row', { deep: 1 });
+  S(['trx-row', 'trx-mid-row', 'trx-explosive-row', 'trx-power-pull', 'ring-row'], 'row'); S(['trx-single-arm-row'], 'row', { uni: 1 }); S(['trx-inverted-row'], 'row', { deep: 1 });
   S(['trx-high-row', 'trx-face-pull', 'trx-low-high-row'], 'highrow'); S(['trx-biceps-curl'], 'curl'); S(['trx-triceps-extension'], 'triceps');
   S(['trx-y-fly'], 'y'); S(['trx-t-fly', 'trx-reverse-fly'], 't'); S(['trx-w-fly'], 'w'); S(['trx-i-fly'], 'i');
-  S(['trx-chest-press', 'trx-clock-press', 'trx-press-rotation', 'trx-single-arm-chest-press'], 'press'); S(['trx-push-up', 'ring-push-up'], 'press', { deep: 1 }); S(['trx-chest-fly', 'ring-fly'], 'pressfly');
+  S(['trx-chest-press', 'trx-clock-press', 'trx-press-rotation'], 'press'); S(['trx-single-arm-chest-press'], 'press', { uni: 1 });   // feat 691 — one strap, one arm S(['trx-push-up', 'ring-push-up'], 'press', { deep: 1 }); S(['trx-chest-fly', 'ring-fly'], 'pressfly');
   G(['trx-squat', 'trx-single-leg-squat', 'trx-overhead-squat', 'trx-sumo-squat', 'trx-jump-squat', 'trx-deep-squat', 'trx-front-lunge', 'trx-side-lunge', 'trx-step-back-lunge', 'trx-hip-hinge', 'trx-single-leg-deadlift',
     /* feat 672-673 — the TRX stretches draw their own anchor */ 'trx-hamstring-stretch', 'trx-fallout', 'trx-sprinter-start', 'feet-elevated-ring-push-up'], 'hands');
   G(['trx-pike', 'trx-knee-tuck', 'trx-mountain-climber', 'trx-atomic-push-up', 'trx-hamstring-curl', 'trx-hamstring-runner', 'trx-hip-press', 'trx-single-leg-hip-press', 'trx-plank', 'trx-side-plank', 'trx-body-saw', 'trx-hip-drop',
@@ -2032,7 +2033,12 @@ RS_MOTIONS['shoulder-rot'] = (eq, o) => {
    the belly, a ball under the sole of the foot (standing, rolling heel to toe), and the forearms on two balls (kneeling). */
 RS_MOTIONS['release'] = (eq, o) => {
   const k = o.at || 'pec'; let A, B, props, lab = ['Roll', 'Find it', 'Work', 'Breathe'], cue, t = [2.4, 1.0, 2.4, 1.0];
-  if (k === 'foot') {
+  if (k === 'gun') {   // feat 691 — the massage gun: seated, the gun swept slowly along the top of the thigh
+    const legs = { to: [42, RS.ankleY, 14], pole: [0.3, 1, 0.2] }, hand = x => [{ to: [x, 66, 14], pole: [0, -1, 0.6] }, { f: 0, a: 10, e: 30 }];
+    A = { pelvis: [-2, 56], trunk: 84, look: 30, legs, arms: hand(14) }; B = Object.assign({}, A, { arms: hand(38) }); t = [2.4, 0.5, 2.4, 0.5];
+    props = J => rsProp.seat(-16, 18, 50).concat([['cap', J.arms[0].grip, [J.arms[0].grip[0], J.arms[0].grip[1] - 9, J.arms[0].grip[2]], 1.8, 1.8, 'pad'], ['cap', [J.arms[0].grip[0] - 4, J.arms[0].grip[1] + 2, J.arms[0].grip[2]], [J.arms[0].grip[0] + 6, J.arms[0].grip[1] + 2, J.arms[0].grip[2]], 2.6, 2.6, 'pad'], ['ball', [J.arms[0].grip[0], J.arms[0].grip[1] - 10, J.arms[0].grip[2]], 1.8, 'steel']]);
+    cue = ['Bring the gun back up the thigh.', 'Seated, the gun held lightly against the front of the thigh, the muscle relaxed.', 'Glide it slowly along the muscle; let the gun do the work, no pressing.', 'A minute or two per muscle; skip bones and joints.'];
+  } else if (k === 'foot') {
     const st = _mStand({ zs: 10 }), leg = x => [{ to: [x, RS.ankleY + 5, 12], pole: [1, 0.1, 0.3] }, { to: [0, RS.ankleY, 10], pole: [1, 0.1, 0.35] }];
     A = Object.assign({}, st, { legs: leg(-8) }); B = Object.assign({}, st, { legs: leg(10) }); props = [['ball', [4, 3.4, 12], 3.4, 'pad']];
     cue = ['Roll the ball back toward the heel.', 'Standing, one foot on a lacrosse ball under the arch, a hand on a wall if needed.', 'Press down and roll slowly toward the toes; pause on tender spots.', 'Curl and spread the toes over the ball, then switch feet.'];
@@ -2117,7 +2123,7 @@ function rsApplyMods(spec, o) {
   if (o.tempo === 'hold') { const h = (spec.holdAt && ph(spec.holdAt)) || ph('top') || spec.phases[spec.phases.length - 1]; /* a squat is held in the hole, not standing */ if (h.sec < 8) { h.sec = 10; h.label = 'Hold'; } }
   const g = +o.grip; if (g && g !== 1 && spec.motion !== 'pull-up') spec.keys.forEach(k => { const a = k[1].arms; if (a && !Array.isArray(a) && a.grip != null) k[1].arms = Object.assign({}, a, { grip: a.grip * g }); });
   if (o.uni && (spec.equip === 'dumbbell' || spec.equip === 'kettlebell' || spec.equip === 'cable' || spec.equip === 'band') && !spec.oneDb && !spec.kbOne) {
-    const fk = spec.keys.every(k => k[1].arms && !Array.isArray(k[1].arms) && k[1].arms.f != null);
+    const fk = spec.keys.every(k => k[1].arms && !Array.isArray(k[1].arms) && (k[1].arms.f != null || (spec.motion === 'suspension' && k[1].arms.to)));   // feat 691 — a strap row or press on one arm too
     if (fk) { spec.keys.forEach(k => { k[1] = Object.assign({}, k[1], { arms: [k[1].arms, { f: 0, a: 6, e: 4 }] }); }); spec.uni = true; } }
   /* feat 626 — the rest of what a name changes. Alternating: the arms take turns. Kneeling, half-kneeling and seated
      versions of a standing movement: the same upper body, set down on the knees or a bench (spec.low, applied in

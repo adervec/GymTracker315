@@ -6017,6 +6017,7 @@ Python 3, `npm ci`, then `playwright install chromium`), uploading the Playwrigh
 - **One leg (feat 688):** a title with single-leg / one-leg / 1-leg sets `leg1`; `rsApplyMods` gives the listed leg movements a leg pair, the second resting (machines) or lifted clear (bridges, standing). A pinned route skips title detection, so pins carry `leg1` themselves.
 - **Where the load is carried (feat 689):** `carry` reads `rack` (front, zercher), `overhead` and `uni` (it drew everything at the sides); `lunge` reads `rack: 'overhead'`; `vertical-press` accepts cable and band. A single weight in one hand uses `uni` (only the first hand draws); `oneDb`/`kbOne` draw at the bar point and need keys with a `bar`.
 - **Sots, crucifix, bodyweight triceps, Z-press (feat 690):** `RS_MOTIONS.sots`, `RS_MOTIONS.crucifix`, `RS_MOTIONS['bw-tri']`; `vertical-press` `floor` sits on the floor.
+- **One arm on the straps, the massage gun (feat 691):** the `uni` mod also takes target-form arms for `suspension`; `release` `at: 'gun'`.
   (plate, harness). Without `pos` it is the old standing nod (chin tucks, stretches, the jaw). Hands holding a plate
   are aimed from the rig's own head sums (`headAt`), and the plate is placed from `J` (`headOf`), so they agree.
   The rig has a sideways head tilt, `hs` (degrees, + toward +z), used by side-lying and banded side bends; the face

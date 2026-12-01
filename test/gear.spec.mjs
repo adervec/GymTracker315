@@ -32,7 +32,7 @@ test('feat 654 — every TRX and ring variation has its straps and its anchor, a
     const q = id => { _rsRouted.delete(id); const s = rsRoutedSpec(id), a = rsFrameAt(s, 0), b = rsFrameAt(s, rsTotal(s) * 0.7); return { motion: s.motion, dx: a.shd[0] - a.legs[0].ankle[0], foot: Math.abs(a.legs[0].ankle[1] - b.legs[0].ankle[1]), hand: Math.hypot(a.arms[0].grip[0] - b.arms[0].grip[0], a.arms[0].grip[1] - b.arms[0].grip[1]) }; };
     out.lean = { row: q('trx-mid-row'), press: q('trx-chest-press'), y: q('trx-y-fly') }; out.n = ids.length; out.count = Object.keys(RS_MOTIONS).length;
     return out; }, props);
-  expect(r.missing, 'every pinned id is a real variation').toEqual([]); expect(r.bad).toEqual([]); expect(r.n).toBeGreaterThan(55);
+  expect(r.missing, 'every pinned id is a real variation').toEqual([]); expect(r.bad).toEqual([]); expect(r.n, 'the TRX stretches (feats 672-673) draw their own anchor and are not counted here').toBeGreaterThan(50);
   expect(r.lean.row.motion).toBe('suspension'); expect(r.lean.row.dx, 'a row leans back from the feet').toBeLessThan(-40); expect(r.lean.press.dx, 'a press leans forward').toBeGreaterThan(40); expect(r.lean.y.dx).toBeLessThan(-20);
   expect(r.lean.row.foot, 'the feet do not move').toBeLessThan(0.5); expect(r.lean.row.hand).toBeGreaterThan(15);
 });
