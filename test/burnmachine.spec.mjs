@@ -161,3 +161,11 @@ test('feat 687 — second review: suitcase work holds one weight, the warm walki
   expect(r['suitcase-carry']).toMatch(/^carry\|/); expect(r['walking-lunges-warm']).toMatch(/^lunge\|/); expect(r['dead-bench']).toBe('bench-press|barbell|false'); expect(r['jr-side-to-side']).toMatch(/^rope\|/);
   expect(r['elephant-walk']).toMatch(/^down-dog\|/); expect(r['tibialis-leg-extension']).toMatch(/^calf-raise\|/);
 });
+
+test('feat 688 — single-leg machine and bridge work moves one leg: the other rests or lifts clear', async ({ page }) => {
+  const r = await page.evaluate(() => ['single-leg-press', 'single-leg-ext', 'single-leg-curl', 'single-leg-calf', 'single-leg-reverse-hyper', 'hack-squat-1leg', 'single-leg-hip-thrust'].map(id => { _rsRouted.delete(id); const s = rsRoutedSpec(id);
+    const a = rsFrame(s, 0), b = rsFrame(s, 1), mv = i => Math.hypot(...[0, 1, 2].map(j => a.legs[i].ankle[j] - b.legs[i].ankle[j]));
+    return { id, leg1: !!s.leg1, work: mv(0), rest: mv(1) }; }));
+  r.forEach(x => { expect(x.leg1, x.id).toBe(true); });
+  r.filter(x => !/calf|hip-thrust|hack/.test(x.id)).forEach(x => expect(x.rest, x.id + ': the other leg stays').toBeLessThan(x.work / 3));
+});

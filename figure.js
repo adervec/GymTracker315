@@ -1631,7 +1631,7 @@ function rsImplementFor(title, spec) {
      legs, a Kroc row with a barbell). Each goes to the movement that already exists for it. */
   Object.entries({ 'taichi-brush-knee': ['taichi', 'none', { form: 'push' }], 'taichi-standing-post': ['taichi', 'none', {}], 'zhan-zhuang': ['taichi', 'none', {}],
     'around-the-world-pull-up': ['pull-up', 'none', {}], 'inverted-row': ['inverted-row', 'none', {}], 'kroc-row': ['row', 'dumbbell', { uni: 1 }],
-    'reverse-hyper': ['reverse-hyper', 'machine', {}], 'strict-reverse-hyper': ['reverse-hyper', 'machine', {}], 'banded-reverse-hyper': ['reverse-hyper', 'machine', {}], 'single-leg-reverse-hyper': ['reverse-hyper', 'machine', {}],
+    'reverse-hyper': ['reverse-hyper', 'machine', {}], 'strict-reverse-hyper': ['reverse-hyper', 'machine', {}], 'banded-reverse-hyper': ['reverse-hyper', 'machine', {}], 'single-leg-reverse-hyper': ['reverse-hyper', 'machine', { leg1: 1 }],
     'single-leg-ball-curl': ['bridge', 'none', { curl: 1, ball: 1 }], 'standing-cable-leg-curl': ['leg-swing', 'cable', { curl: 1 }], 'trx-hamstring-runner': ['bridge', 'none', { curl: 1 }],
     'belt-squat': ['squat', 'none', {}], 'hindu-squat': ['squat', 'none', {}], 'pendulum-squat': ['hack-squat', 'machine', {}],
     'straight-bar-overhead-extension': ['overhead-ext', 'cable', {}], 'ez-bar-overhead-extension': ['overhead-ext', 'dumbbell', {}], 'katana-extension': ['overhead-ext', 'cable', { uni: 1 }],
@@ -1693,6 +1693,7 @@ function rsImplementFor(title, spec) {
     'tibialis-leg-extension': ['calf-raise', 'none', { act: { shin: 1 }, seat: 1 }], 'elephant-walk': ['down-dog', 'none', { pike: 1 }], 'ms-banded-super-frog': ['quadruped', 'none', { child: 1 }],
     'power-twister-behind-back': ['chest-press', 'cable', { behind: 1 }], 'z-press': ['vertical-press', 'barbell', { seat: 1 }], 'mace-z-press': ['vertical-press', 'dumbbell', { seat: 1 }], 'sbag-z-press': ['vertical-press', 'dumbbell', { seat: 1 }] })
     .forEach(([id, r]) => { RS_ROUTE[id] = r; });
+  RS_ROUTE['hack-squat-1leg'] = ['hack-squat', 'machine', { leg1: 1 }];   // feat 688
   RS_ROUTE['band-around-bar'] = ['squat', 'barbell', { barBands: 1 }]; RS_ROUTE['overcoming-iso'] = ['squat', 'barbell', { barBands: 1, tempo: 'hold' }];   // feat 678
   RS_ROUTE['mace-reverse-lever'] = ['mace-wrist', 'none', {}]; RS_ROUTE['mace-pronation-supination'] = ['mace-wrist', 'none', { rot: 1 }]; RS_ROUTE['yb-around-body'] = ['around-body', 'none', {}];   // feat 671
   RS_ROUTE['doorway-pec'] = ['wall-stretch', 'none', {}]; RS_ROUTE['trx-pec-stretch'] = ['wall-stretch', 'none', { trx: 1 }]; RS_ROUTE['wall-shoulder-stretch'] = ['wall-stretch', 'none', { kind: 'hinge' }];   // feat 672
@@ -1708,7 +1709,7 @@ function rsImplementFor(title, spec) {
   RS_ROUTE['cyclic-sighing'] = ['rest', 'none', { seat: 1 }];
   RS_ROUTE['taichi-commencement'] = ['taichi', 'none', {}]; RS_ROUTE['taichi-cloud-hands'] = ['taichi', 'none', { form: 'cloud' }]; RS_ROUTE['taichi-grasp-sparrows-tail'] = ['taichi', 'none', { form: 'push' }];   // feat 674
   RS_ROUTE['systema-tension-wave'] = ['taichi', 'none', {}]; RS_ROUTE['systema-fluid-flow'] = ['taichi', 'none', { form: 'cloud' }];
-  ['hack-squat', 'hack-squat-machine', 'hack-squat-1leg', 'reverse-hack-squat'].forEach(id => { RS_ROUTE[id] = ['hack-squat', 'machine', {}]; }); RS_ROUTE['hack-squat-high-feet'] = ['hack-squat', 'machine', { feet: 'high' }]; RS_ROUTE['hack-squat-low-feet'] = ['hack-squat', 'machine', { feet: 'low' }];   // feat 660
+  ['hack-squat', 'hack-squat-machine', 'reverse-hack-squat'].forEach(id => { RS_ROUTE[id] = ['hack-squat', 'machine', {}]; }); RS_ROUTE['hack-squat-high-feet'] = ['hack-squat', 'machine', { feet: 'high' }]; RS_ROUTE['hack-squat-low-feet'] = ['hack-squat', 'machine', { feet: 'low' }];   // feat 660
   ['bulgarian-split-squat', 'plate-bulgarian-split', 'sbag-split-squat'].forEach(id => { RS_GEAR[id] = { rearUp: 1 }; });
   RS_ROUTE['smith-squat'] = ['squat', 'barbell', {}]; ['smith-split-squat', 'smith-reverse-lunge'].forEach(id => { RS_ROUTE[id] = ['lunge', 'barbell', {}]; }); ['machine-bn-press', 'smith-machine-shoulder-press'].forEach(id => { RS_ROUTE[id] = ['vertical-press', 'barbell', {}]; });   // feat 657 — a Smith exercise has the bar
   RS_GEAR['prone-incline-ytw'] = { support: 1 }; RS_GEAR['boxing-heavy-bag'] = { bag: 'heavy' }; RS_GEAR['boxing-speed-bag'] = { bag: 'speed' }; RS_GEAR['boxing-double-end'] = { bag: 'double' };
@@ -2118,6 +2119,11 @@ function rsApplyMods(spec, o) {
       return base(J).concat([['cap', a, c, 5.5, 5.5, 'pad'], ['cap', [a[0], a[1], 9], [c[0], c[1], 9], 5, 5, 'pad'], ['cap', [a[0], a[1], -9], [c[0], c[1], -9], 5, 5, 'pad'], ['cap', [c[0] + 4, 0, 0], [c[0], c[1] - 5, 0], 3, 3, 'machine'], ['cap', [a[0] - 2, 0, 0], [a[0], a[1] - 5, 0], 3, 3, 'machine']]); }; }
   if (o.bag) { const p0 = spec.props, base = (J) => (typeof p0 === 'function' ? p0(J) : p0) || []; spec.props = (J) => base(J).concat(rsProp.bag(o.bag === 'heavy' ? 66 : 58, o.bag)); }   // feat 657
   if (o.sliders) spec.sliders = o.sliders;
+  /* feat 688 — ONE LEG. On a machine the other leg stays where it started (off the platform, under the pad); standing or
+     bridging, it lifts clear (thigh up, knee bent). Only movements whose keys give both legs one shared setting. */
+  if (o.leg1 && ['hip-thrust', 'leg-press', 'hack-squat', 'leg-extension', 'leg-curl', 'calf-raise', 'reverse-hyper', 'back-ext'].includes(spec.motion) && spec.keys.every(k => k[1].legs && !Array.isArray(k[1].legs))) {
+    const rest = ['leg-press', 'leg-extension', 'leg-curl', 'reverse-hyper'].includes(spec.motion) ? spec.keys[0][1].legs : spec.motion === 'back-ext' ? { f: 0, a: 6, k: 2 } : { f: 90, a: 4, k: 90 };
+    spec.keys = spec.keys.map(k => [k[0], Object.assign({}, k[1], { legs: [k[1].legs, rest] })]); spec.leg1 = true; }
   if (o.barBands) { const p0 = spec.props, base = (J) => (typeof p0 === 'function' ? p0(J) : p0) || [];   /* feat 678 — accommodating resistance: a band from each end of the bar to the floor */
     spec.props = (J) => base(J).concat(J.bar3 ? [1, -1].map(sd => ['cap', [J.bar3[0], J.bar3[1], sd * 80], [J.bar3[0] + 2, 1, sd * 80], 1.2, 1.2, 'band']) : []); }
   if (o.straps) {   /* feat 654 — a suspension trainer on a movement that is already right: the straps and what they hang from */

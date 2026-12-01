@@ -6014,6 +6014,7 @@ Python 3, `npm ci`, then `playwright install chromium`), uploading the Playwrigh
 - **Releases (feat 684):** `RS_MOTIONS.release` (`at`: pec, gut, foot, forearm). Face-down legs bend the knee upward (pole up) or IK sinks it into the floor.
 - **Agility ladder (feat 685):** `RS_MOTIONS.ladder` (`icky`, `single`), stepping in place over a floor ladder so the loop closes.
 - **Jumps without a box (feat 686):** `jump` takes `mode` (squat, tuck, broad, pogo) and `single`; without a mode it is still the box jump.
+- **One leg (feat 688):** a title with single-leg / one-leg / 1-leg sets `leg1`; `rsApplyMods` gives the listed leg movements a leg pair, the second resting (machines) or lifted clear (bridges, standing). A pinned route skips title detection, so pins carry `leg1` themselves.
   (plate, harness). Without `pos` it is the old standing nod (chin tucks, stretches, the jaw). Hands holding a plate
   are aimed from the rig's own head sums (`headAt`), and the plate is placed from `J` (`headOf`), so they agree.
   The rig has a sideways head tilt, `hs` (degrees, + toward +z), used by side-lying and banded side bends; the face
