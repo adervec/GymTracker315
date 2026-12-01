@@ -6031,6 +6031,7 @@ Python 3, `npm ci`, then `playwright install chromium`), uploading the Playwrigh
 - **More ignored options (feat 702):** `bridge` single/curl (ball curls draw the ball under the heels, `onBall`); `machine-abduction` dir -1; `balance` w3; `lsit` boat/seat (on the floor); `mountain-climber` row.
 - **Stretches, crow, back lever, skaters, sissy (feat 703):** `floor-stretch` butterfly/straddle; `planche` tuck; `lever` back; `lateral-lunge` jump/walk; `squat` anchor (the sissy squat).
 - **Ignored-option guard (feats 703–704):** a burnmachine test fails when a row's option is not read by its 3D motion; its KNOWN list must only shrink. Feat 704 read `side-lying` arm, `kneel-crunch` stand, `mountain-climber` tuck, `sled` pull, `lunge-stretch` couch, `throw` back, `climb` ladder, `paddle` stand.
+- **Hammer, burpee load, shoulder, stairs, hand walk, taps (feat 705):** `slam` hammer (handle along the arm, head clamped onto the tyre); `burpee` load; `load` shoulder; `step-up` stairs; `handstand` walk; `mountain-climber` tap.
   (plate, harness). Without `pos` it is the old standing nod (chin tucks, stretches, the jaw). Hands holding a plate
   are aimed from the rig's own head sums (`headAt`), and the plate is placed from `J` (`headOf`), so they agree.
   The rig has a sideways head tilt, `hs` (degrees, + toward +z), used by side-lying and banded side bends; the face
