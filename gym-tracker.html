@@ -18574,6 +18574,26 @@ RS_MOTIONS['lateral-lunge'] = (eq, o) => {
 
 RS_MOTIONS['leg-swing'] = (eq, o) => {
   const body = { pelvis: [-1, RS_HIP - 0.4], trunk: 84, arms: { to: [34, -30, 4], rel: true, pole: [0, -1, 0.5] } }, st = { to: [0, RS.ankleY, 10], pole: [1, 0.1, 0.3] };
+  /* feat 683 — THE OTHER LEG SWINGS. Only the hamstring curl used to be drawn; a kickback, a hip flexion, a pendulum
+     swing, a side raise, an adduction across the body and a terminal knee extension each move the leg their own way.
+     A cable comes from a low pulley on the side the leg pulls away from. */
+  const mode = o.tke ? 'tke' : o.add ? 'add' : o.side ? 'side' : o.back ? 'back' : o.fwd ? 'fwd' : o.swing ? 'swing' : null;
+  if (mode) {
+    const cable = eq === 'cable' || eq === 'machine', L = (f, a, k) => [{ f, a: a == null ? 3 : a, k: k == null ? 6 : k }, st];
+    const P = { back: [L(4), L(-38), [40, 10, 10], { glutes: 1, hams: 0.5 }, ['Return', 'Start', 'Kick back', 'Squeeze'], 'Drive the heel back and up with the glute; the low back does not arch.'],
+      fwd: [L(-6), L(70), [-40, 10, 10], { quads: 0.8, abs: 0.4 }, ['Lower', 'Start', 'Raise', 'Top'], 'Lift the straight leg forward to hip height; stand tall.'],
+      swing: [L(-30), L(64), null, { glutes: 0.6, hams: 0.6 }, ['Back', 'Back', 'Forward', 'Forward'], 'Let the leg swing freely forward and back, a little higher each time; the trunk stays still.'],
+      side: [L(2, 3), L(2, 40), [4, 10, -70], { glutes: 1, adductors: 0.2 }, ['Lower', 'Start', 'Out', 'Top'], 'Lift the leg out to the side, toes forward; the trunk stays upright.'],
+      add: [L(2, 30), L(4, -14), [4, 10, 80], { adductors: 1 }, ['Out', 'Start', 'Across', 'Squeeze'], 'Sweep the leg in and across in front of the standing leg.'],
+      tke: [[{ to: [8, RS.ankleY, 10], pole: [1, 0.1, 0.3] }, st], [{ to: [8, RS.ankleY, 10], pole: [1, 0.1, 0.3] }, st], null, { quads: 1 }, ['Bend', 'Soft knee', 'Lock out', 'Squeeze'], 'Straighten the knee hard against the band, squeezing the quad.'] }[mode];
+    const lift = mode === 'tke' ? { pelvis: [-3, RS_HIP - 7] } : {};
+    const props = J => { const out = mode === 'tke' ? [['cap', J.legs[0].knee, [70, J.legs[0].knee[1], J.legs[0].knee[2]], 1.2, 1.2, 'band'], ...rsProp.tower(72, 70, J.legs[0].knee[2])]
+        : [['cap', [34, 0, 30], [34, 112, 30], 3, 3, 'machine'], ['cap', [34, 110, -30], [34, 110, 30], 2.2, 2.2, 'steel'], ['cap', [34, 0, -30], [34, 112, -30], 3, 3, 'machine']];
+      if (cable && P[2]) out.push(['cap', J.legs[0].ankle, P[2], 0.5, 0.5, 'cable', 0.3], ['ball', P[2], 2.6, 'steel'], ['cap', [J.legs[0].ankle[0] - 3, J.legs[0].ankle[1] + 3, J.legs[0].ankle[2]], [J.legs[0].ankle[0] + 3, J.legs[0].ankle[1] + 3, J.legs[0].ankle[2]], 2.4, 2.4, 'pad']);
+      return out; };
+    return _mSpec({ keys: [[0, Object.assign({}, body, lift, { legs: P[0] })], [1, Object.assign({}, body, { legs: P[1] })]], equip: 'none', track: 'foot', props, noPath: mode === 'tke' },
+      { start: 'bottom', t: mode === 'swing' ? [0.9, 0.05, 0.9, 0.05] : [1.8, 0.2, 1.1, 0.6], m: P[3], lab: P[4], cue: ['Return slowly, under control.', 'Stand tall on the other leg, a hand on the support, hips square.', P[5], 'Pause at the end of the range, then return.'] });
+  }
   return _mSpec({ keys: [[0, Object.assign({}, body, { legs: [{ f: 2, a: 3, k: 6, hint: [-1, 0, 0] }, st] })], [1, Object.assign({}, body, { legs: [{ f: 2, a: 3, k: 108, hint: [-1, 0, 0] }, st] })]], equip: eq === 'band' ? 'none' : 'machine', load: 20, track: 'foot',
     props: [['cap', [34, 0, 30], [34, 112, 30], 3, 3, 'machine'], ['cap', [34, 110, -30], [34, 110, 30], 2.2, 2.2, 'steel'], ['cap', [34, 0, -30], [34, 112, -30], 3, 3, 'machine']] },
     { start: 'bottom', t: [2.0, 0.2, 1.1, 0.7], m: { hams: 1, calves: 0.4, glutes: 0.3 }, lab: ['Lower', 'Start', 'Curl', 'Squeeze'],
@@ -19262,6 +19282,9 @@ function rsImplementFor(title, spec) {
   ['leg-press-calf', 'horizontal-calf-raise', 'horizontal-calf-raise-single'].forEach(id => { RS_ROUTE[id] = ['leg-press', 'machine', { calf: 1 }]; });   // feat 682
   Object.entries({ 'reverse-nordic': 'revnordic', 'roman-reverse-nordic': 'revnordic', 'hyperext-reverse-nordic': 'revnordic', 'reverse-plank-hold': 'revplank', 'crab-walk': 'crab', 'back-bridge-hold': 'wheel', 'bench-dip': 'benchdip', 'pigeon-pose': 'pigeon' })
     .forEach(([id, kind]) => { RS_ROUTE[id] = ['floor-pose', 'none', { kind }]; });   // feat 682
+  RS_ROUTE['cable-external-rotation'] = ['shoulder-rot', 'cable', {}]; RS_ROUTE['cable-internal-rotation'] = ['shoulder-rot', 'cable', { internal: 1 }]; RS_ROUTE['face-pull-l-fly'] = ['shoulder-rot', 'band', {}];
+  RS_ROUTE['standing-hip-abduction'] = ['leg-swing', 'cable', { side: 1 }]; RS_ROUTE['cable-adduction'] = ['leg-swing', 'cable', { add: 1 }];   // feat 683
+  ['banded-terminal-knee-extension', 'ms-terminal-knee-extension', 'ms-tke-voodoo'].forEach(id => { RS_ROUTE[id] = ['leg-swing', 'band', { tke: 1 }]; });
   RS_ROUTE['band-around-bar'] = ['squat', 'barbell', { barBands: 1 }]; RS_ROUTE['overcoming-iso'] = ['squat', 'barbell', { barBands: 1, tempo: 'hold' }];   // feat 678
   RS_ROUTE['mace-reverse-lever'] = ['mace-wrist', 'none', {}]; RS_ROUTE['mace-pronation-supination'] = ['mace-wrist', 'none', { rot: 1 }]; RS_ROUTE['yb-around-body'] = ['around-body', 'none', {}];   // feat 671
   RS_ROUTE['doorway-pec'] = ['wall-stretch', 'none', {}]; RS_ROUTE['trx-pec-stretch'] = ['wall-stretch', 'none', { trx: 1 }]; RS_ROUTE['wall-shoulder-stretch'] = ['wall-stretch', 'none', { kind: 'hinge' }];   // feat 672
@@ -19566,6 +19589,18 @@ RS_MOTIONS['floor-pose'] = (eq, o) => {
     cue = ['Walk the hands back and lift the chest.', 'Front shin across the mat, back leg long behind, hips square.', 'Walk the hands forward and fold over the front shin.', 'Breathe into the outside of the front hip. Then the other side.'];
   }
   return _mSpec({ keys: [[0, A], [1, B]], equip: 'none', track, noPath: k === 'crab' ? false : true, props }, { start: 'bottom', t, m, lab, cue });
+};
+
+/* feat 683 — SHOULDER ROTATION, standing: the elbow pinned at the side bent to a right angle, the forearm sweeping out
+   (external) or in across the belly (internal), the cable or band from the other side or the same side. */
+RS_MOTIONS['shoulder-rot'] = (eq, o) => {
+  const inn = !!o.internal, R = Math.PI / 180, el = [1, 113, 23], hand = d => [el[0] + 32 * Math.cos(d * R), el[1] + 1, el[2] + 32 * Math.sin(d * R)], st = _mStand({ zs: 11 });
+  const a0 = inn ? 60 : -40, a1 = inn ? -40 : 64, arm = d => [{ to: hand(d), pole: [-0.2, -1, 0.1] }, _mHang], pz = inn ? 110 : -100;
+  return _mSpec({ keys: [[0, Object.assign({}, st, { arms: arm(a0) })], [1, Object.assign({}, st, { arms: arm(a1) })]], equip: 'none', noPath: true, zs: 11,
+    props: J => rsProp.tower(4, 150, pz).concat([['cap', J.arms[0].grip, [4, 114, pz], eq === 'band' ? 1.1 : 0.5, eq === 'band' ? 1.1 : 0.5, eq === 'band' ? 'band' : 'cable', 0.3]]) },
+    { start: 'bottom', t: [2.0, 0.3, 1.2, 0.6], m: { delts: 0.8, traps: 0.3 }, lab: ['Return', 'Start', inn ? 'Rotate in' : 'Rotate out', 'Hold'],
+      cue: ['Let the forearm come back slowly; the elbow never leaves the side.', 'Side-on to the pulley, elbow at the side bent to a right angle, a towel between the elbow and the ribs.',
+        inn ? 'Turn the forearm in across the belly, like closing a door.' : 'Turn the forearm out away from the belly, like opening a door.', 'Pause at the end of the turn; the wrist stays straight.'] });
 };
 
 RS_MOTIONS['generic'] = (eq, o) => {
@@ -40124,7 +40159,7 @@ document.addEventListener('keydown', e => {
 document.addEventListener('click', uiTapFeedback, true);
 
 // feat 53 — single source of truth for the build stamp; auto-rewritten by the .githooks pre-commit hook.
-const APP_BUILD = 'build 568 · 2026-11-30 19:07';
+const APP_BUILD = 'build 569 · 2026-11-30 19:21';
 
 /* ============================================================
    REST TIMER RUNTIME (feat 51) — global bar + 1s tick.

@@ -224,7 +224,7 @@ test('feat 626 — no joint or foot jumps in one frame, in any of the movement t
       for (let i = 4; i < d.length - 4; i++) { const q = [d[i - 4], d[i - 3], d[i - 2], d[i + 2], d[i + 3], d[i + 4]].sort((x, y) => x - y), nb = (q[2] + q[3]) / 2; if (d[i] > 3.5 && d[i] > nb * 2.5 + 1.5 && d[i] >= d[i - 1] && d[i] >= d[i + 1]) out.push(m + ' ' + (i / 60).toFixed(2) + 's ' + who[i] + ' ' + d[i].toFixed(1) + 'cm'); }
       if (T === full) { const e = dist(pts(rsFrameAt(spec, T - 1 / 60)), pts(rsFrameAt(spec, 0))); if (e[0] > 6) out.push(m + ' loop ' + e[1] + ' ' + e[0].toFixed(1) + 'cm'); } });   // feat 633 — the box jump steps back down, so every loop closes
     return { n: names.length, out }; });
-  expect(r.n).toBe(112);
+  expect(r.n).toBe(113);
   expect(r.out).toEqual([]);
 });
 

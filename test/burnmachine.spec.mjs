@@ -119,3 +119,12 @@ test('feat 682 — body positions: the reverse nordic leans back from knees on t
   r.up.forEach(u => { expect(u.hands, u.id + ': hands on the floor').toBeLessThan(6); expect(u.feet, u.id + ': feet on the floor').toBeLessThan(10); expect(u.hip, u.id + ': hips lifted').toBeGreaterThan(35); });
   expect(Math.abs(r.calf[0] - r.calf[1])).toBeLessThan(1);
 });
+
+test('feat 683 — leg swings move the way they say (back, forward, out, across, knee straightening) and shoulder rotations keep the elbow at the side', async ({ page }) => {
+  const r = await page.evaluate(() => { const sp = id => { _rsRouted.delete(id); return rsRoutedSpec(id); }, d = (id, i) => { const s = sp(id), a = rsFrame(s, 0).legs[0].ankle, b = rsFrame(s, 1).legs[0].ankle; return b[i] - a[i]; };
+    const rot = id => { const s = sp(id), a = rsFrame(s, 0).arms[0], b = rsFrame(s, 1).arms[0]; return { el: Math.hypot(a.el[0] - b.el[0], a.el[1] - b.el[1], a.el[2] - b.el[2]), dz: b.grip[2] - a.grip[2] }; };
+    const knee = id => { const s = sp(id), k = t => { const J = rsFrame(s, t), L = J.legs[0]; return Math.hypot(L.ankle[0] - J.hip[0], L.ankle[1] - J.hip[1]); }; return k(1) - k(0); };
+    return { back: d('cable-kickback', 0), fwd: d('cable-hip-flexion', 0), side: d('standing-hip-abduction', 2), add: d('cable-adduction', 2), tke: knee('banded-terminal-knee-extension'), curl: d('standing-leg-curl', 1), er: rot('cable-external-rotation'), ir: rot('cable-internal-rotation') }; });
+  expect(r.back).toBeLessThan(-20); expect(r.fwd).toBeGreaterThan(20); expect(r.side).toBeGreaterThan(25); expect(r.add).toBeLessThan(-25); expect(r.tke, 'the knee straightens').toBeGreaterThan(3); expect(r.curl, 'the curl still curls').toBeGreaterThan(20);
+  expect(r.er.el).toBeLessThan(5); expect(r.er.dz, 'external: the hand turns out').toBeGreaterThan(20); expect(r.ir.el).toBeLessThan(5); expect(r.ir.dz, 'internal: the hand turns in').toBeLessThan(-20);
+});
