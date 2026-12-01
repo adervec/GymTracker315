@@ -19141,8 +19141,17 @@ RS_MOTIONS['getup'] = (eq, o) => {
 
 RS_MOTIONS['mace'] = (eq, o) => {
   const body = _mStand({ zs: 16 }), a0 = [16, 122, 3.5], a1 = [-5, 166, 7];
+  /* feat 701 — club: an Indian club (wooden, short, swelling to a fat end) instead of the steel mace. mode pendulum:
+     the club or mace hangs down in front and swings side to side like a pendulum, the hands low. */
+  const club = !!o.club, L = club ? 62 : 100, imp = (g, d) => { const tip = [g[0] + L * d[0], g[1] + L * d[1], (g[2] || 0) + L * d[2]], b0 = [g[0] - 8 * d[0], g[1] - 8 * d[1], (g[2] || 0) - 8 * d[2]];
+    return club ? [['cap', b0, tip, 1.6, 5.5, 'wood', 0.3]] : [['cap', b0, tip, 1.6, 1.6, 'steel', 0.3], ['ball', tip, 9, 'iron', 0.3]]; };
+  if (o.mode === 'pendulum') { const lo = { to: [22, club ? 96 : 124, 3.5], pole: [0, -1, 0.7] };
+    return _mSpec({ keys: [[0, Object.assign({}, body, { arms: lo })], [1, Object.assign({}, body, { arms: lo })]], equip: 'none', zs: 16, cam: { k: 0.8 }, noPath: true, view0: 'front',
+      props: J => { const a = (-44 + 88 * J.s) * Math.PI / 180; return imp(J.bar3, [0, -Math.cos(a), Math.sin(a)]); } },
+      { start: 'bottom', t: [1.0, 0.2, 1.0, 0.2], m: { forearms: 0.8, delts: 0.5, abs: 0.5 }, lab: ['Swing', 'Left', 'Swing', 'Right'],
+        cue: ['Let it swing back across, arms long and loose.', 'The head swings out to one side, hands low in front.', 'Swing it the other way through the bottom, controlling it with the grip.', 'Ribs down; the arc stays smooth and even.'] }); }
   return _mSpec({ keys: [[0, Object.assign({}, body, { arms: { to: a0, pole: [0, -1, 0.7] } })], [1, Object.assign({}, body, { arms: { to: a1, pole: [0.6, 0.6, 1] } })]], equip: 'none', zs: 16, cam: { k: 0.74 }, noPath: true,
-    props: (J) => { const g = J.bar3, th = (90 + 172 * J.s) * Math.PI / 180, tip = [g[0] + 100 * Math.cos(th), g[1] + 100 * Math.sin(th), g[2] || 0]; return [['cap', [g[0] - 8 * Math.cos(th), g[1] - 8 * Math.sin(th), 0], tip, 1.6, 1.6, 'steel', 0.3], ['ball', tip, 9, 'iron', 0.3]]; } },
+    props: (J) => { const th = (90 + 172 * J.s) * Math.PI / 180; return imp(J.bar3, [Math.cos(th), Math.sin(th), 0]); } },
     { start: 'bottom', t: [1.3, 0.3, 1.3, 0.3], m: { delts: 0.9, lats: 0.8, triceps: 0.7, abs: 0.8, obliques: 0.8, forearms: 0.8 }, lab: ['Pull over', 'Front', 'Swing behind', 'Back'],
       cue: ['Pull the hands back over the shoulder to the front; the head of the mace follows.', 'Hands stacked at the chest, mace vertical, ribs down.', 'Push the hands over one shoulder and let the mace swing down behind the back.', 'Elbows high and close to the head. The mace hangs straight down; the trunk does not twist.'] });
 };
@@ -19442,6 +19451,7 @@ function rsImplementFor(title, spec) {
   RS_ROUTE['mace-balance'] = ['mace-wrist', 'none', { rot: 1, bal: 1 }];
   ['bear-crawl', 'lateral-crawl', 'slider-bear-crawl', 'bear-crawl-shoulder-tap', 'sbag-bear-crawl-drag'].forEach(id => { RS_ROUTE[id] = ['quadruped', 'none', { crawl: 1 }]; });   // feat 700
   RS_ROUTE['bear-plank-hold'] = ['quadruped', 'none', { hold: 1 }]; RS_ROUTE['sb-quadruped-hold'] = ['quadruped', 'none', { hold: 1 }]; ['kb-around-the-world', 'around-the-world', 'sbag-around-world'].forEach(id => { RS_ROUTE[id] = ['around-body', 'none', {}]; });
+  RS_ROUTE['club-side-flag'] = ['mace', 'none', { club: 1 }]; RS_ROUTE['club-two-hands-anyhow'] = ['mace', 'none', { club: 1 }]; RS_ROUTE['zurkhaneh-sang'] = ['bench-press', 'dumbbell', { floor: 1 }];   // feat 701
   RS_ROUTE['band-around-bar'] = ['squat', 'barbell', { barBands: 1 }]; RS_ROUTE['overcoming-iso'] = ['squat', 'barbell', { barBands: 1, tempo: 'hold' }];   // feat 678
   RS_ROUTE['mace-reverse-lever'] = ['mace-wrist', 'none', {}]; RS_ROUTE['mace-pronation-supination'] = ['mace-wrist', 'none', { rot: 1 }]; RS_ROUTE['yb-around-body'] = ['around-body', 'none', {}];   // feat 671
   RS_ROUTE['doorway-pec'] = ['wall-stretch', 'none', {}]; RS_ROUTE['trx-pec-stretch'] = ['wall-stretch', 'none', { trx: 1 }]; RS_ROUTE['wall-shoulder-stretch'] = ['wall-stretch', 'none', { kind: 'hinge' }];   // feat 672
@@ -40475,7 +40485,7 @@ document.addEventListener('keydown', e => {
 document.addEventListener('click', uiTapFeedback, true);
 
 // feat 53 — single source of truth for the build stamp; auto-rewritten by the .githooks pre-commit hook.
-const APP_BUILD = 'build 585 · 2026-12-01 01:18';
+const APP_BUILD = 'build 586 · 2026-12-01 01:44';
 
 /* ============================================================
    REST TIMER RUNTIME (feat 51) — global bar + 1s tick.

@@ -281,3 +281,11 @@ test('feat 700 — the all-fours, dog, twist and windmill options the 3D figure 
   expect(r.wm.arms[0].grip[1], 'windmill weight overhead').toBeGreaterThan(180); expect(r.wm.arms[1].grip[1], 'free hand low').toBeLessThan(60);
   expect(r.cat).toMatch(/Cat/); expect(r.dogLab).toMatch(/Hold/); expect(r.pike).toMatch(/Press/);
 });
+
+test('feat 701 — Indian clubs draw as wooden clubs, pendulums swing low and side to side, the Zurkhaneh sang lies on the back', async ({ page }) => {
+  const r = await page.evaluate(() => { const sp = id => { _rsRouted.delete(id); return rsRoutedSpec(id); }, P = (id, t) => { const s = sp(id), J = rsFrame(s, t); return s.props(J); };
+    const club = P('indian-club-circle', 0.3), mace = P('steel-mace-360', 0.3), pend = [0, 1].map(t => P('mace-front-pendulum', t)[0][2]);
+    return { club: club.map(q => q[0] + ':' + q[5]).join(' '), mace: mace.map(q => q[0]).join(' '), pend, low: Math.min(...[0, 0.5, 1].map(t => P('mace-front-pendulum', t)[1][1][1])), sang: rsFrame(sp('zurkhaneh-sang'), 0.5).hip[1] }; });
+  expect(r.club).toMatch(/wood/); expect(r.club).not.toMatch(/ball/); expect(r.mace).toMatch(/ball/);
+  expect(r.pend[0][2] * r.pend[1][2], 'swings to both sides').toBeLessThan(0); expect(r.low, 'clear of the floor').toBeGreaterThan(5); expect(r.sang).toBeLessThan(25);
+});

@@ -6027,6 +6027,7 @@ Python 3, `npm ci`, then `playwright install chromium`), uploading the Playwrigh
 - **Deck squat, headstand, Roman side bend (feat 698):** `RS_MOTIONS.deck`; `floor-pose` `headstand` (an inverted trunk points leg `f` 180 up) and `romanside` (on the side, a bend is a `lean`, which the roll turns upright).
 - **Mace balance, supine throw (feat 699):** `mace-wrist` `bal` (a small sway around upright); the supine throw is the floor bench press with the title's med ball.
 - **Options the 3D figure ignored (feat 700):** a fourth review found ~140 rows whose catalogue options only the flat figure read. Now read in 3D: `quadruped` dog/child/rot/crawl/hold and cat-cow by default; `down-dog` held by default, `pike`, `press`; `rotation` seatFloor/iso/orbit; `side-bend` windmill. Audit with `opts.mjs` (scratchpad) before claiming a motion honours an option.
+- **Clubs and pendulums (feat 701):** `mace` reads `club` (a wooden club, 62 cm, swelling to the end) and `mode: 'pendulum'` (hanging in front, swinging across). `mode: 'cast'` stays the 360.
   (plate, harness). Without `pos` it is the old standing nod (chin tucks, stretches, the jaw). Hands holding a plate
   are aimed from the rig's own head sums (`headAt`), and the plate is placed from `J` (`headOf`), so they agree.
   The rig has a sideways head tilt, `hs` (degrees, + toward +z), used by side-lying and banded side bends; the face
