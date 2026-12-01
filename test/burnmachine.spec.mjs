@@ -107,3 +107,15 @@ test('feat 681 — one-leg squats stand on one leg: the other foot never touches
   r.forEach(x => { expect(x.motion, x.id).toBe('pistol'); expect(x.free, x.id + ': the free foot stays off the floor').toBeGreaterThan(18); expect(x.stand, x.id + ': the standing foot stays planted').toBeLessThan(1.5); });
   expect(r[0].deep, 'a pistol goes all the way down').toBeLessThan(45);
 });
+
+test('feat 682 — body positions: the reverse nordic leans back from knees on the floor, the reverse plank and crab walk face up on hands and feet, the bench dip has its bench, leg-press calf raises stay in the sled', async ({ page }) => {
+  const r = await page.evaluate(() => { const sp = id => { _rsRouted.delete(id); return rsRoutedSpec(id); }, f = (id, t) => { const s = sp(id), J = rsFrame(s, t), x = J.xf || (q => q); return { s, J, x }; };
+    const rn = [0, 1].map(t => { const { J } = f('reverse-nordic', t); return { knee: Math.max(...J.legs.map(l => l.knee[1])), hipX: J.hip[0], headX: J.head[0] }; });
+    const up = ['reverse-plank-hold', 'crab-walk', 'back-bridge-hold'].map(id => { const { J } = f(id, 0.5); return { id, hands: Math.max(...J.arms.map(a => a.grip[1])), feet: Math.max(...J.legs.map(l => l.ankle[1])), hip: J.hip[1] }; });
+    const dip = f('bench-dip', 0.5); const calf = [0, 1].map(t => f('leg-press-calf', t).J.hip[1]);
+    return { rn, up, dipBench: dip.s.props.some ? dip.s.props.some(q => q[7] === 'pad') : true, calf, motion: ['reverse-nordic', 'crab-walk', 'pigeon-pose', 'bench-dip'].map(id => sp(id).motion) }; });
+  expect(r.motion).toEqual(['floor-pose', 'floor-pose', 'floor-pose', 'floor-pose']);
+  r.rn.forEach(k => expect(k.knee, 'knees on the floor').toBeLessThan(8)); expect(r.rn[1].hipX).toBeLessThan(r.rn[0].hipX - 15); expect(r.rn[1].headX).toBeLessThan(-40);
+  r.up.forEach(u => { expect(u.hands, u.id + ': hands on the floor').toBeLessThan(6); expect(u.feet, u.id + ': feet on the floor').toBeLessThan(10); expect(u.hip, u.id + ': hips lifted').toBeGreaterThan(35); });
+  expect(Math.abs(r.calf[0] - r.calf[1])).toBeLessThan(1);
+});

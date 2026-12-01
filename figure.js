@@ -835,8 +835,10 @@ RS_MOTIONS['neck'] = (eq, o) => {
 const _mPadAt = (J, r) => { const a = J.legs[0].ankle, b = J.legs[1].ankle; return ['cap', [a[0], a[1], a[2] + 6], [b[0], b[1], b[2] - 6], r || 4.5, r || 4.5, 'pad', 0.4]; };
 
 RS_MOTIONS['leg-press'] = (eq, o) => {
-  const body = { pelvis: [-10, 40], trunk: 138, look: 30, arms: { to: [12, -44, 8], rel: true, pole: [-1, 0, 0.6] } }, leg = (x, y) => ({ to: [x, y, 13], pole: [-0.3, 1, 0.5], fdir: 135, toeOut: 0 });
-  return _mSpec({ keys: [[0, Object.assign({}, body, { legs: leg(24, 74) })], [1, Object.assign({}, body, { legs: leg(49, 99) })]], equip: 'machine', load: 180, track: 'foot', cam: { k: 0.9, dx: -10 },
+  const body = { pelvis: [-10, 40], trunk: 138, look: 30, arms: { to: [12, -44, 8], rel: true, pole: [-1, 0, 0.6] } }, leg = (x, y, fd) => ({ to: [x, y, 13], pole: [-0.3, 1, 0.5], fdir: fd || 135, toeOut: 0 });
+  const K = o.calf ? [[0, Object.assign({}, body, { legs: leg(47, 97, 150) })], [1, Object.assign({}, body, { legs: leg(50, 100, 112) })]]   // feat 682 — the calf raise in the sled: legs nearly straight, only the ankles work
+    : [[0, Object.assign({}, body, { legs: leg(24, 74) })], [1, Object.assign({}, body, { legs: leg(49, 99) })]];
+  return _mSpec({ keys: K, equip: 'machine', load: 180, track: 'foot', cam: { k: 0.9, dx: -10 },
     props: (J) => { const a = J.legs[0].ankle, c = [a[0] + 5, a[1] + 5]; return [['cap', [-12, 30, 0], [-52, 86, 0], 6.5, 6.5, 'pad'], ['cap', [-12, 30, 10], [-52, 86, 10], 6, 6, 'pad'], ['cap', [-12, 30, -10], [-52, 86, -10], 6, 6, 'pad'], ['box', -20, 6, 22, 28, -16, 16, 'pad'],
       ['cap', [-30, 4, 34], [96, 130, 34], 2.6, 2.6, 'machine'], ['cap', [-30, 4, -34], [96, 130, -34], 2.6, 2.6, 'machine'], ['cap', [c[0] + 17, c[1] - 17, -26], [c[0] + 17, c[1] - 17, 26], 3, 3, 'machine', 0.2], ['cap', [c[0] - 12, c[1] + 12, -26], [c[0] - 12, c[1] + 12, 26], 3, 3, 'machine', 0.2],
       ['cap', [c[0] + 17, c[1] - 17, 26], [c[0] - 12, c[1] + 12, 26], 3, 3, 'machine', 0.2], ['cap', [c[0] + 17, c[1] - 17, -26], [c[0] - 12, c[1] + 12, -26], 3, 3, 'machine', 0.2], ['disc', [c[0] + 14, c[1] + 14, 42], 22.5, 'z', 'p25', 4], ['disc', [c[0] + 14, c[1] + 14, -42], 22.5, 'z', 'p25', 4]]; } },
@@ -1629,6 +1631,9 @@ function rsImplementFor(title, spec) {
     .forEach(([id, [e, op]]) => { RS_ROUTE[id] = ['oly', e, op]; });
   Object.entries({ 'pistol-squat': {}, 'dragon-pistol-squat': {}, 'ms-banded-hip-single-leg-squat': {}, 'box-pistol-squat': { kind: 'box' }, 'shrimp-squat': { kind: 'shrimp' }, 'sprinter-squat': { kind: 'skater' },
     'single-leg-wall-sit': { kind: 'wall' }, 'sb-single-leg-wall-squat': { kind: 'wall' }, 'trx-single-leg-squat': { trx: 1 } }).forEach(([id, op]) => { RS_ROUTE[id] = ['pistol', 'none', op]; });   // feat 681
+  ['leg-press-calf', 'horizontal-calf-raise', 'horizontal-calf-raise-single'].forEach(id => { RS_ROUTE[id] = ['leg-press', 'machine', { calf: 1 }]; });   // feat 682
+  Object.entries({ 'reverse-nordic': 'revnordic', 'roman-reverse-nordic': 'revnordic', 'hyperext-reverse-nordic': 'revnordic', 'reverse-plank-hold': 'revplank', 'crab-walk': 'crab', 'back-bridge-hold': 'wheel', 'bench-dip': 'benchdip', 'pigeon-pose': 'pigeon' })
+    .forEach(([id, kind]) => { RS_ROUTE[id] = ['floor-pose', 'none', { kind }]; });   // feat 682
   RS_ROUTE['band-around-bar'] = ['squat', 'barbell', { barBands: 1 }]; RS_ROUTE['overcoming-iso'] = ['squat', 'barbell', { barBands: 1, tempo: 'hold' }];   // feat 678
   RS_ROUTE['mace-reverse-lever'] = ['mace-wrist', 'none', {}]; RS_ROUTE['mace-pronation-supination'] = ['mace-wrist', 'none', { rot: 1 }]; RS_ROUTE['yb-around-body'] = ['around-body', 'none', {}];   // feat 671
   RS_ROUTE['doorway-pec'] = ['wall-stretch', 'none', {}]; RS_ROUTE['trx-pec-stretch'] = ['wall-stretch', 'none', { trx: 1 }]; RS_ROUTE['wall-shoulder-stretch'] = ['wall-stretch', 'none', { kind: 'hinge' }];   // feat 672
@@ -1892,6 +1897,47 @@ RS_MOTIONS['pistol'] = (eq, o) => {
     cue = ['Drive up through the whole standing foot; the free leg stays off the floor.', 'Balanced on one leg, the other a little in front, arms reaching forward.', box ? 'Sit back and down under control until you touch the box.' : 'Sit down on the one leg, the free leg lifting straight out in front.', box ? 'Touch the box without resting on it, then stand.' : 'All the way down, the heel flat and the free leg level, chest tall.'];
   }
   return _mSpec({ keys: [[0, A], [1, B]], equip: o.trx ? 'none' : 'none', track: 'hip', props }, { start: 'bottom', t, m: { quads: 1, glutes: 0.9, adductors: 0.5, abs: 0.5, calves: 0.4 }, lab, cue });
+};
+
+/* feat 682 — BODY POSITIONS the other movements could not take: kneeling tall and leaning back from the knees (the
+   reverse nordic), face up on heels and hands (the reverse plank), face up on hands and feet with the knees bent (the
+   crab walk), the full back bridge on the hands (the wheel), the bench dip, and the pigeon. */
+RS_MOTIONS['floor-pose'] = (eq, o) => {
+  const k = o.kind || 'revnordic'; let A, B, props = rsProp.mat(-100, 110), lab, cue, t = [2.4, 0.5, 1.6, 0.8], m = { quads: 0.6, abs: 0.5 }, track = 'hip';
+  if (k === 'revnordic') {   // tall kneeling, the body one straight line from the knees, leaning back
+    const legs = { to: [-44, RS.ankleY, 9], pole: [1, -0.5, 0], fdir: 180 };   // the shins flat behind; the knee stays where the hip and ankle put it, on the floor
+    A = { pelvis: [0, 49], trunk: 90, legs, arms: { f: 10, a: 12, e: 8 } };
+    B = { pelvis: [-26, 41], trunk: 128, look: 22, legs, arms: { f: 40, a: 12, e: 8 } };
+    m = { quads: 1, abs: 0.6 }; lab = ['Rise', 'Tall kneel', 'Lean back', 'Bottom'];
+    cue = ['Pull back up to tall kneeling with the quads; the hips stay forward.', 'Kneeling tall, knees hip-width, one straight line from knee to head.', 'Lean back from the knees, hips staying open: the line does not bend at the hips.', 'As far as you control, then come back up.'];
+  } else if (k === 'revplank') {   // face up, heels and hands, one straight line
+    const line = (deg) => { const r = deg * Math.PI / 180, L = RS.thigh + RS.shank; return [58 - Math.cos(r) * L, RS.ankleY + Math.sin(r) * L]; };
+    A = { pelvis: line(20), trunk: 154, look: -30, legs: { to: [58, RS.ankleY, 10], pole: [0, 1, 0.2] }, arms: { to: [-62, 3, 22], pole: [1, 0.2, 0.2] } };
+    B = Object.assign({}, A, { pelvis: line(26) }); t = [1.0, 0.5, 1.0, 20];
+    m = { glutes: 0.8, hams: 0.6, delts: 0.6, triceps: 0.5, erectors: 0.6 }; lab = ['Lower', 'Set', 'Lift', 'Hold'];
+    cue = ['Lower the hips to the floor.', 'Sit with legs long, hands behind the hips, fingers toward the feet.', 'Push the hips up until heels, hips and shoulders make one straight line.', 'Hold: glutes tight, chest open, the head in line.'];
+  } else if (k === 'crab') {   // the tabletop walk: face up on hands and feet, knees bent, hips up
+    const leg = (x) => ({ to: [x, RS.ankleY, 14], pole: [0, 1, 0.3] }), arm = (x) => ({ to: [x, 3, 22], pole: [-1, 0.3, 0.2] });
+    A = { pelvis: [8, 56], trunk: 170, look: 0, legs: [leg(48), leg(40)], arms: [arm(-52), arm(-44)] }; B = { pelvis: [16, 56], trunk: 170, look: 0, legs: [leg(48), leg(58)], arms: [arm(-36), arm(-44)] };
+    t = [0.6, 0.1, 0.6, 0.1]; m = { triceps: 0.7, delts: 0.6, glutes: 0.6, hams: 0.5, abs: 0.5 }; lab = ['Step', 'Set', 'Step', 'Walk'];
+    cue = ['Move the other hand and foot.', 'Face up on hands and feet, hips lifted level with the knees.', 'Step one hand and the opposite foot forward together.', 'Hips stay up the whole time; small, even steps.'];
+  } else if (k === 'wheel') {   // the full back bridge: hands by the ears, feet flat, the hips pushed to the ceiling
+    A = { pelvis: [12, 66], trunk: 218, curl: -0.3, look: 40, legs: { to: [44, RS.ankleY, 14], pole: [0, 1, 0.2] }, arms: { to: [-44, 3, 20], pole: [1, 0.3, 0.2] } };
+    B = Object.assign({}, A, { pelvis: [12, 84], trunk: 226, curl: -0.45 }); t = [1.4, 0.5, 1.4, 15];
+    m = { erectors: 0.9, glutes: 0.8, delts: 0.7, triceps: 0.6, quads: 0.5 }; lab = ['Lower', 'Set', 'Push up', 'Hold'];
+    cue = ['Tuck the chin and lower to the floor, head first.', 'On your back, feet flat, hands by the ears, fingers toward the feet.', 'Press the floor away: hips to the ceiling, arms straightening.', 'Hold the arch, pushing the chest toward the wall behind you.'];
+  } else if (k === 'benchdip') {   // hands behind on a bench, feet out in front
+    const arms = { to: [-30, 46, 17], pole: [-1, 0.2, 0.2] }, legs = { to: [52, RS.ankleY, 12], pole: [0, 1, 0.3] };
+    A = { pelvis: [-12, 60], trunk: 90, legs, arms }; B = { pelvis: [-12, 36], trunk: 88, legs, arms }; props = rsProp.bench(-80, -24, 46);
+    m = { triceps: 1, delts: 0.6, pecs: 0.5 }; lab = ['Lower', 'Bottom', 'Press', 'Top'];
+    cue = ['Bend the elbows straight back and lower the hips close to the bench.', 'Upper arms about level; shoulders down, not hunched.', 'Press back up through the palms.', 'Arms straight, hips just in front of the bench.'];
+  } else {   // the pigeon: the front shin folded across, the back leg long behind, then folding forward
+    const legs = [{ to: [6, 5, -14], pole: [1, 0.1, 1] }, { to: [-84, 6, 10], pole: [0, -1, 0.1], fdir: 180 }];
+    A = { pelvis: [2, 20], trunk: 88, legs, arms: { to: [24, 3, 26], pole: [0, -1, 0.4] } }; B = { pelvis: [2, 18], trunk: 34, look: 10, legs, arms: { to: [70, 3, 18], pole: [0, -1, 0.4] } }; t = [3.0, 2.0, 3.0, 4.0];
+    m = { glutes: 0.6, adductors: 0.3 }; lab = ['Rise', 'Upright', 'Fold', 'Hold'];
+    cue = ['Walk the hands back and lift the chest.', 'Front shin across the mat, back leg long behind, hips square.', 'Walk the hands forward and fold over the front shin.', 'Breathe into the outside of the front hip. Then the other side.'];
+  }
+  return _mSpec({ keys: [[0, A], [1, B]], equip: 'none', track, noPath: k === 'crab' ? false : true, props }, { start: 'bottom', t, m, lab, cue });
 };
 
 RS_MOTIONS['generic'] = (eq, o) => {
