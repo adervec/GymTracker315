@@ -321,7 +321,7 @@ test('feat 703 — butterfly and straddle stretches, crow pose, the back lever, 
 test('feat 703 — every option a catalogue row declares is read by its 3D movement (no silent defaults)', async ({ page }) => {
   // A row whose option the 3D movement never reads plays the movement's default (feat 700 found ~140 such rows).
   // Rig-wide options are read by rsApplyMods. KNOWN lists what is still ignored: shrink it, never grow it.
-  const KNOWN = new Set(['prone-ext.superman', 'handstand.press', 'ski-erg.strict', 'lunge-stretch.twist', 'grip.bucket', 'wrist-roller.low', 'chest-press.behind', 'oly.rack', 'neck.load']);
+  const KNOWN = new Set(['prone-ext.superman', 'handstand.press', 'ski-erg.strict', 'chest-press.behind', 'oly.rack', 'neck.load']);
   const r = await page.evaluate(() => { const shared = new Set(['tempo', 'grip', 'uni', 'alt', 'kneel', 'seat', 'deficit', 'wall', 'ball', 'support', 'bag', 'sliders', 'leg1', 'barBands', 'straps', 'prone', 'sit', 'act', 'dead', 'holdAt']);
     const src = {}, out = new Set();
     FAMILIES.forEach(f => f.variations.forEach(v => { let s = null; try { s = repStudioSpec(v.id); } catch (e) {} if (!s || !s.motion || !RS_MOTIONS[s.motion]) return;
@@ -420,4 +420,15 @@ test('feat 711 — bouldering climbs a wall, the VersaClimber has its mast and p
   expect(r.b).toContain('box:pad'); expect(r.b).toContain('ball:iron'); expect(r.bf, 'a foot up on a hold').toBeGreaterThan(15);
   expect(r.v).toContain('cap:machine'); expect(r.e).toContain('cap:wood'); expect(r.ef, 'the rope trainer stands on the floor').toBeLessThan(12);
   expect(r.rope).toContain('cap:wood');
+});
+
+test('feat 712 — the kneeling hip-flexor stretch, the rice bucket, and the wrist roller held low or seated', async ({ page }) => {
+  const r = await page.evaluate(() => { const sp = id => { _rsRouted.delete(id); return rsRoutedSpec(id); };
+    const hf = rsFrame(sp('sb-hip-flexor-stretch'), 1), wg = rsFrame(sp('world-greatest-stretch'), 1);
+    const rb = rsFrame(sp('rice-bucket'), 1).arms[0].grip;
+    const roll = id => { const s = sp(id), J = rsFrame(s, 0.5), X = J.xf || (q => q), g = X(J.arms[0].grip), bar = s.props(J).find(q => q[0] === 'cap' && q[5] === 'steel'); return [Math.round(Math.abs(bar[1][1] - g[1])), Math.round(J.arms[0].elbow ? J.arms[0].elbow[1] - g[1] : 0)]; };
+    return { hf: [hf.arms[0].grip[1], hf.twist || 0], wg: wg.arms[0].grip[1], rb, seat: roll('wr-seated-thighs'), bent: roll('wr-elbows-bent') }; });
+  expect(r.hf[0], 'hip flexor: hands on the knee, not reaching up').toBeLessThan(80); expect(r.wg, "the world's greatest stretch still reaches up").toBeGreaterThan(100);
+  expect(r.rb[1], 'the hand down in the bucket').toBeLessThan(54);
+  expect(r.seat[0], 'seated: the roller is in the hands').toBeLessThan(6); expect(r.bent[0]).toBeLessThan(6);
 });
