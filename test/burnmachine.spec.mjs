@@ -321,7 +321,7 @@ test('feat 703 — butterfly and straddle stretches, crow pose, the back lever, 
 test('feat 703 — every option a catalogue row declares is read by its 3D movement (no silent defaults)', async ({ page }) => {
   // A row whose option the 3D movement never reads plays the movement's default (feat 700 found ~140 such rows).
   // Rig-wide options are read by rsApplyMods. KNOWN lists what is still ignored: shrink it, never grow it.
-  const KNOWN = new Set(['prone-ext.superman', 'handstand.press', 'ski-erg.strict', 'chest-press.behind', 'oly.rack', 'neck.load']);
+  const KNOWN = new Set(['handstand.press', 'ski-erg.strict', 'oly.rack', 'neck.load']);
   const r = await page.evaluate(() => { const shared = new Set(['tempo', 'grip', 'uni', 'alt', 'kneel', 'seat', 'deficit', 'wall', 'ball', 'support', 'bag', 'sliders', 'leg1', 'barBands', 'straps', 'prone', 'sit', 'act', 'dead', 'holdAt']);
     const src = {}, out = new Set();
     FAMILIES.forEach(f => f.variations.forEach(v => { let s = null; try { s = repStudioSpec(v.id); } catch (e) {} if (!s || !s.motion || !RS_MOTIONS[s.motion]) return;
@@ -431,4 +431,43 @@ test('feat 712 — the kneeling hip-flexor stretch, the rice bucket, and the wri
   expect(r.hf[0], 'hip flexor: hands on the knee, not reaching up').toBeLessThan(80); expect(r.wg, "the world's greatest stretch still reaches up").toBeGreaterThan(100);
   expect(r.rb[1], 'the hand down in the bucket').toBeLessThan(54);
   expect(r.seat[0], 'seated: the roller is in the hands').toBeLessThan(6); expect(r.bent[0]).toBeLessThan(6);
+});
+
+test('feat 713 — face down: the cobra presses up, the bow holds the ankles, snow angels sweep, and the ball moves drape over a ball', async ({ page }) => {
+  const r = await page.evaluate(() => { const sp = id => { _rsRouted.delete(id); return rsRoutedSpec(id); };
+    const co = sp('cobra-stretch'), c0 = rsFrame(co, 0), c1 = rsFrame(co, 1);
+    const bw = rsFrame(sp('bow-pose'), 1), an = sp('reverse-snow-angel'), a0 = rsFrame(an, 0).arms[0].grip, a5 = rsFrame(an, 0.5).arms[0].grip;
+    const bl = sp('sb-superman'), balls = (typeof bl.props === 'function' ? bl.props(rsFrame(bl, 0)) : bl.props).filter(q => q[0] === 'ball').length;
+    const pt = rsFrame(sp('partner-floor-back-extension'), 1);
+    return { cobra: [c1.shd[1] - c0.shd[1], c1.hip[1]], bow: Math.hypot(bw.arms[0].grip[0] - bw.legs[0].ankle[0], bw.arms[0].grip[1] - bw.legs[0].ankle[1]), angel: [a0[0], a5[2]], balls, hip: rsFrame(bl, 0).hip[1], partner: pt.legs[0].ankle[1] }; });
+  expect(r.cobra[0], 'cobra: the chest rises').toBeGreaterThan(15); expect(r.cobra[1], 'the hips stay down').toBeLessThan(15);
+  expect(r.bow, 'bow: the hands hold the ankles').toBeLessThan(8);
+  expect(r.angel[0], 'angel: the hands start by the hips').toBeLessThan(0); expect(Math.abs(r.angel[1]), 'and sweep out wide').toBeGreaterThan(70);
+  expect(r.balls, 'ball: a stability ball under the body').toBeGreaterThan(0); expect(r.hip).toBeGreaterThan(50);
+  expect(r.partner, 'partner-held: the legs stay down').toBeLessThan(14);
+});
+
+test('feat 714 — the Power Twister bends a spring bar between the hands, in front, low, overhead, behind, or one-armed', async ({ page }) => {
+  const r = await page.evaluate(() => { const sp = id => { _rsRouted.delete(id); return rsRoutedSpec(id); };
+    const bow = id => { const s = sp(id), J = rsFrame(s, 1), b = s.props(J).filter(q => q[0] === 'cap' && q[5] === 'steel'); const g = J.arms.map(a => a.grip);
+      return { m: s.motion, hands: Math.round(Math.abs(g[0][2] - g[1][2])), bowed: Math.round(Math.hypot(b[0][2][0] - (b[0][1][0] + b[1][2][0]) / 2, b[0][2][1] - (b[0][1][1] + b[1][2][1]) / 2)), y: Math.round(g[0][1]) }; };
+    return ['power-twister-bend', 'power-twister-overhead-bend', 'power-twister-reverse-bend', 'power-twister-behind-back', 'power-twister-single-arm'].map(bow); });
+  r.forEach(q => { expect(q.m).toBe('twister'); expect(q.bowed, 'the bar bows as the ends close').toBeGreaterThan(15); });
+  expect(r[0].hands, 'the hands close together').toBeLessThan(30); expect(r[1].y, 'overhead').toBeGreaterThan(190); expect(r[2].y, 'low').toBeLessThan(110);
+});
+
+test('feat 715 — the front splits slide down with the legs long, and the elbow lever balances level on bent arms', async ({ page }) => {
+  const r = await page.evaluate(() => { const sp = id => { _rsRouted.delete(id); return rsRoutedSpec(id); };
+    const fs = rsFrame(sp('front-splits'), 1), el = rsFrame(sp('elbow-lever-hold'), 1), a = el.arms[0];
+    return { gap: fs.legs[0].ankle[0] - fs.legs[1].ankle[0], hip: fs.hip[1], level: Math.abs(el.legs[0].ankle[1] - el.shd[1]), feet: el.legs[0].ankle[1], elbow: a.elbow ? a.elbow[1] : 0 }; });
+  expect(r.gap, 'splits: the feet far apart').toBeGreaterThan(150); expect(r.hip, 'the hips low').toBeLessThan(20);
+  expect(r.level, 'elbow lever: the body level').toBeLessThan(15); expect(r.feet, 'the feet off the floor').toBeGreaterThan(30);
+});
+
+test('feat 716 — single-arm and single-leg versions move one limb; the other rests', async ({ page }) => {
+  const r = await page.evaluate(() => { const sp = id => { _rsRouted.delete(id); return rsRoutedSpec(id); };
+    const asym = (id, legs) => { const s = sp(id); return Math.round(Math.max(...[0, 0.5, 1].map(t => { const J = rsFrame(s, t), [a, c] = legs ? J.legs.map(l => l.ankle) : J.arms.map(q => q.grip); return Math.hypot(a[0] - c[0], a[1] - c[1], a[2] + c[2]); }))); };
+    return { arms: ['one-arm-pull-up', 'single-arm-db-row', 'db-bench-1arm', 'chest-press-machine-1arm', 'one-arm-push-up', 'single-arm-pulldown', 'ab-wheel-single-arm'].map(id => [id, asym(id)]),
+      legs: ['single-leg-box-jump', 'cable-1arm-1leg-shoulder-press'].map(id => [id, asym(id, true)]) }; });
+  r.arms.concat(r.legs).forEach(([id, d]) => expect(d, id + ': the two sides differ').toBeGreaterThan(6));
 });

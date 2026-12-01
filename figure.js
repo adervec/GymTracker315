@@ -709,6 +709,26 @@ RS_MOTIONS['machine-press'] = (eq, o) => {
       cue: ['Lower until the handles are level with the chest; keep the stack off the rest.', 'Seat set so the handles line up with mid-chest. Blades back against the pad.', 'Press forward and squeeze the chest; the shoulders stay on the pad.', 'Straighten without slamming the elbows.'] });
 };
 
+/* feat 714 — the Power Twister: a spring bar with a handle at each end, bent by driving the handles together. The bar is drawn
+   as two straight halves that bow out as the ends close (64 cm long). Where it is held: in front of the chest (default), low
+   and underhand (low), overhead (over), behind the head or the hips (behind: 'neck' | 'back'), near the middle so the wrists
+   bend it (wrist), or one handle braced at the hip and the other driven down by one arm (uni). */
+RS_MOTIONS['twister'] = (eq, o) => {
+  const L = 32, W = o.wrist ? 18 : 0, body = _mStand({ zs: 14 }), at = (x, y, z, pl) => ({ to: [x, y, z], rel: true, pole: pl || [0, -0.4, 1] });
+  const P = o.uni ? [[30, -6, 0], [24, -40, 0]] : o.low ? [[34, -48, 14], [34, -44, -13]] : o.over ? [[8, 62, 14], [8, 64, -13]] : o.behind === 'neck' ? [[-14, 30, 16], [-14, 32, -11]]
+    : o.behind ? [[-24, -58, 14], [-24, -56, -12]] : o.wrist ? [[38, -12, -6], [38, -12, -10]] : [[40, -10, 14], [42, -8, -13]];
+  const pl = o.behind ? [0, 0.3, 1] : o.over ? [0, -0.2, 1] : [0, -0.4, 1], bow = o.uni ? [1, 0, 0] : o.low || o.behind === 'back' ? (o.low ? [0, -1, 0] : [-1, 0, 0]) : o.over || o.behind ? [0, 1, 0] : [1, 0, 0];
+  const arms = i => o.uni ? [at(P[i][0], P[i][1], 2, [0, -0.3, 1]), { f: 10, a: 8, e: 10 }] : at(P[i][0], P[i][1], P[i][2], pl);
+  const props = J => { const g = J.arms.map(a => a.grip), e = o.uni ? [[16, RS_HIP - 4, 12], g[0]] : g.map(q => [q[0], q[1], q[2] + Math.sign(q[2] || 1) * W]),
+      m = _rv.mul(_rv.add(e[0], e[1]), 0.5), h = Math.sqrt(Math.max(0, L * L - Math.pow(_rv.len(_rv.sub(e[1], e[0])) / 2, 2))), mid = _rv.add(m, _rv.mul(bow, h));
+    return [['cap', e[0], mid, 1.5, 1.5, 'steel'], ['cap', mid, e[1], 1.5, 1.5, 'steel']].concat(e.map(q => ['cap', _rv.add(q, [0, -4, 0]), _rv.add(q, [0, 4, 0]), 2.2, 2.2, 'pad'])); };
+  return _mSpec({ keys: [[0, Object.assign({}, body, { arms: arms(0) })], [1, Object.assign({}, body, { arms: arms(1) })]], equip: 'none', noPath: true, uni: !!o.uni, cam: { k: 0.86 }, view0: 'three', props },
+    { start: 'bottom', t: [1.6, 0.3, 1.0, o.tempo === 'hold' ? 10 : 0.8], m: o.wrist ? { forearms: 1, biceps: 0.4 } : o.behind || o.over ? { delts: 1, traps: 0.7, triceps: 0.6, pecs: 0.3 } : o.low ? { biceps: 0.9, forearms: 0.8, pecs: 0.7 } : { pecs: 1, delts: 0.6, triceps: 0.5, biceps: 0.4, forearms: 0.5 },
+      lab: ['Release', 'Set', 'Bend', 'Squeeze'],
+      cue: ['Let the bar straighten slowly; do not let it spring open.', o.uni ? 'One handle braced against the hip, the other in one hand above it.' : o.wrist ? 'Hands close in on the bar, near the middle.' : o.behind ? 'The bar held behind you, a handle in each hand.' : o.over ? 'The bar overhead, a handle in each hand, arms nearly straight.' : 'Hold a handle in each hand, the bar in front of the chest.',
+        o.uni ? 'Drive the top handle down toward the hip.' : 'Drive the handles together; the bar bows in the middle.', 'Squeeze hard at the bend, ribs down, then let it open with control.'] });
+};
+
 RS_MOTIONS['pull-apart'] = (eq, o) => {
   const body = _mStand();
   return _mSpec({ keys: [[0, Object.assign({}, body, { arms: { f: 88, a: 6, e: 6 } })], [1, Object.assign({}, body, { arms: { f: 88, a: 82, e: 8 } })]], equip: 'none', noPath: true, props: (J) => [['cap', J.arms[0].grip, J.arms[1].grip, 1.1, 1.1, 'band', 0.6]] },
@@ -1097,6 +1117,11 @@ RS_MOTIONS['balance'] = (eq, o) => {
 };
 
 RS_MOTIONS['lunge-stretch'] = (eq, o) => {
+  if (o.split) { const fr = y => ({ to: [y > 30 ? 64 : 84, RS.ankleY, 12], pole: [0, 1, 0.2], fdir: 70 }), bk = y => ({ to: [y > 30 ? -66 : -84, RS.ankleY, 10], pole: [0, -1, 0.2], fdir: -170 }), h = { to: [6, 3, 28], pole: [0, -1, 0.5] };   // feat 715 — the front splits: one leg straight ahead, the other straight back, sliding down
+    const k = y => ({ pelvis: [0, y], trunk: 90, look: 0, legs: [fr(y), bk(y)], arms: h });
+    return _mSpec({ keys: [[0, k(36)], [1, k(13)]], equip: 'none', noPath: true, cam: { k: 0.8 }, props: rsProp.mat(-100, 100) },
+      { start: 'bottom', t: [3.0, 1.0, 3.0, 30], m: { hams: 0.9, hipFlexors: 0.9, quads: 0.4, glutes: 0.4 }, lab: ['Rise', 'Half split', 'Slide', 'Hold'],
+        cue: ['Take weight into the hands and come up a little.', 'Front leg straight ahead, back knee down, hands either side.', 'Slide the front heel forward and the back knee back, hips square.', 'Hold where it is strong but not sharp; breathe.'] }); }
   if (o.couch) { const legs = [{ to: [38, RS.ankleY, 12], pole: [1, 0.4, 0.2] }, { to: [-42, 46, 10], pole: [0.3, -1, 0], fdir: 90 }], hands = { to: [30, 52, 18], pole: [0, -1, 0.4] };   // feat 704 — the couch stretch: back knee down at the wall, the shin up it, trunk upright
     return _mSpec({ keys: [[0, { pelvis: [-4, 44], trunk: 64, look: -6, legs, arms: hands }], [1, { pelvis: [-10, 50], trunk: 92, look: 0, legs, arms: hands }]], equip: 'none', noPath: true, cam: { k: 0.86 },
       props: rsProp.mat(-60, 70).concat([['box', -62, -50, 0, 70, -30, 30, 'pad']]) },
@@ -1193,7 +1218,8 @@ RS_MOTIONS['rollout'] = (eq, o) => {
   const legs = { to: [-45, 7, 9], pole: [0.3, -1, 0], fdir: 180 }, sb = !!o.ball;   // feat 677 — knees on the mat
   return _mSpec({ keys: sb ? [[0, { pelvis: [26, 44], trunk: 14, legs, arms: { to: [112, 47, 11], pole: [0, -1, 0.4] }, look: -4 }], [1, { pelvis: [8, 51], trunk: 24, curl: 0.2, legs, arms: { to: [74, 47, 11], pole: [0, -1, 0.4] }, look: 6 }]]   // feat 626 — on a stability ball: the hands ride on top of it
     : [[0, { pelvis: [30, 36], trunk: 8, legs, arms: { to: [136, 12, 13], pole: [0, 1, 0.3] }, look: -4 }], [1, { pelvis: [6, 49], trunk: 20, curl: 0.25, legs, arms: { to: [60, 12, 13], pole: [0, 1, 0.3] }, look: 6 }]], equip: 'none', cam: { dx: -40 }, onBall: sb,
-    props: (J) => { const g = J.bar3; return rsProp.mat(-60, 170).concat(sb ? rsProp.swiss([g[0] - 6, 23.5, 0], 23.5) : [['disc', [g[0], 10, 0], 10, 'z', 'p5', 4], ['cap', [g[0], 11, -17], [g[0], 11, 17], 1.3, 1.3, 'steel', 0.4]]); } },
+    props: (J) => { const g = o.uni ? J.arms[0].grip : J.bar3, z = o.uni ? g[2] : 0, w = o.uni ? 7 : 17;   // feat 716 — one arm: the wheel rolls under the working hand
+      return rsProp.mat(-60, 170).concat(sb ? rsProp.swiss([g[0] - 6, 23.5, z], 23.5) : [['disc', [g[0], 10, z], 10, 'z', 'p5', 4], ['cap', [g[0], 11, z - w], [g[0], 11, z + w], 1.3, 1.3, 'steel', 0.4]]); } },
     { t: [3.0, 0.4, 1.8, 0.5], m: { abs: 1, lats: 0.7, obliques: 0.5, delts: 0.4, triceps: 0.4 }, lab: ['Roll out', 'Long', 'Pull back', 'Top'],
       cue: ['Roll out slowly; hips and shoulders travel forward together. Ribs tucked.', 'As far as you can go without the lower back sagging.', 'Pull the wheel back with the lats and abs, not by bending at the hips first.', 'Finish with the back slightly rounded and tight.'] });
 };
@@ -1281,8 +1307,32 @@ RS_MOTIONS['lsit'] = (eq, o) => {
 };
 
 RS_MOTIONS['prone-ext'] = (eq, o) => {
-  const body = { pelvis: [-20, 11] };
-  return _mSpec({ keys: [[0, Object.assign({}, body, { trunk: 0, curl: 0, arms: { f: 178, a: 22, e: 6, local: true }, legs: { f: -90, a: 4, k: 2 }, look: 0 })], [1, Object.assign({}, body, { trunk: 2, curl: -0.42, arms: { f: 172, a: 30, e: 10, local: true }, legs: { f: -102, a: 5, k: 4 }, look: -6 })]], equip: 'none', track: 'head', cam: { dx: 4 }, props: rsProp.mat(-120, 110) },
+  const body = { pelvis: [-20, 11] }, flat = { f: -90, a: 4, k: 2 };
+  /* feat 713 — face down, five ways. ball: draped over a stability ball, feet on the floor (cobra sweep, Y raise, or one arm
+     and the other leg). cobra: the hands under the shoulders press the chest up, hips down. bow: the hands hold the ankles and
+     the legs kick back into them. angel: the arms sweep from the hips round to overhead, hovering. superman: arms and legs lift
+     together. None of these: the chest lifts, the legs held down (the partner-anchored floor back extension). */
+  if (o.ball) { const R = 30, b = { pelvis: [-16, 2 * R + 8] }, ft = { to: [-74, RS.ankleY, 16], pole: [0, -1, 0.3], fdir: -76 }, up = { to: [-102, 2 * R + 12, 10], pole: [0, -1, 0.3], fdir: -20 };
+    const hang = { to: [50, 3, 20], pole: [-1, 0.4, 0.4] }, top = o.superman ? { trunk: -14, legs: [ft, up], arms: [{ to: [100, 64, 18], pole: [0, -1, 0.3] }, hang] }
+      : o.ytw ? { trunk: -6, legs: ft, arms: { to: [94, 96, 36], pole: [0, -1, 0.3] } } : { trunk: 0, legs: ft, arms: { to: [-10, 74, 26], pole: [0, 1, 0.3] } };
+    return _mSpec({ keys: [[0, Object.assign({}, b, { trunk: -34, curl: 0, legs: o.superman ? [ft, ft] : ft, arms: o.superman ? [hang, hang] : hang, look: 0 })], [1, Object.assign({}, b, top, { curl: -0.2, look: -8 })]], equip: 'none', onBall: true, noPath: true, cam: { dx: 4 }, props: rsProp.swiss([-8, R, 0], R) },
+      { start: 'bottom', t: [1.8, 0.4, 1.2, 1.2], m: o.superman ? { erectors: 1, glutes: 0.8, delts: 0.4, abs: 0.4 } : { traps: 1, rhomboids: 0.8, delts: 0.6, erectors: 0.5 }, lab: ['Lower', 'Draped', 'Lift', 'Hold'],
+        cue: ['Lower back over the ball with control.', 'Face down over the ball, feet wide on the floor, arms hanging.',
+          o.superman ? 'Lift one arm and the other leg to level with the body.' : o.ytw ? 'Raise the arms overhead into a Y, thumbs up.' : 'Lift the chest and sweep the arms back by the hips, thumbs up.',
+          'Squeeze the shoulder blades down and hold; the ball does not roll.'] }); }
+  if (o.cobra) { const h = { to: [24, 2, 22], pole: [-1, 1, 0.3] };
+    return _mSpec({ keys: [[0, Object.assign({}, body, { trunk: 0, curl: 0, arms: h, legs: flat, look: 0 })], [1, Object.assign({}, body, { trunk: 30, curl: -0.5, arms: h, legs: flat, look: -12 })]], equip: 'none', track: 'head', cam: { dx: 4 }, props: rsProp.mat(-120, 110) },
+      { start: 'bottom', t: [2.0, 0.6, 2.0, 2.0], m: { erectors: 0.8, abs: 0.4, hipFlexors: 0.4, triceps: 0.3 }, lab: ['Lower', 'Floor', 'Press up', 'Hold'],
+        cue: ['Lower the chest back down slowly.', 'Face down, hands under the shoulders, legs long, tops of the feet down.', 'Press the chest up and forward; the hips stay on the floor.', 'Shoulders down from the ears, breathe into the front of the body.'] }); }
+  if (o.bow) { const lg = (x, y, pl) => ({ to: [x, y, 9], pole: pl, fdir: 60 }), hd = (x, y) => ({ to: [x, y, 12], pole: [0, 1, 0.3] });
+    return _mSpec({ keys: [[0, Object.assign({}, body, { trunk: 16, curl: -0.2, arms: hd(-32, 41), legs: lg(-36, 38, [0, -1, 0.2]), look: 0 })], [1, Object.assign({}, body, { trunk: 30, curl: -0.6, arms: hd(-38, 60), legs: lg(-42, 57, [-1, -0.6, 0.2]), look: -14 })]], equip: 'none', track: 'head', cam: { dx: 4 }, props: rsProp.mat(-120, 110) },
+      { start: 'bottom', t: [2.0, 0.6, 2.0, 3.0], m: { erectors: 1, glutes: 0.7, quads: 0.5, delts: 0.4, pecs: 0.3 }, lab: ['Release', 'Hold the ankles', 'Kick', 'Bow'],
+        cue: ['Lower the chest and knees, still holding the ankles.', 'Face down, knees bent, the hands holding the ankles.', 'Kick the feet back into the hands: the chest and the thighs lift together.', 'Hold the bow and breathe; knees no wider than the hips.'] }); }
+  if (o.angel) { const b = Object.assign({}, body, { trunk: 4, curl: -0.3, legs: flat, look: -4 }), hd = (x, z) => ({ to: [x, 15, z], pole: [0, 1, 0] }), k = (s, x, z) => [s, Object.assign({}, b, { arms: hd(x, z) })];
+    return Object.assign({ keys: [k(0, -32, 34), k(0.25, -15, 65), k(0.5, 30, 83), k(0.75, 75, 65), k(1, 92, 34)], equip: 'none', noPath: true, cam: { dx: 4 }, view0: 'three', props: rsProp.mat(-120, 110) },
+      _mSeq([['Sweep up', 1.6, 0, 1, { traps: 0.9, rhomboids: 0.7, delts: 0.7, erectors: 0.5 }, 'Arms hovering, sweep them out wide and round to overhead.'], ['Sweep down', 1.6, 1, 0, { traps: 0.9, rhomboids: 0.7, delts: 0.6, erectors: 0.5 }, 'Sweep them back round to the hips, still off the floor.']], [0, 1])); }
+  const lift = o.superman ? { f: -102, a: 5, k: 4 } : flat;
+  return _mSpec({ keys: [[0, Object.assign({}, body, { trunk: 0, curl: 0, arms: { f: 178, a: 22, e: 6, local: true }, legs: flat, look: 0 })], [1, Object.assign({}, body, { trunk: 2, curl: -0.42, arms: { f: 172, a: 30, e: 10, local: true }, legs: lift, look: -6 })]], equip: 'none', track: 'head', cam: { dx: 4 }, props: rsProp.mat(-120, 110) },
     { start: 'bottom', t: [2.0, 0.4, 1.4, 1.5], m: { erectors: 1, glutes: 0.8, traps: 0.7, delts: 0.5, hams: 0.4 }, lab: ['Lower', 'Floor', 'Lift', 'Hold'],
       cue: ['Lower with control; forehead back to the floor.', 'Face down, arms in a Y, neck long.', 'Lift the chest, arms and thighs together. Reach long rather than high.', 'Squeeze the glutes and the upper back. Eyes on the floor.'] });
 };
@@ -1422,6 +1472,10 @@ RS_MOTIONS['lever'] = (eq, o) => {
 
 RS_MOTIONS['planche'] = (eq, o) => {
   const L = RS.shank + RS.thigh, pose = (deg, dx) => { const r = deg * Math.PI / 180; return { pelvis: [dx + Math.cos(r) * L, 19 + Math.sin(r) * L], trunk: deg, legs: { to: [dx, 19, 8], pole: [0, 1, 0], fdir: -76 }, arms: { to: [118, 3, 24], pole: [-1, 0.3, 0.4] }, look: -8 }; };
+  if (o.elbow) { const hx = 40, fore = RS.arm - RS.upArm, ey = 3 + fore, pel = [hx + RS.upArm - RS.trunk, ey + 6], arms = { to: [hx, 3, 9], pole: [-1, 0, 0.2] };   // feat 715 — the elbow lever: the elbows dug into the belly, the body balanced level on the bent arms
+    return _mSpec({ keys: [[0, { pelvis: [pel[0] - 4, pel[1] - 4], trunk: -10, look: -6, arms, legs: { to: [pel[0] - 80, RS.ankleY, 8], pole: [0, -1, 0.2], fdir: -76 } }], [1, { pelvis: pel, trunk: -2, look: -6, arms, legs: { to: [pel[0] - 88, pel[1] + 4, 8], pole: [0, 1, 0] } }]], equip: 'none', noPath: true, cam: { dx: -40, k: 0.9 }, props: rsProp.mat(-80, 100) },
+      { start: 'bottom', t: [1.2, 0.5, 1.4, 8.0], m: { abs: 1, delts: 0.8, forearms: 0.7, erectors: 0.6, glutes: 0.5 }, lab: ['Down', 'Set', 'Tip', 'Hold'],
+        cue: ['Lower the toes back to the floor.', 'Hands down, fingers turned back, elbows dug into the belly.', 'Lean forward over the elbows until the feet float.', 'Hold the body level and straight; squeeze everything.'] }); }
   if (o.tuck) { const hands = { to: [62, 3, 20], pole: [-1, 0.3, 0.6] }, crow = { pelvis: [16, 62], trunk: -18, look: 0, arms: hands, legs: { to: [8, 46, 7], pole: [1, 0, 0.5] } };   // feat 703 — crow, frog stand, tuck planche: knees tucked on the arms, the feet off the floor
     return _mSpec({ keys: [[0, Object.assign({}, crow, { pelvis: [6, 54], trunk: -10, legs: { to: [8, RS.ankleY, 11], pole: [1, 0.2, 0.5] } })], [1, crow]], equip: 'none', noPath: true, cam: { dx: -40, k: 0.9 }, props: rsProp.mat(-40, 100) },
       { start: 'bottom', t: [1.4, 0.5, 1.4, 8.0], m: { delts: 1, abs: 0.8, triceps: 0.6, forearms: 0.5 }, lab: ['Down', 'Squat', 'Tip', 'Hold'],
@@ -1527,7 +1581,7 @@ RS_MOTIONS['jump'] = (eq, o) => {
       _mSeq([['Hop', 0.3, 0, 1, { calves: 1, quads: 0.5, glutes: 0.4, abs: 0.4 }, 'Stay on the balls of the feet: a small quick hop from one foot to the other.'], ['Hop', 0.3, 1, 0, { calves: 1, quads: 0.5, glutes: 0.4, abs: 0.4 }, 'Soft knees, elbows close to the ribs, the wrists do the turning.']], [0, 1]));
   }
   if (o.mode) {   /* feat 686 — JUMPS THAT DO NOT LAND ON A BOX: a jump squat (straight up and back down), a tuck jump (knees to the chest in the air), a broad jump (out along the floor, then walk back) and pogo hops (small, stiff, quick). single: on one leg. */
-    const m = o.mode, one = !!o.single, H = m === 'pogo' ? 8 : m === 'broad' ? 22 : 34, X = m === 'broad' ? 70 : 0;
+    const m = o.mode, one = !!(o.single || o.leg1), H = m === 'pogo' ? 8 : m === 'broad' ? 22 : 34, X = m === 'broad' ? 70 : 0;
     const L = (x, y, fd, bend) => { const st = { to: [x, y, 12], pole: [1, 0.1, 0.3], fdir: fd || 0 }; return one ? [st, { to: [x - 24, y + 30, 12], pole: [1, 0.2, 0.2], fdir: -40 }] : bend ? { to: [x + 16, y + 34, 12], pole: [1, 0.3, 0.2], fdir: -10 } : st; };
     const armsUp = { f: 150, a: 8, e: 10 }, armsBack = { f: -42, a: 8, e: 14 }, armsFwd = { f: 60, a: 8, e: 30 };
     const K2 = m === 'pogo'
@@ -1546,7 +1600,9 @@ RS_MOTIONS['jump'] = (eq, o) => {
   /* feat 633 — the rep now ends where it began: the jump takes the first four fifths, then a step back down (or back
      onto the knees). It used to cut from the top of the box to the floor when the loop restarted. */
   K.forEach(k => { k[0] *= 0.8; }); if (!o.kneel) K.push([0.9, [22, B + 66], 80, [36, B + RS.ankleY + 4], 0, { f: 20, a: 8, e: 20 }]); K.push([1].concat(K[0].slice(1)));
-  return Object.assign({ zs: 13, keys: K.map((k, i) => [k[0], { pelvis: k[1], trunk: k[2], legs: { to: [k[3][0], k[3][1], 13], pole: o.kneel && i === 0 ? [1, -0.7, 0] : [1, 0.1, 0.3], fdir: k[4] }, arms: k[5] }]), equip: 'none', track: 'hip', cam: o.kneel ? { k: 0.86 } : { k: 0.72, dx: -30 }, seated: !!o.seat,
+  const leg = (k, i) => { const st = { to: [k[3][0], k[3][1], 13], pole: o.kneel && i === 0 ? [1, -0.7, 0] : [1, 0.1, 0.3], fdir: k[4] };   // feat 716 — single-leg: off one foot and onto it, the other knee bent behind
+    return o.leg1 && !o.kneel ? [st, { to: [k[3][0] - 24, k[3][1] + 34, 13], pole: [1, 0.2, 0.2], fdir: -40 }] : st; };
+  return Object.assign({ zs: 13, keys: K.map((k, i) => [k[0], { pelvis: k[1], trunk: k[2], legs: leg(k, i), arms: k[5] }]), equip: 'none', track: 'hip', cam: o.kneel ? { k: 0.86 } : { k: 0.72, dx: -30 }, seated: !!o.seat,
     props: o.kneel ? rsProp.mat(-70, 40) : rsProp.box(44, 100, B, 30).concat(o.seat ? rsProp.box(-56, -22, 41, 24) : []) },
     _mSeq([['Load', 0.5, 0, 0, { quads: 0.6, glutes: 0.6, hams: 0.5 }, 'Dip fast: hips back, arms swing behind you.'],
       ['Explode', 0.25, 0, 0.3, { quads: 1, glutes: 1, calves: 1, hams: 0.6 }, 'Throw the arms up and push the floor away until the ankles are fully extended.'],
@@ -1934,12 +1990,12 @@ function rsImplementFor(title, spec) {
     'single-leg-ball-curl': ['bridge', 'none', { curl: 1, ball: 1, single: 1 }], 'sb-single-leg-curl': ['bridge', 'none', { curl: 1, ball: 1, single: 1 }],
     'walking-lunges-warm': ['lunge', 'none', {}], 'split-squat-jump-bulgarian': ['lunge', 'none', {}],
     'dead-bench': ['bench-press', 'barbell', { tempo: 'pause' }], 'jr-side-to-side': ['rope', 'none', {}], 'rear-delt-row': ['row', 'dumbbell', {}],
-    'wall-push-up': ['push-up', 'none', { tilt: 18 }], 'sb-wall-push-up': ['push-up', 'none', { tilt: 18 }], 'partner-floor-back-extension': ['prone-ext', 'none', {}], 'trx-reverse-crunch': ['mountain-climber', 'none', { tuck: 1 }],
+    'wall-push-up': ['push-up', 'none', { tilt: 18 }], 'sb-wall-push-up': ['push-up', 'none', { tilt: 18 }], 'partner-floor-back-extension': ['prone-ext', 'none', {}], 'reverse-snow-angel': ['prone-ext', 'none', { angel: 1 }], 'power-twister-behind-back': ['twister', 'none', { behind: 'back' }], 'power-twister-behind-neck': ['twister', 'none', { behind: 'neck' }], 'power-twister-bend': ['twister', 'none', {}], 'power-twister-iso-hold': ['twister', 'none', {}], 'power-twister-overhead-bend': ['twister', 'none', { over: 1 }], 'power-twister-reverse-bend': ['twister', 'none', { low: 1 }], 'power-twister-single-arm': ['twister', 'none', { uni: 1 }], 'power-twister-wrist-bend': ['twister', 'none', { wrist: 1 }], 'trx-reverse-crunch': ['mountain-climber', 'none', { tuck: 1 }],
     'jerk-dip-squat': ['squat', 'barbell', { rack: 'front' }], 'plate-bear-hug-squat': ['squat', 'dumbbell', { rack: 'front' }], 'sandbag-carry': ['carry', 'dumbbell', { rack: 'front' }],
     'sbag-shoulder-carry': ['carry', 'dumbbell', { rack: 'front' }], 'sbag-shouldered-squat': ['squat', 'dumbbell', { rack: 'front' }], 'sb-overhead-squat': ['squat', 'ball', { rack: 'overhead' }],
     'sbag-bear-crawl-drag': ['quadruped', 'none', {}], 'med-ball-overhead-forward-throw': ['slam', 'ball', {}], 'landmine-linear-jammer': ['thruster', 'barbell', {}], 'sb-incline-press': ['bench-press', 'dumbbell', { tilt: 18 }],
     'tibialis-leg-extension': ['calf-raise', 'none', { act: { shin: 1 }, seat: 1 }], 'elephant-walk': ['down-dog', 'none', { pike: 1 }], 'ms-banded-super-frog': ['quadruped', 'none', { child: 1 }],
-    'power-twister-behind-back': ['chest-press', 'cable', { behind: 1 }], 'z-press': ['vertical-press', 'barbell', { seat: 1 }], 'mace-z-press': ['vertical-press', 'dumbbell', { seat: 1 }], 'sbag-z-press': ['vertical-press', 'dumbbell', { seat: 1 }] })
+    'z-press': ['vertical-press', 'barbell', { seat: 1 }], 'mace-z-press': ['vertical-press', 'dumbbell', { seat: 1 }], 'sbag-z-press': ['vertical-press', 'dumbbell', { seat: 1 }] })
     .forEach(([id, r]) => { RS_ROUTE[id] = r; });
   RS_ROUTE['hack-squat-1leg'] = ['hack-squat', 'machine', { leg1: 1 }];   // feat 688
   Object.entries({ 'plate-overhead-lunge': ['lunge', 'dumbbell', { rack: 'overhead' }], 'kb-overhead-lunge': ['lunge', 'kettlebell', { rack: 'overhead' }], 'plate-bear-hug-squat': ['squat', 'kettlebell', {}], 'sbag-shouldered-squat': ['squat', 'kettlebell', {}],
@@ -2469,6 +2525,13 @@ function rsApplyMods(spec, o) {
   if (o.uni && (spec.equip === 'dumbbell' || spec.equip === 'kettlebell' || spec.equip === 'cable' || spec.equip === 'band') && !spec.oneDb && !spec.kbOne) {
     const fk = spec.keys.every(k => k[1].arms && !Array.isArray(k[1].arms) && (k[1].arms.f != null || (spec.motion === 'suspension' && k[1].arms.to)));   // feat 691 — a strap row or press on one arm too
     if (fk) { spec.keys.forEach(k => { k[1] = Object.assign({}, k[1], { arms: [k[1].arms, { f: 0, a: 6, e: 4 }] }); }); spec.uni = true; } }
+  /* feat 716 — every other one-arm version: one arm works, the other rests. On a machine the resting hand stays on its handle
+     where the rep starts (so the machine's other lever stays put); anywhere else it hangs at the side or lies along the body. */
+  if (o.uni && !spec.uni && !spec.oneDb && !spec.kbOne && !spec.alt && spec.keys.every(k => k[1].arms && !Array.isArray(k[1].arms))) {
+    const a0 = spec.keys[0][1].arms, t0 = spec.keys[0][1].trunk, rest = spec.equip === 'machine' && a0.grip == null ? a0 : (t0 < 40 || t0 > 140) && spec.keys[0][1].pelvis[1] < 70 && (spec.equip === 'none' || !spec.equip) ? { f: -40, a: 20, e: 110, local: true } : { f: 0, a: 8, e: 6 };
+    spec.keys.forEach(k => { k[1] = Object.assign({}, k[1], { arms: [k[1].arms, rest] }); }); spec.uni = true; }
+  if (spec.uni && spec.keys.every(k => Array.isArray(k[1].arms) && k[1].arms[0].grip != null && JSON.stringify(k[1].arms[0]) === JSON.stringify(k[1].arms[1])))   // a one-arm hang, pull or row on a handle: the free arm lets go
+    spec.keys.forEach(k => { k[1] = Object.assign({}, k[1], { arms: [k[1].arms[0], { f: 0, a: 8, e: 6 }] }); });
   /* feat 626 — the rest of what a name changes. Alternating: the arms take turns. Kneeling, half-kneeling and seated
      versions of a standing movement: the same upper body, set down on the knees or a bench (spec.low, applied in
      rsRigFrame). Against a wall, on a stability ball, chest-supported: the prop is added and the body meets it.
@@ -2521,6 +2584,8 @@ function rsApplyMods(spec, o) {
   if (o.leg1 && ['hip-thrust', 'leg-press', 'hack-squat', 'leg-extension', 'leg-curl', 'calf-raise', 'reverse-hyper', 'back-ext'].includes(spec.motion) && spec.keys.every(k => k[1].legs && !Array.isArray(k[1].legs))) {
     const rest = ['leg-press', 'leg-extension', 'leg-curl', 'reverse-hyper'].includes(spec.motion) ? spec.keys[0][1].legs : spec.motion === 'back-ext' ? { f: 0, a: 6, k: 2 } : { f: 90, a: 4, k: 90 };
     spec.keys = spec.keys.map(k => [k[0], Object.assign({}, k[1], { legs: [k[1].legs, rest] })]); spec.leg1 = true; }
+  else if (o.leg1 && standing && !spec.low) {   // feat 716 — any other standing move done on one leg: the other foot lifts behind, knee bent
+    spec.keys = spec.keys.map(k => [k[0], Object.assign({}, k[1], { legs: [k[1].legs, { to: [k[1].legs.to[0] - 22, 42, 9], pole: [1, 0.2, 0.3] }] })]); spec.leg1 = true; }
   if (o.barBands) { const p0 = spec.props, base = (J) => (typeof p0 === 'function' ? p0(J) : p0) || [];   /* feat 678 — accommodating resistance: a band from each end of the bar to the floor */
     spec.props = (J) => base(J).concat(J.bar3 ? [1, -1].map(sd => ['cap', [J.bar3[0], J.bar3[1], sd * 80], [J.bar3[0] + 2, 1, sd * 80], 1.2, 1.2, 'band']) : []); }
   if (o.straps) {   /* feat 654 — a suspension trainer on a movement that is already right: the straps and what they hang from */
