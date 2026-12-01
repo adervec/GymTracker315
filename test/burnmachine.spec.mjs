@@ -135,3 +135,11 @@ test('feat 684 — ball releases sit on the part they release: a ball under the 
   r.forEach(x => { expect(x.motion, x.id).toBe('release'); expect(x.ball, x.id + ' has its ball').toBe(true); });
   expect(r[0].head, 'face down').toBeLessThan(40); expect(r[1].head).toBeLessThan(40); expect(r[2].head, 'standing').toBeGreaterThan(140); expect(r[2].foot, 'one foot up on the ball').toBeGreaterThan(10);
 });
+
+test('feat 685 — the agility ladder: feet step in and out of the rungs, single-leg hops keep one foot up, the ladder is on the floor', async ({ page }) => {
+  const r = await page.evaluate(() => ['ladder-lateral-in-out', 'ladder-icky-shuffle', 'ladder-single-leg-hop'].map(id => { _rsRouted.delete(id); const s = rsRoutedSpec(id); let zmin = 1e9, zmax = 0, up = 1e9;
+    for (let i = 0; i <= 16; i++) { const J = rsFrame(s, i / 16); J.legs.forEach(l => { const z = Math.abs(l.ankle[2]); zmin = Math.min(zmin, z); zmax = Math.max(zmax, z); }); up = Math.min(up, J.legs[1].ankle[1]); }
+    return { motion: s.motion, spread: zmax - zmin, up, rungs: s.props.filter(q => q[0] === 'cap' && q[1][1] < 2).length }; }));
+  r.forEach(x => { expect(x.motion).toBe('ladder'); expect(x.rungs).toBeGreaterThan(4); });
+  expect(r[0].spread, 'in and out of the ladder').toBeGreaterThan(15); expect(r[1].spread).toBeGreaterThan(15); expect(r[2].up, 'one foot never lands').toBeGreaterThan(20);
+});

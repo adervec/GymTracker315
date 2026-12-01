@@ -19287,6 +19287,7 @@ function rsImplementFor(title, spec) {
   ['banded-terminal-knee-extension', 'ms-terminal-knee-extension', 'ms-tke-voodoo'].forEach(id => { RS_ROUTE[id] = ['leg-swing', 'band', { tke: 1 }]; });
   Object.entries({ 'lacrosse-pec': 'pec', 'ms-barbell-shoulder-smash': 'pec', 'ms-global-gut-smash': 'gut', 'ms-targeted-gut-smash': 'gut', 'ms-jilly-gut-smash': 'gut', 'ms-plantar-smash': 'foot', 'ms-forefoot-strumming': 'foot', 'ms-forearm-double-ball': 'forearm' })
     .forEach(([id, at]) => { RS_ROUTE[id] = ['release', 'none', { at }]; });   // feat 684
+  RS_ROUTE['ladder-icky-shuffle'] = ['ladder', 'none', { icky: 1 }]; RS_ROUTE['ladder-lateral-in-out'] = ['ladder', 'none', {}]; RS_ROUTE['ladder-two-in-two-out'] = ['ladder', 'none', {}]; RS_ROUTE['ladder-single-leg-hop'] = ['ladder', 'none', { single: 1 }];   // feat 685
   RS_ROUTE['band-around-bar'] = ['squat', 'barbell', { barBands: 1 }]; RS_ROUTE['overcoming-iso'] = ['squat', 'barbell', { barBands: 1, tempo: 'hold' }];   // feat 678
   RS_ROUTE['mace-reverse-lever'] = ['mace-wrist', 'none', {}]; RS_ROUTE['mace-pronation-supination'] = ['mace-wrist', 'none', { rot: 1 }]; RS_ROUTE['yb-around-body'] = ['around-body', 'none', {}];   // feat 671
   RS_ROUTE['doorway-pec'] = ['wall-stretch', 'none', {}]; RS_ROUTE['trx-pec-stretch'] = ['wall-stretch', 'none', { trx: 1 }]; RS_ROUTE['wall-shoulder-stretch'] = ['wall-stretch', 'none', { kind: 'hinge' }];   // feat 672
@@ -19626,6 +19627,22 @@ RS_MOTIONS['release'] = (eq, o) => {
       : ['Bring the arm back in.', 'Face down, a lacrosse ball under the chest just inside the shoulder.', 'Sweep the arm out and up along the floor to floss the pec over the ball.', 'Hold on the tight spot and breathe.'];
   }
   return _mSpec({ keys: [[0, A], [1, B]], equip: 'none', noPath: true, props }, { start: 'bottom', t, m: { pecs: k === 'pec' ? 0.4 : 0, abs: k === 'gut' ? 0.4 : 0, forearms: k === 'forearm' ? 0.4 : 0, calves: k === 'foot' ? 0.3 : 0 }, lab, cue });
+};
+
+/* feat 685 — THE AGILITY LADDER: quick light steps through the rungs of a ladder on the floor, in place so the loop
+   closes: in-in-out-out (both feet in a square, then both out to the sides), the icky shuffle (in, in, out to one
+   side), and single-leg hops between squares. Arms pump, knees soft, on the balls of the feet. */
+RS_MOTIONS['ladder'] = (eq, o) => {
+  const one = !!o.single, st = { pelvis: [-1, RS_HIP - 5], trunk: 82, look: -8 }, foot = (x, z, up) => ({ to: [x, RS.ankleY + (up || 0), z], pole: [1, 0.15, 0.3] });
+  const pump = p => [{ f: 30 * p, a: 10, e: 80 }, { f: -30 * p, a: 10, e: 80 }];
+  const pat = one ? [[foot(0, 10), foot(-10, 10, 26)], [foot(10, 10, 6), foot(0, 10, 28)], [foot(20, 10), foot(10, 10, 26)], [foot(10, 10, 6), foot(0, 10, 28)]]
+    : o.icky ? [[foot(0, 26), foot(0, 26)], [foot(0, 8), foot(0, 26, 8)], [foot(0, 8), foot(0, 8)], [foot(0, 26, 8), foot(0, 8)]]
+    : [[foot(0, 8), foot(0, 8)], [foot(0, 30, 6), foot(0, 8)], [foot(0, 30), foot(0, 30)], [foot(0, 8, 6), foot(0, 30)]];
+  const keys = pat.concat([pat[0]]).map((l, i) => [i / 4, Object.assign({}, st, { legs: l, arms: pump(i % 2 ? 1 : -1), pelvis: [-1 + (one ? l[0].to[0] * 0.5 : 0), RS_HIP - 5 + (one ? 3 : 0)] })]);
+  const rungs = [-60, -20, 20, 60].map(x => ['cap', [x, 0.8, -20], [x, 0.8, 20], 0.9, 0.9, 'pad']), rails = [-20, 20].map(z => ['cap', [-80, 0.8, z], [80, 0.8, z], 0.9, 0.9, 'pad']);
+  return Object.assign({ zs: 10, keys, equip: 'none', noPath: true, props: rungs.concat(rails), cam: { k: 0.85 } },
+    _mSeq([['Feet', 0.3, 0, 0.5, { calves: 1, quads: 0.6, glutes: 0.4 }, one ? 'Hop on one foot from square to square, landing light.' : o.icky ? 'In, in, out: both feet into the square, then step out to the side and move on.' : 'In, in, out, out: both feet into a square, then both out wide.'],
+      ['Feet', 0.3, 0.5, 1, { calves: 1, quads: 0.6, abs: 0.4 }, 'Stay on the balls of the feet, knees soft, arms pumping. Quick and quiet before fast.']], [0, 1]));
 };
 
 RS_MOTIONS['generic'] = (eq, o) => {
@@ -40184,7 +40201,7 @@ document.addEventListener('keydown', e => {
 document.addEventListener('click', uiTapFeedback, true);
 
 // feat 53 — single source of truth for the build stamp; auto-rewritten by the .githooks pre-commit hook.
-const APP_BUILD = 'build 570 · 2026-11-30 19:32';
+const APP_BUILD = 'build 571 · 2026-11-30 19:41';
 
 /* ============================================================
    REST TIMER RUNTIME (feat 51) — global bar + 1s tick.
