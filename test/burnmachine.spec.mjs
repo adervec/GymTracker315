@@ -265,3 +265,19 @@ test('feat 699 — the supine med-ball throw lies on the floor; the mace balance
     return { lying: rsFrame(sp('med-ball-supine-chest-throw'), 0.5).hip[1], tilt, cue: mb.phases.map(p => p.cue).join(' ') }; });
   expect(r.lying).toBeLessThan(25); r.tilt.forEach(a => expect(a, 'near upright').toBeLessThan(12)); expect(r.cue).toMatch(/upright/);
 });
+
+test('feat 700 — the all-fours, dog, twist and windmill options the 3D figure used to ignore now change the movement', async ({ page }) => {
+  const r = await page.evaluate(() => { const sp = id => { _rsRouted.delete(id); return rsRoutedSpec(id); }, J = (id, t) => rsFrame(sp(id), t);
+    const labs = id => sp(id).phases.map(p => p.label).join(' ');
+    return { dogHand: J('bird-dog', 1).arms[1].grip[0], dogFoot: J('bird-dog', 1).legs[0].ankle[1], child: J('child-pose', 1).hip, crawlKnees: [0, 1].map(t => Math.min(...J('bear-crawl', t).legs.map(l => l.knee[1]))),
+      dd: [0, 1].map(t => J('downward-dog', t).hip[1]), inch: [0, 1].map(t => J('inchworm', t).hip[1]), rt: J('russian-twist', 0.5).hip[1], pallof: J('pallof-press', 1).arms[0].grip,
+      halo: [0, 0.25, 0.5, 0.75].map(t => J('kb-halo', t).arms[0].grip[1]), wm: J('kb-windmill', 1), cat: labs('cat-cow'), dogLab: labs('downward-dog'), pike: labs('pike-push-up') }; });
+  expect(r.dogHand, 'bird dog arm reaches forward').toBeGreaterThan(90); expect(r.dogFoot, 'and the leg back').toBeGreaterThan(35);
+  expect(r.child[1], "child's pose sits back low").toBeLessThan(35); expect(r.child[0]).toBeLessThan(-15);
+  r.crawlKnees.forEach(k => expect(k, 'bear crawl knees hover').toBeGreaterThan(6));
+  r.dd.forEach(h => expect(h, 'down dog hips high').toBeGreaterThan(70)); expect(r.inch[0]).toBeLessThan(55); expect(r.inch[1]).toBeGreaterThan(70);
+  expect(r.rt, 'Russian twist seated').toBeLessThan(25); expect(Math.abs(r.pallof[2]), 'Pallof presses straight out').toBeLessThan(8); expect(r.pallof[0]).toBeGreaterThan(35);
+  r.halo.forEach(y => expect(y, 'the halo circles the head').toBeGreaterThan(140));
+  expect(r.wm.arms[0].grip[1], 'windmill weight overhead').toBeGreaterThan(180); expect(r.wm.arms[1].grip[1], 'free hand low').toBeLessThan(60);
+  expect(r.cat).toMatch(/Cat/); expect(r.dogLab).toMatch(/Hold/); expect(r.pike).toMatch(/Press/);
+});
