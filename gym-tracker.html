@@ -19066,9 +19066,10 @@ RS_MOTIONS['carry'] = (eq, o) => {
      and fights it), hugged or racked at the chest (front, zercher), or locked out overhead. It was always at the sides. */
   const front = o.rack === 'front' || o.rack === 'zercher', oh = !!o.overhead, one = !!o.uni;
   const side = { f: 0, a: 8, e: 4 }, chest = { to: [15, -13, -12.5], rel: true, pole: [0, -1, 0.8] }, up = { f: 176, a: 14, e: 4 };
-  const arms = o.cross ? [up, side] : oh ? (one ? [up, { f: 0, a: 30, e: 10 }] : up) : front ? chest : one ? [side, { f: 0, a: 26, e: 8 }] : side;   // cross: one overhead, one at the side
-  const body = { pelvis: [-1, 92], trunk: 89, lean: one && !oh ? -3 : 0, arms, shrug: front || oh ? 0 : 1 }, fwd = { to: [22, RS.ankleY, 9], pole: [1, 0.1, 0.2] }, back = { to: [-26, 13, 9], pole: [1, -0.3, 0.2], fdir: -36 };
-  return _mSpec({ keys: [[0, Object.assign({}, body, { legs: [fwd, back] })], [1, Object.assign({}, body, { legs: [back, fwd] })]], equip: eq, load: _mLoad(eq, [25, 20], 36), dbAxis: 'x', noPath: true,
+  const back = o.rack === 'back', pack = !!o.pack, arms = back ? { grip: 40, pole: [-0.6, -1, 0.3] } : pack ? { to: [10, 140, 14], pole: [0, -1, 0.3] } : o.cross ? [up, side] : oh ? (one ? [up, { f: 0, a: 30, e: 10 }] : up) : front ? chest : one ? [side, { f: 0, a: 26, e: 8 }] : side;   // cross: one overhead, one at the side; back: a yoke across the shoulders; pack: hands on the straps
+  const body = Object.assign({ pelvis: [-1, 92], trunk: back ? 84 : 89, lean: one && !oh ? -3 : 0, arms, shrug: front || oh || back || pack ? 0 : 1 }, back ? { barS: [-5, 3] } : {}), fwd = { to: [22, RS.ankleY, 9], pole: [1, 0.1, 0.2] }, bk = { to: [-26, 13, 9], pole: [1, -0.3, 0.2], fdir: -36 };
+  return _mSpec({ keys: [[0, Object.assign({}, body, { legs: [fwd, bk] })], [1, Object.assign({}, body, { legs: [bk, fwd] })]], equip: back ? 'barbell' : pack ? 'none' : eq, load: back ? [25, 25, 25] : _mLoad(eq, [25, 20], 36), dbAxis: 'x', noPath: true,
+    props: pack ? J => [['box', J.shd[0] - 22, J.shd[0] - 6, J.shd[1] - 40, J.shd[1] + 2, -14, 14, 'pad']] : null,   // a yoke's frame is drawn by the yoke implement (named in the title)
     uni: one || front, kbUp: oh || !!o.cross, cam: oh || o.cross ? { k: 0.76 } : undefined },   // uni: only the first hand draws its weight (one bell at the chest, or the one suitcase)
     { start: 'bottom', t: [0.55, 0.05, 0.55, 0.05], m: { forearms: 1, traps: 0.9, abs: 0.7, obliques: 0.6, glutes: 0.5, calves: 0.5 }, lab: ['Step', 'Left', 'Step', 'Right'],
       cue: ['Short, quick steps.', 'Stand tall: shoulders back and down, ribs stacked over the hips.', 'Crush the handles. The weights must not swing or pull you sideways.', 'Eyes ahead, breathe behind the brace.'] });
@@ -19386,6 +19387,8 @@ function rsImplementFor(title, spec) {
   RS_ROUTE['muscle-up'] = ['pull-up', 'none', { mu: 1 }]; RS_ROUTE['svend-press'] = ['chest-press', 'ball', { ball: 1 }]; RS_ROUTE['plate-press'] = ['chest-press', 'ball', { ball: 1 }];   // feat 695
   Object.entries({ 'ms-classic-spinal-twist': ['floor-pose', 'none', { kind: 'sptwist' }], 'lying-figure-4': ['floor-pose', 'none', { kind: 'fig4' }], 'ball-squeeze': ['floor-pose', 'none', { kind: 'squeeze' }],
     'kb-armbar': ['floor-pose', 'none', { kind: 'armbar' }], 'kb-bent-arm-bar': ['floor-pose', 'none', { kind: 'armbar' }], 'hercules-hold': ['crucifix', 'cable', { hold: 1 }] }).forEach(([id, r]) => { RS_ROUTE[id] = r; });   // feat 696
+  RS_ROUTE['yoke-walk'] = ['carry', 'dumbbell', { rack: 'back' }]; RS_ROUTE['yoke-walk-carry'] = ['carry', 'dumbbell', { rack: 'back' }]; RS_ROUTE['rucking'] = ['carry', 'dumbbell', { pack: 1 }];   // feat 697
+  RS_ROUTE['arm-over-arm-sled-pull'] = ['rope-pull', 'none', {}];
   RS_ROUTE['band-around-bar'] = ['squat', 'barbell', { barBands: 1 }]; RS_ROUTE['overcoming-iso'] = ['squat', 'barbell', { barBands: 1, tempo: 'hold' }];   // feat 678
   RS_ROUTE['mace-reverse-lever'] = ['mace-wrist', 'none', {}]; RS_ROUTE['mace-pronation-supination'] = ['mace-wrist', 'none', { rot: 1 }]; RS_ROUTE['yb-around-body'] = ['around-body', 'none', {}];   // feat 671
   RS_ROUTE['doorway-pec'] = ['wall-stretch', 'none', {}]; RS_ROUTE['trx-pec-stretch'] = ['wall-stretch', 'none', { trx: 1 }]; RS_ROUTE['wall-shoulder-stretch'] = ['wall-stretch', 'none', { kind: 'hinge' }];   // feat 672
@@ -19822,6 +19825,16 @@ RS_MOTIONS['jefferson'] = (eq, o) => {
     props: [['box', -24, 30, 0, 30, -28, 28, 'wood']], cam: { k: 0.8 } },
     { start: 'top', t: [4.0, 1.0, 4.0, 1.0], m: { erectors: 0.6, hams: 0.8, abs: 0.4 }, lab: ['Roll down', 'Bottom', 'Roll up', 'Tall'],
       cue: ['Chin to chest, then roll down one vertebra at a time, the weight close to the legs.', 'Hang heavy at the bottom; legs straight, the weight past the box.', 'Roll back up from the lower back first, the head last.', 'Stand tall, then go again. Light weight, slow, never forced.'] });
+};
+
+/* feat 697 — ARM OVER ARM: standing in a half squat, feet planted, pulling a rope from a sled hand over hand; one hand
+   reaches forward and grabs while the other pulls back to the hip. */
+RS_MOTIONS['rope-pull'] = (eq, o) => {
+  const legs = Object.assign(_mFeet(20), { toeOut: 16 }), body = { pelvis: [-10, 80], trunk: 72, look: -10, legs }, F = { to: [54, 108, 6], pole: [0, -1, 0.5] }, Bk = { to: [6, 82, 10], pole: [0, -1, 0.5] };
+  return _mSpec({ keys: [[0, Object.assign({}, body, { arms: [F, Bk] })], [1, Object.assign({}, body, { arms: [Bk, F] })]], equip: 'none', noPath: true, cam: { k: 0.8, dx: -30 },
+    props: J => { const a = J.arms[0].grip, b = J.arms[1].grip, front = a[0] > b[0] ? a : b, back = a[0] > b[0] ? b : a; return [['cap', [190, 5, 0], [front[0], front[1], front[2] * 0.3], 1.4, 1.4, 'wood'], ['cap', [front[0], front[1], front[2] * 0.3], [back[0], back[1], back[2] * 0.3], 1.4, 1.4, 'wood'], ['cap', [back[0], back[1], back[2] * 0.3], [-40, 2, 0], 1.4, 1.4, 'wood'], ['box', 180, 214, 0, 14, -16, 16, 'pad']]; } },
+    { start: 'bottom', t: [0.5, 0.05, 0.5, 0.05], m: { lats: 1, biceps: 0.8, forearms: 0.9, erectors: 0.5, quads: 0.4 }, lab: ['Pull', 'Grab', 'Pull', 'Grab'],
+      cue: ['Pull the rope back to the hip with one arm.', 'Reach forward and grab with the other hand.', 'Hand over hand, fast; the hips stay low and the feet do not move.', 'Keep the rope moving: the sled should not stop.'] });
 };
 
 RS_MOTIONS['generic'] = (eq, o) => {
@@ -40387,7 +40400,7 @@ document.addEventListener('keydown', e => {
 document.addEventListener('click', uiTapFeedback, true);
 
 // feat 53 — single source of truth for the build stamp; auto-rewritten by the .githooks pre-commit hook.
-const APP_BUILD = 'build 581 · 2026-11-30 23:42';
+const APP_BUILD = 'build 582 · 2026-12-01 00:00';
 
 /* ============================================================
    REST TIMER RUNTIME (feat 51) — global bar + 1s tick.

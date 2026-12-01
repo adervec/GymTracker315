@@ -240,3 +240,12 @@ test('feat 696 — floor work lies on the floor: the spinal twist drops the knee
   r.ab.forEach(a => { expect(a.up, 'the bell straight up').toBeGreaterThan(50); expect(a.head).toBeLessThan(30); });
   r.hh.forEach(d => expect(d, 'arms straight').toBeGreaterThan(60)); expect(r.m).toEqual(['floor-pose', 'floor-pose']);
 });
+
+test('feat 697 — the yoke sits on the shoulders, the ruck has its pack, arm-over-arm pulls a rope hand over hand with the feet still', async ({ page }) => {
+  const r = await page.evaluate(() => { const sp = id => { _rsRouted.delete(id); return rsRoutedSpec(id); };
+    const yk = rsFrame(sp('yoke-walk'), 0.5), rk = sp('rucking'), rp = sp('arm-over-arm-sled-pull');
+    const hands = [0, 1].map(t => rsFrame(rp, t).arms.map(a => a.grip[0])), feet = [0, 1].map(t => rsFrame(rp, t).legs[0].ankle[0]);
+    return { yoke: Math.min(...yk.arms.map(a => a.grip[1])) - yk.shd[1], pack: rk.props(rsFrame(rk, 0.5)).some(q => q[0] === 'box'), hands, feet }; });
+  expect(r.yoke, 'hands up at the shoulders').toBeGreaterThan(-20); expect(r.pack).toBe(true);
+  expect(Math.sign(r.hands[0][0] - r.hands[0][1])).not.toBe(Math.sign(r.hands[1][0] - r.hands[1][1])); expect(Math.abs(r.feet[0] - r.feet[1])).toBeLessThan(1);
+});
