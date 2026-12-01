@@ -321,7 +321,7 @@ test('feat 703 — butterfly and straddle stretches, crow pose, the back lever, 
 test('feat 703 — every option a catalogue row declares is read by its 3D movement (no silent defaults)', async ({ page }) => {
   // A row whose option the 3D movement never reads plays the movement's default (feat 700 found ~140 such rows).
   // Rig-wide options are read by rsApplyMods. KNOWN lists what is still ignored: shrink it, never grow it.
-  const KNOWN = new Set(['machine-press.rock', 'prone-ext.superman', 'handstand.press', 'ski-erg.strict', 'machine-row.rock', 'machine-back-ext.rock', 'climb.rope', 'load.over', 'lunge-stretch.twist', 'grip.bucket', 'wrist-roller.low', 'chest-press.behind', 'oly.rack', 'neck.load']);
+  const KNOWN = new Set(['prone-ext.superman', 'handstand.press', 'ski-erg.strict', 'lunge-stretch.twist', 'grip.bucket', 'wrist-roller.low', 'chest-press.behind', 'oly.rack', 'neck.load']);
   const r = await page.evaluate(() => { const shared = new Set(['tempo', 'grip', 'uni', 'alt', 'kneel', 'seat', 'deficit', 'wall', 'ball', 'support', 'bag', 'sliders', 'leg1', 'barBands', 'straps', 'prone', 'sit', 'act', 'dead', 'holdAt']);
     const src = {}, out = new Set();
     FAMILIES.forEach(f => f.variations.forEach(v => { let s = null; try { s = repStudioSpec(v.id); } catch (e) {} if (!s || !s.motion || !RS_MOTIONS[s.motion]) return;
@@ -398,4 +398,26 @@ test('feat 709 — the banded clamshell, standing leg curls, the full planche, t
   expect(r.hz[0] * r.hz[1], 'golf: back shoulder to front shoulder').toBeLessThan(0);
   expect(r.sh[0] * r.sh[1], 'both hands on the same side, over one shoulder').toBeGreaterThan(0);
   expect(r.kb[0]).toBe('kettlebell'); expect(r.kb[1], 'let go at chest height').toBeLessThan(160);
+});
+
+test('feat 710 — Roc-It seats rock with the body, the loading bag is hugged in front of the body, and goes over the bar', async ({ page }) => {
+  const r = await page.evaluate(() => { const sp = id => { _rsRouted.delete(id); return rsRoutedSpec(id); };
+    const rock = id => { const s = sp(id); return [0, 1].map(t => Math.round(rsTrunkDeg(rsFrame(s, t)))); };
+    const ld = sp('sandbag-load'), front = [0, 0.45, 1].map(t => { const J = rsFrame(ld, t); return Math.round(J.bar3[0] - J.hip[0]); });
+    const ov = sp('sandbag-over-bar'), Jo = rsFrame(ov, 1);
+    return { press: rock('roc-it-flat-press'), row: rock('roc-it-row'), be: rock('roc-it-back-extension'), front, over: [Jo.bar3[1], (ov.props || []).length] }; });
+  expect(Math.abs(r.press[1] - r.press[0]), 'the Roc-It press rocks').toBeGreaterThan(8);
+  expect(Math.abs(r.row[1] - r.row[0]), 'the Roc-It row rocks').toBeGreaterThan(8);
+  for (const x of r.front) expect(x, 'the bag in front of the hips').toBeGreaterThan(20);
+  expect(r.over[0], 'the bag goes up over the bar').toBeGreaterThan(135); expect(r.over[1]).toBeGreaterThan(0);
+});
+
+test('feat 711 — bouldering climbs a wall, the VersaClimber has its mast and pedals, the rope trainer pulls an endless rope; only rope climbs hang on a rope', async ({ page }) => {
+  const r = await page.evaluate(() => { const sp = id => { _rsRouted.delete(id); return rsRoutedSpec(id); };
+    const kinds = id => { const s = sp(id), P = typeof s.props === 'function' ? s.props(rsFrame(s, 0)) : (s.props || []); return P.map(q => q[0] + ':' + (q[0] === 'cap' || q[0] === 'ball' ? q[q[0] === 'ball' ? 3 : 5] : q[7])).join(' '); };
+    const feet = id => Math.min(...rsFrame(sp(id), 0).legs.map(l => l.ankle[1]));
+    return { b: kinds('bouldering-indoor'), v: kinds('versaclimber'), e: kinds('cable-rope-climb'), rope: kinds('rope-climb'), bf: feet('bouldering-indoor'), ef: feet('cable-rope-climb') }; });
+  expect(r.b).toContain('box:pad'); expect(r.b).toContain('ball:iron'); expect(r.bf, 'a foot up on a hold').toBeGreaterThan(15);
+  expect(r.v).toContain('cap:machine'); expect(r.e).toContain('cap:wood'); expect(r.ef, 'the rope trainer stands on the floor').toBeLessThan(12);
+  expect(r.rope).toContain('cap:wood');
 });
