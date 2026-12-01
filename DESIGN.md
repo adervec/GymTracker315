@@ -6011,6 +6011,7 @@ Python 3, `npm ci`, then `playwright install chromium`), uploading the Playwrigh
 - **One leg (feat 681):** `RS_MOTIONS.pistol` (`kind`: pistol, box, shrimp, skater, wall; `trx`). A leg's `f` angle is measured from the trunk's own down, so a forward lean lowers a straight free leg: add the lean back in.
 - **Body positions (feat 682):** `RS_MOTIONS['floor-pose']` (`kind`: revnordic, revplank, crab, wheel, benchdip, pigeon) and `leg-press` `calf`. A trunk near 180 lies face up with the head toward -x; a knee that must stay on the floor is best left to IK from hip and ankle (an angle-form leg flips when the trunk tilts).
 - **Leg swings and shoulder rotation (feat 683):** `leg-swing` now reads `back`, `fwd`, `swing`, `side`, `add` and `tke` (it drew only the curl); a cable runs from a low pulley on the side the leg pulls away from. `RS_MOTIONS['shoulder-rot']` (`internal`), elbow pinned at the side.
+- **Releases (feat 684):** `RS_MOTIONS.release` (`at`: pec, gut, foot, forearm). Face-down legs bend the knee upward (pole up) or IK sinks it into the floor.
   (plate, harness). Without `pos` it is the old standing nod (chin tucks, stretches, the jaw). Hands holding a plate
   are aimed from the rig's own head sums (`headAt`), and the plate is placed from `J` (`headOf`), so they agree.
   The rig has a sideways head tilt, `hs` (degrees, + toward +z), used by side-lying and banded side bends; the face

@@ -19285,6 +19285,8 @@ function rsImplementFor(title, spec) {
   RS_ROUTE['cable-external-rotation'] = ['shoulder-rot', 'cable', {}]; RS_ROUTE['cable-internal-rotation'] = ['shoulder-rot', 'cable', { internal: 1 }]; RS_ROUTE['face-pull-l-fly'] = ['shoulder-rot', 'band', {}];
   RS_ROUTE['standing-hip-abduction'] = ['leg-swing', 'cable', { side: 1 }]; RS_ROUTE['cable-adduction'] = ['leg-swing', 'cable', { add: 1 }];   // feat 683
   ['banded-terminal-knee-extension', 'ms-terminal-knee-extension', 'ms-tke-voodoo'].forEach(id => { RS_ROUTE[id] = ['leg-swing', 'band', { tke: 1 }]; });
+  Object.entries({ 'lacrosse-pec': 'pec', 'ms-barbell-shoulder-smash': 'pec', 'ms-global-gut-smash': 'gut', 'ms-targeted-gut-smash': 'gut', 'ms-jilly-gut-smash': 'gut', 'ms-plantar-smash': 'foot', 'ms-forefoot-strumming': 'foot', 'ms-forearm-double-ball': 'forearm' })
+    .forEach(([id, at]) => { RS_ROUTE[id] = ['release', 'none', { at }]; });   // feat 684
   RS_ROUTE['band-around-bar'] = ['squat', 'barbell', { barBands: 1 }]; RS_ROUTE['overcoming-iso'] = ['squat', 'barbell', { barBands: 1, tempo: 'hold' }];   // feat 678
   RS_ROUTE['mace-reverse-lever'] = ['mace-wrist', 'none', {}]; RS_ROUTE['mace-pronation-supination'] = ['mace-wrist', 'none', { rot: 1 }]; RS_ROUTE['yb-around-body'] = ['around-body', 'none', {}];   // feat 671
   RS_ROUTE['doorway-pec'] = ['wall-stretch', 'none', {}]; RS_ROUTE['trx-pec-stretch'] = ['wall-stretch', 'none', { trx: 1 }]; RS_ROUTE['wall-shoulder-stretch'] = ['wall-stretch', 'none', { kind: 'hinge' }];   // feat 672
@@ -19601,6 +19603,29 @@ RS_MOTIONS['shoulder-rot'] = (eq, o) => {
     { start: 'bottom', t: [2.0, 0.3, 1.2, 0.6], m: { delts: 0.8, traps: 0.3 }, lab: ['Return', 'Start', inn ? 'Rotate in' : 'Rotate out', 'Hold'],
       cue: ['Let the forearm come back slowly; the elbow never leaves the side.', 'Side-on to the pulley, elbow at the side bent to a right angle, a towel between the elbow and the ribs.',
         inn ? 'Turn the forearm in across the belly, like closing a door.' : 'Turn the forearm out away from the belly, like opening a door.', 'Pause at the end of the turn; the wrist stays straight.'] });
+};
+
+/* feat 684 — RELEASES ON THE RIGHT PART: a lacrosse ball under the chest (face down, the arm sweeping), a soft ball under
+   the belly, a ball under the sole of the foot (standing, rolling heel to toe), and the forearms on two balls (kneeling). */
+RS_MOTIONS['release'] = (eq, o) => {
+  const k = o.at || 'pec'; let A, B, props, lab = ['Roll', 'Find it', 'Work', 'Breathe'], cue, t = [2.4, 1.0, 2.4, 1.0];
+  if (k === 'foot') {
+    const st = _mStand({ zs: 10 }), leg = x => [{ to: [x, RS.ankleY + 5, 12], pole: [1, 0.1, 0.3] }, { to: [0, RS.ankleY, 10], pole: [1, 0.1, 0.35] }];
+    A = Object.assign({}, st, { legs: leg(-8) }); B = Object.assign({}, st, { legs: leg(10) }); props = [['ball', [4, 3.4, 12], 3.4, 'pad']];
+    cue = ['Roll the ball back toward the heel.', 'Standing, one foot on a lacrosse ball under the arch, a hand on a wall if needed.', 'Press down and roll slowly toward the toes; pause on tender spots.', 'Curl and spread the toes over the ball, then switch feet.'];
+  } else if (k === 'forearm') {
+    const legs = { to: [-44, RS.ankleY, 9], pole: [1, -0.5, 0], fdir: 180 }, arms = x => [{ to: [x, 8, 16], pole: [0, 1, 0.4] }, { to: [x - 2, 15, 13], pole: [0, -0.4, 1] }];
+    A = { pelvis: [-10, 44], trunk: 30, look: -20, legs, arms: arms(46) }; B = Object.assign({}, A, { arms: arms(58) }); props = rsProp.mat(-70, 90).concat([['ball', [44, 3.4, 13], 3.4, 'pad'], ['ball', [44, 3.4, 20], 3.4, 'pad']]);
+    cue = ['Ease off and slide the forearm back.', 'Kneeling, the forearm on two lacrosse balls, the other hand pressing down on it.', 'Roll the forearm across the balls; turn the palm up and down on the tight spots.', 'Breathe and let the pressure sink in.'];
+  } else {   // face down: the ball under the chest (pec) or a soft ball under the belly (gut)
+    const gut = k === 'gut', ballC = gut ? [6, 8, 0] : [28, 3.4, 14], legs = { to: [-104, 6, 10], pole: [0, 1, 0.1], fdir: 180 };
+    const arms = sw => gut ? { to: [60, 3, 22], pole: [0, 1, 0.3] } : [{ to: [30, 3, 24 + sw], pole: [0, 1, 0.3] }, { to: [62, 3, 20], pole: [0, 1, 0.3] }];
+    A = { pelvis: [-20, gut ? 15 : 12], trunk: gut ? 4 : 3, look: -6, legs, arms: arms(0) }; B = Object.assign({}, A, { pelvis: [gut ? -16 : -20, gut ? 15 : 12], arms: arms(34) });
+    props = rsProp.mat(-130, 90).concat([['ball', ballC, gut ? 8 : 3.4, gut ? 'swiss' : 'pad']]); t = gut ? [3.0, 2.0, 3.0, 2.0] : t;
+    cue = gut ? ['Ease off and breathe out.', 'Face down, a soft ball under the belly beside the navel.', 'Breathe in deep against the ball, then rock slowly over it.', 'Contract and relax the belly against the ball; move it around.']
+      : ['Bring the arm back in.', 'Face down, a lacrosse ball under the chest just inside the shoulder.', 'Sweep the arm out and up along the floor to floss the pec over the ball.', 'Hold on the tight spot and breathe.'];
+  }
+  return _mSpec({ keys: [[0, A], [1, B]], equip: 'none', noPath: true, props }, { start: 'bottom', t, m: { pecs: k === 'pec' ? 0.4 : 0, abs: k === 'gut' ? 0.4 : 0, forearms: k === 'forearm' ? 0.4 : 0, calves: k === 'foot' ? 0.3 : 0 }, lab, cue });
 };
 
 RS_MOTIONS['generic'] = (eq, o) => {
@@ -40159,7 +40184,7 @@ document.addEventListener('keydown', e => {
 document.addEventListener('click', uiTapFeedback, true);
 
 // feat 53 — single source of truth for the build stamp; auto-rewritten by the .githooks pre-commit hook.
-const APP_BUILD = 'build 569 · 2026-11-30 19:21';
+const APP_BUILD = 'build 570 · 2026-11-30 19:32';
 
 /* ============================================================
    REST TIMER RUNTIME (feat 51) — global bar + 1s tick.

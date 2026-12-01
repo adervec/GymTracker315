@@ -128,3 +128,10 @@ test('feat 683 — leg swings move the way they say (back, forward, out, across,
   expect(r.back).toBeLessThan(-20); expect(r.fwd).toBeGreaterThan(20); expect(r.side).toBeGreaterThan(25); expect(r.add).toBeLessThan(-25); expect(r.tke, 'the knee straightens').toBeGreaterThan(3); expect(r.curl, 'the curl still curls').toBeGreaterThan(20);
   expect(r.er.el).toBeLessThan(5); expect(r.er.dz, 'external: the hand turns out').toBeGreaterThan(20); expect(r.ir.el).toBeLessThan(5); expect(r.ir.dz, 'internal: the hand turns in').toBeLessThan(-20);
 });
+
+test('feat 684 — ball releases sit on the part they release: a ball under the chest or belly face down, under the sole standing, under the forearms kneeling', async ({ page }) => {
+  const r = await page.evaluate(() => ['lacrosse-pec', 'ms-global-gut-smash', 'ms-plantar-smash', 'ms-forearm-double-ball'].map(id => { _rsRouted.delete(id); const s = rsRoutedSpec(id), J = rsFrame(s, 0.5), pr = (typeof s.props === 'function' ? s.props(J) : s.props) || [];
+    return { id, motion: s.motion, ball: pr.some(q => q[0] === 'ball'), head: J.head[1], foot: Math.max(...J.legs.map(l => l.ankle[1])) }; }));
+  r.forEach(x => { expect(x.motion, x.id).toBe('release'); expect(x.ball, x.id + ' has its ball').toBe(true); });
+  expect(r[0].head, 'face down').toBeLessThan(40); expect(r[1].head).toBeLessThan(40); expect(r[2].head, 'standing').toBeGreaterThan(140); expect(r[2].foot, 'one foot up on the ball').toBeGreaterThan(10);
+});
