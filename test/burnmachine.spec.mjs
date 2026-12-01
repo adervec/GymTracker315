@@ -321,7 +321,7 @@ test('feat 703 — butterfly and straddle stretches, crow pose, the back lever, 
 test('feat 703 — every option a catalogue row declares is read by its 3D movement (no silent defaults)', async ({ page }) => {
   // A row whose option the 3D movement never reads plays the movement's default (feat 700 found ~140 such rows).
   // Rig-wide options are read by rsApplyMods. KNOWN lists what is still ignored: shrink it, never grow it.
-  const KNOWN = new Set(['machine-press.rock', 'side-lying.arm', 'prone-ext.superman', 'dips.assist', 'handstand.press', 'pull-up.assist', 'lever.raise', 'ski-erg.strict', 'machine-row.rock', 'seated-row.low', 'leg-swing.curl', 'side-lying.clam', 'machine-back-ext.rock', 'kneel-crunch.stand', 'mountain-climber.tuck', 'balance.bosu', 'mountain-climber.tap', 'side-plank.star', 'side-plank.cope', 'rotation.swing', 'step-up.stairs', 'sled.pull', 'slam.swing', 'slam.hammer', 'burpee.load', 'climb.rope', 'load.shoulder', 'load.over', 'lunge-stretch.twist', 'lunge-stretch.couch', 'climb.ladder', 'grip.bucket', 'wrist-roller.low', 'throw.swing', 'chest-press.behind', 'lsit.v', 'lever.tuck', 'planche.lean', 'handstand.walk', 'throw.back', 'row.recline', 'oly.rack', 'neck.load', 'paddle.stand', 'balance.rooster', 'boxing.speed', 'boxing.kick']);
+  const KNOWN = new Set(['machine-press.rock', 'prone-ext.superman', 'dips.assist', 'handstand.press', 'pull-up.assist', 'lever.raise', 'ski-erg.strict', 'machine-row.rock', 'seated-row.low', 'leg-swing.curl', 'side-lying.clam', 'machine-back-ext.rock', 'balance.bosu', 'mountain-climber.tap', 'side-plank.star', 'side-plank.cope', 'rotation.swing', 'step-up.stairs', 'slam.swing', 'slam.hammer', 'burpee.load', 'climb.rope', 'load.shoulder', 'load.over', 'lunge-stretch.twist', 'grip.bucket', 'wrist-roller.low', 'throw.swing', 'chest-press.behind', 'lsit.v', 'lever.tuck', 'planche.lean', 'handstand.walk', 'row.recline', 'oly.rack', 'neck.load', 'balance.rooster', 'boxing.speed', 'boxing.kick']);
   const r = await page.evaluate(() => { const shared = new Set(['tempo', 'grip', 'uni', 'alt', 'kneel', 'seat', 'deficit', 'wall', 'ball', 'support', 'bag', 'sliders', 'leg1', 'barBands', 'straps', 'prone', 'sit', 'act', 'dead', 'holdAt']);
     const src = {}, out = new Set();
     FAMILIES.forEach(f => f.variations.forEach(v => { let s = null; try { s = repStudioSpec(v.id); } catch (e) {} if (!s || !s.motion || !RS_MOTIONS[s.motion]) return;
@@ -330,4 +330,15 @@ test('feat 703 — every option a catalogue row declares is read by its 3D movem
       Object.keys(opts).forEach(k => { if (!shared.has(k) && !body.includes('o.' + k)) out.add(s.motion + '.' + k); }); }));
     return [...out]; });
   expect(r.filter(k => !KNOWN.has(k)), 'options the 3D figure ignores').toEqual([]);
+  expect([...KNOWN].filter(k => !r.includes(k)), 'fixed: take these out of KNOWN').toEqual([]);
+});
+
+test('feat 704 — side-lying arm work, the standing cable crunch, knee tucks, sled drags, the couch stretch, back tosses, Jacob\'s ladder and stand-up paddling', async ({ page }) => {
+  const r = await page.evaluate(() => { const sp = id => { _rsRouted.delete(id); return rsRoutedSpec(id); }, J = (id, t) => rsFrame(sp(id), t);
+    return { arm: [0, 1].map(t => { const j = J('side-lying-rear-delt-fly', t); return Math.max(...j.arms.map(a => (j.xf || (q => q))(a.grip)[1])); }), scc: J('standing-cable-crunch', 0).hip[1], tuck: [0, 1].map(t => Math.min(...J('trx-knee-tuck', t).legs.map(l => l.ankle[0]))),
+      drag: J('sled-drag', 0.5).arms[0].grip[0] - J('sled-drag', 0.5).hip[0], couch: J('couch-stretch', 1).legs[1].ankle[1], toss: J('med-ball-overhead-back-toss', 1).arms[0].grip[0], jl: J('jacobs-ladder', 0).arms[0].grip[1], sup: J('stand-up-paddle', 0).hip[1] }; });
+  expect(r.arm[1] - r.arm[0], 'the top arm rises').toBeGreaterThan(25); expect(r.scc, 'standing').toBeGreaterThan(80);
+  expect(r.tuck[1] - r.tuck[0], 'both feet come in').toBeGreaterThan(30); expect(r.drag, 'arms reach to the sled in front').toBeGreaterThan(25);
+  expect(r.couch, 'back shin up the wall').toBeGreaterThan(30); expect(r.toss, 'the ball goes back overhead').toBeLessThan(-10);
+  expect(r.jl).toBeGreaterThan(100); expect(r.sup, 'standing on the board').toBeGreaterThan(70);
 });

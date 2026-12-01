@@ -18710,6 +18710,11 @@ RS_MOTIONS['balance'] = (eq, o) => {
 };
 
 RS_MOTIONS['lunge-stretch'] = (eq, o) => {
+  if (o.couch) { const legs = [{ to: [38, RS.ankleY, 12], pole: [1, 0.4, 0.2] }, { to: [-42, 46, 10], pole: [0.3, -1, 0], fdir: 90 }], hands = { to: [30, 52, 18], pole: [0, -1, 0.4] };   // feat 704 — the couch stretch: back knee down at the wall, the shin up it, trunk upright
+    return _mSpec({ keys: [[0, { pelvis: [-4, 44], trunk: 64, look: -6, legs, arms: hands }], [1, { pelvis: [-10, 50], trunk: 92, look: 0, legs, arms: hands }]], equip: 'none', noPath: true, cam: { k: 0.86 },
+      props: rsProp.mat(-60, 70).concat([['box', -62, -50, 0, 70, -30, 30, 'pad']]) },
+      { start: 'bottom', t: [2.0, 1.0, 2.0, 30], m: { quads: 0.6, hipFlexors: 0.9, glutes: 0.4 }, lab: ['Ease', 'Set', 'Rise', 'Hold'],
+        cue: ['Ease forward a little if it is too strong.', 'Back knee at the wall or couch, that shin up it; front foot flat.', 'Squeeze the back glute and lift the chest upright.', 'Hold and breathe; ribs down, no arching.'] }); }
   const legs = [{ to: [40, RS.ankleY, 10], pole: [1, 0.4, 0.2] }, { to: [-84, 12, 10], pole: [0.4, -1, 0.1], fdir: -62 }];   // feat 677 — the back leg long, the knee just off the floor
   return _mSpec({ keys: [[0, { pelvis: [0, 33], trunk: 44, legs, arms: [{ to: [46, 3, 26], pole: [-0.5, 0.4, 1] }, { to: [46, 3, 26], pole: [-0.5, 0.4, 1] }], look: 0, twist: 0 }], [1, { pelvis: [0, 24], trunk: 46, legs, arms: [{ to: [36, 120, 30], pole: [-0.5, 0.4, 1] }, { to: [42, 3, 26], pole: [-0.5, 0.4, 1] }], look: -20, twist: 40 }]], equip: 'none', noPath: true, cam: { dx: 6 } },
     { start: 'bottom', t: [2.0, 1.0, 2.0, 2.0], m: { glutes: 0.5, adductors: 0.6, obliques: 0.6, quads: 0.5, hams: 0.4 }, lab: ['Return', 'Lunge', 'Open', 'Reach'],
@@ -18774,6 +18779,9 @@ RS_MOTIONS['side-plank'] = (eq, o) => {
 RS_MOTIONS['mountain-climber'] = (eq, o) => {
   const pl = _mPlankLine(20), hx = Math.cos(20 * Math.PI / 180) * (RS.shank + RS.thigh + RS.trunk) + 2, arms = { to: [hx, 3, 22], pole: [-1, 0.3, 0.6] };
   const up = { to: [66, 20, 8], pole: [1, -0.4, 0], fdir: -70 }, back = { to: [0, 19, 8], pole: [1, -0.4, 0], fdir: -76 };   // the same pole as the driving knee: two poles blended through each other flipped the knee mid-switch
+  if (o.tuck) return _mSpec({ keys: [[0, Object.assign({}, pl, { arms, legs: back, look: -8 })], [1, Object.assign({}, pl, { arms, legs: Object.assign({}, up, { to: [56, 22, 8] }), look: -8 })]], equip: 'none', track: 'foot', cam: { dx: -92, k: 0.9 } },   // feat 704 — both knees tuck together (feet on a ball, in straps or on sliders)
+    { start: 'bottom', t: [1.0, 0.2, 0.8, 0.4], m: { abs: 1, hipFlexors: 0.6, delts: 0.5 }, lab: ['Extend', 'Plank', 'Tuck', 'In'],
+      cue: ['Push the feet back out to a straight plank.', 'Plank, shoulders over the hands, feet together.', 'Pull both knees in under the chest at once.', 'Round the back a little at the top; the shoulders stay over the hands.'] });
   if (o.row) { const st = { to: [0, 12, 20], pole: [0, 1, 0.1], fdir: -76 };   // feat 702 — the renegade row: a wide plank on the bells, one hand rows to the ribs
     return _mSpec({ keys: [[0, Object.assign({}, pl, { arms, legs: st, look: -8 })], [1, Object.assign({}, pl, { arms: [{ to: [hx - 26, 36, 20], pole: [-1, 1, 0.4] }, arms], legs: st, look: -8 })]], equip: 'dumbbell', load: 16, uni: true, dbAxis: 'x', cam: { dx: -92, k: 0.9 } },
       { start: 'bottom', t: [1.0, 0.3, 1.0, 0.3], m: { lats: 1, abs: 0.9, obliques: 0.7, delts: 0.5, biceps: 0.4 }, lab: ['Lower', 'Plank', 'Row', 'Top'],
@@ -18801,6 +18809,11 @@ RS_MOTIONS['dead-bug'] = (eq, o) => {
 
 RS_MOTIONS['kneel-crunch'] = (eq, o) => {
   const legs = { to: [-50, 7, 9], pole: [0.3, -1, 0], fdir: 180 }, arms = { f: 160, a: 14, e: 140, local: true, hint: [1, 0, 0] };   // feat 677 — knees on the mat
+  if (o.stand) { const st = { to: [0, RS.ankleY, 14], pole: [1, 0.2, 0.3] };   // feat 704 — the standing cable crunch: facing away from the pulley, rope by the ears, curling down
+    return _mSpec({ keys: [[0, { pelvis: [-4, RS_HIP - 3], trunk: 86, curl: 0, legs: st, arms, look: 0 }], [1, { pelvis: [-10, RS_HIP - 6], trunk: 64, curl: 0.95, legs: st, arms, look: 20 }]], equip: 'cable', load: 30, lineFrom: [-40, 214, 0], cam: { k: 0.78 },
+      props: [['cap', [-56, 0, 0], [-56, 218, 0], 4, 4, 'machine'], ['cap', [-56, 216, 0], [-40, 216, 0], 3, 3, 'machine'], ['ball', [-40, 214, 0], 4, 'steel']] },
+      { start: 'bottom', t: [2.2, 0.3, 1.3, 0.8], m: { abs: 1, obliques: 0.4 }, lab: ['Return', 'Tall', 'Crunch', 'Squeeze'],
+        cue: ['Uncurl slowly against the cable.', 'Stand facing away from a high pulley, the rope held by the ears.', 'Curl the ribs down toward the hips; the hips stay put.', 'Round hard and breathe out.'] }); }
   return _mSpec({ keys: [[0, { pelvis: [-6, 49], trunk: 82, curl: 0, legs, arms, look: 0 }], [1, { pelvis: [-8, 48], trunk: 62, curl: 0.95, legs, arms, look: 20 }]], equip: 'cable', load: 40, lineFrom: [26, 214, 0], cam: { k: 0.8 },
     props: rsProp.mat(-70, 40).concat([['cap', [44, 0, 0], [44, 218, 0], 4, 4, 'machine'], ['cap', [44, 216, 0], [24, 216, 0], 3, 3, 'machine'], ['ball', [26, 214, 0], 4, 'steel']]) },
     { start: 'bottom', t: [2.2, 0.3, 1.3, 0.8], m: { abs: 1, obliques: 0.4 }, lab: ['Return', 'Tall', 'Crunch', 'Squeeze'],
@@ -18874,6 +18887,9 @@ RS_MOTIONS['prone-ext'] = (eq, o) => {
 RS_MOTIONS['side-lying'] = (eq, o) => {
   const c = 20, base = { pelvis: [10, c], trunk: 178, roll: 90, rollC: c, look: 0, arms: [{ f: 178, a: 0, e: 60, local: true, hint: [0, 1, 0] }, { f: 20, a: 8, e: 70, local: true }] };
   const bent = (a) => ({ f: 50, a, k: 88, hint: [-1, -0.4, 0] });
+  if (o.arm) return _mSpec({ keys: [[0, Object.assign({}, base, { legs: [bent(2), bent(4)], arms: [base.arms[0], { f: 70, a: 6, e: 6, local: true }] })], [1, Object.assign({}, base, { legs: [bent(2), bent(4)], arms: [base.arms[0], { f: 70, a: 92, e: 6, local: true }] })]], equip: 'dumbbell', load: 4, uni: false, noPath: true, props: rsProp.mat(-90, 110) },   // feat 704 — on the side, the legs still: the top arm lifts toward the ceiling
+    { start: 'bottom', t: [2.0, 0.3, 1.2, 0.6], m: { delts: 1, traps: 0.4, rotators: 0.6 }, lab: ['Lower', 'Down', 'Raise', 'Top'],
+      cue: ['Lower the arm slowly, under control.', 'Lie on the side, head on the bottom arm, hips stacked.', 'Raise the top arm toward the ceiling with the back of the shoulder.', 'Pause at the top; the body does not roll back.'] });
   return _mSpec({ keys: [[0, Object.assign({}, base, { legs: [bent(2), bent(4)] })], [1, Object.assign({}, base, { legs: [bent(2), bent(44)] })]], equip: 'none', noPath: true, props: rsProp.mat(-90, 110) },
     { start: 'bottom', t: [2.0, 0.2, 1.2, 1.0], m: { glutes: 1, obliques: 0.3 }, lab: ['Lower', 'Closed', 'Open', 'Hold'],
       cue: ['Close slowly; do not let the knee drop.', 'On the side, hips stacked, knees bent, heels together.', 'Lift the top knee like a clamshell. Feet stay touching, pelvis does not roll back.', 'Hold at the top; feel it in the side of the hip.'] });
@@ -19003,6 +19019,11 @@ RS_MOTIONS['planche'] = (eq, o) => {
 };
 
 RS_MOTIONS['climb'] = (eq, o) => {
+  if (o.ladder) { const P = y => [-30 + 110 * y / 170, y], hd = y => ({ to: [P(y)[0], y, 20], pole: [0, -1, 0.5] }), ft = y => ({ to: [P(y)[0], y, 10], pole: [1, 0.2, 0.2] }), b = { pelvis: [-30, 82], trunk: 50, look: 10 };   // feat 704 — Jacob's ladder: hands and feet climbing an inclined ladder in turn
+    return _mSpec({ keys: [[0, Object.assign({}, b, { arms: [hd(140), hd(118)], legs: [ft(40), ft(16)] })], [1, Object.assign({}, b, { arms: [hd(118), hd(140)], legs: [ft(16), ft(40)] })]], equip: 'none', noPath: true, cam: { k: 0.8 },
+      props: [1, -1].map(z => ['cap', [-34, 0, z * 26], [84, 182, z * 26], 2, 2, 'steel']).concat([10, 32, 54, 76, 98, 120, 142, 164].map(y => ['cap', [P(y)[0], y, -26], [P(y)[0], y, 26], 1.6, 1.6, 'wood'])) },
+      { start: 'bottom', t: [0.5, 0.05, 0.5, 0.05], m: { quads: 0.8, glutes: 0.7, lats: 0.6, delts: 0.5, calves: 0.5 }, lab: ['Climb', 'Left', 'Climb', 'Right'],
+        cue: ['Reach the next rung with the other hand and foot.', 'Hands and feet on the rungs, leaning into the incline.', 'Climb steadily: opposite hand and foot together.', 'Hips close to the ladder; keep a rhythm.'] }); }
   const hi = { to: [8, 216, 3], pole: [0.3, -1, 0.8] }, lo = { to: [8, 184, 3], pole: [0.3, -1, 0.8] };
   const L = o.legless ? [{ f: 4, a: 6, k: 6 }, { f: 6, a: 6, k: 8 }] : [{ f: 38, a: 6, k: 60 }, { f: 78, a: 6, k: 104 }];   // feat 694 — legless: arms only, legs hanging
   const up = o.legless ? 26 : 0;
@@ -19124,7 +19145,7 @@ RS_MOTIONS['slam'] = (eq, o) => {
 
 RS_MOTIONS['throw'] = (eq, o) => {
   const feet = _mFeet(18);
-  return Object.assign({ zs: 18, keys: [[0, { pelvis: [-22, 54], trunk: 48, legs: feet, arms: { to: [2, 26, 7], pole: [0, -1, 0.6] }, look: 16 }], [1, { pelvis: [-1, RS_HIP + 1], trunk: 96, legs: Object.assign({}, feet, { to: [0, RS.ankleY + 3, 18], fdir: -18 }), arms: { to: [10, 204, 7], pole: [0.5, -0.5, 1] }, look: -20 }]], equip: 'ball', ballR: 12, load: 6, cam: { k: 0.72 } },
+  return Object.assign({ zs: 18, keys: [[0, { pelvis: [-22, 54], trunk: 48, legs: feet, arms: { to: [2, 26, 7], pole: [0, -1, 0.6] }, look: 16 }], [1, { pelvis: [-1, RS_HIP + 1], trunk: o.back ? 112 : 96, legs: Object.assign({}, feet, { to: [0, RS.ankleY + 3, 18], fdir: -18 }), arms: { to: o.back ? [-34, 196, 7] : [10, 204, 7], pole: [0.5, -0.5, 1] }, look: o.back ? 36 : -20 }]], equip: 'ball', ballR: 12, load: 6, cam: { k: 0.72 } },
     _mSeq([['Load', 0.7, 1, 0, { quads: 0.6, glutes: 0.6, hams: 0.5, erectors: 0.5 }, 'Hinge and swing the ball back between the legs; arms long.'],
       ['Throw', 0.35, 0, 1, { glutes: 1, quads: 0.9, hams: 0.7, delts: 0.7, erectors: 0.6, calves: 0.7 }, 'Jump the hips through and let the arms carry the ball up and away.'],
       ['Release', 0.4, 1, 1, { delts: 0.5, abs: 0.5 }, 'Let go at full extension; follow through with the arms.']], [1, 1]));
@@ -19151,6 +19172,11 @@ RS_MOTIONS['tire-flip'] = (eq, o) => {
 };
 
 RS_MOTIONS['sled'] = (eq, o) => {
+  if (o.pull) { const sx = 150, b = { pelvis: [-10, 82], trunk: 100, look: 6, arms: { to: [36, 78, 18], pole: [0, -1, 0.4] } }, f = { to: [14, RS.ankleY, 10], pole: [1, 0.2, 0.2] }, bk = { to: [-36, RS.ankleY + 10, 10], pole: [1, 0.2, 0.2] };   // feat 704 — the drag: facing the sled, leaning back, walking backwards
+    return _mSpec({ keys: [[0, Object.assign({}, b, { legs: [f, bk] })], [1, Object.assign({}, b, { legs: [bk, f] })]], equip: 'none', noPath: true, cam: { dx: 70, k: 0.74 },
+      props: J => [['box', sx - 20, sx + 40, 2, 8, -22, 22, 'iron'], ['disc', [sx + 10, 12, 0], 22.5, 'y', 'p25', 4]].concat(J.arms.map(a => ['cap', a.grip, [sx - 20, 8, 0], 0.8, 0.8, 'band', 0.2])) },
+      { start: 'bottom', t: [0.6, 0.05, 0.6, 0.05], m: { quads: 1, glutes: 0.8, calves: 0.6, forearms: 0.6, traps: 0.4 }, lab: ['Step', 'Left', 'Step', 'Right'],
+        cue: ['Step back with the other foot.', 'Face the sled, straps in the hands, arms long, sitting back.', 'Drive back through the front foot; quads do the work.', 'Short, steady steps; keep the straps tight.'] }); }
   const body = { pelvis: [-34, 78], trunk: 38, arms: { to: [44, 92, 20], pole: [0, -1, 0.4] }, look: -24 }, front = { to: [-18, RS.ankleY + 4, 9], pole: [1, 0.2, 0.2], fdir: -28 }, back = { to: [-92, 16, 9], pole: [1, -0.2, 0.2], fdir: -62 };
   return _mSpec({ keys: [[0, Object.assign({}, body, { legs: [front, back] })], [1, Object.assign({}, body, { legs: [back, front] })]], equip: 'none', noPath: true, cam: { dx: 10 },
     props: [['box', 34, 96, 2, 8, -22, 22, 'iron'], ['cap', [46, 6, 20], [46, 104, 20], 2.4, 2.4, 'steel'], ['cap', [46, 6, -20], [46, 104, -20], 2.4, 2.4, 'steel'], ['disc', [72, 12, 0], 22.5, 'y', 'p25', 4], ['disc', [72, 17, 0], 22.5, 'y', 'p20', 4]] },
@@ -19269,9 +19295,9 @@ RS_MOTIONS['swim'] = (eq, o) => {
 };
 
 RS_MOTIONS['paddle'] = (eq, o) => {
-  const body = { pelvis: [0, 20], trunk: 96, legs: { f: 82, a: 5, k: 16, hint: [0, 1, 0] } };
+  const up = o.stand ? 68 : 0, body = o.stand ? { pelvis: [-2, RS_HIP - 8], trunk: 78, legs: { to: [0, RS.ankleY + 10, 18], pole: [1, 0.2, 0.2] } } : { pelvis: [0, 20], trunk: 96, legs: { f: 82, a: 5, k: 16, hint: [0, 1, 0] } };   // feat 704 — stand: on a board, knees soft
   const shaft = (J) => { const a = J.arms[0].grip, b = J.arms[1].grip, d = _rv.norm(_rv.sub(a, b)); return [['cap', _rv.add(a, _rv.mul(d, 62)), _rv.sub(b, _rv.mul(d, 62)), 1.5, 1.5, 'wood', 0.5], ['ball', _rv.add(a, _rv.mul(d, 64)), 7, 'p15', 0.5], ['ball', _rv.sub(b, _rv.mul(d, 64)), 7, 'p15', 0.5], ['box', -50, 110, 0, 12, -24, 24, 'p20']]; };
-  return _mSpec({ keys: [[0, Object.assign({}, body, { twist: 30, arms: [{ to: [40, 66, 34], pole: [0, -1, 0.5] }, { to: [8, 128, -4], pole: [0, -1, 0.5] }] })], [1, Object.assign({}, body, { twist: -30, arms: [{ to: [8, 128, -4], pole: [0, -1, 0.5] }, { to: [40, 66, 34], pole: [0, -1, 0.5] }] })]], equip: 'none', noPath: true, props: shaft, cam: { dx: -20 }, view0: 'three' },
+  return _mSpec({ keys: [[0, Object.assign({}, body, { twist: 30, arms: [{ to: [40, 66 + up * 0.6, 34], pole: [0, -1, 0.5] }, { to: [8, 128 + up, -4], pole: [0, -1, 0.5] }] })], [1, Object.assign({}, body, { twist: -30, arms: [{ to: [8, 128 + up, -4], pole: [0, -1, 0.5] }, { to: [40, 66 + up * 0.6, 34], pole: [0, -1, 0.5] }] })]], equip: 'none', noPath: true, props: shaft, cam: { dx: -20 }, view0: 'three' },
     { start: 'bottom', t: [0.9, 0.05, 0.9, 0.05], m: { lats: 1, obliques: 1, abs: 0.7, delts: 0.7, biceps: 0.5, forearms: 0.6 }, lab: ['Stroke', 'Left', 'Stroke', 'Right'],
       cue: ['Plant the other blade and rotate back.', 'Sit tall. The top hand pushes at eye level while the lower hand pulls.', 'Turn the trunk to move the paddle; the arms mostly hold it in place.', 'Blade exits at the hip.'] });
 };
@@ -40538,7 +40564,7 @@ document.addEventListener('keydown', e => {
 document.addEventListener('click', uiTapFeedback, true);
 
 // feat 53 — single source of truth for the build stamp; auto-rewritten by the .githooks pre-commit hook.
-const APP_BUILD = 'build 588 · 2026-12-01 02:43';
+const APP_BUILD = 'build 589 · 2026-12-01 03:08';
 
 /* ============================================================
    REST TIMER RUNTIME (feat 51) — global bar + 1s tick.
