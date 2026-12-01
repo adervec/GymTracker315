@@ -18075,11 +18075,12 @@ RS_MOTIONS['bench-press'] = (eq, o) => {
 // ---- overhead press ----
 RS_MOTIONS['vertical-press'] = (eq, o) => {   // feat 689 — cable and band presses keep their cable or band
   eq = _mEq(eq, ['barbell', 'dumbbell', 'kettlebell', 'cable', 'band'], 'dumbbell'); const seat = !!o.seat, db = eq !== 'barbell';
-  const body = seat ? { pelvis: [-2, 56], trunk: 91, legs: { to: [40, RS.ankleY, 16], pole: [0.3, 1, 0.2] } } : { pelvis: [-1, RS_HIP - 0.4], trunk: 91, legs: _mFeet(14) };
+  const body = o.floor ? { pelvis: [-2, 12], trunk: 91, legs: { to: [84, RS.ankleY + 1, 16], pole: [0, 1, 0.2] } }   // feat 690 — the Z-press: sat on the floor, legs long, no back support
+    : seat ? { pelvis: [-2, 56], trunk: 91, legs: { to: [40, RS.ankleY, 16], pole: [0.3, 1, 0.2] } } : { pelvis: [-1, RS_HIP - 0.4], trunk: 91, legs: _mFeet(14) };
   const reach = Math.sqrt(RS.arm ** 2 - (db ? 3 : 9) ** 2);
   return _mSpec({ keys: [[0, Object.assign({}, body, { barS: db ? [3, 2] : [9, -3], arms: { grip: db ? 34 : 29, pole: db ? [0.3, -1, 0.9] : [0.7, -1, 0.4] } })], [1, Object.assign({}, body, { trunk: 90, barS: [0, reach], arms: { grip: db ? 22 : 29, pole: [0.5, -1, 0.9] }, look: 0 })]],
     equip: eq, seated: true, load: _mLoad(eq, [15, 10], 22), dbAxis: 'z', kbUp: true, cam: { k: 0.72 }, lineFrom: eq === 'band' ? [0, 2, 0] : eq === 'cable' ? [-30, 14, 0] : undefined, lineSplit: eq === 'cable' || eq === 'band',
-    props: (seat ? rsProp.seat(-16, 18, 50, { h: 62 }) : []).concat(eq === 'cable' ? rsProp.tower(-34, 60) : []) },
+    props: (o.floor ? rsProp.mat(-50, 110) : seat ? rsProp.seat(-16, 18, 50, { h: 62 }) : []).concat(eq === 'cable' ? rsProp.tower(-34, 60) : []) },
     { start: 'bottom', t: [1.8, 0.5, 1.3, 0.5], m: { delts: 1, triceps: 0.8, traps: 0.6, abs: 0.5, pecs: 0.3 }, lab: ['Lower', 'Rack', 'Press', 'Overhead'],
       cue: ['Pull the weight back down to the collarbone under control, elbows slightly forward.', 'Squeeze the glutes and abs so the ribs stay down. Forearms vertical, wrists over elbows.', 'Press straight up: head back out of the way, then through as the weight passes the forehead.', 'Finish over the mid-foot with the biceps by the ears; a small shrug up.'] });
 };
@@ -19335,6 +19336,8 @@ function rsImplementFor(title, spec) {
     'sandbag-carry': ['carry', 'kettlebell', { rack: 'front' }], 'sbag-shoulder-carry': ['carry', 'kettlebell', { rack: 'front' }], 'keg-carry': ['carry', 'kettlebell', { rack: 'front' }], 'plate-bear-hug-carry': ['carry', 'kettlebell', { rack: 'front' }], 'plate-front-carry': ['carry', 'kettlebell', { rack: 'front' }],
     'band-overhead-press': ['vertical-press', 'band', {}], 'cable-shoulder-press': ['vertical-press', 'cable', { seat: 1 }], 'cable-1arm-shoulder-press': ['vertical-press', 'cable', { uni: 1 }], 'cable-standing-shoulder-press': ['vertical-press', 'cable', {}] })
     .forEach(([id, r]) => { RS_ROUTE[id] = r; });   // feat 689 — the load where it is carried
+  RS_ROUTE['sots-press'] = ['sots', 'barbell', {}]; RS_ROUTE['kb-sots-press'] = ['sots', 'kettlebell', {}]; RS_ROUTE['crucifix-curl'] = ['crucifix', 'cable', {}]; RS_ROUTE['bodyweight-triceps-extension'] = ['bw-tri', 'none', {}];   // feat 690
+  RS_ROUTE['z-press'] = ['vertical-press', 'barbell', { floor: 1 }]; RS_ROUTE['mace-z-press'] = ['vertical-press', 'dumbbell', { floor: 1 }]; RS_ROUTE['sbag-z-press'] = ['vertical-press', 'dumbbell', { floor: 1 }];
   RS_ROUTE['band-around-bar'] = ['squat', 'barbell', { barBands: 1 }]; RS_ROUTE['overcoming-iso'] = ['squat', 'barbell', { barBands: 1, tempo: 'hold' }];   // feat 678
   RS_ROUTE['mace-reverse-lever'] = ['mace-wrist', 'none', {}]; RS_ROUTE['mace-pronation-supination'] = ['mace-wrist', 'none', { rot: 1 }]; RS_ROUTE['yb-around-body'] = ['around-body', 'none', {}];   // feat 671
   RS_ROUTE['doorway-pec'] = ['wall-stretch', 'none', {}]; RS_ROUTE['trx-pec-stretch'] = ['wall-stretch', 'none', { trx: 1 }]; RS_ROUTE['wall-shoulder-stretch'] = ['wall-stretch', 'none', { kind: 'hinge' }];   // feat 672
@@ -19690,6 +19693,37 @@ RS_MOTIONS['ladder'] = (eq, o) => {
   return Object.assign({ zs: 10, keys, equip: 'none', noPath: true, props: rungs.concat(rails), cam: { k: 0.85 } },
     _mSeq([['Feet', 0.3, 0, 0.5, { calves: 1, quads: 0.6, glutes: 0.4 }, one ? 'Hop on one foot from square to square, landing light.' : o.icky ? 'In, in, out: both feet into the square, then step out to the side and move on.' : 'In, in, out, out: both feet into a square, then both out wide.'],
       ['Feet', 0.3, 0.5, 1, { calves: 1, quads: 0.6, abs: 0.4 }, 'Stay on the balls of the feet, knees soft, arms pumping. Quick and quiet before fast.']], [0, 1]));
+};
+
+/* feat 690 — THE SOTS PRESS: down in the bottom of a front squat and staying there, the load pressed overhead and lowered
+   back to the shoulders. The hardest overhead position there is. */
+RS_MOTIONS['sots'] = (eq, o) => {
+  eq = _mEq(eq, ['barbell', 'kettlebell', 'dumbbell'], 'barbell'); const bb = eq === 'barbell', g = bb ? 27 : 22, legs = Object.assign(_mFeet(20), { toeOut: 24 }), P = [-14, 44], reach = Math.sqrt(RS.arm ** 2 - (g - RS.shHalf) ** 2) - 0.6;
+  return _mSpec({ keys: [[0, { pelvis: P, trunk: 76, legs, barS: [9, 1], arms: { grip: g, pole: [1, -0.5, 0.2] } }], [1, { pelvis: P, trunk: 82, legs, barS: [2, reach], arms: { grip: g, pole: [0.5, -1, 0.9] }, look: 0 }]],
+    equip: eq, load: _mLoad(eq, [10, 5], 12), dbAxis: 'z', kbUp: true, zs: 20, cam: { k: 0.74 } },
+    { start: 'bottom', t: [1.8, 0.5, 1.6, 0.6], m: { delts: 1, triceps: 0.7, traps: 0.7, quads: 0.6, abs: 0.7 }, lab: ['Lower', 'Rack', 'Press', 'Lockout'],
+      cue: ['Bring the load back to the shoulders without coming up out of the squat.', 'In the bottom of the squat, chest tall, the load racked on the shoulders.', 'Press straight up while staying deep; the trunk stays upright.', 'Lock out overhead over the middle of the foot. Light weight: this is a mobility test.'] });
+};
+
+/* feat 690 — THE CRUCIFIX CURL: arms out to the sides at shoulder height on two high cables, curling the hands toward the
+   ears without the elbows dropping. */
+RS_MOTIONS['crucifix'] = (eq, o) => {
+  const st = _mStand({ zs: 12 }), arm = e => ({ f: 0, a: 86, e, hint: [0, 1, 0] });
+  return _mSpec({ keys: [[0, Object.assign({}, st, { arms: arm(6) })], [1, Object.assign({}, st, { arms: arm(118) })]], equip: 'none', noPath: true,
+    props: J => [1, -1].flatMap((sd, i) => rsProp.tower(0, 176, sd * 118).concat([['cap', J.arms[i].grip, [0, 168, sd * 114], 0.5, 0.5, 'cable', 0.3]])) },
+    { start: 'bottom', t: [2.0, 0.3, 1.2, 0.8], m: { biceps: 1, delts: 0.4, forearms: 0.4 }, lab: ['Lower', 'Arms out', 'Curl', 'Squeeze'],
+      cue: ['Straighten the arms back out slowly; the elbows stay up.', 'Between two high pulleys, arms straight out to the sides at shoulder height.', 'Curl the hands in toward the ears; the upper arms do not move.', 'Squeeze the biceps hard, like a double-biceps pose.'] });
+};
+
+/* feat 690 — THE BODYWEIGHT TRICEPS EXTENSION: a leaning plank, hands on a bar about hip height; the elbows bend to bring
+   the head under the bar, then straighten to push the body back. */
+RS_MOTIONS['bw-tri'] = (eq, o) => {
+  const feet = { to: [-62, RS.ankleY, 11], pole: [0, 1, 0.2], fdir: -40 }, BAR = [112, 88], line = (deg) => { const r = deg * Math.PI / 180; return [-62 + Math.cos(r) * 88, RS.ankleY + Math.sin(r) * 88]; };
+  const arm = { to: [BAR[0], BAR[1] + 3, 16], pole: [-0.2, -1, 0.3] };
+  return _mSpec({ keys: [[0, { pelvis: line(28), trunk: 28, look: -10, legs: feet, arms: arm }], [1, { pelvis: line(37), trunk: 37, look: -10, legs: feet, arms: arm }]], equip: 'none', noPath: true,
+    props: [['cap', [BAR[0], BAR[1], -40], [BAR[0], BAR[1], 40], 1.4, 1.4, 'steel'], ['cap', [BAR[0], 0, 40], [BAR[0], BAR[1], 40], 2.4, 2.4, 'machine'], ['cap', [BAR[0], 0, -40], [BAR[0], BAR[1], -40], 2.4, 2.4, 'machine']] },
+    { start: 'bottom', t: [2.0, 0.3, 1.2, 0.6], m: { triceps: 1, abs: 0.6, delts: 0.4 }, lab: ['Lower', 'Head under', 'Extend', 'Arms straight'],
+      cue: ['Bend only the elbows and let the head go down under the bar.', 'Body in one straight line, the forehead just under the bar.', 'Press the bar away with the triceps until the arms are straight.', 'Plank held tight the whole time; walk the feet back to make it harder.'] });
 };
 
 RS_MOTIONS['generic'] = (eq, o) => {
@@ -40254,7 +40288,7 @@ document.addEventListener('keydown', e => {
 document.addEventListener('click', uiTapFeedback, true);
 
 // feat 53 — single source of truth for the build stamp; auto-rewritten by the .githooks pre-commit hook.
-const APP_BUILD = 'build 574 · 2026-11-30 21:10';
+const APP_BUILD = 'build 575 · 2026-11-30 21:22';
 
 /* ============================================================
    REST TIMER RUNTIME (feat 51) — global bar + 1s tick.

@@ -178,3 +178,13 @@ test('feat 689 — the load where it is carried: overhead lunges lock out overhe
   expect(r.band.equip).toBe('band'); expect(r.cable.equip).toBe('cable'); expect(r.band.y).toBeGreaterThan(r.band.head); expect(r.dbPress.equip).toBe('dumbbell');
   expect(r.hug.y, 'hugged at the chest, not at the sides').toBeGreaterThan(95); expect(r.suit.uni, 'one suitcase weight').toBe(true); expect(r.oh.y).toBeGreaterThan(r.oh.head);
 });
+
+test('feat 690 — the Sots press presses from the bottom of the squat, the crucifix curl keeps the arms out, the Z-press sits on the floor', async ({ page }) => {
+  const r = await page.evaluate(() => { const sp = id => { _rsRouted.delete(id); return rsRoutedSpec(id); };
+    const sots = (s => [0, 1].map(t => { const J = rsFrame(s, t); return { hip: J.hip[1], hand: Math.max(...J.arms.map(a => a.grip[1])), head: J.head[1] }; }))(sp('sots-press'));
+    const cru = (s => [0, 1].map(t => { const J = rsFrame(s, t); return { el: J.arms[0].el[1], sh: J.arms[0].sh[1], wide: Math.abs(J.arms[0].el[2]) }; }))(sp('crucifix-curl'));
+    const z = rsFrame(sp('z-press'), 1); return { sots, cru, zHip: z.hip[1], zHand: Math.max(...z.arms.map(a => a.grip[1])), zHead: z.head[1], tri: sp('bodyweight-triceps-extension').motion }; });
+  r.sots.forEach(k => expect(k.hip, 'stays in the bottom').toBeLessThan(55)); expect(r.sots[1].hand).toBeGreaterThan(r.sots[1].head); expect(r.sots[0].hand).toBeLessThan(r.sots[0].head);
+  r.cru.forEach(k => { expect(Math.abs(k.el - k.sh), 'elbows at shoulder height').toBeLessThan(10); expect(k.wide).toBeGreaterThan(40); });
+  expect(r.zHip, 'sat on the floor').toBeLessThan(20); expect(r.zHand).toBeGreaterThan(r.zHead); expect(r.tri).toBe('bw-tri');
+});
