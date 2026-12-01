@@ -303,3 +303,31 @@ test('feat 702 — single-leg bridges, leg curls, adduction, warrior III, boat p
   expect(r.boat.hip[1], 'boat pose on the floor').toBeLessThan(20); expect(r.boat.legs[0].ankle[1]).toBeGreaterThan(45);
   expect(Math.max(...r.row) - Math.min(...r.row), 'one hand rows').toBeGreaterThan(20); expect(r.sled).toBe('rope-pull');
 });
+
+test('feat 703 — butterfly and straddle stretches, crow pose, the back lever, skater bounds, band walks and the sissy squat', async ({ page }) => {
+  const r = await page.evaluate(() => { const sp = id => { _rsRouted.delete(id); return rsRoutedSpec(id); }, J = (id, t) => rsFrame(sp(id), t);
+    const bl = J('back-lever-hold', 1), sk = [0, 0.5, 1].map(t => J('skater-jump', t)), ss = J('sissy-squat', 1);
+    return { bf: J('butterfly-stretch', 1).legs[0].knee[2], ms: J('middle-splits', 1).legs[0].ankle[2], crow: J('crow-pose-hold', 1).legs.map(l => l.ankle[1]),
+      bl: [bl.hip[1], bl.legs[0].ankle[1]], bar: (sp('back-lever-hold').props || []).length, skz: sk.map(j => j.legs[0].ankle[2] + j.legs[1].ankle[2]), skAir: sk[1].hip[1] - sk[0].hip[1],
+      walk: [0, 1].map(t => Math.abs(J('monster-walk', t).legs[0].ankle[2] - J('monster-walk', t).legs[1].ankle[2])), ss: [ss.legs[0].knee[0] - ss.legs[0].ankle[0], ss.legs[0].ankle[1]] }; });
+  expect(r.bf, 'butterfly knees open').toBeGreaterThan(30); expect(r.ms, 'straddle wide').toBeGreaterThan(70);
+  r.crow.forEach(y => expect(y, 'crow feet off the floor').toBeGreaterThan(30));
+  expect(Math.abs(r.bl[0] - r.bl[1]), 'back lever level').toBeLessThan(15); expect(r.bar).toBeGreaterThan(0);
+  expect(r.skz[0] * r.skz[2], 'skater side to side').toBeLessThan(0); expect(r.skAir, 'with flight').toBeGreaterThan(15);
+  expect(r.walk[1] - r.walk[0], 'the band walk steps out').toBeGreaterThan(15);
+  expect(r.ss[0], 'sissy knees far forward').toBeGreaterThan(30);
+});
+
+test('feat 703 — every option a catalogue row declares is read by its 3D movement (no silent defaults)', async ({ page }) => {
+  // A row whose option the 3D movement never reads plays the movement's default (feat 700 found ~140 such rows).
+  // Rig-wide options are read by rsApplyMods. KNOWN lists what is still ignored: shrink it, never grow it.
+  const KNOWN = new Set(['machine-press.rock', 'side-lying.arm', 'prone-ext.superman', 'dips.assist', 'handstand.press', 'pull-up.assist', 'lever.raise', 'ski-erg.strict', 'machine-row.rock', 'seated-row.low', 'leg-swing.curl', 'side-lying.clam', 'machine-back-ext.rock', 'kneel-crunch.stand', 'mountain-climber.tuck', 'balance.bosu', 'mountain-climber.tap', 'side-plank.star', 'side-plank.cope', 'rotation.swing', 'step-up.stairs', 'sled.pull', 'slam.swing', 'slam.hammer', 'burpee.load', 'climb.rope', 'load.shoulder', 'load.over', 'lunge-stretch.twist', 'lunge-stretch.couch', 'climb.ladder', 'grip.bucket', 'wrist-roller.low', 'throw.swing', 'chest-press.behind', 'lsit.v', 'lever.tuck', 'planche.lean', 'handstand.walk', 'throw.back', 'row.recline', 'oly.rack', 'neck.load', 'paddle.stand', 'balance.rooster', 'boxing.speed', 'boxing.kick']);
+  const r = await page.evaluate(() => { const shared = new Set(['tempo', 'grip', 'uni', 'alt', 'kneel', 'seat', 'deficit', 'wall', 'ball', 'support', 'bag', 'sliders', 'leg1', 'barBands', 'straps', 'prone', 'sit', 'act', 'dead', 'holdAt']);
+    const src = {}, out = new Set();
+    FAMILIES.forEach(f => f.variations.forEach(v => { let s = null; try { s = repStudioSpec(v.id); } catch (e) {} if (!s || !s.motion || !RS_MOTIONS[s.motion]) return;
+      const pin = RS_ROUTE[v.id], opts = (pin ? pin[2] : (motionForVariation(v.uuid) || {}).opts) || {};
+      const body = src[s.motion] || (src[s.motion] = RS_MOTIONS[s.motion].toString());
+      Object.keys(opts).forEach(k => { if (!shared.has(k) && !body.includes('o.' + k)) out.add(s.motion + '.' + k); }); }));
+    return [...out]; });
+  expect(r.filter(k => !KNOWN.has(k)), 'options the 3D figure ignores').toEqual([]);
+});
