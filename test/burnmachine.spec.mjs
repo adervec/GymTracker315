@@ -289,3 +289,17 @@ test('feat 701 — Indian clubs draw as wooden clubs, pendulums swing low and si
   expect(r.club).toMatch(/wood/); expect(r.club).not.toMatch(/ball/); expect(r.mace).toMatch(/ball/);
   expect(r.pend[0][2] * r.pend[1][2], 'swings to both sides').toBeLessThan(0); expect(r.low, 'clear of the floor').toBeGreaterThan(5); expect(r.sang).toBeLessThan(25);
 });
+
+test('feat 702 — single-leg bridges, leg curls, adduction, warrior III, boat pose and the renegade row move their own way', async ({ page }) => {
+  const r = await page.evaluate(() => { const sp = id => { _rsRouted.delete(id); return rsRoutedSpec(id); }, J = (id, t) => rsFrame(sp(id), t);
+    const ad = [0, 1].map(t => { const j = J('hip-adduction-machine', t); return Math.abs(j.legs[0].knee[2] - j.legs[1].knee[2]); });
+    const cu = [0, 1].map(t => J('sliding-leg-curl', t).legs[0].ankle[0]);
+    return { ad, cu, slb: J('single-leg-bridge-hold', 1).legs.map(l => l.ankle[1]), w3: J('warrior-3-hold', 1), boat: J('boat-pose-hold', 1), row: J('kb-renegade-row', 1).arms.map(a => a.grip[1]), sled: sp('hyrox-sled-pull').motion };
+  });
+  expect(r.ad[0], 'adduction starts wide').toBeGreaterThan(r.ad[1] + 15);
+  expect(r.cu[0] - r.cu[1], 'the heels slide in').toBeGreaterThan(20);
+  expect(Math.max(...r.slb) - Math.min(...r.slb), 'one leg held up').toBeGreaterThan(30);
+  expect(r.w3.legs[0].ankle[1], 'warrior III back leg level').toBeGreaterThan(80);
+  expect(r.boat.hip[1], 'boat pose on the floor').toBeLessThan(20); expect(r.boat.legs[0].ankle[1]).toBeGreaterThan(45);
+  expect(Math.max(...r.row) - Math.min(...r.row), 'one hand rows').toBeGreaterThan(20); expect(r.sled).toBe('rope-pull');
+});
