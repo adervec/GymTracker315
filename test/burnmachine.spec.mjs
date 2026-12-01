@@ -202,3 +202,16 @@ test('feat 692 — dead hangs hang (no pull), the flexed-arm hang holds at the t
   expect(Math.max(...r.dead) - Math.min(...r.dead), 'a dead hang does not pull').toBeLessThan(1); expect(r.dead[0]).toBeLessThan(r.bar - 30); expect(r.towel).toBeLessThan(r.bar - 30); expect(r.flexed).toBeGreaterThan(r.bar - 10);
   expect(r.m).toEqual(['kickback|dumbbell', 'skull|dumbbell', 'quadruped|none', 'floor-pose|none', 'carry|kettlebell']);
 });
+
+test('feat 693 — the fire hydrant lifts out to the side, the march lifts one knee at a time, the jump lunge switches legs in the air, the Cuban press ends overhead, the Jefferson curl rounds', async ({ page }) => {
+  const r = await page.evaluate(() => { const sp = id => { _rsRouted.delete(id); return rsRoutedSpec(id); }, F = (id, t) => rsFrame(sp(id), t);
+    const hyd = [0, 1].map(t => Math.abs(F('fire-hydrant', t).legs[0].knee[2]));
+    const march = [0, 1].map(t => F('glute-march', t).legs.map(l => l.ankle[1]));
+    const jl = [0, 0.5, 1].map(t => { const J = F('jump-lunge', t); return { hip: J.hip[1], front: J.legs[0].ankle[0] }; });
+    const cu = F('cuban-press-db', 1), jc = [0, 1].map(t => F('jefferson-curl', t).head[1]);
+    return { hyd, march, jl, cuban: Math.max(...cu.arms.map(a => a.grip[1])) > cu.head[1], jc, donkey: Math.abs(rsFrame(sp('donkey-calf'), 0.5).torso) < 30 }; });
+  expect(r.hyd[1] - r.hyd[0], 'the knee goes out sideways').toBeGreaterThan(15);
+  expect(r.march[0][0]).toBeGreaterThan(30); expect(r.march[0][1]).toBeLessThan(12); expect(r.march[1][1]).toBeGreaterThan(30); expect(r.march[1][0]).toBeLessThan(12);
+  expect(r.jl[1].hip, 'in the air').toBeGreaterThan(r.jl[0].hip + 30); expect(Math.sign(r.jl[0].front)).not.toBe(Math.sign(r.jl[2].front));
+  expect(r.cuban).toBe(true); expect(r.jc[1]).toBeLessThan(r.jc[0] - 60); expect(r.donkey, 'hinged over').toBe(true);
+});
