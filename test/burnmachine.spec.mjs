@@ -321,7 +321,7 @@ test('feat 703 — butterfly and straddle stretches, crow pose, the back lever, 
 test('feat 703 — every option a catalogue row declares is read by its 3D movement (no silent defaults)', async ({ page }) => {
   // A row whose option the 3D movement never reads plays the movement's default (feat 700 found ~140 such rows).
   // Rig-wide options are read by rsApplyMods. KNOWN lists what is still ignored: shrink it, never grow it.
-  const KNOWN = new Set(['machine-press.rock', 'prone-ext.superman', 'dips.assist', 'handstand.press', 'pull-up.assist', 'ski-erg.strict', 'machine-row.rock', 'seated-row.low', 'leg-swing.curl', 'side-lying.clam', 'machine-back-ext.rock', 'rotation.swing', 'slam.swing', 'climb.rope', 'load.over', 'lunge-stretch.twist', 'grip.bucket', 'wrist-roller.low', 'throw.swing', 'chest-press.behind', 'planche.lean', 'row.recline', 'oly.rack', 'neck.load']);
+  const KNOWN = new Set(['machine-press.rock', 'prone-ext.superman', 'handstand.press', 'ski-erg.strict', 'machine-row.rock', 'leg-swing.curl', 'side-lying.clam', 'machine-back-ext.rock', 'rotation.swing', 'slam.swing', 'climb.rope', 'load.over', 'lunge-stretch.twist', 'grip.bucket', 'wrist-roller.low', 'throw.swing', 'chest-press.behind', 'planche.lean', 'oly.rack', 'neck.load']);
   const r = await page.evaluate(() => { const shared = new Set(['tempo', 'grip', 'uni', 'alt', 'kneel', 'seat', 'deficit', 'wall', 'ball', 'support', 'bag', 'sliders', 'leg1', 'barBands', 'straps', 'prone', 'sit', 'act', 'dead', 'holdAt']);
     const src = {}, out = new Set();
     FAMILIES.forEach(f => f.variations.forEach(v => { let s = null; try { s = repStudioSpec(v.id); } catch (e) {} if (!s || !s.motion || !RS_MOTIONS[s.motion]) return;
@@ -374,4 +374,13 @@ test('feat 707 — the speed bag, kick rounds, the balance pod and the golden ro
   expect(r.kick).toMatch(/Kick/); expect(r.kAnk, 'the kicking foot up high').toBeGreaterThan(90);
   expect(r.rise).toBeGreaterThan(15); expect(r.pod).toMatch(/pad/);
   expect(Math.max(...r.roo) - Math.min(...r.roo), 'one hand up, one down').toBeGreaterThan(50);
+});
+
+test('feat 708 — assisted pull-ups and dips kneel on the pad, the low row pulls from the floor, the incline row lies on the bench', async ({ page }) => {
+  const r = await page.evaluate(() => { const sp = id => { _rsRouted.delete(id); return rsRoutedSpec(id); };
+    const pad = id => { const s = sp(id); return [0, 1].map(t => { const J = rsFrame(s, t), b = s.props(J).find(q => q[0] === 'box' && q[7] === 'pad'); return b ? Math.round(b[4] - Math.min(...J.legs.map(l => l.knee[1]))) : null; }); };
+    const ib = sp('incline-bench-reversed'), J = rsFrame(ib, 0);
+    return { pu: pad('lf-assisted-chin'), dp: pad('assisted-dip'), low: sp('seated-low-row-machine').lineFrom[1], ib: [ib.keys[0][1].trunk, J.legs[0].ankle[0] - J.hip[0]] }; });
+  for (const v of [...r.pu, ...r.dp]) expect(Math.abs(v), 'the pad rides just under the knees').toBeLessThan(10);
+  expect(r.low).toBeLessThan(20); expect(r.ib[0]).toBeGreaterThan(30); expect(r.ib[1], 'the feet behind the bench').toBeLessThan(-40);
 });

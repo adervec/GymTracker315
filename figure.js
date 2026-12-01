@@ -463,12 +463,13 @@ RS_MOTIONS['vertical-press'] = (eq, o) => {   // feat 689 — cable and band pre
 
 // ---- bent-over row ----
 RS_MOTIONS['row'] = (eq, o) => {
-  eq = _mEq(eq, ['barbell', 'dumbbell', 'kettlebell', 'cable', 'band'], 'barbell'); const R = Math.PI / 180, th = o.upright ? 48 : 24, pel = o.upright ? [-26, 88] : [-36, 82];
+  eq = _mEq(eq, ['barbell', 'dumbbell', 'kettlebell', 'cable', 'band'], 'barbell'); const R = Math.PI / 180, th = o.recline ? 42 : o.upright ? 48 : 24, pel = o.recline ? [-40, 70] : o.upright ? [-26, 88] : [-36, 82];   // feat 708 — recline: chest down on an incline bench
   const up = [Math.cos(th * R), Math.sin(th * R)], cf = [up[1], -up[0]], sh = [pel[0] + up[0] * RS.trunk, pel[1] + up[1] * RS.trunk], zg = eq === 'barbell' ? 30 : 22;
   const hang = [sh[0], sh[1] - Math.sqrt(RS.arm ** 2 - (zg - RS.shHalf) ** 2)], topB = [sh[0] - up[0] * 27 + cf[0] * 13, sh[1] - up[1] * 27 + cf[1] * 13];
-  const body = { pelvis: pel, trunk: th, legs: _mFeet(14) };
+  const body = { pelvis: pel, trunk: th, legs: o.recline ? { to: [pel[0] - 58, RS.ankleY, 14], pole: [1, 0.2, 0.3] } : _mFeet(14) };   // recline: the legs reach back to the floor behind the bench
   return _mSpec({ keys: [[0, Object.assign({}, body, { bar: hang, arms: { grip: zg, pole: [-1, 0.4, 0.6] } })], [1, Object.assign({}, body, { bar: topB, arms: { grip: zg, pole: [-1, 0.5, 0.6] } })]],
-    equip: eq, load: _mLoad(eq, [25, 10], 28), dbAxis: 'x', zs: 14, lineFrom: eq === 'band' ? [0, 2, 0] : [96, 14, 0], props: eq === 'cable' ? rsProp.tower(100, 60) : null },
+    equip: eq, load: _mLoad(eq, [25, 10], 28), dbAxis: 'x', zs: 14, lineFrom: eq === 'band' ? [0, 2, 0] : [96, 14, 0],
+    props: eq === 'cable' ? rsProp.tower(100, 60) : null },
     { start: 'bottom', t: [2.0, 0.4, 1.1, 0.6], m: { lats: 1, traps: 0.8, biceps: 0.7, delts: 0.5, erectors: 0.6, forearms: 0.6, hams: 0.3 }, lab: ['Lower', 'Hang', 'Pull', 'Squeeze'],
       cue: ['Let the shoulder blades spread as the arms reach long. The trunk angle does not change.', 'Hinge until the trunk is near flat: back long, ribs down, arms hanging.', 'Lead with the elbows: pull to the lower ribs and squeeze the blades together.', 'Hold the squeeze with the elbows past the ribs. No heave from the hips.'] });
 };
@@ -483,8 +484,9 @@ RS_MOTIONS['pull-up'] = (eq, o) => {
       _mSeq([['Pull', 0.7, 0, 0.38, { lats: 1, biceps: 0.8, abs: 0.6 }, 'A hard, high pull: the bar to the chest, not the chin.'], ['Turn over', 0.35, 0.38, 0.62, { lats: 0.8, pecs: 0.6, triceps: 0.6 }, 'Snap the wrists over and throw the chest over the bar.'],
         ['Press out', 0.6, 0.62, 1, { triceps: 1, pecs: 0.7, delts: 0.6 }, 'Press out of the dip to straight arms on top of the bar.'], ['Lower', 1.6, 1, 0, { lats: 0.6, triceps: 0.5 }, 'Lower back through the dip and down to a hang, under control.']], [1, 2]));
   }
-  return _mSpec({ keys: [[0, { pelvis: [0, hangY - RS.trunk], trunk: 90, legs, bar: [0, by], arms: { grip: zg, pole: [0.2, -1, 0.8] }, look: -8 }], [1, { pelvis: [9, by - 11 - RS.trunk * Math.sin(101 * Math.PI / 180)], trunk: 101, legs: { f: 16, a: 3, k: 34 }, bar: [0, by], arms: { grip: zg, pole: [-0.4, -1, 0.7] }, look: -14 }]],
-    equip: 'none', track: 'head', cam: { k: 0.74 }, props: rsProp.highbar(0, by, 64) },
+  const kn = o.assist ? { f: 4, a: 3, k: 92, hint: [-1, 0, 0] } : null;   // feat 708 — assist: kneeling on the machine's pad, which rises with the body
+  return _mSpec({ keys: [[0, { pelvis: [0, hangY - RS.trunk], trunk: 90, legs: kn || legs, bar: [0, by], arms: { grip: zg, pole: [0.2, -1, 0.8] }, look: -8 }], [1, { pelvis: [9, by - 11 - RS.trunk * Math.sin(101 * Math.PI / 180)], trunk: 101, legs: kn || { f: 16, a: 3, k: 34 }, bar: [0, by], arms: { grip: zg, pole: [-0.4, -1, 0.7] }, look: -14 }]],
+    equip: 'none', track: 'head', cam: { k: 0.74 }, props: o.assist ? (J => rsProp.highbar(0, by, 64).concat(rsAssistPad(J))) : rsProp.highbar(0, by, 64) },
     { start: 'bottom', t: [2.2, 0.5, 1.2, 0.5], m: { lats: 1, biceps: 0.85, traps: 0.6, forearms: 0.7, abs: 0.5, delts: 0.4 }, lab: ['Lower', 'Hang', 'Pull', 'Chin over'],
       cue: ['Lower all the way to straight arms, under control.', 'Dead hang with the shoulders set: pull the blades down before the elbows bend.', 'Drive the elbows down to the ribs. The chest climbs to the bar; the legs stay quiet.', 'Chin clears the bar with the chest proud. No craning the neck.'] });
 };
@@ -1296,8 +1298,8 @@ const _mShd = (pel, t) => [pel[0] + RS.trunk * Math.cos(t * Math.PI / 180), pel[
 
 RS_MOTIONS['seated-row'] = (eq, o) => {
   const legs = { to: [62, 24, 14], pole: [0, 1, 0.3], fdir: 62 };
-  return _mSpec({ keys: [[0, { pelvis: [0, 36], trunk: 82, legs, arms: { to: [61, -16, -9], rel: true, pole: [0, -1, 0.4] }, look: -4 }], [1, { pelvis: [0, 36], trunk: 96, legs, arms: { to: [13, -33, 1], rel: true, pole: [-1, -0.3, 0.5] }, look: -4 }]], equip: eq === 'band' ? 'band' : 'cable', load: 55, lineFrom: [104, 46, 0],
-    props: [['box', -18, 26, 24, 30, -15, 15, 'pad'], ['cap', [4, 0, 0], [4, 24, 0], 3, 3, 'machine'], ['box', 66, 74, 6, 44, -22, 22, 'machine'], ['cap', [108, 0, 0], [108, 60, 0], 4, 4, 'machine'], ['ball', [104, 46, 0], 4, 'steel']] },
+  return _mSpec({ keys: [[0, { pelvis: [0, 36], trunk: 82, legs, arms: { to: [61, -16, -9], rel: true, pole: [0, -1, 0.4] }, look: -4 }], [1, { pelvis: [0, 36], trunk: 96, legs, arms: { to: [13, -33, 1], rel: true, pole: [-1, -0.3, 0.5] }, look: -4 }]], equip: eq === 'band' ? 'band' : 'cable', load: 55, lineFrom: [104, o.low ? 14 : 46, 0],   // feat 708 — low: the pulley at the floor, the cable rising to the hands
+    props: [['box', -18, 26, 24, 30, -15, 15, 'pad'], ['cap', [4, 0, 0], [4, 24, 0], 3, 3, 'machine'], ['box', 66, 74, 6, 44, -22, 22, 'machine'], ['cap', [108, 0, 0], [108, 60, 0], 4, 4, 'machine'], ['ball', [104, o.low ? 14 : 46, 0], 4, 'steel']] },
     { start: 'bottom', t: [2.0, 0.3, 1.1, 0.7], m: { lats: 1, traps: 0.85, biceps: 0.7, delts: 0.5, erectors: 0.5, forearms: 0.5 }, lab: ['Return', 'Reach', 'Pull', 'Squeeze'],
       cue: ['Let the handle go forward slowly; the blades spread, the back stays long.', 'Sit tall with soft knees. Reach without rounding the lower back.', 'Pull the handle to the navel: elbows brush the ribs and travel straight back.', 'Chest proud, blades squeezed. Only a slight lean back.'] });
 };
@@ -1349,6 +1351,9 @@ RS_MOTIONS['inverted-row'] = (eq, o) => {
       cue: ['Lower as one plank until the arms are straight.', 'Heels on the floor, body straight, glutes squeezed.', 'Pull the chest to the bar; elbows back, blades together. The hips do not sag.', 'Touch the bar with the chest and pause.'] });
 };
 
+/* feat 708 — the assisted pull-up / dip machine: a pad under the knees on a post, riding up and down with them */
+function rsAssistPad(J) { const k = J.legs.map(l => l.knee), x = (k[0][0] + k[1][0]) / 2, y = Math.min(k[0][1], k[1][1]) - 5;
+  return [['box', x - 26, x + 12, y - 5, y, -20, 20, 'pad'], ['cap', [x - 7, 0, 0], [x - 7, y - 5, 0], 3.2, 3.2, 'machine']]; }
 RS_MOTIONS['dips'] = (eq, o) => {
   if (o.behind) {   /* feat 694 — the Korean dip: a straight bar behind the hips, the body leaning forward as it lowers in front of it */
     const arm = { to: [-16, 119, 22], pole: [-1, 0.3, 0.3] }, legs = { f: -4, a: 2, k: 62, hint: [-1, 0, 0] };
@@ -1357,9 +1362,10 @@ RS_MOTIONS['dips'] = (eq, o) => {
       { t: [2.2, 0.3, 1.2, 0.5], m: { triceps: 1, delts: 0.9, pecs: 0.6, abs: 0.3 }, lab: ['Lower', 'Bottom', 'Press', 'Lockout'],
         cue: ['Lower in front of the bar, leaning forward, the bar sliding up the back.', 'As deep as the shoulders allow; chest open.', 'Press the bar down behind you and drive back up.', 'Arms straight, the bar against the hips.'] });
   }
-  const hy = 120, arms = (p) => ({ to: [0, hy, 25.5], pole: p });
-  return _mSpec({ keys: [[0, { pelvis: [-8, 108.5], trunk: 72, legs: { f: -4, a: 2, k: 62, hint: [-1, 0, 0] }, arms: arms([-1, 0.3, 0.3]), look: -10 }], [1, { pelvis: [-6, 135.5], trunk: 83, legs: { f: -4, a: 2, k: 62, hint: [-1, 0, 0] }, arms: arms([-1, 0.3, 0.3]), look: -6 }]], equip: 'none', track: 'shd', cam: { k: 0.78 },
-    props: [1, -1].reduce((a, sd) => a.concat([['cap', [-26, 117, sd * 25.5], [30, 117, sd * 25.5], 2.2, 2.2, 'steel'], ['cap', [-24, 0, sd * 25.5], [-24, 117, sd * 25.5], 2.8, 2.8, 'machine'], ['cap', [28, 0, sd * 25.5], [28, 117, sd * 25.5], 2.8, 2.8, 'machine']]), []) },
+  const hy = 120, arms = (p) => ({ to: [0, hy, 25.5], pole: p }), dl = o.assist ? { f: 4, a: 2, k: 92, hint: [-1, 0, 0] } : { f: -4, a: 2, k: 62, hint: [-1, 0, 0] };   // feat 708 — assist: kneeling on the pad
+  const bars = [1, -1].reduce((a, sd) => a.concat([['cap', [-26, 117, sd * 25.5], [30, 117, sd * 25.5], 2.2, 2.2, 'steel'], ['cap', [-24, 0, sd * 25.5], [-24, 117, sd * 25.5], 2.8, 2.8, 'machine'], ['cap', [28, 0, sd * 25.5], [28, 117, sd * 25.5], 2.8, 2.8, 'machine']]), []);
+  return _mSpec({ keys: [[0, { pelvis: [-8, 108.5], trunk: 72, legs: dl, arms: arms([-1, 0.3, 0.3]), look: -10 }], [1, { pelvis: [-6, 135.5], trunk: 83, legs: dl, arms: arms([-1, 0.3, 0.3]), look: -6 }]], equip: 'none', track: 'shd', cam: { k: 0.78 },
+    props: o.assist ? (J => bars.concat(rsAssistPad(J))) : bars },
     { t: [2.2, 0.3, 1.2, 0.5], m: { triceps: 1, pecs: 0.9, delts: 0.7, abs: 0.3 }, lab: ['Lower', 'Bottom', 'Press', 'Lockout'],
       cue: ['Lean slightly forward and lower until the shoulders are just below the elbows.', 'Shoulders down and back; do not let them roll forward at the bottom.', 'Press the bars down and drive up; elbows track back, not out.', 'Lock out with the shoulders pushed down away from the ears.'] });
 };
