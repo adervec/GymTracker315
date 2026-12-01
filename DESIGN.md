@@ -6022,6 +6022,7 @@ Python 3, `npm ci`, then `playwright install chromium`), uploading the Playwrigh
 - **More movements (feat 693):** `quadruped` `hydrant`, `calf-raise` `hinge`, `bridge` `march`, `lunge` `jump`, `RS_MOTIONS.cuban` (`rot`), `floor-pose` `9090`, `RS_MOTIONS.jefferson`. Don't add `rise` when the keys already stand on the box.
 - **Climb, dip, carry (feat 694):** `climb` `legless`, `dips` `behind`, `carry` `cross`. (A trap bar on `shrug` and `carry` was tried and reverted: the trap bar draws at a bar point those movements do not set.)
 - **Muscle-up (feat 695):** `pull-up` `mu` (pull, turn over, press out); `cam.dy` lifts the view for movements that finish high.
+- **Floor work (feat 696):** `floor-pose` kinds `sptwist`, `fig4`, `squeeze`, `armbar` (it now passes `extra` spec fields such as equipment); `crucifix` `hold`. Lying arms use floor targets, not angles (an angle arm hangs through the floor when the trunk lies down).
   (plate, harness). Without `pos` it is the old standing nod (chin tucks, stretches, the jaw). Hands holding a plate
   are aimed from the rig's own head sums (`headAt`), and the plate is placed from `J` (`headOf`), so they agree.
   The rig has a sideways head tilt, `hs` (degrees, + toward +z), used by side-lying and banded side bends; the face

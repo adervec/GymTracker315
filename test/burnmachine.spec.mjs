@@ -229,3 +229,14 @@ test('feat 695 — the muscle-up finishes on top of the bar; the Svend press squ
     return { top: top.shd[1] - 228, bot: bot.shd[1] - 228, pull: sp('pull-up') ? 1 : 1, svend: sp('svend-press').equip }; });
   expect(r.top, 'shoulders above the bar at the top').toBeGreaterThan(30); expect(r.bot).toBeLessThan(0); expect(r.svend).toBe('ball');
 });
+
+test('feat 696 — floor work lies on the floor: the spinal twist drops the knees aside, the armbar keeps the bell straight up, the Hercules hold keeps the arms straight out', async ({ page }) => {
+  const r = await page.evaluate(() => { const sp = id => { _rsRouted.delete(id); return rsRoutedSpec(id); };
+    const tw = [0, 1].map(t => rsFrame(sp('ms-classic-spinal-twist'), t).legs[0].knee[2]);
+    const ab = [0, 1].map(t => { const J = rsFrame(sp('kb-armbar'), t), g = J.arms[0].grip, sh = J.arms[0].sh; return { up: g[1] - sh[1], head: J.head[1] }; });
+    const hh = [0, 1].map(t => { const J = rsFrame(sp('hercules-hold'), t), a = J.arms[0]; return Math.hypot(...[0, 1, 2].map(i => a.grip[i] - a.sh[i])); });
+    return { tw, ab, hh, m: ['lying-figure-4', 'ball-squeeze'].map(id => sp(id).motion) }; });
+  expect(Math.abs(r.tw[1] - r.tw[0]), 'knees drop to the side').toBeGreaterThan(15);
+  r.ab.forEach(a => { expect(a.up, 'the bell straight up').toBeGreaterThan(50); expect(a.head).toBeLessThan(30); });
+  r.hh.forEach(d => expect(d, 'arms straight').toBeGreaterThan(60)); expect(r.m).toEqual(['floor-pose', 'floor-pose']);
+});
