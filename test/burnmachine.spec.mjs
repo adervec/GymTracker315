@@ -321,7 +321,7 @@ test('feat 703 — butterfly and straddle stretches, crow pose, the back lever, 
 test('feat 703 — every option a catalogue row declares is read by its 3D movement (no silent defaults)', async ({ page }) => {
   // A row whose option the 3D movement never reads plays the movement's default (feat 700 found ~140 such rows).
   // Rig-wide options are read by rsApplyMods. KNOWN lists what is still ignored: shrink it, never grow it.
-  const KNOWN = new Set(['machine-press.rock', 'prone-ext.superman', 'dips.assist', 'handstand.press', 'pull-up.assist', 'lever.raise', 'ski-erg.strict', 'machine-row.rock', 'seated-row.low', 'leg-swing.curl', 'side-lying.clam', 'machine-back-ext.rock', 'balance.bosu', 'side-plank.star', 'side-plank.cope', 'rotation.swing', 'slam.swing', 'climb.rope', 'load.over', 'lunge-stretch.twist', 'grip.bucket', 'wrist-roller.low', 'throw.swing', 'chest-press.behind', 'lsit.v', 'lever.tuck', 'planche.lean', 'row.recline', 'oly.rack', 'neck.load', 'balance.rooster', 'boxing.speed', 'boxing.kick']);
+  const KNOWN = new Set(['machine-press.rock', 'prone-ext.superman', 'dips.assist', 'handstand.press', 'pull-up.assist', 'ski-erg.strict', 'machine-row.rock', 'seated-row.low', 'leg-swing.curl', 'side-lying.clam', 'machine-back-ext.rock', 'balance.bosu', 'rotation.swing', 'slam.swing', 'climb.rope', 'load.over', 'lunge-stretch.twist', 'grip.bucket', 'wrist-roller.low', 'throw.swing', 'chest-press.behind', 'planche.lean', 'row.recline', 'oly.rack', 'neck.load', 'balance.rooster', 'boxing.speed', 'boxing.kick']);
   const r = await page.evaluate(() => { const shared = new Set(['tempo', 'grip', 'uni', 'alt', 'kneel', 'seat', 'deficit', 'wall', 'ball', 'support', 'bag', 'sliders', 'leg1', 'barBands', 'straps', 'prone', 'sit', 'act', 'dead', 'holdAt']);
     const src = {}, out = new Set();
     FAMILIES.forEach(f => f.variations.forEach(v => { let s = null; try { s = repStudioSpec(v.id); } catch (e) {} if (!s || !s.motion || !RS_MOTIONS[s.motion]) return;
@@ -350,4 +350,17 @@ test('feat 705 — the sledgehammer onto a tyre, dumbbell burpees, the sandbag t
       hw: [0, 1].map(t => J('handstand-walk', t).arms[0].grip[1]), tap: [0, 1].map(t => J('plank-shoulder-taps', t).arms[0].grip[1]) }; });
   expect(r.hp).toMatch(/wood/); expect(r.hp).toMatch(/pad/); expect(r.dp).toBe('dumbbell'); expect(r.sh, 'up at the shoulder').toBeGreaterThan(140);
   expect(r.st, 'a flight of steps').toBeGreaterThan(3); expect(Math.abs(r.hw[0] - r.hw[1]), 'a hand lifts').toBeGreaterThan(5); expect(Math.abs(r.tap[0] - r.tap[1]), 'a hand taps').toBeGreaterThan(30);
+});
+
+test('feat 706 — the star and Copenhagen side planks, the straight front lever, tuck and V L-sits', async ({ page }) => {
+  const r = await page.evaluate(() => { const sp = id => { _rsRouted.delete(id); return rsRoutedSpec(id); }, W = (id, t) => { const J = rsFrame(sp(id), t), x = J.xf || (q => q); return { J, a: J.legs.map(l => x(l.ankle)) }; };
+    const fl = W('front-lever-hold', 1).J, tk = W('tuck-front-lever-hold', 1).J;
+    return { star: W('star-side-plank', 1).a.map(a => a[1]), cope: W('copenhagen-plank', 1).a.map(a => a[1]), copeBox: JSON.stringify(sp('copenhagen-plank').props).includes('pad'),
+      fl: fl.legs[0].ankle[0] - fl.legs[0].knee[0], tk: tk.legs[0].ankle[0] - tk.legs[0].knee[0], raise: sp('front-lever-raise').phases.map(q => q.sec),
+      ls: [sp('l-sit'), sp('tuck-l-sit'), sp('v-sit-gymnastics')].map(s => rsFrame(s, 1).legs[0].ankle[1]) }; });
+  expect(r.star[0] - r.star[1], 'the top leg lifts away').toBeGreaterThan(30);
+  expect(Math.min(...r.cope), 'the top foot up on the bench').toBeLessThan(40); expect(Math.max(...r.cope)).toBeGreaterThan(55); expect(r.copeBox).toBe(true);
+  expect(r.fl, 'the full lever: legs straight out').toBeGreaterThan(30); expect(r.tk, 'tucked: shins fold back').toBeLessThan(10);
+  expect(Math.max(...r.raise), 'a raise is a rep, not a long hold').toBeLessThan(3);
+  expect(r.ls[2], 'V: the feet above the L').toBeGreaterThan(r.ls[0] + 20);
 });

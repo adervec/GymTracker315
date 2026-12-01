@@ -6032,6 +6032,7 @@ Python 3, `npm ci`, then `playwright install chromium`), uploading the Playwrigh
 - **Stretches, crow, back lever, skaters, sissy (feat 703):** `floor-stretch` butterfly/straddle; `planche` tuck; `lever` back; `lateral-lunge` jump/walk; `squat` anchor (the sissy squat).
 - **Ignored-option guard (feats 703–704):** a burnmachine test fails when a row's option is not read by its 3D motion; its KNOWN list must only shrink. Feat 704 read `side-lying` arm, `kneel-crunch` stand, `mountain-climber` tuck, `sled` pull, `lunge-stretch` couch, `throw` back, `climb` ladder, `paddle` stand.
 - **Hammer, burpee load, shoulder, stairs, hand walk, taps (feat 705):** `slam` hammer (handle along the arm, head clamped onto the tyre); `burpee` load; `load` shoulder; `step-up` stairs; `handstand` walk; `mountain-climber` tap.
+- **Star, Copenhagen, levers, L-sits (feat 706):** `side-plank` star (top leg to a lifted z) and cope (tilt 0, top leg on a pad box, bottom leg under it); `lever` straight legs by default, `tuck` keeps the old tucked top, `raise` drops the long hold; `lsit` tuck and v on the bars.
   (plate, harness). Without `pos` it is the old standing nod (chin tucks, stretches, the jaw). Hands holding a plate
   are aimed from the rig's own head sums (`headAt`), and the plate is placed from `J` (`headOf`), so they agree.
   The rig has a sideways head tilt, `hs` (degrees, + toward +z), used by side-lying and banded side bends; the face

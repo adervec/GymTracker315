@@ -1143,7 +1143,10 @@ RS_MOTIONS['plank'] = (eq, o) => {
 
 RS_MOTIONS['side-plank'] = (eq, o) => {
   const c = 56.5, sx = RS.shank + RS.thigh + RS.trunk, base = { trunk: 0, legs: { to: [0, c, 6], pole: [0, -1, 0] }, arms: [{ f: -84, a: 6, e: 12 }, { f: 0, a: 90, e: 73.7, hint: [1, 0, 0] }], roll: -90, rollC: c, tilt: 16.6, tiltP: [sx, 3], look: 0 };
-  return _mSpec({ keys: [[0, Object.assign({}, base, { pelvis: [RS.shank + RS.thigh, c], pz: -13, lean: 14 })], [1, Object.assign({}, base, { pelvis: [RS.shank + RS.thigh, c], pz: 0, lean: 0 })]], equip: 'none', track: 'hip', cam: { dx: -92, k: 0.9 }, props: rsProp.mat(-20, 200) },
+  /* feat 706 â€” star: the top leg lifts away into a star. cope: the Copenhagen plank, the top leg on a bench, the bottom leg under it. */
+  if (o.star) base.legs = [{ to: [6, c, 40], pole: [0, -1, 0] }, base.legs];
+  if (o.cope) Object.assign(base, { tilt: 0, legs: [base.legs, { to: [2, c, 24], pole: [0, -1, 0] }] });
+  return _mSpec({ keys: [[0, Object.assign({}, base, { pelvis: [RS.shank + RS.thigh, c], pz: -13, lean: 14 })], [1, Object.assign({}, base, { pelvis: [RS.shank + RS.thigh, c], pz: 0, lean: 0 })]], equip: 'none', track: 'hip', cam: { dx: -92, k: 0.9 }, props: o.cope ? rsProp.mat(-20, 200).concat([['box', -22, 18, 0, 52, -25, 25, 'pad']]) : rsProp.mat(-20, 200) },
     { start: 'bottom', t: [1.5, 0.5, 1.2, 20], m: { obliques: 1, abs: 0.6, glutes: 0.6, delts: 0.5 }, lab: ['Lower', 'Hip down', 'Lift', 'Hold'],
       cue: ['Lower the hip to just above the floor.', 'Elbow under the shoulder, feet stacked.', 'Lift the hips until the body is one straight line.', 'Top hip stacked over the bottom one. Push the floor away; do not sink into the shoulder.'] });
 };
@@ -1247,7 +1250,8 @@ RS_MOTIONS['lsit'] = (eq, o) => {
       { start: 'bottom', t: [1.6, 0.4, 1.4, tuck ? 0.5 : 5], m: { abs: 1, hipFlexors: 0.8, quads: 0.4 }, lab: ['Lower', 'Seated', tuck ? 'Tuck' : 'Lift', 'Hold'],
         cue: ['Lower the legs without letting the feet touch.', 'Sit on the floor, leaning back a little, chest lifted.', tuck ? 'Draw the knees in toward the chest.' : 'Lift straight legs into a V, balancing on the sit bones.', 'Arms reach forward, back long; breathe.'] }); }
   const hy = 100, sy = hy + Math.sqrt(RS.arm ** 2 - 36), body = { pelvis: [0, sy - RS.trunk], trunk: 90, arms: { to: [2, hy, 25.5], pole: [-1, 0, 0.3] } };
-  return _mSpec({ keys: [[0, Object.assign({}, body, { legs: { f: 6, a: 2, k: 4 } })], [1, Object.assign({}, body, { pelvis: [-3, sy - RS.trunk + 1], legs: { f: 90, a: 2, k: 2 }, curl: 0.15 })]], equip: 'none', track: 'foot', cam: { k: 0.86 },
+  const top = o.tuck ? { f: 112, a: 2, k: 120 } : o.v ? { f: 138, a: 2, k: 2 } : { f: 90, a: 2, k: 2 };   // feat 706 — tuck: the knees drawn in; v: the legs past level toward the face
+  return _mSpec({ keys: [[0, Object.assign({}, body, { legs: { f: 6, a: 2, k: 4 } })], [1, Object.assign({}, body, { pelvis: [o.v ? -8 : -3, sy - RS.trunk + 1], trunk: o.v ? 100 : 90, legs: top, curl: o.v ? 0.35 : 0.15 })]], equip: 'none', track: 'foot', cam: { k: 0.86 },
     props: [1, -1].reduce((a, sd) => a.concat([['cap', [-22, 97, sd * 25.5], [26, 97, sd * 25.5], 2.2, 2.2, 'steel'], ['cap', [-20, 0, sd * 25.5], [-20, 97, sd * 25.5], 2.6, 2.6, 'machine'], ['cap', [24, 0, sd * 25.5], [24, 97, sd * 25.5], 2.6, 2.6, 'machine']]), []) },
     { start: 'bottom', t: [2.0, 0.5, 1.5, 10], m: { abs: 1, quads: 0.8, triceps: 0.6, delts: 0.5, lats: 0.4 }, lab: ['Lower', 'Support', 'Lift', 'Hold'],
       cue: ['Lower the legs slowly; stay tall on the arms.', 'Lock the elbows and push the shoulders down away from the ears.', 'Lift straight legs to hip height.', 'Hold: toes pointed, knees locked, chest proud. Keep pushing the bars down.'] });
@@ -1382,9 +1386,9 @@ RS_MOTIONS['lever'] = (eq, o) => {
   if (o.back) return _mSpec({ keys: [[0, { pelvis: [0, hang - RS.trunk], trunk: 90, legs: { f: 6, a: 2, k: 10, local: true }, bar: [0, by], arms, look: 0 }], [1, { pelvis: [-46, 176], trunk: -2, legs: { f: 0, a: 2, k: 3, local: true }, bar: [0, by], arms: { grip: zg, pole: [-1, -0.2, 0.6] }, look: -10 }]], equip: 'none', track: 'hip', cam: { k: 0.8 }, props: rsProp.highbar(0, by, 64) },   // feat 703 — the back lever: face down under the bar, the arms straight behind
     { start: 'bottom', t: [2.5, 0.5, 2.0, 6.0], m: { lats: 0.8, delts: 0.8, biceps: 0.7, abs: 0.6, glutes: 0.6, erectors: 0.6 }, lab: ['Lower', 'Hang', 'Lever', 'Hold'],
       cue: ['Lower back to the hang slowly.', 'Hang from the bar, arms straight.', 'Turn the body face down under the bar, arms straight behind.', 'Hold level: glutes tight, body one straight line.'] });
-  return _mSpec({ keys: [[0, { pelvis: [0, hang - RS.trunk], trunk: 90, legs: { f: 6, a: 2, k: 10, local: true }, bar: [0, by], arms, look: 0 }], [0.55, { pelvis: [30, 146], trunk: 138, legs: { f: 100, a: 2, k: 120, local: true }, bar: [0, by], arms, look: 10 }], [1, { pelvis: [51.8, 167], trunk: 180, legs: { f: 112, a: 2, k: 128, local: true }, bar: [0, by], arms, look: 12 }]], equip: 'none', track: 'hip', cam: { k: 0.74 }, props: rsProp.highbar(0, by, 64) },
-    { start: 'bottom', t: [2.5, 0.5, 2.0, 6.0], m: { lats: 1, abs: 0.9, traps: 0.5, triceps: 0.4, forearms: 0.6 }, lab: ['Lower', 'Hang', 'Lever up', 'Hold'],
-      cue: ['Lower slowly back to a hang.', 'Active hang, arms straight, knees ready to tuck.', 'Pull the bar toward the hips with straight arms and tuck the knees to the chest.', 'Back flat and level with the floor. Arms locked, ribs down.'] });
+  return _mSpec({ keys: [[0, { pelvis: [0, hang - RS.trunk], trunk: 90, legs: { f: 6, a: 2, k: 10, local: true }, bar: [0, by], arms, look: 0 }], [0.55, { pelvis: [30, 146], trunk: 138, legs: o.tuck ? { f: 100, a: 2, k: 120, local: true } : { f: 40, a: 2, k: 30, local: true }, bar: [0, by], arms, look: 10 }], [1, { pelvis: [51.8, 167], trunk: 180, legs: o.tuck ? { f: 112, a: 2, k: 128, local: true } : { f: 0, a: 2, k: 3, local: true }, bar: [0, by], arms, look: 12 }]], equip: 'none', track: 'hip', cam: { k: 0.74 }, props: rsProp.highbar(0, by, 64) },
+    { start: 'bottom', t: o.raise ? [2.0, 0.4, 1.6, 0.6] : [2.5, 0.5, 2.0, 6.0], m: { lats: 1, abs: 0.9, traps: 0.5, triceps: 0.4, forearms: 0.6 }, lab: ['Lower', 'Hang', 'Lever up', o.raise ? 'Top' : 'Hold'],   // feat 706 — the full lever is a straight line; tuck keeps the knees in; raise is a rep
+      cue: ['Lower slowly back to a hang.', 'Active hang, arms straight.', o.tuck ? 'Pull the bar toward the hips with straight arms and tuck the knees to the chest.' : 'Pull the bar toward the hips with straight arms, the body rising in one straight line.', 'Back flat and level with the floor. Arms locked, ribs down.'] });
 };
 
 RS_MOTIONS['planche'] = (eq, o) => {
