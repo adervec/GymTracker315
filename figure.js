@@ -1228,6 +1228,13 @@ RS_MOTIONS['inverted-row'] = (eq, o) => {
 };
 
 RS_MOTIONS['dips'] = (eq, o) => {
+  if (o.behind) {   /* feat 694 — the Korean dip: a straight bar behind the hips, the body leaning forward as it lowers in front of it */
+    const arm = { to: [-16, 119, 22], pole: [-1, 0.3, 0.3] }, legs = { f: -4, a: 2, k: 62, hint: [-1, 0, 0] };
+    return _mSpec({ keys: [[0, { pelvis: [8, 90], trunk: 62, legs, arms: arm, look: -10 }], [1, { pelvis: [4, 124], trunk: 84, legs, arms: arm, look: -6 }]], equip: 'none', track: 'shd', cam: { k: 0.78 },
+      props: [['cap', [-16, 117, -44], [-16, 117, 44], 2.2, 2.2, 'steel'], ['cap', [-16, 0, 44], [-16, 117, 44], 2.8, 2.8, 'machine'], ['cap', [-16, 0, -44], [-16, 117, -44], 2.8, 2.8, 'machine']] },
+      { t: [2.2, 0.3, 1.2, 0.5], m: { triceps: 1, delts: 0.9, pecs: 0.6, abs: 0.3 }, lab: ['Lower', 'Bottom', 'Press', 'Lockout'],
+        cue: ['Lower in front of the bar, leaning forward, the bar sliding up the back.', 'As deep as the shoulders allow; chest open.', 'Press the bar down behind you and drive back up.', 'Arms straight, the bar against the hips.'] });
+  }
   const hy = 120, arms = (p) => ({ to: [0, hy, 25.5], pole: p });
   return _mSpec({ keys: [[0, { pelvis: [-8, 108.5], trunk: 72, legs: { f: -4, a: 2, k: 62, hint: [-1, 0, 0] }, arms: arms([-1, 0.3, 0.3]), look: -10 }], [1, { pelvis: [-6, 135.5], trunk: 83, legs: { f: -4, a: 2, k: 62, hint: [-1, 0, 0] }, arms: arms([-1, 0.3, 0.3]), look: -6 }]], equip: 'none', track: 'shd', cam: { k: 0.78 },
     props: [1, -1].reduce((a, sd) => a.concat([['cap', [-26, 117, sd * 25.5], [30, 117, sd * 25.5], 2.2, 2.2, 'steel'], ['cap', [-24, 0, sd * 25.5], [-24, 117, sd * 25.5], 2.8, 2.8, 'machine'], ['cap', [28, 0, sd * 25.5], [28, 117, sd * 25.5], 2.8, 2.8, 'machine']]), []) },
@@ -1265,7 +1272,9 @@ RS_MOTIONS['planche'] = (eq, o) => {
 
 RS_MOTIONS['climb'] = (eq, o) => {
   const hi = { to: [8, 216, 3], pole: [0.3, -1, 0.8] }, lo = { to: [8, 184, 3], pole: [0.3, -1, 0.8] };
-  return _mSpec({ keys: [[0, { pelvis: [-8, 112], trunk: 86, legs: { f: 38, a: 6, k: 60 }, arms: [hi, lo], look: -12 }], [1, { pelvis: [-8, 122], trunk: 86, legs: { f: 78, a: 6, k: 104 }, arms: [lo, hi], look: -12 }]], equip: 'none', noPath: true, cam: { k: 0.7 }, props: [['cap', [10, 0, 0], [10, 268, 0], 2.2, 2.2, 'wood']] },
+  const L = o.legless ? [{ f: 4, a: 6, k: 6 }, { f: 6, a: 6, k: 8 }] : [{ f: 38, a: 6, k: 60 }, { f: 78, a: 6, k: 104 }];   // feat 694 — legless: arms only, legs hanging
+  const up = o.legless ? 26 : 0;
+  return _mSpec({ keys: [[0, { pelvis: [-8, 112 + up], trunk: 86, legs: L[0], arms: [{ to: [8, 216 + up, 3], pole: hi.pole }, { to: [8, 184 + up, 3], pole: lo.pole }], look: -12 }], [1, { pelvis: [-8, 122 + up], trunk: 86, legs: L[1], arms: [{ to: [8, 184 + up, 3], pole: lo.pole }, { to: [8, 216 + up, 3], pole: hi.pole }], look: -12 }]], equip: 'none', noPath: true, cam: { k: 0.7 }, props: [['cap', [10, 0, 0], [10, 268, 0], 2.2, 2.2, 'wood']] },
     { start: 'bottom', t: [0.9, 0.2, 0.9, 0.2], m: { lats: 1, biceps: 0.9, forearms: 0.9, abs: 0.6, quads: 0.4 }, lab: ['Reach', 'Lock feet', 'Stand and pull', 'Reach'],
       cue: ['Reach the lower hand up past the other.', 'Bring the knees up and clamp the rope between the feet.', 'Stand up on the foot lock while pulling with both arms.', 'Hands as high as they go, then re-lock the feet.'] });
 };
@@ -1423,10 +1432,10 @@ RS_MOTIONS['carry'] = (eq, o) => {
      and fights it), hugged or racked at the chest (front, zercher), or locked out overhead. It was always at the sides. */
   const front = o.rack === 'front' || o.rack === 'zercher', oh = !!o.overhead, one = !!o.uni;
   const side = { f: 0, a: 8, e: 4 }, chest = { to: [15, -13, -12.5], rel: true, pole: [0, -1, 0.8] }, up = { f: 176, a: 14, e: 4 };
-  const arms = oh ? (one ? [up, { f: 0, a: 30, e: 10 }] : up) : front ? chest : one ? [side, { f: 0, a: 26, e: 8 }] : side;
+  const arms = o.cross ? [up, side] : oh ? (one ? [up, { f: 0, a: 30, e: 10 }] : up) : front ? chest : one ? [side, { f: 0, a: 26, e: 8 }] : side;   // cross: one overhead, one at the side
   const body = { pelvis: [-1, 92], trunk: 89, lean: one && !oh ? -3 : 0, arms, shrug: front || oh ? 0 : 1 }, fwd = { to: [22, RS.ankleY, 9], pole: [1, 0.1, 0.2] }, back = { to: [-26, 13, 9], pole: [1, -0.3, 0.2], fdir: -36 };
   return _mSpec({ keys: [[0, Object.assign({}, body, { legs: [fwd, back] })], [1, Object.assign({}, body, { legs: [back, fwd] })]], equip: eq, load: _mLoad(eq, [25, 20], 36), dbAxis: 'x', noPath: true,
-    uni: one || front, kbUp: oh, cam: oh ? { k: 0.76 } : undefined },   // uni: only the first hand draws its weight (one bell at the chest, or the one suitcase)
+    uni: one || front, kbUp: oh || !!o.cross, cam: oh || o.cross ? { k: 0.76 } : undefined },   // uni: only the first hand draws its weight (one bell at the chest, or the one suitcase)
     { start: 'bottom', t: [0.55, 0.05, 0.55, 0.05], m: { forearms: 1, traps: 0.9, abs: 0.7, obliques: 0.6, glutes: 0.5, calves: 0.5 }, lab: ['Step', 'Left', 'Step', 'Right'],
       cue: ['Short, quick steps.', 'Stand tall: shoulders back and down, ribs stacked over the hips.', 'Crush the handles. The weights must not swing or pull you sideways.', 'Eyes ahead, breathe behind the brace.'] });
 };
@@ -1739,6 +1748,7 @@ function rsImplementFor(title, spec) {
     'cuban-press-db': ['cuban', 'dumbbell', {}], 'cuban-press-ez': ['cuban', 'barbell', {}], 'cuban-press-cable': ['cuban', 'cable', {}], 'cuban-press-band': ['cuban', 'band', {}], 'cuban-press-single-arm': ['cuban', 'dumbbell', { uni: 1 }],
     'cuban-press-half-kneeling': ['cuban', 'dumbbell', { kneel: 'half' }], 'cuban-rotation-db': ['cuban', 'dumbbell', { rot: 1 }], '90-90-stretch': ['floor-pose', 'none', { kind: '9090' }],
     'jefferson-curl': ['jefferson', 'dumbbell', {}], 'kneeling-jefferson-curl': ['jefferson', 'dumbbell', {}], 'plate-jefferson-curl': ['jefferson', 'dumbbell', {}] }).forEach(([id, r]) => { RS_ROUTE[id] = r; });   // feat 693
+  RS_ROUTE['legless-rope-climb'] = ['climb', 'none', { rope: 1, legless: 1 }]; RS_ROUTE['korean-dip'] = ['dips', 'none', { behind: 1 }]; RS_ROUTE['kb-cross-carry'] = ['carry', 'kettlebell', { cross: 1 }];   // feat 694
   RS_ROUTE['band-around-bar'] = ['squat', 'barbell', { barBands: 1 }]; RS_ROUTE['overcoming-iso'] = ['squat', 'barbell', { barBands: 1, tempo: 'hold' }];   // feat 678
   RS_ROUTE['mace-reverse-lever'] = ['mace-wrist', 'none', {}]; RS_ROUTE['mace-pronation-supination'] = ['mace-wrist', 'none', { rot: 1 }]; RS_ROUTE['yb-around-body'] = ['around-body', 'none', {}];   // feat 671
   RS_ROUTE['doorway-pec'] = ['wall-stretch', 'none', {}]; RS_ROUTE['trx-pec-stretch'] = ['wall-stretch', 'none', { trx: 1 }]; RS_ROUTE['wall-shoulder-stretch'] = ['wall-stretch', 'none', { kind: 'hinge' }];   // feat 672

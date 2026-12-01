@@ -215,3 +215,11 @@ test('feat 693 — the fire hydrant lifts out to the side, the march lifts one k
   expect(r.jl[1].hip, 'in the air').toBeGreaterThan(r.jl[0].hip + 30); expect(Math.sign(r.jl[0].front)).not.toBe(Math.sign(r.jl[2].front));
   expect(r.cuban).toBe(true); expect(r.jc[1]).toBeLessThan(r.jc[0] - 60); expect(r.donkey, 'hinged over').toBe(true);
 });
+
+test('feat 694 — the legless rope climb hangs off the floor, the Korean dip has its bar behind, the cross carry has one bell overhead and one at the side', async ({ page }) => {
+  const r = await page.evaluate(() => { const sp = id => { _rsRouted.delete(id); return rsRoutedSpec(id); };
+    const climb = Math.min(...[0, 0.5, 1].map(t => Math.min(...rsFrame(sp('legless-rope-climb'), t).legs.map(l => l.ankle[1]))));
+    const kd = rsFrame(sp('korean-dip'), 0.5), cc = rsFrame(sp('kb-cross-carry'), 0.5);
+    return { climb, behind: kd.arms[0].grip[0] < kd.hip[0], cross: [cc.arms[0].grip[1] > cc.head[1], cc.arms[1].grip[1] < cc.hip[1]] }; });
+  expect(r.climb, 'feet off the floor').toBeGreaterThan(15); expect(r.behind, 'hands behind the hips').toBe(true); expect(r.cross).toEqual([true, true]);
+});

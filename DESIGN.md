@@ -6020,6 +6020,7 @@ Python 3, `npm ci`, then `playwright install chromium`), uploading the Playwrigh
 - **One arm on the straps, the massage gun (feat 691):** the `uni` mod also takes target-form arms for `suspension`; `release` `at: 'gun'`.
 - **Third review (feat 692):** a pull-up hold with `dead` keeps the first key only (a hang, no pull); about 20 more pins. Pins whose equipment the movement does not accept (it falls back to its default) were left out: check `node_modules/.rs/pins.mjs` before pinning equipment.
 - **More movements (feat 693):** `quadruped` `hydrant`, `calf-raise` `hinge`, `bridge` `march`, `lunge` `jump`, `RS_MOTIONS.cuban` (`rot`), `floor-pose` `9090`, `RS_MOTIONS.jefferson`. Don't add `rise` when the keys already stand on the box.
+- **Climb, dip, carry (feat 694):** `climb` `legless`, `dips` `behind`, `carry` `cross`. (A trap bar on `shrug` and `carry` was tried and reverted: the trap bar draws at a bar point those movements do not set.)
   (plate, harness). Without `pos` it is the old standing nod (chin tucks, stretches, the jaw). Hands holding a plate
   are aimed from the rig's own head sums (`headAt`), and the plate is placed from `J` (`headOf`), so they agree.
   The rig has a sideways head tilt, `hs` (degrees, + toward +z), used by side-lying and banded side bends; the face
