@@ -19339,6 +19339,16 @@ function rsImplementFor(title, spec) {
   RS_ROUTE['sots-press'] = ['sots', 'barbell', {}]; RS_ROUTE['kb-sots-press'] = ['sots', 'kettlebell', {}]; RS_ROUTE['crucifix-curl'] = ['crucifix', 'cable', {}]; RS_ROUTE['bodyweight-triceps-extension'] = ['bw-tri', 'none', {}];   // feat 690
   RS_ROUTE['z-press'] = ['vertical-press', 'barbell', { floor: 1 }]; RS_ROUTE['mace-z-press'] = ['vertical-press', 'dumbbell', { floor: 1 }]; RS_ROUTE['sbag-z-press'] = ['vertical-press', 'dumbbell', { floor: 1 }];
   RS_ROUTE['massage-gun'] = ['release', 'none', { at: 'gun' }];   // feat 691
+  Object.entries({ 'hangboard-half-crimp': ['pull-up', 'none', { tempo: 'hold', dead: 1 }], 'hangboard-open-hand': ['pull-up', 'none', { tempo: 'hold', dead: 1 }], 'hangboard-repeater': ['pull-up', 'none', { tempo: 'hold', dead: 1 }], 'towel-hang': ['pull-up', 'none', { tempo: 'hold', dead: 1 }],
+    'dead-hang': ['pull-up', 'none', { tempo: 'hold', dead: 1 }], 'one-arm-dead-hang': ['pull-up', 'none', { tempo: 'hold', dead: 1, uni: 1 }], 'support-bar-hang': ['pull-up', 'none', { tempo: 'hold', dead: 1 }],
+    'tricep-kickback': ['kickback', 'dumbbell', {}], 'ez-bar-overhead-extension': ['overhead-ext', 'barbell', {}], 'fixed-chest-supported-row': ['machine-row', 'machine', {}], 'tate-press': ['skull', 'dumbbell', {}],
+    'circus-db-press': ['vertical-press', 'dumbbell', { uni: 1 }],
+    'farmers-calf-raise': ['calf-raise', 'dumbbell', {}],
+    'trx-jump-squat': ['jump', 'none', { mode: 'squat' }],
+    'ab-rollout-crunch': ['mountain-climber', 'none', { tuck: 1 }], 'frog-stretch': ['quadruped', 'none', { child: 1 }], 'camel-pose': ['floor-pose', 'none', { kind: 'revnordic' }],
+    'kb-bottoms-up-carry': ['carry', 'kettlebell', { rack: 'front', uni: 1 }],
+    'yb-rotational-punch': ['rotation', 'dumbbell', { plane: 'mid' }], 'tempo-run': ['run', 'none', {}],
+    'horizontal-calf-raise-single': ['leg-press', 'machine', { calf: 1, leg1: 1 }] }).forEach(([id, r]) => { RS_ROUTE[id] = r; });   // feat 692 — the third review
   RS_ROUTE['band-around-bar'] = ['squat', 'barbell', { barBands: 1 }]; RS_ROUTE['overcoming-iso'] = ['squat', 'barbell', { barBands: 1, tempo: 'hold' }];   // feat 678
   RS_ROUTE['mace-reverse-lever'] = ['mace-wrist', 'none', {}]; RS_ROUTE['mace-pronation-supination'] = ['mace-wrist', 'none', { rot: 1 }]; RS_ROUTE['yb-around-body'] = ['around-body', 'none', {}];   // feat 671
   RS_ROUTE['doorway-pec'] = ['wall-stretch', 'none', {}]; RS_ROUTE['trx-pec-stretch'] = ['wall-stretch', 'none', { trx: 1 }]; RS_ROUTE['wall-shoulder-stretch'] = ['wall-stretch', 'none', { kind: 'hinge' }];   // feat 672
@@ -19748,6 +19758,7 @@ function rsApplyMods(spec, o) {
   const ph = id => spec.phases.find(p => p.id === id);
   if (o.tempo === 'pause' && ph('bottom')) { ph('bottom').sec = Math.max(ph('bottom').sec, 2); ph('bottom').label = 'Pause'; }
   if (o.tempo === 'slow' && ph('lower')) ph('lower').sec = Math.max(5, ph('lower').sec * 2);
+  if (o.tempo === 'hold' && o.dead && spec.motion === 'pull-up') { const k0 = spec.keys[0]; spec.keys = [[0, k0[1]], [1, k0[1]]]; }   // feat 692 — a dead hang stays hanging: no pull at all
   if (o.tempo === 'hold') { const h = (spec.holdAt && ph(spec.holdAt)) || ph('top') || spec.phases[spec.phases.length - 1]; /* a squat is held in the hole, not standing */ if (h.sec < 8) { h.sec = 10; h.label = 'Hold'; } }
   const g = +o.grip; if (g && g !== 1 && spec.motion !== 'pull-up') spec.keys.forEach(k => { const a = k[1].arms; if (a && !Array.isArray(a) && a.grip != null) k[1].arms = Object.assign({}, a, { grip: a.grip * g }); });
   if (o.uni && (spec.equip === 'dumbbell' || spec.equip === 'kettlebell' || spec.equip === 'cable' || spec.equip === 'band') && !spec.oneDb && !spec.kbOne) {
@@ -40294,7 +40305,7 @@ document.addEventListener('keydown', e => {
 document.addEventListener('click', uiTapFeedback, true);
 
 // feat 53 — single source of truth for the build stamp; auto-rewritten by the .githooks pre-commit hook.
-const APP_BUILD = 'build 576 · 2026-11-30 22:03';
+const APP_BUILD = 'build 577 · 2026-11-30 22:37';
 
 /* ============================================================
    REST TIMER RUNTIME (feat 51) — global bar + 1s tick.

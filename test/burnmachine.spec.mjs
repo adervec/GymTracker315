@@ -194,3 +194,11 @@ test('feat 691 — one-arm TRX rows and presses use one strap and one arm; the m
     return { row: !!sp('trx-single-arm-row').uni, press: !!sp('trx-single-arm-chest-press').uni, two: !!sp('trx-row').uni, gun: (s => s.motion + ' ' + rsFrame(s, 0.5).hip[1].toFixed(0))(sp('massage-gun')) }; });
   expect(r.row).toBe(true); expect(r.press).toBe(true); expect(r.two).toBe(false); expect(r.gun).toMatch(/^release 5\d$/);
 });
+
+test('feat 692 — dead hangs hang (no pull), the flexed-arm hang holds at the top; kickbacks, Tate press and frog stretch on their own movements', async ({ page }) => {
+  const r = await page.evaluate(() => { const sp = id => { _rsRouted.delete(id); return rsRoutedSpec(id); }, head = (id, t) => rsFrame(sp(id), t).head[1];
+    return { dead: [0, 0.5, 1].map(t => head('dead-hang', t)), towel: head('towel-hang', 0.6), flexed: head('flexed-arm-hang', 1), bar: rsFrame(sp('dead-hang'), 0).arms[0].grip[1],
+      m: ['tricep-kickback', 'tate-press', 'frog-stretch', 'camel-pose', 'kb-bottoms-up-carry'].map(id => { const s = sp(id); return s.motion + '|' + s.equip; }) }; });
+  expect(Math.max(...r.dead) - Math.min(...r.dead), 'a dead hang does not pull').toBeLessThan(1); expect(r.dead[0]).toBeLessThan(r.bar - 30); expect(r.towel).toBeLessThan(r.bar - 30); expect(r.flexed).toBeGreaterThan(r.bar - 10);
+  expect(r.m).toEqual(['kickback|dumbbell', 'skull|dumbbell', 'quadruped|none', 'floor-pose|none', 'carry|kettlebell']);
+});
