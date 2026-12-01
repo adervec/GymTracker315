@@ -321,7 +321,7 @@ test('feat 703 — butterfly and straddle stretches, crow pose, the back lever, 
 test('feat 703 — every option a catalogue row declares is read by its 3D movement (no silent defaults)', async ({ page }) => {
   // A row whose option the 3D movement never reads plays the movement's default (feat 700 found ~140 such rows).
   // Rig-wide options are read by rsApplyMods. KNOWN lists what is still ignored: shrink it, never grow it.
-  const KNOWN = new Set(['machine-press.rock', 'prone-ext.superman', 'dips.assist', 'handstand.press', 'pull-up.assist', 'ski-erg.strict', 'machine-row.rock', 'seated-row.low', 'leg-swing.curl', 'side-lying.clam', 'machine-back-ext.rock', 'balance.bosu', 'rotation.swing', 'slam.swing', 'climb.rope', 'load.over', 'lunge-stretch.twist', 'grip.bucket', 'wrist-roller.low', 'throw.swing', 'chest-press.behind', 'planche.lean', 'row.recline', 'oly.rack', 'neck.load', 'balance.rooster', 'boxing.speed', 'boxing.kick']);
+  const KNOWN = new Set(['machine-press.rock', 'prone-ext.superman', 'dips.assist', 'handstand.press', 'pull-up.assist', 'ski-erg.strict', 'machine-row.rock', 'seated-row.low', 'leg-swing.curl', 'side-lying.clam', 'machine-back-ext.rock', 'rotation.swing', 'slam.swing', 'climb.rope', 'load.over', 'lunge-stretch.twist', 'grip.bucket', 'wrist-roller.low', 'throw.swing', 'chest-press.behind', 'planche.lean', 'row.recline', 'oly.rack', 'neck.load']);
   const r = await page.evaluate(() => { const shared = new Set(['tempo', 'grip', 'uni', 'alt', 'kneel', 'seat', 'deficit', 'wall', 'ball', 'support', 'bag', 'sliders', 'leg1', 'barBands', 'straps', 'prone', 'sit', 'act', 'dead', 'holdAt']);
     const src = {}, out = new Set();
     FAMILIES.forEach(f => f.variations.forEach(v => { let s = null; try { s = repStudioSpec(v.id); } catch (e) {} if (!s || !s.motion || !RS_MOTIONS[s.motion]) return;
@@ -363,4 +363,15 @@ test('feat 706 — the star and Copenhagen side planks, the straight front lever
   expect(r.fl, 'the full lever: legs straight out').toBeGreaterThan(30); expect(r.tk, 'tucked: shins fold back').toBeLessThan(10);
   expect(Math.max(...r.raise), 'a raise is a rep, not a long hold').toBeLessThan(3);
   expect(r.ls[2], 'V: the feet above the L').toBeGreaterThan(r.ls[0] + 20);
+});
+
+test('feat 707 — the speed bag, kick rounds, the balance pod and the golden rooster', async ({ page }) => {
+  const r = await page.evaluate(() => { const sp = id => { _rsRouted.delete(id); return rsRoutedSpec(id); }, J = (id, t) => rsFrame(sp(id), t);
+    const kk = sp('boxing-kick-rounds'), T = kk.phases.reduce((a, q) => a + q.sec, 0);
+    return { sb: [0, 1].map(t => J('boxing-speed-bag', t).arms.map(a => Math.round(a.grip[1]))), kick: kk.phases.map(q => q.label).join(' '), kAnk: Math.max(...rsFrame(kk, 1).legs.map(l => l.ankle[1])),
+      rise: sp('balance-board-hold').rise, pod: JSON.stringify(sp('balance-board-hold').props), roo: J('taichi-golden-rooster', 1).arms.map(a => a.grip[1]) }; });
+  expect(Math.min(...r.sb.flat()), 'fists up at the bag').toBeGreaterThan(150); expect(r.sb[0][0]).not.toBe(r.sb[1][0]);
+  expect(r.kick).toMatch(/Kick/); expect(r.kAnk, 'the kicking foot up high').toBeGreaterThan(90);
+  expect(r.rise).toBeGreaterThan(15); expect(r.pod).toMatch(/pad/);
+  expect(Math.max(...r.roo) - Math.min(...r.roo), 'one hand up, one down').toBeGreaterThan(50);
 });

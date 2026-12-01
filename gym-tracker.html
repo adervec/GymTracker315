@@ -18699,12 +18699,13 @@ RS_MOTIONS['quadruped'] = (eq, o) => {
 };
 
 RS_MOTIONS['balance'] = (eq, o) => {
-  const st = { to: [0, RS.ankleY, 9], pole: [1, 0.1, 0.3] }, ss = { to: [40, RS.ankleY, 12], pole: [0.3, 1, 0.2] };
+  const st = { to: [0, RS.ankleY, 9], pole: [1, 0.1, 0.3] }, ss = { to: [40, RS.ankleY, 12], pole: [0.3, 1, 0.2] };   
   if (o.w3) return _mSpec({ keys: [[0, { pelvis: [-1, RS_HIP - 0.6], trunk: 88, legs: [{ to: [4, RS.ankleY + 4, 9], pole: [0, -1, 0.1] }, st], arms: { to: [4, 92, 22], pole: [0, -1, 0.3] } }], [1, { pelvis: [-4, RS_HIP - 3], trunk: 4, look: -4, legs: [{ to: [-88, RS_HIP - 1, 9], pole: [0, -1, 0.1] }, st], arms: { to: [112, RS_HIP - 2, 18], pole: [0, -1, 0.3] } }]], equip: 'none', noPath: true, cam: { k: 0.8 } },   // feat 702 — warrior III: trunk and back leg level, one line
     { start: 'bottom', t: [1.8, 0.5, 1.8, 6.0], m: { glutes: 0.9, hams: 0.8, erectors: 0.6, abs: 0.5 }, lab: ['Rise', 'Stand', 'Tip', 'Balance'],
       cue: ['Come back up to standing, the leg lowering with the trunk.', 'Stand on one leg, the knee soft.', 'Tip forward from the hip while the free leg lifts behind, one straight line.', 'Hold level: arms long, hips square to the floor.'] });
   return _mSpec({ keys: o.seat ? [[0, { pelvis: [0, 56], trunk: 90, legs: [ss, ss], arms: { f: 4, a: 14, e: 8 } }], [1, { pelvis: [0, 56], trunk: 91, legs: [{ to: [50, 34, 12], pole: [0.3, 1, 0.2], fdir: -20 }, ss], arms: { f: 6, a: 58, e: 10 } }]]   // feat 626 — sat down (on a ball): one foot leaves the floor
-    : [[0, { pelvis: [-1, RS_HIP - 0.6], trunk: 88, legs: [{ f: 4, a: 3, k: 8 }, st], arms: { f: 4, a: 14, e: 8 } }], [1, { pelvis: [-1, RS_HIP - 0.4], trunk: 89, legs: [{ f: 84, a: 3, k: 92 }, st], arms: { f: 6, a: 62, e: 10 } }]], equip: 'none', noPath: true, seated: !!o.seat, props: o.seat && !o.ball ? rsProp.seat(-14, 18, 50) : null },
+    : [[0, { pelvis: [-1, RS_HIP - 0.6], trunk: 88, legs: [{ f: 4, a: 3, k: 8 }, st], arms: { f: 4, a: 14, e: 8 } }], [1, { pelvis: [-1, RS_HIP - 0.4], trunk: 89, legs: [{ f: o.rooster ? 100 : 84, a: 3, k: 92 }, st], arms: o.rooster ? [{ f: 120, a: 6, e: 96 }, { f: 4, a: 12, e: 10 }] : { f: 6, a: 62, e: 10 } }]], equip: 'none', noPath: true, seated: !!o.seat, rise: o.bosu ? 22 : 0,   // feat 707 — bosu: standing on a pod (BOSU, board) 22 cm up; — rooster: the knee high, the same-side hand up over it, the other pressing down
+    props: o.bosu ? [['box', -26, 26, 0, 22, -26, 26, 'pad'], ['disc', [0, 22, 0], 22, 'y', 'mat', 1]] : o.seat && !o.ball ? rsProp.seat(-14, 18, 50) : null },
     { start: 'bottom', t: [1.5, 0.5, 1.5, 6.0], m: { glutes: 0.7, calves: 0.7, abs: 0.6, quads: 0.5, shins: 0.6 }, lab: ['Lower', 'Two feet', 'Lift', 'Balance'],
       cue: ['Set the foot down softly.', 'Weight on one foot: big toe, little toe and heel all pressing down.', 'Lift the other knee to hip height without leaning.', 'Hold. Hips level, eyes on one point, standing knee soft.'] });
 };
@@ -19259,10 +19260,16 @@ RS_MOTIONS['battle-rope'] = (eq, o) => {
 
 RS_MOTIONS['boxing'] = (eq, o) => {
   const legs = [{ to: [22, RS.ankleY, 12], pole: [1, 0.2, 0.3] }, { to: [-22, 10, 12], pole: [1, -0.2, 0.3], fdir: -24 }], body = { pelvis: [0, 88], trunk: 84, legs }, guard = { to: [14, 4, -9], rel: true, pole: [0, -1, 0.4] };
-  return Object.assign({ zs: 12, keys: [[0, Object.assign({}, body, { twist: 10, arms: [guard, guard] })], [0.5, Object.assign({}, body, { twist: 26, arms: [{ to: [64, 6, -12], rel: true, pole: [0, -0.4, 1] }, guard] })], [1, Object.assign({}, body, { twist: -34, pelvis: [3, 87], arms: [guard, { to: [66, 6, -14], rel: true, pole: [0, -0.4, 1] }] })]], equip: 'none', noPath: true },
+  /* feat 707 — speed: the speed bag (or double-end bag), the fists rolling it at eye height in turn. kick: a rear-leg round kick in place of the cross. */
+  if (o.speed) { const sb = { pelvis: [30, RS_HIP - 2], trunk: 88, legs: { to: [30, RS.ankleY, 14], pole: [1, 0.2, 0.3] } }, hi = { to: [24, 28, -4], rel: true, pole: [0, -1, 0.6] }, lo = { to: [20, 18, -4], rel: true, pole: [0, -1, 0.6] };
+    return _mSpec({ keys: [[0, Object.assign({}, sb, { arms: [hi, lo] })], [1, Object.assign({}, sb, { arms: [lo, hi] })]], equip: 'none', noPath: true, cam: { k: 0.8 } },
+      { start: 'bottom', t: [0.15, 0.02, 0.15, 0.02], m: { delts: 1, forearms: 0.6, traps: 0.5 }, lab: ['Roll', 'Left', 'Roll', 'Right'],
+        cue: ['Keep the fists rolling in small circles.', 'Stand square under the bag, fists at eye height.', 'Hit with the side of the fist as the bag comes back; a rhythm of threes.', 'Shoulders loose; small circles, not big swings.'] }); }
+  const kick = o.kick ? { twist: -40, pelvis: [2, 90], trunk: 74, legs: [legs[0], { to: [46, 112, 30], pole: [0.4, 1, 0.6] }], arms: [guard, { to: [-4, -30, -14], rel: true, pole: [0, -1, 0.4] }] } : null;
+  return Object.assign({ zs: 12, keys: [[0, Object.assign({}, body, { twist: 10, arms: [guard, guard] })], [0.5, Object.assign({}, body, { twist: 26, arms: [{ to: [64, 6, -12], rel: true, pole: [0, -0.4, 1] }, guard] })], [1, kick || Object.assign({}, body, { twist: -34, pelvis: [3, 87], arms: [guard, { to: [66, 6, -14], rel: true, pole: [0, -0.4, 1] }] })]], equip: 'none', noPath: true },
     _mSeq([['Jab', 0.22, 0, 0.5, { delts: 0.9, triceps: 0.8, abs: 0.5, calves: 0.4 }, 'Snap the lead hand straight out and turn the knuckles over. The other glove stays on the chin.'],
       ['Recover', 0.22, 0.5, 0, { biceps: 0.4, delts: 0.5 }, 'Bring it straight back to the guard, as fast as it went out.'],
-      ['Cross', 0.3, 0, 1, { obliques: 1, glutes: 0.8, delts: 0.9, triceps: 0.8, pecs: 0.6, calves: 0.6 }, 'Drive off the back foot: the hip and shoulder turn and the rear hand goes straight down the middle.'],
+      o.kick ? ['Kick', 0.34, 0, 1, { glutes: 1, obliques: 0.9, hipFlexors: 0.8, quads: 0.7, calves: 0.6 }, 'Pivot on the front foot and swing the rear leg round, hitting with the shin; the rear hand swings down to balance.'] : ['Cross', 0.3, 0, 1, { obliques: 1, glutes: 0.8, delts: 0.9, triceps: 0.8, pecs: 0.6, calves: 0.6 }, 'Drive off the back foot: the hip and shoulder turn and the rear hand goes straight down the middle.'],
       ['Recover', 0.3, 1, 0, { obliques: 0.5, delts: 0.5 }, 'Rotate back to the stance, hands high, chin tucked.']], [0, 2]));
 };
 
@@ -40580,7 +40587,7 @@ document.addEventListener('keydown', e => {
 document.addEventListener('click', uiTapFeedback, true);
 
 // feat 53 — single source of truth for the build stamp; auto-rewritten by the .githooks pre-commit hook.
-const APP_BUILD = 'build 591 · 2026-12-01 09:35';
+const APP_BUILD = 'build 592 · 2026-12-01 11:00';
 
 /* ============================================================
    REST TIMER RUNTIME (feat 51) — global bar + 1s tick.
