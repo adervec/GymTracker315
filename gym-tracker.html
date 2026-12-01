@@ -18101,6 +18101,12 @@ RS_MOTIONS['row'] = (eq, o) => {
 RS_MOTIONS['pull-up'] = (eq, o) => {
   const zg = (o.grip ? 34 * (+o.grip) : 34), by = 228, legs = { f: 10, a: 3, k: 28 };
   const hangY = by - Math.sqrt(RS.arm ** 2 - (zg - RS.shHalf) ** 2);
+  if (o.mu) {   /* feat 695 — THE MUSCLE-UP: pull to the chest, turn the wrists over and lean the chest over the bar, then press out to straight arms on top */
+    const K = [[0, [0, hangY - RS.trunk], 90, legs, [0.2, -1, 0.8], -8], [0.38, [9, by - 11 - RS.trunk * Math.sin(101 * Math.PI / 180)], 101, { f: 30, a: 3, k: 40 }, [-0.4, -1, 0.7], -14], [0.62, [10, by - 34], 64, { f: 34, a: 3, k: 50 }, [-1, -0.3, 0.5], 10], [1, [-1, by + 12], 84, { f: 8, a: 3, k: 20 }, [-1, 0.2, 0.4], 0]];
+    return Object.assign({ zs: 12, keys: K.map(k => [k[0], { pelvis: k[1], trunk: k[2], legs: k[3], bar: [0, by], arms: { grip: zg, pole: k[4] }, look: k[5] }]), equip: 'none', track: 'head', cam: { k: 0.62, dy: 40 }, props: rsProp.highbar(0, by, 64) },
+      _mSeq([['Pull', 0.7, 0, 0.38, { lats: 1, biceps: 0.8, abs: 0.6 }, 'A hard, high pull: the bar to the chest, not the chin.'], ['Turn over', 0.35, 0.38, 0.62, { lats: 0.8, pecs: 0.6, triceps: 0.6 }, 'Snap the wrists over and throw the chest over the bar.'],
+        ['Press out', 0.6, 0.62, 1, { triceps: 1, pecs: 0.7, delts: 0.6 }, 'Press out of the dip to straight arms on top of the bar.'], ['Lower', 1.6, 1, 0, { lats: 0.6, triceps: 0.5 }, 'Lower back through the dip and down to a hang, under control.']], [1, 2]));
+  }
   return _mSpec({ keys: [[0, { pelvis: [0, hangY - RS.trunk], trunk: 90, legs, bar: [0, by], arms: { grip: zg, pole: [0.2, -1, 0.8] }, look: -8 }], [1, { pelvis: [9, by - 11 - RS.trunk * Math.sin(101 * Math.PI / 180)], trunk: 101, legs: { f: 16, a: 3, k: 34 }, bar: [0, by], arms: { grip: zg, pole: [-0.4, -1, 0.7] }, look: -14 }]],
     equip: 'none', track: 'head', cam: { k: 0.74 }, props: rsProp.highbar(0, by, 64) },
     { start: 'bottom', t: [2.2, 0.5, 1.2, 0.5], m: { lats: 1, biceps: 0.85, traps: 0.6, forearms: 0.7, abs: 0.5, delts: 0.4 }, lab: ['Lower', 'Hang', 'Pull', 'Chin over'],
@@ -19377,6 +19383,7 @@ function rsImplementFor(title, spec) {
     'cuban-press-half-kneeling': ['cuban', 'dumbbell', { kneel: 'half' }], 'cuban-rotation-db': ['cuban', 'dumbbell', { rot: 1 }], '90-90-stretch': ['floor-pose', 'none', { kind: '9090' }],
     'jefferson-curl': ['jefferson', 'dumbbell', {}], 'kneeling-jefferson-curl': ['jefferson', 'dumbbell', {}], 'plate-jefferson-curl': ['jefferson', 'dumbbell', {}] }).forEach(([id, r]) => { RS_ROUTE[id] = r; });   // feat 693
   RS_ROUTE['legless-rope-climb'] = ['climb', 'none', { rope: 1, legless: 1 }]; RS_ROUTE['korean-dip'] = ['dips', 'none', { behind: 1 }]; RS_ROUTE['kb-cross-carry'] = ['carry', 'kettlebell', { cross: 1 }];   // feat 694
+  RS_ROUTE['muscle-up'] = ['pull-up', 'none', { mu: 1 }]; RS_ROUTE['svend-press'] = ['chest-press', 'ball', { ball: 1 }]; RS_ROUTE['plate-press'] = ['chest-press', 'ball', { ball: 1 }];   // feat 695
   RS_ROUTE['band-around-bar'] = ['squat', 'barbell', { barBands: 1 }]; RS_ROUTE['overcoming-iso'] = ['squat', 'barbell', { barBands: 1, tempo: 'hold' }];   // feat 678
   RS_ROUTE['mace-reverse-lever'] = ['mace-wrist', 'none', {}]; RS_ROUTE['mace-pronation-supination'] = ['mace-wrist', 'none', { rot: 1 }]; RS_ROUTE['yb-around-body'] = ['around-body', 'none', {}];   // feat 671
   RS_ROUTE['doorway-pec'] = ['wall-stretch', 'none', {}]; RS_ROUTE['trx-pec-stretch'] = ['wall-stretch', 'none', { trx: 1 }]; RS_ROUTE['wall-shoulder-stretch'] = ['wall-stretch', 'none', { kind: 'hinge' }];   // feat 672
@@ -40361,7 +40368,7 @@ document.addEventListener('keydown', e => {
 document.addEventListener('click', uiTapFeedback, true);
 
 // feat 53 — single source of truth for the build stamp; auto-rewritten by the .githooks pre-commit hook.
-const APP_BUILD = 'build 579 · 2026-11-30 23:16';
+const APP_BUILD = 'build 580 · 2026-11-30 23:31';
 
 /* ============================================================
    REST TIMER RUNTIME (feat 51) — global bar + 1s tick.

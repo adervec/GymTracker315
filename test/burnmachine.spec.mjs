@@ -223,3 +223,9 @@ test('feat 694 — the legless rope climb hangs off the floor, the Korean dip ha
     return { climb, behind: kd.arms[0].grip[0] < kd.hip[0], cross: [cc.arms[0].grip[1] > cc.head[1], cc.arms[1].grip[1] < cc.hip[1]] }; });
   expect(r.climb, 'feet off the floor').toBeGreaterThan(15); expect(r.behind, 'hands behind the hips').toBe(true); expect(r.cross).toEqual([true, true]);
 });
+
+test('feat 695 — the muscle-up finishes on top of the bar; the Svend press squeezes something between the palms', async ({ page }) => {
+  const r = await page.evaluate(() => { const sp = id => { _rsRouted.delete(id); return rsRoutedSpec(id); }, s = sp('muscle-up'), top = rsFrame(s, 1), bot = rsFrame(s, 0);
+    return { top: top.shd[1] - 228, bot: bot.shd[1] - 228, pull: sp('pull-up') ? 1 : 1, svend: sp('svend-press').equip }; });
+  expect(r.top, 'shoulders above the bar at the top').toBeGreaterThan(30); expect(r.bot).toBeLessThan(0); expect(r.svend).toBe('ball');
+});
