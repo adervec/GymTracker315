@@ -19462,7 +19462,19 @@ RS_MOTIONS['jumping-jack'] = (eq, o) => {
 
 // ================= batch 7: cardio, mobility, recovery =================
 RS_MOTIONS['run'] = (eq, o) => {
-  const walk = !!o.walk, body = { pelvis: [-4, walk ? 92 : 90], trunk: walk ? 87 : 82 }, st = { to: [-16, RS.ankleY + 1, 8], pole: [1, 0.1, 0.2], fdir: -8 }, sw = walk ? { to: [24, RS.ankleY + 2, 8], pole: [1, 0.1, 0.2], fdir: 14 } : { to: [18, 42, 8], pole: [1, 0.2, 0.1], fdir: -30 };
+  /* feat 726 — ellip: the elliptical (and arc trainer). The feet stay on two pedals that trace an oval, opposite each
+     other; the hands push and pull two moving handles, each arm going forward as the same-side foot goes back. rev: pedalling
+     backwards. */
+  if (o.ellip) { const cx = 4, cy = 24, rx = o.arc ? 30 : 22, ry = o.arc ? 5 : 9, py = cy + 74, ped = th => ({ to: [cx + rx * Math.cos(th), cy + ry * Math.sin(th), 10], pole: [1, 0.1, 0.2], fdir: -6 * Math.sin(th) }),
+      hnd = th => ({ to: [40 - 12 * Math.cos(th), 118, 24], pole: [-0.2, -1, 0.5] }), dir = o.rev ? -1 : 1;
+    const K = [0, 0.25, 0.5, 0.75, 1].map(k => { const th = dir * k * 2 * Math.PI; return [k, { pelvis: [-6, py], trunk: 86, look: 0, legs: [ped(th), ped(th + Math.PI)], arms: [hnd(th), hnd(th + Math.PI)] }]; });
+    const props = J => { const pd = J.legs.map(l => { const a = l.ankle; return ['box', a[0] - 13, a[0] + 15, a[1] - RS.ankleY - 3, a[1] - RS.ankleY, a[2] - 7, a[2] + 7, 'machine']; }),
+      hd = J.arms.map(a => ['cap', a.grip, [62, 60, a.grip[2]], 2.2, 2.2, 'machine']);
+      return [['box', -60, 90, 0, 6, -24, 24, 'iron'], ['cap', [66, 6, 0], [66, 120, 0], 3.5, 3.5, 'machine'], ['box', 58, 76, 118, 130, -14, 14, 'machine']].concat(pd, hd, J.legs.map(l => ['cap', [l.ankle[0] + 10, l.ankle[1] - RS.ankleY - 2, l.ankle[2]], [62, 60, l.ankle[2]], 1.6, 1.6, 'machine'])); };
+    return Object.assign({ zs: 10, keys: K, equip: 'none', noPath: true, cam: { dy: -4 }, props },
+      _mSeq([['Push', 0.5, 0, 0.5, { quads: 0.8, glutes: 0.8, hams: 0.5, calves: 0.4, pecs: 0.3, lats: 0.3 }, 'Push the pedal down and back through the whole foot; the heel stays down.'],
+        ['Pull', 0.5, 0.5, 1, { quads: 0.8, glutes: 0.8, hams: 0.6, delts: 0.3, lats: 0.4 }, o.rev ? 'Pedalling backwards: sit the hips back a little and drive through the heels.' : 'The other foot drives; push and pull the handles with the opposite arm.']], [0, 1])); }
+  const walk = !!o.walk, B = 5, body = { pelvis: [-4, (walk ? 92 : 90) + B], trunk: walk ? 87 : 82 }, st = { to: [-16, RS.ankleY + 1 + B, 8], pole: [1, 0.1, 0.2], fdir: -8 }, sw = walk ? { to: [24, RS.ankleY + 2 + B, 8], pole: [1, 0.1, 0.2], fdir: 14 } : { to: [18, 42 + B, 8], pole: [1, 0.2, 0.1], fdir: -30 };   // feat 726 — B: on the belt (6 cm up), not in it
   const af = { f: walk ? 24 : 38, a: 5, e: walk ? 24 : 88 }, ab = { f: walk ? -20 : -34, a: 5, e: walk ? 20 : 86 };
   return _mSpec({ keys: [[0, Object.assign({}, body, { legs: [sw, st], arms: [ab, af] })], [1, Object.assign({}, body, { legs: [st, sw], arms: [af, ab] })]], equip: 'none', noPath: true,
     props: [['box', -70, 70, 0, 6, -26, 26, 'iron'], ['cap', [62, 6, 24], [72, 118, 24], 2.6, 2.6, 'machine'], ['cap', [62, 6, -24], [72, 118, -24], 2.6, 2.6, 'machine'], ['box', 64, 80, 112, 122, -26, 26, 'machine']], plat: 0, cam: { dy: -4 } },
@@ -19754,6 +19766,7 @@ function rsImplementFor(title, spec) {
   ['bulgarian-split-squat', 'plate-bulgarian-split', 'sbag-split-squat'].forEach(id => { RS_GEAR[id] = { rearUp: 1 }; });
   RS_ROUTE['smith-squat'] = ['squat', 'barbell', {}]; ['smith-split-squat', 'smith-reverse-lunge'].forEach(id => { RS_ROUTE[id] = ['lunge', 'barbell', {}]; }); ['machine-bn-press', 'smith-machine-shoulder-press'].forEach(id => { RS_ROUTE[id] = ['vertical-press', 'barbell', {}]; });   // feat 657 — a Smith exercise has the bar
   RS_GEAR['prone-incline-ytw'] = { support: 1 };
+  ['tm-walk', 'incline-walk'].forEach(id => { RS_GEAR[id] = { walk: 1 }; }); RS_GEAR['ellip-steady'] = { ellip: 1 }; RS_GEAR['ellip-reverse'] = { ellip: 1, rev: 1 }; RS_GEAR['arc-trainer'] = { ellip: 1, arc: 1 };   // feat 726
   ['standing-hammer', 'yb-hammer-curl'].forEach(id => { RS_GEAR[id] = { hammer: 1 }; }); RS_GEAR['cross-body-hammer'] = { hammer: 1, cross: 1 }; RS_GEAR['waiter-curl'] = { waiter: 1 };   // feat 725
   RS_GEAR['horse-stance'] = { stance: 'horse', tempo: 'hold' }; RS_GEAR['goddess-hold'] = { stance: 'goddess', tempo: 'hold' }; RS_GEAR['chair-pose'] = { chair: 1, tempo: 'hold' }; RS_GEAR['prisoner-squat'] = { prisoner: 1 }; RS_GEAR['curtsy-lunge'] = { curtsy: 1 };   // feat 724
   ['oblique-crunch', 'cross-body-crunch'].forEach(id => { RS_GEAR[id] = { twist: 1 }; }); RS_GEAR['vertical-leg-crunch'] = { vert: 1 }; ['frog-crunch', 'butterfly-crunch'].forEach(id => { RS_GEAR[id] = { frog: 1 }; });   // feat 723
@@ -40788,7 +40801,7 @@ document.addEventListener('keydown', e => {
 document.addEventListener('click', uiTapFeedback, true);
 
 // feat 53 — single source of truth for the build stamp; auto-rewritten by the .githooks pre-commit hook.
-const APP_BUILD = 'build 600 · 2026-12-01 22:45';
+const APP_BUILD = 'build 601 · 2026-12-02 00:14';
 
 /* ============================================================
    REST TIMER RUNTIME (feat 51) — global bar + 1s tick.

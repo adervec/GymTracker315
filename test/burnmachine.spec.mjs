@@ -550,3 +550,13 @@ test('feat 725 — hammer curls hold the dumbbells neutral, the cross-body hamme
   expect(r.h).toBe('x'); expect(r.x[0]).toBe('x'); expect(r.x[1], 'across toward the other side').toBeLessThan(r.x[2] - 2);
   expect(r.w[0]).toBe('y'); expect(r.w[1]).toBe(true); expect(r.w[2], 'both hands on the one bell').toBeLessThan(6);
 });
+
+test('feat 726 — treadmill walks walk, on the belt; the elliptical keeps the feet on pedals tracing an oval', async ({ page }) => {
+  const r = await page.evaluate(() => { const sp = id => { _rsRouted.delete(id); return rsRoutedSpec(id); };
+    const lo = id => { const s = sp(id); let m = 1e9; for (let t = 0; t <= 1; t += 0.05) rsFrame(s, t).legs.forEach(l => { m = Math.min(m, l.ankle[1]); }); return m; };
+    const hi = id => { const s = sp(id); let m = -1e9; for (let t = 0; t <= 1; t += 0.05) rsFrame(s, t).legs.forEach(l => { m = Math.max(m, l.ankle[1]); }); return m; };
+    const e = sp('ellip-steady'), ex = [0, 0.25, 0.5, 0.75].map(t => Math.round(rsFrame(e, t).legs[0].ankle[0]));
+    return { walkHi: hi('tm-walk'), runHi: hi('tm-run'), belt: lo('tm-run'), ex, eHi: hi('ellip-steady') - lo('ellip-steady') }; });
+  expect(r.walkHi, 'walking: the feet stay low').toBeLessThan(r.runHi - 15); expect(r.belt, 'on the belt, not in it').toBeGreaterThan(10);
+  expect(Math.max(...r.ex) - Math.min(...r.ex), 'the pedal travels forward and back').toBeGreaterThan(30); expect(r.eHi, 'but never lifts off it').toBeLessThan(25);
+});
