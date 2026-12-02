@@ -83,7 +83,7 @@ test('feat 657 — a cable has its tower, a Smith exercise its bar and rails, th
 });
 
 test('feat 658 — a kettlebell swing swings: hiked back between the legs, then floating to chest height, and fast', async ({ page }) => {
-  const r = await page.evaluate(() => ['kb-pirate-ships'].map(id => { _rsRouted.delete(id); const s = rsRoutedSpec(id), T = rsTotal(s), a = rsFrameAt(s, 0.02);
+  const r = await page.evaluate(() => ['kb-swing'].map(id => { _rsRouted.delete(id); const s = rsRoutedSpec(id), T = rsTotal(s), a = rsFrameAt(s, 0.02);
     let top = -1e9, fwd = -1e9; for (let k = 0; k < 40; k++) { const J = rsFrameAt(s, k / 40 * T); top = Math.max(top, J.arms[0].grip[1] - J.hip[1]); fwd = Math.max(fwd, J.arms[0].grip[0] - J.hip[0]); }
     return { id, motion: s.motion, T, back: a.arms[0].grip[0] - a.legs[0].ankle[0], top, fwd, equip: s.equip }; }).concat((() => { const s = RS_MOTIONS.hinge('kettlebell', {}); s.rig = true; rsApplyMods(s, {}); return [{ id: 'plain', T: rsTotal(s) }]; })()));
   r.slice(0, 1).forEach(x => { expect(x.motion).toBe('hinge'); expect(x.T, x.id + ': a swing takes under two seconds').toBeLessThan(2); expect(x.back, x.id + ': the bell goes back between the legs, behind the feet').toBeLessThan(-5);

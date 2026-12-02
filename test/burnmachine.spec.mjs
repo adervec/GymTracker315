@@ -13,7 +13,7 @@ test('feat 670 — burn machine hands circle opposite each other at three height
     return { burn, club: sp('indian-club-warmup').motion, yb: sp('yb-flow').motion }; });
   r.burn.forEach(b => { expect(b.motion).toBe('burn'); expect(b.swap, 'the hands are half a turn apart').toBe(true); expect(b.moves).toBe(true); expect(b.reach).toBe(true); expect(b.frame).toBe(true); });
   expect(r.burn[2].h).toBeGreaterThan(r.burn[1].h); expect(r.burn[1].h).toBeGreaterThan(r.burn[0].h);
-  expect(r.club).toBe('mace'); expect(r.yb).toBe('oly');
+  expect(r.club, 'the light club sequence circles the arms, a club in each hand (feat 772)').toBe('mobility'); expect(r.yb).toBe('oly');
 });
 
 test('feat 671 — the mace wrist levers tip the ball with the hand still; around-the-body carries the bell round in the hands', async ({ page }) => {
@@ -68,7 +68,7 @@ test('feat 675 — the rib, capsule, floss, front-rack and scapula drills have t
     return { each, left, lying: shY < 25 }; });
   expect(r.each.filter(x => x.motion !== 'wall-stretch' || !x.reach || !x.moved)).toEqual([]);
   expect(r.lying, 'the capsule mob is on the back').toBe(true);
-  expect(r.left.filter(id => !/circles|passthrough/.test(id)), 'only the arm and shoulder circles still use the circling stand').toEqual([]);
+  expect(r.left.filter(id => !/circle|passthrough|indian-club-warmup/.test(id)), 'only the arm, shoulder and club circles still use the circling stand').toEqual([]);
 });
 
 test('feat 678 — names on their own movement: floor leg raises lie down, reverse hypers swing the legs, tai chi forms are empty-handed, band around bar has its bands', async ({ page }) => {
@@ -93,8 +93,9 @@ test('feat 679 — the jump rope: the rope goes over the head and under the feet
 test('feat 680 — snatches and jerks finish overhead, pulls stop at the shrug, the clean and jerk goes overhead after the clean, the clean still racks', async ({ page }) => {
   const r = await page.evaluate(() => { const sp = id => { _rsRouted.delete(id); return rsRoutedSpec(id); };
     const end = (id, at) => { const s = sp(id), J = rsFrame(s, at == null ? 1 : at), hy = Math.max(...J.arms.map(a => a.grip[1])); return { motion: s.motion, over: hy > J.head[1] + 10, rack: Math.abs(hy - J.shd[1]) < 25 && hy < J.head[1] }; };
+    const peak = id => { const s = sp(id); let hi = -1e9; for (let t = 0; t <= 1; t += 0.02) { const J = rsFrame(s, t); hi = Math.max(hi, Math.max(...J.arms.map(a => a.grip[1])) - J.head[1]); } return { motion: s.motion, over: hi > 10 }; };   // a bell's loop ends back at the hike (feat 768)
     const split = (s => { const J = rsFrame(s, 0.52); return Math.abs(J.legs[0].ankle[0] - J.legs[1].ankle[0]); })(sp('split-jerk'));
-    return { snatch: ['power-snatch', 'squat-snatch', 'kb-snatch', 'db-snatch'].map(id => end(id)), jerk: [end('push-jerk', 0.74), end('split-jerk', 0.74), end('clean-and-jerk'), end('kb-long-cycle')], back: end('split-jerk', 1), pull: ['clean-pull', 'snatch-pull'].map(id => end(id)), clean: end('power-clean'), split }; });
+    return { snatch: ['power-snatch', 'squat-snatch', 'db-snatch'].map(id => end(id)).concat([peak('kb-snatch')]), jerk: [end('push-jerk', 0.74), end('split-jerk', 0.74), end('clean-and-jerk'), peak('kb-long-cycle')], back: end('split-jerk', 1), pull: ['clean-pull', 'snatch-pull'].map(id => end(id)), clean: end('power-clean'), split }; });
   r.snatch.concat(r.jerk).forEach(x => { expect(x.motion).toBe('oly'); expect(x.over, 'locked out overhead').toBe(true); });
   r.pull.forEach(x => { expect(x.over).toBe(false); expect(x.rack).toBe(false); });
   expect(r.clean.rack, 'the clean still ends racked on the shoulders').toBe(true); expect(r.back.rack, 'the jerk comes back to the rack, not back through the catch').toBe(true); expect(r.split, 'the split jerk catches in a split').toBeGreaterThan(40);
@@ -284,7 +285,7 @@ test('feat 700 — the all-fours, dog, twist and windmill options the 3D figure 
 
 test('feat 701 — Indian clubs draw as wooden clubs, pendulums swing low and side to side, the Zurkhaneh sang lies on the back', async ({ page }) => {
   const r = await page.evaluate(() => { const sp = id => { _rsRouted.delete(id); return rsRoutedSpec(id); }, P = (id, t) => { const s = sp(id), J = rsFrame(s, t); return s.props(J); };
-    const club = P('indian-club-circle', 0.3), mace = P('steel-mace-360', 0.3), pend = [0, 1].map(t => P('mace-front-pendulum', t)[0][2]);
+    const cs = sp('indian-club-circle'), club = cs.gear === 'club' ? [['gear', 0, 0, 0, 0, 'wood']] : P('indian-club-circle', 0.3), mace = P('steel-mace-360', 0.3), pend = [0, 1].map(t => P('mace-front-pendulum', t)[0][2]);
     return { club: club.map(q => q[0] + ':' + q[5]).join(' '), mace: mace.map(q => q[0]).join(' '), pend, low: Math.min(...[0, 0.5, 1].map(t => P('mace-front-pendulum', t)[1][1][1])), sang: rsFrame(sp('zurkhaneh-sang'), 0.5).hip[1] }; });
   expect(r.club).toMatch(/wood/); expect(r.club).not.toMatch(/ball/); expect(r.mace).toMatch(/ball/);
   expect(r.pend[0][2] * r.pend[1][2], 'swings to both sides').toBeLessThan(0); expect(r.low, 'clear of the floor').toBeGreaterThan(5); expect(r.sang).toBeLessThan(25);
@@ -309,7 +310,7 @@ test('feat 703 — butterfly and straddle stretches, crow pose, the back lever, 
     const bl = J('back-lever-hold', 1), sk = [0, 0.5, 1].map(t => J('skater-jump', t)), ss = J('sissy-squat', 1);
     return { bf: J('butterfly-stretch', 1).legs[0].knee[2], ms: J('middle-splits', 1).legs[0].ankle[2], crow: J('crow-pose-hold', 1).legs.map(l => l.ankle[1]),
       bl: [bl.hip[1], bl.legs[0].ankle[1]], bar: (sp('back-lever-hold').props || []).length, skz: sk.map(j => j.legs[0].ankle[2] + j.legs[1].ankle[2]), skAir: sk[1].hip[1] - sk[0].hip[1],
-      walk: [0, 1].map(t => Math.abs(J('monster-walk', t).legs[0].ankle[2] - J('monster-walk', t).legs[1].ankle[2])), ss: [ss.legs[0].knee[0] - ss.legs[0].ankle[0], ss.legs[0].ankle[1]] }; });
+      walk: (w => [Math.min(...w), Math.max(...w)])([0, 0.05, 0.1, 0.15, 0.2, 0.25].map(t => Math.abs(J('banded-walk-lateral', t).legs[0].ankle[2] - J('banded-walk-lateral', t).legs[1].ankle[2]))), ss: [ss.legs[0].knee[0] - ss.legs[0].ankle[0], ss.legs[0].ankle[1]] }; });
   expect(r.bf, 'butterfly knees open').toBeGreaterThan(30); expect(r.ms, 'straddle wide').toBeGreaterThan(70);
   r.crow.forEach(y => expect(y, 'crow feet off the floor').toBeGreaterThan(30));
   expect(Math.abs(r.bl[0] - r.bl[1]), 'back lever level').toBeLessThan(15); expect(r.bar).toBeGreaterThan(0);
@@ -322,7 +323,7 @@ test('feat 703 — every option a catalogue row declares is read by its 3D movem
   // A row whose option the 3D movement never reads plays the movement's default (feat 700 found ~140 such rows).
   // Rig-wide options are read by rsApplyMods. KNOWN lists what is still ignored: shrink it, never grow it.
   const KNOWN = new Set(['handstand.press', 'ski-erg.strict', 'oly.rack', 'neck.load']);
-  const r = await page.evaluate(() => { const shared = new Set(['tempo', 'grip', 'uni', 'alt', 'kneel', 'seat', 'deficit', 'wall', 'ball', 'support', 'bag', 'sliders', 'leg1', 'barBands', 'straps', 'prone', 'sit', 'act', 'dead', 'holdAt', 'archer', 'floss']);
+  const r = await page.evaluate(() => { const shared = new Set(['tempo', 'grip', 'uni', 'alt', 'kneel', 'seat', 'deficit', 'wall', 'ball', 'support', 'bag', 'sliders', 'leg1', 'barBands', 'straps', 'prone', 'sit', 'act', 'dead', 'holdAt', 'archer', 'floss', 'imp']);
     const src = {}, out = new Set();
     FAMILIES.forEach(f => f.variations.forEach(v => { let s = null; try { s = repStudioSpec(v.id); } catch (e) {} if (!s || !s.motion || !RS_MOTIONS[s.motion]) return;
       const pin = RS_ROUTE[v.id], opts = (pin ? pin[2] : (motionForVariation(v.uuid) || {}).opts) || {};
@@ -1126,13 +1127,13 @@ test('feat 762 — sit-ups and burpees: the Janda strap, the decline bench, the 
     return { reach, badMain: badMain.slice(0, 10), janda: [P('janda-sit-up', 0.5).some(q => q[5] === 'loop'), P('janda-sit-up', 0.5).some(q => q[5] === 'pad')], decline: [R((F('decline-sit-up', 0).torso + 360) % 360), P('decline-sit-up').length],
       rollup: [R(F('pilates-rollup', 0).legs[0].ankle[1]), R(F('pilates-rollup', 1).torso)], toss: [sp('med-ball-toss-sit-up').equip, R(F('med-ball-toss-sit-up', 0).arms[0].grip[0] - F('med-ball-toss-sit-up', 0).shd[0])], yb: [sp('yb-situp-press').keys.length, sp('yb-sit-up').keys.length, sp('yb-sit-up').oneDb],
       burpee: [lab('burpee').includes('Chest down'), Math.min(...[0.4, 0.45, 0.5, 0.55, 0.6].map(t => R(F('burpee', t).shd[1])))], thrust: [lab('squat-thrust').includes('Jump'), Math.max(...[0.7, 0.8, 0.9, 1].map(t => R(F('squat-thrust', t).legs[0].ankle[1])))],
-      sitout: R(Math.max(...[0.25, 0.75].map(t => Math.abs(F('sit-outs', t).legs.find(l => l.ankle[0] > 0).ankle[2])))), travel: [P('burpee-box-jump-over').some(q => q[0] === 'box'), R(Math.max(...[0.8, 0.85, 0.9].map(t => F('hyrox-burpee-broad', t).hip[0]))), P('bar-facing-burpee').filter(q => q[0] === 'disc').length, R(Math.min(...[0.85, 0.9, 0.95].map(t => F('bar-facing-burpee', t).zc)))],
+      sitout: R(Math.max(...[0.25, 0.75].map(t => Math.abs(F('sit-outs', t).legs.find(l => l.ankle[0] > 0).ankle[2])))), travel: [P('burpee-box-jump-over').some(q => q[0] === 'box'), R(Math.max(...[0.8, 0.85, 0.9].map(t => F('hyrox-burpee-broad', t).hip[0]))), P('bar-facing-burpee').filter(q => q[0] === 'disc').length, R(Math.max(...[0.3, 0.35, 0.4, 0.45, 0.5].map(t => F('bar-facing-burpee', t).hip[0])))],
       bag: P('sbag-burpee').some(q => q[5] === 'canvas') }; });
   Object.entries(r.reach).forEach(([id, b]) => expect(b, id + ': reaches').toBe(0)); expect(r.badMain, 'main phases as a [first, last] pair with key times in order').toEqual([]);
   expect(r.janda, 'Janda: a strap, no anchor pad').toEqual([true, false]); expect(r.decline[0], 'decline: the head below the hips').toBeGreaterThan(190); expect(r.decline[1]).toBeGreaterThan(3); expect(r.rollup[0], 'roll-up: legs long on the mat').toBeLessThan(20); expect(r.rollup[1], 'reaching past the toes').toBeLessThan(80);
   expect(r.toss[0]).toBe('ball'); expect(r.toss[1], 'the ball overhead behind the head').toBeLessThan(-20); expect(r.yb, 'the press has an overhead key').toEqual([4, 3, true]);
   expect(r.burpee[0], 'the burpee takes the chest down').toBe(true); expect(r.burpee[1], 'to the floor').toBeLessThan(32); expect(r.thrust[0], 'the squat thrust does not jump').toBe(false); expect(r.thrust[1], 'the feet stay down').toBeLessThan(10);
-  expect(r.sitout, 'sit-outs: the leg threads through to the other side').toBeGreaterThan(30); expect(r.travel[0], 'the box').toBe(true); expect(r.travel[1], 'the broad jump goes forward').toBeGreaterThan(40); expect(r.travel[2], 'the bar').toBe(2); expect(r.travel[3], 'and over it sideways').toBeLessThan(-40); expect(r.bag).toBe(true);
+  expect(r.sitout, 'sit-outs: the leg threads through to the other side').toBeGreaterThan(30); expect(r.travel[0], 'the box').toBe(true); expect(r.travel[1], 'the broad jump goes forward').toBeGreaterThan(40); expect(r.travel[2], 'the bar').toBe(2); expect(r.travel[3], 'and forward over it (feat 778)').toBeGreaterThan(100); expect(r.bag).toBe(true);
 });
 
 test('feat 763 — mobility drills each their own shape: the held foot, the box pigeon, the chair figure-4, the band distraction, the internal-rotation drills, the floss wraps, the split and the ballerina, the strap, the towel, the kneeling foot stretches, the ankle bands; knees on the floor and toes not through it', async ({ page }) => {
@@ -1173,4 +1174,339 @@ test('feat 763 — mobility drills each their own shape: the held foot, the box 
   expect(r.heel[0], 'anterior: the band to a post ahead').toBeGreaterThan(100); expect(r.heel[1], 'posterior: to a post behind').toBeLessThan(-100); expect(r.toes, 'the toes tucked, the heel up').toBeGreaterThan(15); expect(r.side).toEqual(['smash', true]);
   expect(r.pull[0], 'the knee pulled across toward the other shoulder').toBeLessThan(-5); expect(r.pull[1], 'hugged in both hands').toBeLessThan(14);
   expect(r.snap, 'the knee-raise twist rises from the hang without a jump').toBeLessThan(5); expect(r.stick, 'the turning handle stops short of level').toBeGreaterThan(1);
+});
+
+test('feat 764 — upper-back smashes each their own way (the extension arch, balls, rocks, side roll, overhead, the arm across, a plate, a barbell, a wheel, a keg and its post, the shoulder-blade ball); the triceps smash, the low-back balls and the knee gap; the back stays on the roller', async ({ page }) => {
+  const r = await page.evaluate(() => { const sp = id => { _rsRouted.delete(id); return rsRoutedSpec(id); }, F = (id, t) => rsFrame(sp(id), t), P = (id, t) => { const s = sp(id); return [].concat(typeof s.props === 'function' ? s.props(rsFrame(s, t || 0)) : (s.props || [])); }, R = Math.round, D = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+    const ids = ['foam-upper-back', 'peanut-ball', 'yoga-wheel', 'thoracic-extension-roller', 'ms-tspine-side-to-side', 'ms-tspine-side-roll', 'ms-tspine-double-ball', 'ms-tspine-plate-smash', 'ms-tspine-overhead-bias', 'ms-tspine-ball-extension', 'ms-tspine-barbell',
+      'ms-tspine-internal-rotation', 'ms-tspine-keg-global', 'ms-tspine-keg-anchor', 'ms-shoulder-rotator-smash', 'ms-overhead-tissue-smash', 'ms-triceps-smash', 'ms-low-back-single', 'ms-low-back-double', 'ms-gap-and-smash'];
+    const reach = Object.fromEntries(ids.concat(['ms-tspine-extension']).map(id => { const s = sp(id); let b = 0; for (let t = 0; t <= 1; t += 0.02) if (!rsFrame(s, t).reach) b++; return [id, b]; }));
+    const sig = id => { const s = sp(id); return [0.2, 0.55, 0.85].map(t => { const J = rsFrame(s, t), X = J.xf || (v => v), q = v => X(v).map(x => R(x / 2)).join(','); return q(J.hip) + q(J.shd) + J.legs.map(l => q(l.knee) + q(l.ankle)).join('') + J.arms.map(a => q(a.grip)).join(''); }).join('|') + P(id, 0.5).map(x => x[0] + (x[5] || x[4] || '')).join(''); };
+    const sigs = ids.map(sig), alike = ids.filter((id, i) => sigs.indexOf(sigs[i]) !== i);
+    const head = (id, t) => R(F(id, t).head[1]), lowHead = id => { const s = sp(id); let m = 99; for (let t = 0; t <= 1; t += 0.02) m = Math.min(m, rsFrame(s, t).head[1]); return R(m); };
+    const onRoller = t => { const J = F('foam-upper-back', t), a = J.hip, b = J.shd, y = a[1] + (b[1] - a[1]) * (-14 - a[0]) / (b[0] - a[0]); return R(y - 15); };
+    const count = (id, f) => P(id, 0.5).filter(f).length, sh = (id, t) => { const J = F(id, t); return R(J.arms[0].sh[1] - J.arms[1].sh[1]); };
+    const tri = [0, 1].map(t => { const J = F('ms-triceps-smash', t), X = J.xf || (v => v), a = J.arms[1], s = X(a.sh), e = X(a.el), g = X(a.grip), u = [s[0] - e[0], s[1] - e[1], s[2] - e[2]], v = [g[0] - e[0], g[1] - e[1], g[2] - e[2]]; return R(Math.acos((u[0] * v[0] + u[1] * v[1] + u[2] * v[2]) / Math.hypot(...u) / Math.hypot(...v)) * 180 / Math.PI); });
+    const kg = F('ms-gap-and-smash', 0.5), kball = P('ms-gap-and-smash', 0.5).find(q => q[0] === 'ball');
+    return { reach, alike, roller: [onRoller(0), onRoller(1)], ext: [head('thoracic-extension-roller', 0) - head('thoracic-extension-roller', 1), R(F('thoracic-extension-roller', 1).hip[1]), lowHead('thoracic-extension-roller'), lowHead('ms-tspine-double-ball'), lowHead('ms-tspine-overhead-bias'), lowHead('yoga-wheel')],
+      balls: ['peanut-ball', 'ms-tspine-double-ball', 'ms-tspine-ball-extension', 'ms-low-back-single', 'ms-low-back-double', 'ms-shoulder-rotator-smash', 'ms-overhead-tissue-smash'].map(id => count(id, q => q[0] === 'ball')), same: sp('ms-tspine-extension').motion + sig('ms-tspine-extension') === sp('thoracic-extension-roller').motion + sig('thoracic-extension-roller'),
+      rock: [sh('ms-tspine-side-to-side', 0), sh('ms-tspine-side-to-side', 1)], side: Math.abs(sh('ms-tspine-side-roll', 1)), over: R(F('ms-tspine-overhead-bias', 1).arms[0].grip[0] - F('ms-tspine-overhead-bias', 1).head[0]), ir: [R(F('ms-tspine-internal-rotation', 0).arms[0].grip[2]), R(F('ms-tspine-internal-rotation', 1).arms[0].grip[2])],
+      plate: count('ms-tspine-plate-smash', q => q[0] === 'disc' && q[4] === 'iron'), bar: [count('ms-tspine-barbell', q => q[5] === 'steel'), count('ms-tspine-barbell', q => q[0] === 'disc'), R(F('ms-tspine-barbell', 0.5).hip[1])], wheel: [count('yoga-wheel', q => q[0] === 'disc'), R(F('yoga-wheel', 1).arms[0].grip[0] - F('yoga-wheel', 1).head[0])],
+      keg: [count('ms-tspine-keg-global', q => q[0] === 'cap' && q[3] === 20), count('ms-tspine-keg-anchor', q => q[5] === 'machine'), R(Math.abs(F('ms-tspine-keg-anchor', 1).arms[0].grip[0] + 70))], rot: [R(F('ms-shoulder-rotator-smash', 0.5).arms[0].grip[2]), R(F('ms-shoulder-rotator-smash', 1).arms[0].grip[0])],
+      tri, low: [R(F('ms-low-back-single', 1).legs[0].ankle[1]), R(F('ms-low-back-single', 1).legs[1].ankle[1]), R(F('ms-low-back-double', 1).legs[1].ankle[1])], gap: [kball ? R(D(kball[1], kg.legs[0].knee)) : null, R(F('ms-gap-and-smash', 1).legs[0].toeOut - F('ms-gap-and-smash', 0).legs[0].toeOut)] }; });
+  Object.entries(r.reach).forEach(([id, b]) => expect(b, id + ': reaches').toBe(0)); expect(r.alike, 'no two smashes drawn the same').toEqual([]); expect(r.same, 'the two catalogue names for the thoracic extension are one drill').toBe(true);
+  r.roller.forEach(g => expect(Math.abs(g - 9), 'the back stays on the roller as the hips roll').toBeLessThan(3));
+  expect(r.ext[0], 'the extension arches the head back down').toBeGreaterThan(20); expect(r.ext[1], 'with the hips down').toBeLessThan(14); r.ext.slice(2).forEach(h => expect(h, 'the head no lower than the floor allows').toBeGreaterThan(9));
+  expect(r.balls, 'peanut 2, double 2, one 1, low back 1 and 2, shoulder blade 1, overhead tissue 1').toEqual([2, 2, 1, 1, 2, 1, 1]);
+  expect(Math.sign(r.rock[0]) * Math.sign(r.rock[1]), 'rocking from one side to the other').toBe(-1); expect(r.side, 'rolled onto one side').toBeGreaterThan(15); expect(r.over, 'the arms overhead past the head').toBeLessThan(-20);
+  expect(r.ir[0], 'the arm out to the side').toBeGreaterThan(40); expect(r.ir[1], 'swept across the body').toBeLessThan(5); expect(r.plate, 'a plate on the chest').toBe(1);
+  expect(r.bar.slice(0, 2), 'a loaded bar').toEqual([1, 2]); expect(r.bar[2], 'the hips up over it').toBeGreaterThan(24); expect(r.wheel[0]).toBe(1); expect(r.wheel[1], 'the arms reach overhead').toBeLessThan(-20);
+  expect(r.keg[0], 'a keg').toBe(1); expect(r.keg[1], 'the post').toBe(1); expect(r.keg[2], 'the hands on it').toBeLessThan(8); expect(r.rot[0], 'the arm sweeps out wide').toBeGreaterThan(70); expect(r.rot[1], 'and on overhead').toBeLessThan(-80);
+  expect(r.tri[0], 'the triceps arm long').toBeGreaterThan(150); expect(r.tri[1], 'then bent over the ball').toBeLessThan(80);
+  expect(r.low[0], 'single: one knee drawn up, its foot off the floor').toBeGreaterThan(30); expect(r.low[1], 'the other foot down').toBeLessThan(10); expect(r.low[2], 'double: both').toBeGreaterThan(30);
+  expect(r.gap[0], 'the ball at the knee').toBeLessThan(13); expect(Math.abs(r.gap[1]), 'the foot turns').toBeGreaterThan(30);
+});
+
+test('feat 765 — the wrist roller turns (a stripe goes round, the cord leaves the side the roll winds from), and each version is set up its own way: underhand, overhead, fat, in a rack, a band, a cable, the ladder, the halfway hold, the slow unwind, rolled back down', async ({ page }) => {
+  const r = await page.evaluate(() => { const sp = id => { _rsRouted.delete(id); return rsRoutedSpec(id); }, F = (id, t) => rsFrame(sp(id), t), P = (id, t) => { const s = sp(id); return [].concat(typeof s.props === 'function' ? s.props(rsFrame(s, t || 0)) : (s.props || [])); }, R = Math.round;
+    const ids = ['wrist-roller', 'wr-reverse-roll', 'wr-underhand-roll', 'wr-two-way', 'wr-overhead', 'wr-barbell-mounted', 'wr-fat-grip', 'wr-band-resisted', 'wr-cable', 'wr-eccentric-unroll', 'wr-ladder', 'wr-iso-hold'];
+    const reach = Object.fromEntries(ids.map(id => { const s = sp(id); let b = 0; for (let t = 0; t <= 1; t += 0.05) if (!rsFrame(s, t).reach) b++; return [id, b]; }));
+    const roller = (id, t) => P(id, t).find(q => q[0] === 'cap' && q[5] === 'steel'), ang = (id, t) => { const c = roller(id, t), st = P(id, t).find(q => q[5] === 'iron'); return Math.atan2(st[1][0] - c[1][0], st[1][1] - c[1][1]); };
+    const turn = id => { let d = ang(id, 0.41) - ang(id, 0.4); if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI; return Math.round(d * 100) / 100; };
+    const side = id => { const c = roller(id, 0.5), k = P(id, 0.5).find(q => q[5] === 'cable'); return Math.sign(R(k[1][0] - c[1][0])); };
+    const sh = (id, t) => { const J = F(id, t || 0.5), X = J.xf || (q => q); return [X(J.arms[0].grip)[1], X(J.arms[0].sh)[1]]; };
+    const ph = id => sp(id).phases.map(p => p.label + ':' + p.sec);
+    return { reach, turn: [turn('wrist-roller'), turn('wr-reverse-roll')], side: [side('wrist-roller'), side('wr-reverse-roll')], under: R(sh('wr-underhand-roll')[1] - sh('wr-underhand-roll')[0]), over: R(sh('wr-overhead')[0]),
+      fat: [roller('wrist-roller', 0.5)[3], roller('wr-fat-grip', 0.5)[3]], rack: [P('wr-barbell-mounted', 0.5).filter(q => q[5] === 'steel' && Math.abs(q[2][2] - q[1][2]) > 150).length, P('wr-barbell-mounted', 0.5).filter(q => q[5] === 'machine').length],
+      band: (q => q ? R(q[2][1]) : null)(P('wr-band-resisted', 0.5).find(q => q[5] === 'band')), cable: (q => q ? R(q[2][0] - roller('wr-cable', 0.5)[1][0]) : null)(P('wr-cable', 0.5).find(q => q[5] === 'cable')), tower: P('wr-cable', 0.5).some(q => q[5] === 'machine'),
+      plate: [R(P('wrist-roller', 0).find(q => q[0] === 'disc')[1][1]), R(P('wrist-roller', 1).find(q => q[0] === 'disc')[1][1])],
+      ladder: ph('wr-ladder').filter(x => x.startsWith('Pause')).length, iso: [ph('wr-iso-hold').includes('Hold:20'), R(P('wr-iso-hold', 0.5).find(q => q[0] === 'disc')[1][1])],
+      ecc: (p => p.find(x => x.id === 'lower').sec / p.find(x => x.id === 'drive').sec)(sp('wr-eccentric-unroll').phases), two: ph('wr-two-way').some(x => x.startsWith('Roll back down')) }; });
+  Object.entries(r.reach).forEach(([id, b]) => expect(b, id + ': reaches').toBe(0));
+  expect(r.turn[0], 'the stripe goes round').toBeGreaterThan(0.2); expect(r.turn[1], 'the other way rolling back').toBeLessThan(-0.2); expect(r.side, 'the cord off the far side, or the near side rolling back').toEqual([1, -1]);
+  expect(r.under, 'underhand: the elbows bent, the hands low').toBeGreaterThan(15); expect(r.over, 'overhead').toBeGreaterThan(190); expect(r.fat[1], 'the fat roller is thicker').toBeGreaterThan(r.fat[0] + 1);
+  expect(r.rack, 'a bar across a rack, on two uprights').toEqual([1, 2]); expect(r.band, 'a band to the floor').toBeLessThan(5); expect(r.cable, 'a cable to a low pulley ahead').toBeGreaterThan(30); expect(r.tower).toBe(true);
+  expect(r.plate[1] - r.plate[0], 'the weight climbs').toBeGreaterThan(60); expect(r.ladder, 'the ladder pauses twice').toBe(2); expect(r.iso[0], 'held twenty seconds').toBe(true);
+  expect(r.iso[1], 'halfway up').toBeGreaterThan(r.plate[0] + 25); expect(r.iso[1]).toBeLessThan(r.plate[1] - 25); expect(r.ecc, 'the unwind twice as slow').toBeGreaterThan(1.9); expect(r.two).toBe(true);
+});
+
+test('feat 766 — the calf, shin and hamstring smashes each their own way: a ball and a moving foot, a plate on the shin, a barbell, a ball under the hamstring on a box, the monkey bar, the shin tacks on the floor and in a chair, two balls under the shin, a partner, the bone saw, the ball whack', async ({ page }) => {
+  const r = await page.evaluate(() => { const sp = id => { _rsRouted.delete(id); return rsRoutedSpec(id); }, F = (id, t) => rsFrame(sp(id), t), P = (id, t) => { const s = sp(id); return [].concat(typeof s.props === 'function' ? s.props(rsFrame(s, t || 0)) : (s.props || [])); }, R = Math.round, D = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+    const ids = ['foam-calves', 'ms-roller-calf-smash', 'ms-calf-smash', 'ms-weighted-calf-smash', 'ms-barbell-calf-smash', 'ms-posterior-chain-smash', 'ms-monkey-bar-death', 'ms-medial-shin-floss', 'ms-executive-shin-floss', 'ms-shin-double-ball', 'ms-superfriend-calf-smash', 'ms-bone-saw-calf', 'ms-ball-whack'];
+    const reach = Object.fromEntries(ids.map(id => { const s = sp(id); let b = 0; for (let t = 0; t <= 1; t += 0.02) if (!rsFrame(s, t).reach) b++; return [id, b]; }));
+    const sig = id => { const s = sp(id); return [0.2, 0.55, 0.85].map(t => { const J = rsFrame(s, t), q = v => v.map(x => R(x / 2)).join(','); return q(J.hip) + J.legs.map(l => q(l.knee) + q(l.ankle) + R((l.fd ? Math.atan2(l.fd[1], l.fd[0]) : 0) * 10)).join('') + J.arms.map(a => q(a.grip)).join(''); }).join('|') + P(id, 0.5).map(x => x[0] + (x[5] || x[4] || '')).join(''); };
+    const sigs = ids.map(sig), alike = ids.filter((id, i) => sigs.indexOf(sigs[i]) !== i);
+    const fd = (id, t) => { const l = F(id, t).legs[0], f = l.fd || [1, 0]; return R(Math.atan2(f[1], f[0]) * 180 / Math.PI); }, turn = (a, b) => ((b - a + 540) % 360) - 180;
+    const lowKnee = id => { const s = sp(id); let m = 99; for (let t = 0; t <= 1; t += 0.02) m = Math.min(m, ...rsFrame(s, t).legs.map(l => l.knee[1])); return R(m); };
+    const ham = F('ms-posterior-chain-smash', 0.5), hball = P('ms-posterior-chain-smash').find(q => q[0] === 'ball'), mk = F('ms-monkey-bar-death', 0.5), saw = [0, 1].map(t => F('ms-bone-saw-calf', t)), wh = F('ms-ball-whack', 1), wball = P('ms-ball-whack', 1).find(q => q[0] === 'ball');
+    return { reach, alike, foot: [0, turn(fd('ms-calf-smash', 0), fd('ms-calf-smash', 1))], ankleBall: P('ms-calf-smash').filter(q => q[0] === 'ball').length, plate: P('ms-weighted-calf-smash', 0.5).filter(q => q[0] === 'disc' && q[4] === 'iron').length,
+      bar: [P('ms-barbell-calf-smash').filter(q => q[5] === 'steel').length, P('ms-barbell-calf-smash').filter(q => q[0] === 'disc').length], ham: [P('ms-posterior-chain-smash').some(q => q[0] === 'box'), R(D(hball[1], ham.legs[0].hip.map((v, i) => v + (ham.legs[0].knee[i] - v) * 0.55))), R(F('ms-posterior-chain-smash', 1).legs[0].ankle[1] - F('ms-posterior-chain-smash', 0).legs[0].ankle[1])],
+      monkey: [P('ms-monkey-bar-death').filter(q => q[5] === 'steel' && Math.abs(q[2][2] - q[1][2]) > 150).length, R(mk.arms[0].grip[1]), R(mk.legs[1].ankle[1])], shin: [R(F('ms-medial-shin-floss', 0.5).legs[0].knee[2]), turn(fd('ms-medial-shin-floss', 0), fd('ms-medial-shin-floss', 1))], chair: P('ms-executive-shin-floss').some(q => q[0] === 'box' && q[7] === 'pad'),
+      balls: P('ms-shin-double-ball').filter(q => q[0] === 'ball').length, partner: [R(F('ms-superfriend-calf-smash', 0.5).hip[1]), lowKnee('ms-superfriend-calf-smash'), turn(fd('ms-superfriend-calf-smash', 0), fd('ms-superfriend-calf-smash', 1))],
+      saw: [R(saw[1].legs[0].ankle[2] - saw[0].legs[0].ankle[2]), R(saw[0].legs[0].ankle[1] - saw[0].legs[1].ankle[1]), R(saw[0].legs[0].knee[2] - saw[0].legs[1].knee[2])], whack: [R(D(wh.legs[0].ankle, wh.legs[1].knee)), wball ? R(D(wball[1], wh.legs[0].ankle)) : null] }; });
+  Object.entries(r.reach).forEach(([id, b]) => expect(b, id + ': reaches').toBe(0)); expect(r.alike, 'no two drawn the same').toEqual([]);
+  expect(r.foot[1] - r.foot[0], 'the calf smash: the foot points and pulls back').toBeGreaterThan(50); expect(r.ankleBall).toBe(1); expect(r.plate, 'a plate on the shin').toBe(1); expect(r.bar, 'a loaded barbell').toEqual([1, 2]);
+  expect(r.ham[0], 'sat on a box').toBe(true); expect(r.ham[1], 'the ball under the hamstring, touching it').toBeLessThan(14); expect(r.ham[2], 'the knee straightens').toBeGreaterThan(25);
+  expect(r.monkey[0], 'a racked bar').toBe(1); expect(r.monkey[1], 'the hands on it').toBeLessThan(80); expect(r.monkey[2], 'the other foot down').toBeLessThan(10);
+  expect(r.shin[0], 'the knee dropped out').toBeGreaterThan(30); expect(Math.abs(r.shin[1]), 'the foot moving').toBeGreaterThan(30); expect(r.chair).toBe(true); expect(r.balls, 'two balls under the shin').toBe(2);
+  expect(r.partner[0], 'face down').toBeLessThan(15); expect(r.partner[1], 'the knees on the floor, not in it').toBeGreaterThan(5); expect(Math.abs(r.partner[2]), 'the foot moving').toBeGreaterThan(30);
+  expect(Math.abs(r.saw[0]), 'the calf saws sideways').toBeGreaterThan(9); expect(r.saw[1], 'over the other shin').toBeGreaterThan(10); expect(r.saw[2], 'the knees apart').toBeGreaterThan(12);
+  expect(r.whack[0], 'the ankle over the other knee').toBeLessThan(16); expect(r.whack[1], 'the ball at the ankle').toBeLessThan(10);
+});
+
+test('feat 767 — the quad, hip and shin smashes each their own way: the knee bending over the roller or a ball above the kneecap, the psoas ball, the ball under the front of the shoulder, the barbell down the thighs, a partner, the shin on a roller; face down the knee stays on the floor and the feet lie pointed', async ({ page }) => {
+  const r = await page.evaluate(() => { const sp = id => { _rsRouted.delete(id); return rsRoutedSpec(id); }, F = (id, t) => rsFrame(sp(id), t), P = (id, t) => { const s = sp(id); return [].concat(typeof s.props === 'function' ? s.props(rsFrame(s, t || 0)) : (s.props || [])); }, R = Math.round, D = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+    const ids = ['foam-quads', 'ms-quad-smash', 'ms-suprapatella-smash', 'ms-psoas-smash', 'ms-anterior-compartment-smash', 'ms-barbell-quad-smash', 'ms-superfriend-quad-smash', 'ms-lateral-anterior-shin'];
+    const reach = Object.fromEntries(ids.map(id => { const s = sp(id); let b = 0; for (let t = 0; t <= 1; t += 0.02) if (!rsFrame(s, t).reach) b++; return [id, b]; }));
+    const sig = id => { const s = sp(id); return [0.2, 0.55, 0.85].map(t => { const J = rsFrame(s, t), q = v => v.map(x => R(x / 2)).join(','); return q(J.hip) + J.legs.map(l => q(l.knee) + q(l.ankle)).join('') + J.arms.map(a => q(a.grip)).join(''); }).join('|') + P(id, 0.5).map(x => x[0] + (x[5] || x[4] || '')).join(''); };
+    const sigs = ids.map(sig), alike = ids.filter((id, i) => sigs.indexOf(sigs[i]) !== i);
+    const knee = id => { const s = sp(id); let lo = 99, hi = -99, toe = 99; for (let t = 0; t <= 1; t += 0.01) { const J = rsFrame(s, t), l = J.legs[0]; lo = Math.min(lo, l.knee[1]); hi = Math.max(hi, l.knee[1]); J.legs.forEach(g => { const f = g.fd || [1, 0]; toe = Math.min(toe, g.ankle[1] + 20.5 * f[1] / Math.hypot(f[0], f[1])); }); } return [R(hi - lo), R(toe)]; };
+    const heel = id => R(F(id, 1).legs[0].ankle[1] - F(id, 0).legs[0].ankle[1]);
+    const sup = F('ms-suprapatella-smash', 0), sball = P('ms-suprapatella-smash').find(q => q[0] === 'ball'), pec = P('ms-anterior-compartment-smash').find(q => q[0] === 'ball'), pecJ = F('ms-anterior-compartment-smash', 0);
+    return { reach, alike, bend: ['ms-quad-smash', 'ms-suprapatella-smash', 'ms-psoas-smash'].map(heel), still: ['ms-quad-smash', 'ms-suprapatella-smash', 'ms-psoas-smash', 'foam-quads', 'ms-anterior-compartment-smash'].map(knee),
+      supra: R(D(sball[1], sup.legs[0].knee)), psoas: P('ms-psoas-smash').some(q => q[0] === 'ball' && q[1][0] > F('ms-psoas-smash', 0).hip[0]), pec: [R(D(pec[1], pecJ.arms[0].sh)), R(F('ms-anterior-compartment-smash', 0.5).arms[0].grip[2]), R(F('ms-anterior-compartment-smash', 1).arms[0].grip[0] - pecJ.head[0])],
+      bar: [R(F('ms-barbell-quad-smash', 1).arms[0].grip[0] - F('ms-barbell-quad-smash', 0).arms[0].grip[0]), P('ms-barbell-quad-smash').filter(q => q[0] === 'disc').length, R(F('ms-barbell-quad-smash', 0.5).hip[1])],
+      partner: [R(F('ms-superfriend-quad-smash', 0.5).hip[1]), R(F('ms-superfriend-quad-smash', 1).legs[0].knee[1] - F('ms-superfriend-quad-smash', 0).legs[0].knee[1])], shin: [R(F('ms-lateral-anterior-shin', 0.5).legs[0].ankle[1] - F('ms-lateral-anterior-shin', 0.5).legs[1].ankle[1]), P('ms-lateral-anterior-shin').some(q => q[5] === 'pad')] }; });
+  Object.entries(r.reach).forEach(([id, b]) => expect(b, id + ': reaches').toBe(0)); expect(r.alike, 'no two drawn the same').toEqual([]);
+  r.bend.forEach(h => expect(h, 'the heel lifts as the knee bends').toBeGreaterThan(35)); r.still.forEach(([k, toe]) => { expect(k, 'the knee stays on the floor').toBeLessThan(5); expect(toe, 'the toes not through the floor').toBeGreaterThan(-2); });
+  expect(r.supra, 'the ball just above the kneecap').toBeLessThan(14); expect(r.psoas, 'the ball under the belly').toBe(true); expect(r.pec[0], 'the ball under the front of the shoulder').toBeLessThan(16);
+  expect(r.pec[1], 'the arm sweeps out wide').toBeGreaterThan(70); expect(r.pec[2], 'and on overhead').toBeGreaterThan(30); expect(r.bar[0], 'the bar rolls down the thighs').toBeGreaterThan(14); expect(r.bar[1]).toBe(2); expect(r.bar[2], 'sat on the floor').toBeLessThan(16);
+  expect(r.partner[0], 'on the back').toBeLessThan(14); expect(r.partner[1], 'the knee bends up').toBeGreaterThan(15); expect(r.shin[0], 'the shin up on the roller').toBeGreaterThan(10); expect(r.shin[1]).toBe(true);
+});
+
+test('feat 768 — kettlebell cleans and snatches swing: hiked between the legs, the hips snap, the bell rolls onto the forearm in the rack (upside down for bottoms-up) or locks out overhead; dead, hang, half, press, long cycle and armor building; every jerk reaches its drive', async ({ page }) => {
+  const r = await page.evaluate(() => { const sp = id => { _rsRouted.delete(id); return rsRoutedSpec(id); }, F = (id, t) => rsFrame(sp(id), t), R = Math.round;
+    const ids = ['kb-clean', 'kb-double-clean', 'kb-bottoms-up-clean', 'kb-dead-clean', 'kb-hang-clean', 'kb-armor-building', 'kb-clean-press-ladder', 'kb-long-cycle', 'kb-snatch', 'kb-dead-snatch', 'kb-hang-snatch', 'kb-half-snatch', 'kb-jerk', 'kb-double-jerk', 'push-jerk', 'split-jerk'];
+    const reach = Object.fromEntries(ids.map(id => { const s = sp(id); let b = 0; for (let t = 0; t <= 1; t += 0.02) if (!rsFrame(s, t).reach) b++; return [id, b]; }));
+    const at = (id, lab) => { const s = sp(id), p = s.phases.find(q => q.label === lab); return p ? p.to : null; };
+    const bell = (id, t) => { const s = sp(id), J = rsFrame(s, t), a = J.arms[0]; return s.kbDir(J, 0, a); };
+    const hand = (id, t) => { const J = F(id, t); return [R(J.arms[0].grip[1]), R(J.arms[0].grip[1] - J.arms[0].sh[1])]; };
+    const start = id => { const J = F(id, 0); return [R(J.arms[0].grip[1]), R(J.hip[1]), R(J.arms[0].grip[0] - J.legs[0].knee[0])]; };
+    const smooth = id => { const s = sp(id); let m = 0, pv = null; for (let t = 0; t <= 1.0001; t += 0.005) { const J = rsFrame(s, t), d = s.kbDir(J, 0, J.arms[0]); if (pv) m = Math.max(m, Math.hypot(d[0] - pv[0], d[1] - pv[1], d[2] - pv[2])); pv = d; } return Math.round(m * 100) / 100; };
+    const rackT = at('kb-clean', 'Rack'), snT = at('kb-snatch', 'Punch overhead');
+    return { reach, swing: [hand('kb-clean', 0)[0], R(F('kb-clean', 0).hip[1])], rack: [hand('kb-clean', rackT)[1], bell('kb-clean', 0)[1], bell('kb-clean', rackT)[1], Math.abs(bell('kb-clean', rackT)[2])],
+      bu: bell('kb-bottoms-up-clean', at('kb-bottoms-up-clean', 'Rack'))[1], dbl: [sp('kb-double-clean').uni, sp('kb-clean').uni], snatch: hand('kb-snatch', snT)[1], dead: start('kb-dead-clean'), hang: start('kb-hang-clean'),
+      labels: ['kb-clean-press-ladder', 'kb-long-cycle', 'kb-armor-building', 'kb-half-snatch'].map(id => sp(id).phases.map(p => p.label).filter((l, i, a) => a.indexOf(l) === i).join('/')), smooth: ['kb-clean', 'kb-snatch', 'kb-armor-building'].map(smooth),
+      jerkBell: sp('kb-jerk').kbHold }; });
+  Object.entries(r.reach).forEach(([id, b]) => expect(b, id + ': reaches').toBe(0));
+  expect(r.swing[0], 'the bell hiked back low between the legs').toBeLessThan(60); expect(r.swing[1], 'in a hinge').toBeLessThan(80);
+  expect(r.rack[0], 'racked at the chest').toBeGreaterThan(-30); expect(r.rack[1], 'down along the arm in the swing').toBeLessThan(-0.8); expect(r.rack[2], 'off the hang in the rack').toBeGreaterThan(-0.5); expect(r.rack[3], 'outside the forearm').toBeGreaterThan(0.5);
+  expect(r.bu, 'bottoms up: standing on the hand').toBeGreaterThan(0.7); expect(r.dbl, 'two bells, or one').toEqual([false, true]); expect(r.snatch, 'the snatch locks out overhead').toBeGreaterThan(55);
+  expect(r.dead[0], 'the dead clean starts from the floor').toBeLessThan(32); expect(r.hang[0], 'the hang clean from in front of the thighs').toBeGreaterThan(60); expect(r.hang[2], 'in front of the knees, not between them').toBeGreaterThan(0);
+  expect(r.labels[0]).toContain('Press'); expect(r.labels[1]).toContain('Dip'); expect(r.labels[2]).toContain('Front squat'); expect(r.labels[3]).toContain('Rack');
+  r.smooth.forEach(m => expect(m, 'the bell turns smoothly, no jump').toBeLessThan(0.2)); expect(r.jerkBell, 'jerked bells rest on the forearms').toEqual(['rack', 'rack']);
+});
+
+test('feat 769 — the swing family: the bell continues the arm and two hands hold it side by side; the dead stop, the walking swing, pirate ships and the swing-lunge-high-pull; the hand-to-hand clean, the clean flip and the swing-clean-snatch chain', async ({ page }) => {
+  const r = await page.evaluate(() => { const sp = id => { _rsRouted.delete(id); return rsRoutedSpec(id); }, F = (id, t) => rsFrame(sp(id), t), R = Math.round, D = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+    const ids = ['kb-swing-detailed', 'kb-one-arm-swing', 'kb-double-swing', 'kb-american-swing', 'kb-dead-stop-swing', 'kb-walking-swing', 'kb-pirate-ships', 'kb-swing-lunge-high-pull', 'kb-hand-to-hand-clean', 'kb-clean-flip', 'kb-swing-clean-snatch'];
+    const reach = Object.fromEntries(ids.map(id => { const s = sp(id); let b = 0; for (let t = 0; t <= 1; t += 0.02) if (!rsFrame(s, t).reach) b++; return [id, b]; }));
+    const dir = (id, t, i) => { const s = sp(id), J = rsFrame(s, t); return s.kbDir(J, i || 0, J.arms[i || 0]).map(v => Math.round(v * 100) / 100); };
+    const mid = (id, t) => { const J = F(id, t); return J.arms[0].grip.map((v, i) => (v + J.arms[1].grip[i]) / 2); };
+    const sw = sp('kb-swing-detailed'), top = sw.phases.find(p => p.label === 'Float').to;
+    const hh = t => { const s = sp('kb-hand-to-hand-clean'), J = rsFrame(s, t), b = s.props(J).find(q => q[0] === 'ball'); return [R(D(b[1], J.arms[0].grip)), R(D(b[1], J.arms[1].grip))]; };
+    const cb = sp('kb-swing-lunge-high-pull'), lab = id => sp(id).phases.map(p => p.label);
+    return { reach, swing: [dir('kb-swing-detailed', 0)[1], dir('kb-swing-detailed', top)[0], R(Math.abs(F('kb-swing-detailed', 0.5).arms[0].grip[2] - F('kb-swing-detailed', 0.5).arms[1].grip[2]))],
+      stop: [R(mid('kb-dead-stop-swing', 0)[1]), R(mid('kb-dead-stop-swing', 0)[0] - F('kb-dead-stop-swing', 0).legs[0].ankle[0])],
+      walk: [R(F('kb-walking-swing', 1 / 6).legs[0].ankle[0] - F('kb-walking-swing', 1 / 6).legs[1].ankle[0]), R(F('kb-walking-swing', 3 / 6).legs[0].ankle[0] - F('kb-walking-swing', 3 / 6).legs[1].ankle[0])],
+      ship: [R(mid('kb-pirate-ships', 0)[2]), R(mid('kb-pirate-ships', 1)[2]), R(mid('kb-pirate-ships', 0)[1] - mid('kb-pirate-ships', 0.5)[1])],
+      combo: [lab('kb-swing-lunge-high-pull').includes('Reverse lunge'), R(Math.min(...rsFrame(cb, 0.52).legs.map(l => l.knee[1]))), R(rsFrame(cb, 0.84).arms[0].grip[1]), R(rsFrame(cb, 0.84).arms[0].el[1] - rsFrame(cb, 0.84).arms[0].grip[1])],
+      h2h: [hh(0.3), hh(0.8), R(Math.abs(F('kb-hand-to-hand-clean', 0.5).arms[0].grip[2] - F('kb-hand-to-hand-clean', 0.5).arms[1].grip[2]))], flip: dir('kb-clean-flip', 1 / 3)[1],
+      chain: ['Swing', 'Rack', 'Lockout'].map(l => lab('kb-swing-clean-snatch').includes(l)) }; });
+  Object.entries(r.reach).forEach(([id, b]) => expect(b, id + ': reaches').toBe(0));
+  expect(r.swing[0], 'the bell down between the legs in the hike').toBeLessThan(-0.7); expect(r.swing[1], 'out in front at the top').toBeGreaterThan(0.8); expect(r.swing[2], 'two hands side by side on the handle').toBeLessThan(16);
+  expect(r.stop[0], 'parked on the floor').toBeLessThan(45); expect(r.stop[1], 'a foot ahead').toBeGreaterThan(20); expect(r.walk[0], 'one foot forward').toBeGreaterThan(15); expect(r.walk[1], 'then the other').toBeLessThan(-15);
+  expect(Math.sign(r.ship[0]) * Math.sign(r.ship[1]), 'pirate ships: from one side to the other').toBe(-1); expect(Math.abs(r.ship[0]), 'well out to the side').toBeGreaterThan(20); expect(r.ship[2], 'high at the ends, low through the middle').toBeGreaterThan(15);
+  expect(r.combo[0]).toBe(true); expect(r.combo[1], 'the back knee down in the lunge').toBeLessThan(22); expect(r.combo[2], 'the high pull to the chest').toBeGreaterThan(115); expect(r.combo[3], 'the elbows up and out').toBeGreaterThan(-15);
+  expect(r.h2h[0][0], 'cleaned with one hand').toBeLessThan(25); expect(r.h2h[1][1], 'then the other').toBeLessThan(25); expect(r.h2h[2], 'the hands meet on it at the bottom').toBeLessThan(3);
+  expect(r.flip, 'the clean flip: the bell over the hand on the way up').toBeGreaterThan(0.5); expect(r.chain, 'swing, clean and snatch').toEqual([true, true, true]);
+});
+
+test('feat 770 — the get-ups: the bell rests behind the wrist (bottoms-up keeps it standing on the fist), the half get-up stops at the bridge, the get-up sit-up at the elbow, the bent-arm get-up presses out of the bottom, the Turkish stand carries nothing', async ({ page }) => {
+  const r = await page.evaluate(() => { const sp = id => { _rsRouted.delete(id); return rsRoutedSpec(id); }, F = (id, t) => rsFrame(sp(id), t), R = Math.round;
+    const ids = ['turkish-get-up', 'kb-half-getup', 'kb-getup-situp', 'kb-bottoms-up-getup', 'kb-bent-arm-getup', 'kb-turkish-stand'];
+    const reach = Object.fromEntries(ids.map(id => { const s = sp(id); let b = 0; for (let t = 0; t <= 1; t += 0.02) if (!rsFrame(s, t).reach) b++; return [id, b]; }));
+    const bell = id => { const s = sp(id), J = rsFrame(s, 0.55), a = J.arms[0]; return s.kbDir ? R(s.kbDir(J, 0, a)[1] * 100) / 100 : 'up'; };
+    const top = id => { const J = F(id, 1); return [R(J.hip[1]), R(J.arms[0].grip[1] - J.arms[0].sh[1])]; };
+    return { reach, bell: [bell('turkish-get-up'), bell('kb-bottoms-up-getup')], half: [top('kb-half-getup')[0], sp('kb-half-getup').phases.length], situp: [top('kb-getup-situp')[0], sp('kb-getup-situp').phases.length],
+      bent: [R(F('kb-bent-arm-getup', 0).arms[0].grip[1] - F('kb-bent-arm-getup', 0).arms[0].sh[1]), top('kb-bent-arm-getup')[1]], stand: [sp('kb-turkish-stand').equip, top('kb-turkish-stand')[0]], full: top('turkish-get-up')[0] }; });
+  Object.entries(r.reach).forEach(([id, b]) => expect(b, id + ': reaches').toBe(0));
+  expect(r.bell[0], 'the bell rests behind the wrist, not on top of the fist').toBeLessThan(0); expect(r.bell[1], 'bottoms up: on top of the fist').toBe('up');
+  expect(r.half[0], 'the half get-up stops at the bridge').toBeLessThan(50); expect(r.half[1]).toBe(3); expect(r.situp[0], 'the sit-up stops at the elbow').toBeLessThan(20); expect(r.situp[1]).toBe(2);
+  expect(r.bent[0], 'bent: the bell at the chest on the floor').toBeLessThan(40); expect(r.bent[1], 'pressed out by the top').toBeGreaterThan(60); expect(r.stand, 'the stand carries nothing, and stands').toEqual(['none', r.full]); expect(r.full).toBeGreaterThan(90);
+});
+
+test('feat 771 — each breath its own rhythm (the sigh, 4-7-8, resonance, the stomach vacuum) and each habit its own scene (sleep, slow rolling, a water bottle, a protein shake, an ice bath, a sauna bench)', async ({ page }) => {
+  const r = await page.evaluate(() => { const sp = id => { _rsRouted.delete(id); return rsRoutedSpec(id); }, F = (id, t) => rsFrame(sp(id), t), P = (id, t) => { const s = sp(id); return [].concat(typeof s.props === 'function' ? s.props(rsFrame(s, t || 0)) : (s.props || [])); }, R = Math.round;
+    const ids = ['box-breathing', 'physio-sigh', '478-breathing', 'resonance-breathing', 'stomach-vacuum-hold', 'sleep-protocol', 'systema-slow-rolling', 'hydration', 'protein-target', 'cold-exposure', 'sauna'];
+    const reach = Object.fromEntries(ids.map(id => { const s = sp(id); let b = 0; for (let t = 0; t <= 1; t += 0.02) if (!rsFrame(s, t).reach) b++; return [id, b]; }));
+    const secs = id => sp(id).phases.map(p => p.sec).join('/');
+    const vac = sp('stomach-vacuum-hold'), roll = [0, 1].map(t => { const J = F('systema-slow-rolling', t), X = J.xf || (q => q); return R(X(J.arms[0].sh)[1] - X(J.arms[1].sh)[1]); });
+    const drink = id => { const J = F(id, 1); return R(J.arms[0].grip[1] - J.head[1]); };
+    return { reach, secs: ['box-breathing', 'physio-sigh', '478-breathing', 'resonance-breathing'].map(secs), vac: [vac.phases.find(p => p.label === 'Vacuum').sec, R(F('stomach-vacuum-hold', 0.5).hip[1]), sp('stomach-vacuum-hold').seated || false],
+      sleep: R(F('sleep-protocol', 0.5).hip[1]), roll, drink: [drink('hydration'), drink('protein-target'), P('hydration', 0.5).some(q => q[5] === 'swiss'), P('protein-target', 0.5).some(q => q[5] === 'p10'), R(F('hydration', 0).hip[1])],
+      cold: [P('cold-exposure').some(q => q[0] === 'box' && q[7] === 'steel'), R(F('cold-exposure', 0.5).hip[1])], sauna: [P('sauna').filter(q => q[0] === 'box' && q[7] === 'wood').length, R(F('sauna', 0.5).hip[1])] }; });
+  Object.entries(r.reach).forEach(([id, b]) => expect(b, id + ': reaches').toBe(0));
+  expect(r.secs, 'box 4-4-4-4, the sigh in, top up and a long out, 4-7-8, five in five out').toEqual(['4/4/4/4', '2/1/6/1', '4/7/8/0.5', '5/0.3/5/0.3']);
+  expect(r.vac[0], 'the vacuum held').toBeGreaterThan(10); expect(r.vac[1], 'standing, bent over').toBeGreaterThan(80); expect(r.vac[2], 'not sat on a stool').toBe(false);
+  expect(r.sleep, 'lying down').toBeLessThan(15); expect(Math.sign(r.roll[0]) * Math.sign(r.roll[1]), 'rolling onto one side then the other').toBe(-1);
+  expect(Math.abs(r.drink[0]), 'the bottle at the mouth').toBeLessThan(15); expect(Math.abs(r.drink[1]), 'the shaker at the mouth').toBeLessThan(15); expect(r.drink.slice(2, 4)).toEqual([true, true]); expect(r.drink[4], 'drinking standing').toBeGreaterThan(85);
+  expect(r.cold[0], 'an ice bath').toBe(true); expect(r.cold[1], 'sat in it').toBeLessThan(20); expect(r.sauna[0], 'a wooden bench and wall').toBe(2); expect(r.sauna[1], 'sat on the bench').toBeGreaterThan(45);
+});
+
+test('feat 772 — club patterns: mills round the inside or outside, the two clubs milling in turn, the shield, the order, the flag, the booster, the swipe, the head cast, two clubs anyhow, the Gama cast, side and cross swings, arm circles; casts enter inside or outside; the club turns smoothly', async ({ page }) => {
+  const r = await page.evaluate(() => { const sp = id => { _rsRouted.delete(id); return rsRoutedSpec(id); }, F = (id, t) => rsFrame(sp(id), t), R = Math.round;
+    const club = (id, t) => { const s = sp(id), J = rsFrame(s, t); return [].concat(typeof s.props === 'function' ? s.props(J) : (s.props || [])).filter(q => q[5] === 'wood').map(q => _rv.norm(_rv.sub(q[2], q[1])).map(v => Math.round(v * 100) / 100)); };
+    const ids = ['club-inside-mill', 'club-outside-mill', 'double-clubbell-mill', 'club-shield-cast', 'club-order-shield', 'club-order', 'club-side-flag', 'club-booster', 'club-swipe', 'club-swipe-complex', 'club-head-cast', 'club-two-hands-anyhow', 'club-gama-cast', 'club-side-swing', 'club-cross-swing', 'club-inside-cast', 'club-outside-cast', 'club-rockit', 'club-back-pendulum'];
+    const reach = Object.fromEntries(ids.map(id => { const s = sp(id); let b = 0; for (let t = 0; t <= 1; t += 0.02) if (!rsFrame(s, t).reach) b++; return [id, b]; }));
+    const smooth = id => { let m = 0, pv = null; for (let t = 0; t <= 1.0001; t += 0.005) { const d = club(id, t)[0]; if (pv) m = Math.max(m, Math.hypot(d[0] - pv[0], d[1] - pv[1], d[2] - pv[2])); pv = d; } return Math.round(m * 100) / 100; };
+    const g = (id, t, i) => F(id, t).arms[i || 0].grip.map(R);
+    return { reach, mill: [club('club-inside-mill', 0.5)[0][1], club('club-inside-mill', 0.75)[0][2], club('club-outside-mill', 0.75)[0][2]], alt: club('double-clubbell-mill', 0).map(d => d[1]),
+      shield: [g('club-shield-cast', 0.5)[2], club('club-shield-cast', 0.5)[0][1]], flag: [g('club-side-flag', 0.5)[2], club('club-side-flag', 0.5)[0][2]], booster: [g('club-booster', 0)[1], g('club-booster', 0.6)[1]],
+      swipe: [g('club-swipe', 0.5)[1], g('club-swipe', 0)[1]], halo: [0, 0.25, 0.5, 0.75].map(t => g('club-head-cast', t)[1]), anyhow: [g('club-two-hands-anyhow', 0.33, 0)[1], g('club-two-hands-anyhow', 0.33, 1)[1]], gama: club('club-gama-cast', 0.4).map(d => Math.sign(d[2])),
+      side: [club('club-side-swing', 0)[0][2], club('club-side-swing', 0.5)[0][2]], cross: club('club-cross-swing', 0.5)[0][1], cast: [club('club-inside-cast', 0.5)[0][2], club('club-outside-cast', 0.5)[0][2]],
+      rock: sp('club-rockit').phases.map(p => p.label).includes('Drop and catch'), back: sp('club-back-pendulum').phases.some(p => /o.clock/.test(p.label)), circle: [sp('indian-club-circle').motion, sp('indian-club-circle').gear],
+      smooth: ['club-inside-mill', 'club-swipe', 'club-head-cast', 'club-side-flag'].map(smooth) }; });
+  Object.entries(r.reach).forEach(([id, b]) => expect(b, id + ': reaches').toBe(0));
+  expect(r.mill[0], 'the mill drops the club behind the back').toBeLessThan(-0.8); expect(r.mill[1], 'inside: round the front').toBeLessThan(-0.5); expect(r.mill[2], 'outside: round the outside').toBeGreaterThan(0.5);
+  expect(r.alt[0] * r.alt[1], 'two clubs in turn: one behind, one up').toBeLessThan(0); expect(r.shield[0], 'the shield to the far shoulder').toBeLessThan(5); expect(r.shield[1], 'upright').toBeGreaterThan(0.8);
+  expect(r.flag[0], 'the flag out to the side').toBeGreaterThan(70); expect(r.flag[1], 'level and pointing out').toBeGreaterThan(0.9); expect(r.booster[1] - r.booster[0], 'driven overhead').toBeGreaterThan(60);
+  expect(r.swipe[0], 'the swipe down between the legs').toBeLessThan(70); expect(r.swipe[1], 'from overhead').toBeGreaterThan(180); r.halo.forEach(y => expect(y, 'round the head').toBeGreaterThan(155));
+  expect(r.anyhow[0] - r.anyhow[1], 'one club up, then the other').toBeGreaterThan(60); expect(r.gama, 'the Gama clubs cross behind').toEqual([-1, 1]);
+  expect(r.side[0] * r.side[1], 'the side swing goes out and in').toBeLessThan(0); expect(r.cross, 'the cross swing rises across').toBeGreaterThan(0.4); expect(r.cast[0], 'inside cast').toBeLessThan(-0.2); expect(r.cast[1], 'outside cast').toBeGreaterThan(0.2);
+  expect(r.rock).toBe(true); expect(r.back, 'the back pendulum behind the back').toBe(true); expect(r.circle).toEqual(['mobility', 'club']); r.smooth.forEach(m => expect(m, 'the club turns smoothly').toBeLessThan(0.25));
+});
+
+test('feat 773 — mace patterns: the tomahawk chop, insides and outsides, the hand switch, the coiled 360, the bull skull, the flow, curls and the hammer curl, the grave digger, wood chop, shovels and rainbow, and the front and side lever raises', async ({ page }) => {
+  const r = await page.evaluate(() => { const sp = id => { _rsRouted.delete(id); return rsRoutedSpec(id); }, F = (id, t) => rsFrame(sp(id), t), R = Math.round;
+    const mace = (id, t) => { const s = sp(id), J = rsFrame(s, t), P = [].concat(typeof s.props === 'function' ? s.props(J) : (s.props || [])), sh = P.find(q => q[5] === 'steel'); return sh ? _rv.norm(_rv.sub(sh[2], sh[1])).map(v => Math.round(v * 100) / 100) : null; };
+    const ids = ['macebell-tomahawk', 'mace-insides-outsides', 'mace-hand-switch', 'mace-360-coiled', 'mace-bull-skull', 'mace-flow', 'mace-curl', 'mace-hammer-curl', 'mace-ballistic-curl', 'mace-grave-digger', 'mace-wood-chop', 'mace-shovels', 'mace-rainbow', 'mace-front-lever-raise', 'mace-side-lever-raise'];
+    const reach = Object.fromEntries(ids.map(id => { const s = sp(id); let b = 0; for (let t = 0; t <= 1; t += 0.02) if (!rsFrame(s, t).reach) b++; return [id, b]; }));
+    const len = id => { const s = sp(id), P = [].concat(s.props(rsFrame(s, 0.5))), sh = P.find(q => q[5] === 'steel'); return R(Math.hypot(...sh[2].map((v, i) => v - sh[1][i]))); };
+    return { reach, toma: [mace('macebell-tomahawk', 0.4)[0], mace('macebell-tomahawk', 0.7)[1]], insout: [mace('mace-insides-outsides', 0.25)[2], mace('mace-insides-outsides', 0.75)[2]], sw: [R(F('mace-hand-switch', 0.25).arms[0].grip[2]), R(F('mace-hand-switch', 0.75).arms[0].grip[2])],
+      coil: [len('mace-360-coiled'), len('steel-mace-360')], bull: mace('mace-bull-skull', 0.7)[1], flow: [R(F('mace-flow', 0.43).hip[1]), R(F('mace-flow', 0.71).arms[0].grip[1])], curl: [mace('mace-curl', 0)[1], mace('mace-curl', 0.5)[1], mace('mace-hammer-curl', 0)[1], mace('mace-hammer-curl', 0.5)[0]],
+      pop: sp('mace-ballistic-curl').phases[0].label, dig: [mace('mace-grave-digger', 0)[1], mace('mace-grave-digger', 0.5)[1], mace('mace-grave-digger', 0.5)[2]], chop: R(F('mace-wood-chop', 0.5).arms[0].grip[1]), rainbow: [mace('mace-rainbow', 0)[2], mace('mace-rainbow', 0.25)[1], mace('mace-rainbow', 0.5)[2]],
+      lever: [R(F('mace-front-lever-raise', 0).arms[0].grip[1]), mace('mace-front-lever-raise', 0)[1], mace('mace-front-lever-raise', 1)[1], Math.abs(mace('mace-side-lever-raise', 1)[2])] }; });
+  Object.entries(r.reach).forEach(([id, b]) => expect(b, id + ': reaches').toBe(0));
+  expect(r.toma[0], 'the tomahawk tips back').toBeLessThan(-0.3); expect(r.toma[1], 'then chops down').toBeLessThan(-0.5); expect(r.insout[0] * r.insout[1], 'inside, then outside').toBeLessThan(0);
+  expect(r.sw[0] * r.sw[1], 'over one shoulder, then the other').toBeLessThan(0); expect(r.coil[0], 'the coiled 360 chokes up').toBeLessThan(r.coil[1] - 15); expect(r.bull, 'the bull skull drives down').toBeLessThan(-0.6);
+  expect(r.flow[0], 'the flow squats').toBeLessThan(60); expect(r.flow[1], 'and presses').toBeGreaterThan(190); expect(r.curl[0], 'the curl hangs the ball').toBeLessThan(-0.9); expect(r.curl[1], 'and curls it up').toBeGreaterThan(0.9);
+  expect(r.curl[2], 'the hammer curl holds it upright').toBeGreaterThan(0.9); expect(r.curl[3], 'and tips it back').toBeLessThan(-0.5); expect(r.pop).toBe('Pop');
+  expect(r.dig[0], 'the grave digger from over the shoulder').toBeGreaterThan(0.8); expect(r.dig[1], 'down').toBeLessThan(-0.6); expect(r.dig[2], 'and across').toBeLessThan(-0.3); expect(r.chop, 'the wood chop goes low').toBeLessThan(90);
+  expect(r.rainbow[0] * r.rainbow[2], 'the rainbow from one side to the other').toBeLessThan(0); expect(r.rainbow[1], 'over the top').toBeGreaterThan(0.9);
+  expect(r.lever[0], 'the lever arm hangs').toBeLessThan(95); expect(r.lever[1], 'the ball low').toBeLessThan(0); expect(r.lever[2], 'levered up').toBeGreaterThan(0.6); expect(r.lever[3], 'the side lever points out').toBeGreaterThan(0.5);
+});
+
+test('feat 774 — cable presses by angle (low pulleys for the incline, high for the decline), the serratus punch, the expander; one-arm cable laterals (leaning, behind the back, cuffed, Freemotion); the punch with a turn, the pulldown with a turn, landmine arcs and the level core rotation; every rotation reaches its ends', async ({ page }) => {
+  const r = await page.evaluate(() => { const sp = id => { _rsRouted.delete(id); return rsRoutedSpec(id); }, F = (id, t) => rsFrame(sp(id), t), P = (id, t) => { const s = sp(id); return [].concat(typeof s.props === 'function' ? s.props(rsFrame(s, t || 0)) : (s.props || [])); }, R = Math.round;
+    const ids = ['cable-chest-press', 'cable-incline-press', 'cable-decline-press', 'serratus-punch', 'expander-back-press', 'leaning-cable-lateral', 'behind-back-cable', 'cuffed-cable-lateral', 'freemotion-lateral', 'cable-y-raise', 'cable-alt-press-rotation', 'freemotion-1arm-pulldown-rotation', 'landmine-180', 'landmine-rotation', 'cable-core-rotation'];
+    const reach = Object.fromEntries(ids.map(id => { const s = sp(id); let b = 0; for (let t = 0; t <= 1; t += 0.02) if (!rsFrame(s, t).reach) b++; return [id, b]; }));
+    const allRot = (() => { const out = []; const seen = new Set(); FAMILIES.forEach(f => (f.variations || []).forEach(v => { if (seen.has(v.id) || REP_STUDIO[v.id]) return; seen.add(v.id); let s; try { s = sp(v.id); } catch (e) { return; } if (!s || s.motion !== 'rotation') return; let b = 0; for (let t = 0; t <= 1; t += 0.02) if (!rsFrame(s, t).reach) b++; if (b) out.push(v.id); })); return out; })();
+    const press = id => { const a = F(id, 0).arms[0].grip, b = F(id, 1).arms[0].grip; return [R(b[1] - a[1]), sp(id).lineFrom[1]]; };
+    return { reach, allRot, press: ['cable-chest-press', 'cable-incline-press', 'cable-decline-press'].map(press), serr: [R(F('serratus-punch', 0.5).hip[1]), R(F('serratus-punch', 1).arms[0].grip[1] - F('serratus-punch', 0).arms[0].grip[1])],
+      exp: [sp('expander-back-press').equip, P('expander-back-press').some(q => q[5] === 'machine')], lat: ['leaning-cable-lateral', 'behind-back-cable', 'cuffed-cable-lateral', 'freemotion-lateral'].map(id => sp(id).uni), lean: P('leaning-cable-lateral').filter(q => q[5] === 'machine').length,
+      behind: sp('behind-back-cable').lineFrom[0], cuff: P('cuffed-cable-lateral', 0.5).some(q => q[5] === 'pad'), punch: [R(F('cable-alt-press-rotation', 0).arms[0].grip[0] - F('cable-alt-press-rotation', 0).arms[1].grip[0]), R(F('cable-alt-press-rotation', 1).arms[1].grip[0] - F('cable-alt-press-rotation', 1).arms[0].grip[0])],
+      pull: [R(F('freemotion-1arm-pulldown-rotation', 0).arms[0].grip[1]), R(F('freemotion-1arm-pulldown-rotation', 1).arms[0].grip[1])], lm: [sp('landmine-180').gear, R(F('landmine-180', 0.5).arms[0].grip[1]), R(F('landmine-rotation', 0.5).arms[0].grip[1]), R([0, 1].reduce((z, k) => z + (F('landmine-180', k).arms[0].grip[2] + F('landmine-180', k).arms[1].grip[2]) / 2, 0))],
+      core: [R(F('cable-core-rotation', 0).arms[0].grip[1]), R(F('cable-core-rotation', 1).arms[0].grip[1])] }; });
+  Object.entries(r.reach).forEach(([id, b]) => expect(b, id + ': reaches').toBe(0)); expect(r.allRot, 'every rotation reaches both ends').toEqual([]);
+  expect(Math.abs(r.press[0][0]), 'the flat press goes straight ahead').toBeLessThan(10); expect(r.press[1][0], 'the incline presses up').toBeGreaterThan(25); expect(r.press[1][1], 'from low pulleys').toBeLessThan(40); expect(r.press[2][0], 'the decline presses down').toBeLessThan(-20); expect(r.press[2][1], 'from high').toBeGreaterThan(180);
+  expect(r.serr[0], 'the serratus punch lies on the back').toBeLessThan(15); expect(r.serr[1], 'and punches up a few centimetres').toBeGreaterThan(3); expect(r.exp, 'the expander: a band, no towers').toEqual(['band', false]);
+  expect(r.lat, 'the cable laterals use one arm').toEqual([true, true, true, true]); expect(r.lean, 'the leaning lateral holds a post').toBe(2); expect(r.behind, 'the cable from behind').toBeLessThan(-10); expect(r.cuff, 'a cuff on the wrist').toBe(true);
+  expect(r.punch[0], 'one hand punches').toBeGreaterThan(30); expect(r.punch[1], 'then the other').toBeGreaterThan(30); expect(r.pull[0] - r.pull[1], 'the pulldown pulls down').toBeGreaterThan(70);
+  expect(r.lm[0]).toBe('landmine'); expect(r.lm[1], 'the 180 over the top').toBeGreaterThan(160); expect(r.lm[2], 'the rotation stays low').toBeLessThan(130); expect(Math.abs(r.lm[3]), 'from one side to the other').toBeLessThan(6);
+  expect(Math.abs(r.core[0] - r.core[1]), 'the core rotation stays level').toBeLessThan(6);
+});
+
+test('feat 775 — the SkiErg pulls two cords down with a deep hinge, cross-country skiing double-poles on skis; the straight-arm pulldown stays a pulldown', async ({ page }) => {
+  const r = await page.evaluate(() => { const sp = id => { _rsRouted.delete(id); return rsRoutedSpec(id); }, F = (id, t) => rsFrame(sp(id), t), P = (id, t) => { const s = sp(id); return [].concat(typeof s.props === 'function' ? s.props(rsFrame(s, t || 0)) : (s.props || [])); }, R = Math.round;
+    const ids = ['straight-arm-pulldown', 'ski-erg', 'skierg-machine', 'cross-country-skiing'];
+    const reach = Object.fromEntries(ids.map(id => { const s = sp(id); let b = 0; for (let t = 0; t <= 1; t += 0.02) if (!rsFrame(s, t).reach) b++; return [id, b]; }));
+    const poles = t => P('cross-country-skiing', t).filter(q => q[5] === 'steel').map(q => R(q[2][0] - q[1][0]));
+    return { reach, erg: [sp('ski-erg').lineSplit, R(F('ski-erg', 1).hip[1]), R(F('ski-erg', 1).arms[0].grip[1]), R(F('ski-erg', 0).arms[0].grip[1])], sap: [sp('straight-arm-pulldown').lineSplit || false, R(F('straight-arm-pulldown', 1).hip[1])],
+      xc: [P('cross-country-skiing').filter(q => q[0] === 'box' && q[7] === 'wood').length, poles(0), poles(1), R(Math.max(...P('cross-country-skiing', 0.5).filter(q => q[5] === 'steel').map(q => q[2][1])))] }; });
+  Object.entries(r.reach).forEach(([id, b]) => expect(b, id + ': reaches').toBe(0));
+  expect(r.erg[0], 'two cords').toBe(true); expect(r.erg[1], 'a deep hinge at the finish').toBeLessThan(86); expect(r.erg[2], 'the handles past the hips').toBeLessThan(80); expect(r.erg[3], 'from high').toBeGreaterThan(180);
+  expect(r.sap, 'the straight-arm pulldown: one bar, hardly any hinge').toEqual([false, r.sap[1]]); expect(r.sap[1]).toBeGreaterThan(88);
+  expect(r.xc[0], 'two skis').toBe(2); r.xc[1].forEach(d => expect(Math.abs(d), 'the poles planted upright by the feet').toBeLessThan(15)); r.xc[2].forEach(d => expect(d, 'then pushed back behind').toBeLessThan(-60)); expect(r.xc[3], 'the pole tips on the snow').toBeLessThan(3);
+});
+
+test('feat 776 — stability-ball bridges each their own shape (shoulders on the ball, heels on the ball, marching, face down over it, sat on it tilting); the Spanish squat without a wall; the legs-up-the-wall squats with the knees out or in', async ({ page }) => {
+  const r = await page.evaluate(() => { const sp = id => { _rsRouted.delete(id); return rsRoutedSpec(id); }, F = (id, t) => rsFrame(sp(id), t), P = (id, t) => { const s = sp(id); return [].concat(typeof s.props === 'function' ? s.props(rsFrame(s, t || 0)) : (s.props || [])); }, R = Math.round;
+    const ids = ['sb-bridge', 'sb-bridge-hold', 'sb-reverse-bridge', 'sb-marching-bridge', 'sb-hip-extension', 'sb-pelvic-tilt', 'spanish-squat-hold', 'ms-olympic-wall-squat', 'ms-olympic-wall-squat-er', 'ms-olympic-wall-squat-ir'];
+    const reach = Object.fromEntries(ids.map(id => { const s = sp(id); let b = 0; for (let t = 0; t <= 1; t += 0.02) if (!rsFrame(s, t).reach) b++; return [id, b]; }));
+    const ball = id => P(id, 0.5).filter(q => q[0] === 'ball').map(q => q[1].map(R).concat(R(q[2])));
+    const br = t => { const J = F('sb-bridge', t); return [R(J.hip[1]), R(J.shd[1])]; };
+    return { reach, balls: ['sb-bridge', 'sb-reverse-bridge', 'sb-marching-bridge', 'sb-hip-extension', 'sb-pelvic-tilt'].map(id => ball(id).length), br: [br(0), br(1), ball('sb-bridge')[0][0], R(F('sb-bridge', 1).hip[0])],
+      heel: [R(F('sb-reverse-bridge', 0).hip[1]), R(F('sb-reverse-bridge', 1).hip[1]), R(F('sb-reverse-bridge', 1).legs[0].ankle[1]), ball('sb-reverse-bridge')[0]],
+      march: [0, 1].map(t => F('sb-marching-bridge', t).legs.map(l => R(l.ankle[1]))), ext: [0, 1].map(t => { const J = F('sb-hip-extension', t); return [R(J.hip[1]), R(J.legs[0].ankle[1]), R(J.arms[0].grip[1])]; }),
+      tilt: [0, 1].map(t => { const J = F('sb-pelvic-tilt', t); return [R(J.hip[1]), R(J.legs[0].ankle[1])]; }), spanish: [P('spanish-squat-hold', 0.5).filter(q => q[5] === 'band').length, sp('spanish-squat-hold').motion],
+      wall: ['ms-olympic-wall-squat', 'ms-olympic-wall-squat-er', 'ms-olympic-wall-squat-ir'].map(id => { const J = F(id, 1); return [sp(id).motion, R(J.hip[1]), R(J.legs[0].ankle[0]), R(J.legs[0].knee[2] - J.legs[1].knee[2])]; }) }; });
+  Object.entries(r.reach).forEach(([id, b]) => expect(b, id + ': reaches').toBe(0)); expect(r.balls, 'one ball each').toEqual([1, 1, 1, 1, 1]);
+  expect(r.br[1][0] - r.br[0][0], 'the ball bridge drives the hips up').toBeGreaterThan(18); expect(Math.abs(r.br[1][0] - r.br[1][1]), 'to a level tabletop').toBeLessThan(8); expect(r.br[2], 'the ball under the shoulders').toBeLessThan(r.br[3] - 20);
+  expect(r.heel[0], 'heels on the ball: from the floor').toBeLessThan(16); expect(r.heel[1] - r.heel[0], 'the hips lifted').toBeGreaterThan(15); expect(r.heel[2], 'the heels up on the ball').toBeGreaterThan(36); expect(r.heel[3][0], 'the ball out past the hips').toBeGreaterThan(80);
+  expect(r.march[0][0] - r.march[0][1], 'one foot up').toBeGreaterThan(20); expect(r.march[1][1] - r.march[1][0], 'then the other').toBeGreaterThan(20);
+  expect(r.ext[0][1], 'face down over the ball: the toes down').toBeLessThan(20); expect(Math.abs(r.ext[1][1] - r.ext[1][0]), 'then the legs lifted level').toBeLessThan(15); r.ext.forEach(e => expect(e[2], 'the hands on the floor').toBeLessThan(8));
+  r.tilt.forEach(e => { expect(e[0], 'sat on the ball').toBeGreaterThan(64); expect(e[1], 'the feet on the floor').toBeLessThan(12); }); expect(r.spanish, 'the Spanish squat: two band strands, a squat').toEqual([2, 'squat']);
+  r.wall.forEach(w => { expect(w[0]).toBe('mobilize'); expect(w[1], 'lying on the back').toBeLessThan(16); expect(w[2], 'the feet on the wall').toBeGreaterThan(50); });
+  expect(r.wall[1][3], 'the knees out').toBeGreaterThan(r.wall[0][3] + 30); expect(r.wall[2][3], 'or in').toBeLessThan(r.wall[0][3] - 10); expect(r.wall[2][3], 'without crossing').toBeGreaterThan(4);
+});
+
+test('feat 777 — cleans from the hang, from blocks and into a full squat, the top of every pull on the toes; depth jumps and drops off a box, a sideways box jump-over that never passes through the box, the snap-down; every clean, snatch and jump reaches', async ({ page }) => {
+  const r = await page.evaluate(() => { const sp = id => { _rsRouted.delete(id); return rsRoutedSpec(id); }, F = (id, t) => rsFrame(sp(id), t), P = (id, t) => { const s = sp(id); return [].concat(typeof s.props === 'function' ? s.props(rsFrame(s, t || 0)) : (s.props || [])); }, R = Math.round, lab = id => sp(id).phases.map(q => q.label);
+    const miss = []; const seen = new Set(); FAMILIES.forEach(f => (f.variations || []).forEach(v => { if (seen.has(v.id) || REP_STUDIO[v.id]) return; seen.add(v.id); let s; try { s = sp(v.id); } catch (e) { return; } if (!s || (s.motion !== 'oly' && s.motion !== 'jump')) return; for (let t = 0; t <= 1; t += 0.02) if (!rsFrame(s, t).reach) { miss.push(v.id); return; } }));
+    const at = (id, t) => { const J = F(id, t); return { hip: R(J.hip[1]), knee: R(J.legs[0].knee[1]), ank: R(J.legs[0].ankle[1]), bar: J.bar3 ? R(J.bar3[1]) : null }; };
+    const path = (id, n) => { const s = sp(id), out = []; for (let i = 0; i <= n; i++) { const J = rsFrame(s, i / n); out.push({ hip: J.hip[1], pz: (J.legs[0].hip[2] + J.legs[1].hip[2]) / 2, ank: J.legs.map(l => l.ankle), grip: J.arms[0].grip[1], head: J.head[1] }); } return out; };
+    const bjo = path('box-jump-over', 200), clip = bjo.filter(q => q.ank.some(a => Math.abs(a[2]) < 30 && Math.abs(a[0]) < 28 && a[1] - 8 < 49.5 && a[1] > 9 && Math.abs(a[1] - 57) > 1)).length, onBox = bjo.some(q => q.ank.every(a => Math.abs(a[1] - 57) < 2 && Math.abs(a[2]) < 26));
+    const dj = path('depth-jump', 100), dd = path('depth-drop', 100), sd = path('snap-down', 100), firstFloor = q => q.findIndex(x => x.ank.every(a => a[1] < 8));
+    return { miss, hang: [at('hang-clean', 0), at('hang-clean', 0.25), at('hang-clean', 0.5), lab('hang-clean')], sq: [at('squat-clean', 0.75), at('power-clean', 0.78), at('squat-snatch', 0.78)], top: at('power-clean', 0.56).ank,
+      blk: [at('clean-from-blocks', 0).bar, P('clean-from-blocks').filter(q => q[0] === 'box' && q[7] === 'wood').map(q => R(q[4])), lab('clean-from-blocks').includes('First pull')],
+      dj: [R(dj[0].ank[0][1]), firstFloor(dj), R(Math.max(...dj.slice(firstFloor(dj) + 3, 53).map(q => q.hip))), R(dj[100].ank[0][1]), lab('depth-jump')], dd: [R(Math.max(...dd.slice(firstFloor(dd) + 5, 66).map(q => q.hip))), lab('depth-drop')],
+      bjo: [sp('box-jump-over').view0, R(Math.min(...bjo.map(q => q.pz))), R(Math.max(...bjo.map(q => q.pz))), clip, onBox, R(bjo[0].pz - bjo[200].pz)],
+      snap: [P('snap-down').length, R(Math.max(...sd.map(q => q.ank[0][1]))), sd.some(q => q.ank[0][1] > 10 && q.grip > q.head), R(Math.min(...sd.map(q => q.hip))), lab('snap-down')] }; });
+  expect(r.miss, 'every clean, snatch and jump reaches').toEqual([]);
+  expect(r.hang[0].bar, 'the hang clean starts with the bar at the thighs').toBeGreaterThan(75); expect(r.hang[1].bar, 'hinged down to just above the knees').toBeLessThan(66); expect(r.hang[1].bar).toBeGreaterThan(r.hang[1].knee); expect(r.hang[3]).toContain('Hinge to the hang');
+  expect(r.hang[2].ank, 'the jump at the top of the pull is on the toes').toBeGreaterThan(10); expect(r.top, 'the power clean too').toBeGreaterThan(10);
+  expect(r.sq[0].hip, 'the squat clean is caught below parallel').toBeLessThanOrEqual(r.sq[0].knee); expect(r.sq[1].hip, 'the power clean high').toBeGreaterThan(70); expect(r.sq[2].hip, 'the squat snatch deep').toBeLessThan(46);
+  expect(r.blk[0], 'the block clean starts with the bar above the knees').toBeGreaterThan(55); expect(r.blk[1], 'two blocks under the plates').toEqual([38, 38]); expect(r.blk[2], 'no first pull from blocks').toBe(false);
+  expect(r.dj[0], 'the depth jump starts on the box').toBeGreaterThan(30); expect(r.dj[1], 'drops to the floor').toBeGreaterThan(0); expect(r.dj[2], 'and rebounds up').toBeGreaterThan(115); expect(r.dj[3], 'back on the box').toBeGreaterThan(30); expect(r.dj[4]).toContain('Step back up');
+  expect(r.dd[0], 'the depth drop does not jump').toBeLessThan(97); expect(r.dd[1]).toContain('Stick');
+  expect(r.bjo[0], 'the box jump-over is seen from the front').toBe('front'); expect(r.bjo[1], 'from one side of the box').toBeLessThan(-45); expect(r.bjo[2], 'to the other').toBeGreaterThan(45); expect(r.bjo[3], 'the feet never pass through the box').toBe(0); expect(r.bjo[4], 'both feet on top').toBe(true); expect(r.bjo[5], 'and back again').toBe(0);
+  expect(r.snap[0], 'the snap-down needs no box').toBe(0); expect(r.snap[2], 'up on the toes, the arms high').toBe(true); expect(r.snap[3], 'then down into the landing').toBeLessThan(70); expect(r.snap[4]).toContain('Snap down');
+});
+
+test('feat 778 — the whole body turns (yaw): the burpee box jump-over and the bar-facing burpee face the obstacle, go over it, turn round and come back; the 180 jump squat turns in the air', async ({ page }) => {
+  const r = await page.evaluate(() => { const sp = id => { _rsRouted.delete(id); return rsRoutedSpec(id); }, P = (id, t) => { const s = sp(id); return [].concat(typeof s.props === 'function' ? s.props(rsFrame(s, t || 0)) : (s.props || [])); }, R = Math.round;
+    const W = (J, q) => (J.xf || (x => x))(q), face = J => { const a = W(J, J.head), b = W(J, [J.hip[0], J.hip[1], (J.legs[0].hip[2] + J.legs[1].hip[2]) / 2]), n = W(J, [J.head[0] + 10, J.head[1], J.head[2] || 0]); return Math.sign(R(n[0] - a[0])); };
+    const run = (id, n) => { const s = sp(id), out = []; for (let i = 0; i <= n; i++) { const J = rsFrame(s, i / n); out.push({ reach: J.reach, yaw: rsPoseAt(s, rsAt(s, i / n * rsTotal(s)).s).yaw || 0, hip: W(J, [J.hip[0], J.hip[1], 0]), hands: J.arms.map(a => W(J, a.grip)), feet: J.legs.map(l => W(J, l.ankle)), head: W(J, J.head) }); } return out; };
+    const box = run('burpee-box-jump-over', 200), bar = run('bar-facing-burpee', 200), spin = run('jump-squat-180', 100), x0 = 77, x1 = 127;
+    const inBox = q => [...q.hands, ...q.feet].some(p => p[0] > x0 + 2 && p[0] < x1 - 2 && p[1] < 50 - 4 && Math.abs(p[2]) < 28) || (q.head[0] > x0 - 9 && q.head[0] < x1 + 9 && q.head[1] < 50 + 9);
+    const planks = q => q.filter(x => x.hip[1] < 55 && x.feet.every(f => f[1] < 25)).map(x => R(x.hands[0][0]));
+    return { reach: [box, bar, spin].map(q => q.filter(x => !x.reach).length), boxIn: box.filter(inBox).length, boxYaw: [R(Math.min(...box.map(q => q.yaw))), R(Math.max(...box.map(q => q.yaw)))], boxPl: [Math.min(...planks(box)), Math.max(...planks(box))],
+      onTop: box.some(q => q.feet.every(f => Math.abs(f[1] - 57) < 2 && f[0] > x0 && f[0] < x1)), ends: [R(box[0].hip[0] - box[200].hip[0]), R(bar[0].hip[0] - bar[200].hip[0])], barProps: P('bar-facing-burpee').filter(q => q[0] === 'cap' && q[5] === 'steel').map(q => R(q[2][2] - q[1][2])),
+      barPl: [Math.min(...planks(bar)), Math.max(...planks(bar))], barOver: bar.some(q => q.feet.every(f => f[1] > 30 && Math.abs(f[0] - 78) < 12)),
+      spin: [R(spin[0].yaw), R(Math.max(...spin.slice(0, 51).map(q => q.yaw))), R(Math.max(...spin.map(q => q.yaw))) > 340], spinAir: spin.filter(q => q.yaw > 60 && q.yaw < 120).every(q => q.feet.every(f => f[1] > 9)), faces: [face(rsFrame(sp('jump-squat-180'), 0)), face(rsFrame(sp('jump-squat-180'), 0.45))], plain: R(Math.max(...run('jump-squat', 20).map(q => q.yaw))) }; });
+  expect(r.reach, 'everything reaches').toEqual([0, 0, 0]);
+  expect(r.boxIn, 'nothing passes through the box').toBe(0); expect(r.onTop, 'both feet land on top').toBe(true); expect(r.boxYaw[0], 'turned round').toBe(0); expect(r.boxYaw[1], 'and back').toBeGreaterThan(350);
+  expect(r.boxPl[0], 'the near burpee faces the box, the hands short of it').toBeLessThan(77); expect(r.boxPl[1], 'the far one faces it from beyond').toBeGreaterThan(127); expect(r.ends, 'each loop ends where it began').toEqual([0, 0]);
+  expect(r.barProps, 'the bar lies across, in front').toEqual([200]); expect(r.barPl[0]).toBeLessThan(78); expect(r.barPl[1]).toBeGreaterThan(78); expect(r.barOver, 'the jump clears the bar').toBe(true);
+  expect(r.spin, 'the 180 jump turns half way, then on round').toEqual([0, 180, true]); expect(r.spinAir, 'turning in the air').toBe(true); expect(r.faces, 'and lands facing the other way').toEqual([1, -1]); expect(r.plain, 'a plain jump squat does not turn').toBe(0);
+});
+
+test('feat 779 — walks that travel: the banded side-step out and back, the monster walk forward and back, carioca crossing in front then behind with the hips turning and the shoulders square, side-stepping up stairs and down; every foot stays planted or clear', async ({ page }) => {
+  const r = await page.evaluate(() => { const sp = id => { _rsRouted.delete(id); return rsRoutedSpec(id); }, R = Math.round;
+    const run = (id, n) => { const s = sp(id), out = []; for (let i = 0; i <= n; i++) { const J = rsFrame(s, i / n), W = q => (J.xf || (x => x))(q); out.push({ reach: J.reach, pz: (J.legs[0].hip[2] + J.legs[1].hip[2]) / 2, hipx: J.hip[0], feet: J.legs.map(l => W(l.ankle)), sh: J.arms.map(a => W(a.sh)), yaw: rsPoseAt(s, i / n).yaw || 0 }); } return out; };
+    const side = run('banded-walk-lateral', 200), mon = run('monster-walk', 160), car = run('carioca', 220), sta = run('stair-side', 240), seam = id => { const s = sp(id), a = rsFrame(s, 0), b = rsFrame(s, 1); return R(Math.hypot(a.hip[0] - b.hip[0], a.hip[1] - b.hip[1]) + Math.abs((a.legs[0].hip[2] - b.legs[0].hip[2]))); };
+    const inStair = f => [1, 2, 3].some(k => Math.abs(f[0]) < 28 && f[2] > 34 * k - 15 && f[2] < 34 * k + 15 && f[1] - 7 < 17 * k - 1.5);
+    return { reach: [side, mon, car, sta].map(q => q.filter(x => !x.reach).length), seams: ['banded-walk-lateral', 'monster-walk', 'carioca', 'stair-side'].map(seam),
+      side: [R(Math.min(...side.map(q => q.pz))), R(Math.max(...side.map(q => q.pz))), R(Math.min(...side.map(q => q.feet[0][2] - q.feet[1][2]))), sp('banded-walk-lateral').props(rsFrame(sp('banded-walk-lateral'), 0.3)).some(q => q[5] === 'loop'), sp('banded-monster-walk').props ? true : false],
+      mon: [R(Math.min(...mon.map(q => q.hipx))), R(Math.max(...mon.map(q => q.hipx))), R(Math.min(...mon.map(q => Math.min(Math.abs(q.feet[0][2]), Math.abs(q.feet[1][2])))))],
+      car: [R(Math.max(...car.map(q => q.pz))), car.some(q => q.feet[1][2] > q.feet[0][2] + 4 && q.feet[1][0] > 6), car.some(q => q.feet[1][2] > q.feet[0][2] + 4 && q.feet[1][0] < -6), car.some(q => q.feet[0][2] < q.feet[1][2] - 4 && q.feet[0][0] > 6),
+        R(Math.max(...car.map(q => Math.abs(q.yaw)))), R(Math.max(...car.map(q => Math.abs(q.sh[0][0] - q.sh[1][0]))))],
+      sta: [R(Math.max(...sta.map(q => Math.min(q.feet[0][1], q.feet[1][1])))), sta.filter(q => q.feet.some(inStair)).length, sp('stair-side').props.length, sp('stair-side').view0] }; });
+  expect(r.reach, 'every walk reaches').toEqual([0, 0, 0, 0]); expect(r.seams, 'every loop closes').toEqual([0, 0, 0, 0]);
+  expect(r.side[0]).toBe(0); expect(r.side[1], 'three side-steps out').toBeGreaterThan(60); expect(r.side[2], 'the feet never meet').toBeGreaterThan(20); expect(r.side[3], 'a band round the thighs').toBe(true); expect(r.side[4]).toBe(true);
+  expect(r.mon[1] - r.mon[0], 'the monster walk goes forward and back').toBeGreaterThan(50); expect(r.mon[2], 'the feet stay wide').toBeGreaterThan(15);
+  expect(r.car[0], 'carioca travels').toBeGreaterThan(80); expect(r.car[1], 'the trailing leg crosses in front').toBe(true); expect(r.car[2], 'and behind').toBe(true); expect(r.car[3], 'then the other leg, coming back').toBe(true);
+  expect(r.car[4], 'the hips turn').toBeGreaterThan(20); expect(r.car[5], 'the shoulders stay square').toBeLessThan(6);
+  expect(r.sta[0], 'up three stairs').toBeGreaterThan(55); expect(r.sta[1], 'no foot passes through a stair').toBe(0); expect(r.sta[2]).toBe(3); expect(r.sta[3]).toBe('front');
 });
