@@ -597,8 +597,21 @@ RS_MOTIONS['hinge'] = (eq, o) => {
   eq = _mEq(eq, ['barbell', 'dumbbell', 'kettlebell', 'cable', 'band'], 'dumbbell');
   if (o.swing) {   /* feat 658 — a swing is not a slow hinge: the bell is hiked back between the legs, the hips snap, and it floats up to chest height on straight arms */
     const e2 = eq === 'dumbbell' ? 'dumbbell' : 'kettlebell', one = !!(o.alt || o.uni), off = { f: -8, a: 16, e: 14, free: true }, arm = (f, e) => one ? [{ f, a: 3, e }, off] : { f, a: 3, e };   // a one-arm or alternating swing: the other arm hangs free
-    return _mSpec({ keys: [[0, { pelvis: [-25, 88], trunk: 33, legs: _mFeet(17), arms: arm(-30, 4), look: 16 }], [0.55, { pelvis: [-6, RS_HIP - 2], trunk: 78, legs: _mFeet(17), arms: arm(30, 5), look: 4 }], [1, { pelvis: [-1, RS_HIP - 0.5], trunk: 91, legs: _mFeet(17), arms: arm(88, 6), look: 0 }]],
-      equip: e2, load: 24, zs: 17, kbOne: e2 === 'kettlebell' && !one, oneDb: e2 === 'dumbbell' && !one, uni: one, kbUp: true, dbAxis: 'z' },   // one bell in two hands, unless it is a one-arm or alternating swing
+    /* feat 730 — hth: hand to hand. Two swings per cycle; at the top the bell changes hands (the alternating swing, the
+       juggles), drawn under whichever hand holds it. dbl: a bell in each hand. stag: one foot half a step back. amer: the
+       American swing, up to straight arms overhead. */
+    const ft = o.stag ? [{ to: [10, RS.ankleY, 13], pole: [1, 0.3, 0.2] }, { to: [-26, RS.ankleY + 4, 13], pole: [1, 0.3, 0.2], fdir: -40 }] : _mFeet(17);
+    if (o.hth) { const B = (h, f, e) => [h ? off : { f, a: 3, e }, h ? { f, a: 3, e } : off], top = { pelvis: [-1, RS_HIP - 0.5], trunk: 91, legs: ft, arms: { f: 88, a: -15, e: 6 }, look: 0 },
+        bot = h => ({ pelvis: [-25, 88], trunk: 33, legs: ft, arms: B(h, -30, 4), look: 16 }), mid = h => ({ pelvis: [-6, RS_HIP - 2], trunk: 78, legs: ft, arms: B(h, 30, 5), look: 4 });
+      const bell = J => { const a = J.arms[J.s >= 0.25 && J.s < 0.75 ? 1 : 0], g = a.grip, u = _rv.norm([g[0] - a.sh[0], g[1] - a.sh[1], 0]), c = [g[0] + u[0] * 11, g[1] + u[1] * 11, g[2]];
+        return [['ball', c, 8.5, 'iron', 0.3], ['cap', [g[0], g[1], g[2] - 5], [g[0], g[1], g[2] + 5], 1.3, 1.3, 'iron']]; };
+      const m = { glutes: 1, hams: 0.9, erectors: 0.6, abs: 0.6, forearms: 0.7, obliques: 0.3 };
+      return Object.assign({ zs: 17, keys: [[0, bot(0)], [0.125, mid(0)], [0.25, top], [0.375, mid(1)], [0.5, bot(1)], [0.625, mid(1)], [0.75, top], [0.875, mid(0)], [1, bot(0)]], equip: 'none', noPath: true, view0: 'three', props: bell },
+        _mSeq([['Snap', 0.5, 0, 0.25, m, 'Snap the hips; the bell floats up in one hand.'], ['Switch', 0.5, 0.25, 0.5, m, 'At the top the other hand takes it, and it falls back between the legs.'],
+          ['Snap', 0.5, 0.5, 0.75, m, 'Hike, then snap again with the other hand.'], ['Switch', 0.5, 0.75, 1, m, 'Hand it back at the top; let it fall into the next hike.']], [0, 2])); }
+    const arm2 = (f, e) => o.dbl ? { f, a: 9, e } : arm(f, e);
+    return _mSpec({ keys: [[0, { pelvis: [-25, 88], trunk: 33, legs: ft, arms: arm2(-30, 4), look: 16 }], [0.55, { pelvis: [-6, RS_HIP - 2], trunk: 78, legs: ft, arms: arm2(30, 5), look: 4 }], [1, { pelvis: [-1, RS_HIP - 0.5], trunk: o.amer ? 93 : 91, legs: ft, arms: o.amer ? { f: 172, a: 3, e: 4 } : arm2(88, 6), look: o.amer ? 6 : 0 }]],
+      equip: e2, load: 24, zs: 17, cam: o.amer ? { k: 0.74, dy: 24 } : undefined, kbOne: e2 === 'kettlebell' && !one && !o.dbl, oneDb: e2 === 'dumbbell' && !one, uni: one, kbUp: true, dbAxis: 'z' },   // one bell in two hands, unless it is a one-arm or alternating swing
       { start: 'bottom', t: [0.75, 0.12, 0.5, 0.22], m: { glutes: 1, hams: 0.9, erectors: 0.6, abs: 0.5, delts: 0.3, forearms: 0.5, lats: 0.3 }, lab: ['Hike back', 'Loaded', 'Snap', 'Float'],
         cue: ['Let the bell fall and hike it back high between the legs; the forearms touch the inner thighs.', 'Hips back, shins near vertical, back flat. This is a hinge, not a squat.', 'Snap the hips forward and stand tall; the arms are ropes.', 'The bell floats to chest height on its own. Glutes and abs tight, then let it fall.'] });
   }
@@ -2184,6 +2197,7 @@ function rsImplementFor(title, spec) {
   ['bulgarian-split-squat', 'plate-bulgarian-split', 'sbag-split-squat'].forEach(id => { RS_GEAR[id] = { rearUp: 1 }; });
   RS_ROUTE['smith-squat'] = ['squat', 'barbell', {}]; ['smith-split-squat', 'smith-reverse-lunge'].forEach(id => { RS_ROUTE[id] = ['lunge', 'barbell', {}]; }); ['machine-bn-press', 'smith-machine-shoulder-press'].forEach(id => { RS_ROUTE[id] = ['vertical-press', 'barbell', {}]; });   // feat 657 — a Smith exercise has the bar
   RS_GEAR['prone-incline-ytw'] = { support: 1 };
+  ['kb-alt-swing', 'kb-juggle-flip', 'kb-juggling-flow'].forEach(id => { RS_GEAR[id] = { hth: 1 }; }); RS_GEAR['kb-double-swing'] = { dbl: 1 }; RS_GEAR['kb-staggered-swing'] = { stag: 1 }; RS_GEAR['kb-american-swing'] = { amer: 1 };   // feat 730
   RS_GEAR['l-sit-pull-up'] = { lsit: 1 }; RS_GEAR['scapular-pull-up'] = { scap: 1 }; RS_GEAR['flexed-arm-hang'] = { hang: 1 }; RS_GEAR['chest-to-bar-pull-up'] = { ctb: 1 };   // feat 729
   RS_GEAR['high-plank-hold'] = { high: 1 }; RS_GEAR['plank-up-down'] = { updown: 1 }; RS_GEAR['plank-leg-lifts'] = { lift: 1 }; RS_GEAR['long-lever-plank'] = { lever: 1 };   // feat 728
   RS_GEAR['spider-man-push-up'] = { spider: 1 }; RS_GEAR['typewriter-push-up'] = { typewriter: 1 }; RS_GEAR['staggered-push-up'] = { stag: 1 }; RS_GEAR['plyo-push-up-clap'] = { clap: 1 };   // feat 727

@@ -594,3 +594,12 @@ test('feat 729 — pull-up variants: L-sit legs out, scapular arms straight, fle
   expect(r.scapUp, 'scapular: the body rises a little').toBeGreaterThan(3); expect(r.scapUp).toBeLessThan(12); expect(r.scapEl, 'arms still straight overhead').toBeGreaterThan(20);
   expect(r.hang, 'the hang starts near the top').toBeGreaterThan(-8); expect(r.ctb, 'chest to bar: higher than a pull-up').toBeGreaterThan(5);
 });
+
+test('feat 730 — swing variants: hand to hand, a bell in each hand, a staggered stance, the American swing overhead', async ({ page }) => {
+  const r = await page.evaluate(() => { const sp = id => { _rsRouted.delete(id); return rsRoutedSpec(id); };
+    const a = sp('kb-alt-swing'), bz = t => a.props(rsFrame(a, t)).find(q => q[0] === 'ball')[1][2], st = rsFrame(sp('kb-staggered-swing'), 0), am = rsFrame(sp('kb-american-swing'), 1), d = sp('kb-double-swing');
+    return { side: [bz(0.1), bz(0.4)], dbl: [d.kbOne, d.equip], stag: st.legs[0].ankle[0] - st.legs[1].ankle[0], am: am.arms[0].grip[1] - am.arms[0].sh[1] }; });
+  expect(r.side[0] * r.side[1], 'the bell changes hands').toBeLessThan(0);
+  expect(r.dbl[0]).toBeFalsy(); expect(r.dbl[1]).toBe('kettlebell');
+  expect(r.stag, 'one foot back').toBeGreaterThan(25); expect(r.am, 'American: overhead').toBeGreaterThan(50);
+});
