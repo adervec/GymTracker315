@@ -19586,6 +19586,17 @@ RS_MOTIONS['mobility'] = (eq, o) => {
 
 RS_MOTIONS['smash'] = (eq, o) => {
   const at = o.at || 'back';
+  /* feat 731 — glute: sat on the roller, one ankle crossed over the other knee, leaning back on the hands, rolling the
+     glute of the crossed leg. add: face down on the forearms, one leg out to the side with the knee bent, the inner thigh
+     on a roller laid lengthways. */
+  if (at === 'glute') { const pose = x => ({ pelvis: [x, 24], trunk: 118, legs: [{ to: [26, 45, -9], pole: [0, 0.4, 1], fdir: 10 }, { to: [46, RS.ankleY, 13], pole: [0, 1, 0.2] }], arms: { to: [x - 36, 3, 25], pole: [-1, 0, 0.3] }, look: 0 });
+    return _mSpec({ keys: [[0, pose(-7)], [1, pose(7)]], equip: 'none', track: 'hip', cam: { dx: 10 }, view0: 'three', props: rsProp.mat(-80, 90).concat(o.ball ? [['ball', [0, 6, 9], 6, 'pad']] : [['cap', [0, 8.5, -24], [0, 8.5, 24], 8.5, 8.5, 'pad', 0.2]]) },
+      { start: 'bottom', t: [3.0, 1.0, 3.0, 1.0], m: { triceps: 0.3, delts: 0.3, abs: 0.3 }, lab: ['Roll down', 'Pause', 'Roll up', 'Pause'],
+        cue: ['Roll toward the top of the hip.', 'Lean toward the crossed leg and hold on a tender spot.', 'Roll slowly down toward the top of the thigh.', 'Breathe out and let the glute soften over it.'] }); }
+  if (at === 'add') { const pose = z => ({ pelvis: [0, 22], pz: z, trunk: 16, legs: [{ to: [-34, 9, 50 + z], pole: [0.2, 0.3, 1], fdir: -60 }, { to: [-86, 8, 10 - z], pole: [0, -1, 0] }], arms: { f: 0, a: 4, e: 90, hint: [1, 0, 0] }, look: -8 });
+    return _mSpec({ keys: [[0, pose(-6)], [1, pose(8)]], equip: 'none', track: 'hip', cam: { dx: 20 }, view0: 'three', props: rsProp.mat(-120, 100).concat([['cap', [-44, 8.5, 32], [12, 8.5, 32], 8.5, 8.5, 'pad', 0.2]]) },
+      { start: 'bottom', t: [3.0, 1.0, 3.0, 1.0], m: { abs: 0.4, delts: 0.4 }, lab: ['Roll in', 'Pause', 'Roll out', 'Pause'],
+        cue: ['Shift the hips away so the roller moves toward the knee.', 'Hold on a tight spot; bend and straighten the knee.', 'Shift back toward the roller, up the inner thigh toward the groin.', 'Breathe; let the inner thigh relax onto it.'] }); }
   if (at === 'quad') {
     const arms = { f: 0, a: 4, e: 90, hint: [1, 0, 0] }, pose = (x) => ({ pelvis: [x, 22], trunk: 16, legs: { f: -86, a: 4, k: 4 }, arms: Object.assign({}, arms), look: -8 });   // feat 677 — forearms on the mat
     return _mSpec({ keys: [[0, pose(-6)], [1, pose(14)]], equip: 'none', track: 'hip', cam: { dx: 20 }, props: rsProp.mat(-120, 100).concat([['cap', [-30, 8.5, -24], [-30, 8.5, 24], 8.5, 8.5, 'pad', 0.2]]) },
@@ -19825,6 +19836,7 @@ function rsImplementFor(title, spec) {
   ['bulgarian-split-squat', 'plate-bulgarian-split', 'sbag-split-squat'].forEach(id => { RS_GEAR[id] = { rearUp: 1 }; });
   RS_ROUTE['smith-squat'] = ['squat', 'barbell', {}]; ['smith-split-squat', 'smith-reverse-lunge'].forEach(id => { RS_ROUTE[id] = ['lunge', 'barbell', {}]; }); ['machine-bn-press', 'smith-machine-shoulder-press'].forEach(id => { RS_ROUTE[id] = ['vertical-press', 'barbell', {}]; });   // feat 657 — a Smith exercise has the bar
   RS_GEAR['prone-incline-ytw'] = { support: 1 };
+  ['ms-adductor-smash', 'ms-adductor-barbell-smash'].forEach(id => { RS_GEAR[id] = { at: 'add' }; });   // feat 731
   ['kb-alt-swing', 'kb-juggle-flip', 'kb-juggling-flow'].forEach(id => { RS_GEAR[id] = { hth: 1 }; }); RS_GEAR['kb-double-swing'] = { dbl: 1 }; RS_GEAR['kb-staggered-swing'] = { stag: 1 }; RS_GEAR['kb-american-swing'] = { amer: 1 };   // feat 730
   RS_GEAR['l-sit-pull-up'] = { lsit: 1 }; RS_GEAR['scapular-pull-up'] = { scap: 1 }; RS_GEAR['flexed-arm-hang'] = { hang: 1 }; RS_GEAR['chest-to-bar-pull-up'] = { ctb: 1 };   // feat 729
   RS_GEAR['high-plank-hold'] = { high: 1 }; RS_GEAR['plank-up-down'] = { updown: 1 }; RS_GEAR['plank-leg-lifts'] = { lift: 1 }; RS_GEAR['long-lever-plank'] = { lever: 1 };   // feat 728
@@ -40864,7 +40876,7 @@ document.addEventListener('keydown', e => {
 document.addEventListener('click', uiTapFeedback, true);
 
 // feat 53 — single source of truth for the build stamp; auto-rewritten by the .githooks pre-commit hook.
-const APP_BUILD = 'build 603 · 2026-12-02 04:28';
+const APP_BUILD = 'build 604 · 2026-12-02 09:00';
 
 /* ============================================================
    REST TIMER RUNTIME (feat 51) — global bar + 1s tick.

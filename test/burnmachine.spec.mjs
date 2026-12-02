@@ -603,3 +603,11 @@ test('feat 730 — swing variants: hand to hand, a bell in each hand, a staggere
   expect(r.dbl[0]).toBeFalsy(); expect(r.dbl[1]).toBe('kettlebell');
   expect(r.stag, 'one foot back').toBeGreaterThan(25); expect(r.am, 'American: overhead').toBeGreaterThan(50);
 });
+
+test('feat 731 — glute rolling sits on the roller with a figure-4 leg; the adductor smash lies with one leg out over a roller', async ({ page }) => {
+  const r = await page.evaluate(() => { const sp = id => { _rsRouted.delete(id); return rsRoutedSpec(id); };
+    const g = rsFrame(sp('ms-glute-smash'), 0.5), a = rsFrame(sp('ms-adductor-smash'), 0.5), b = sp('foam-glutes');
+    return { sit: g.hip[1], cross: g.legs[0].ankle[1], knee: g.legs[0].knee[2], addKnee: a.legs[0].knee[2], ball: [].concat(b.props).some(q => q[0] === 'ball') }; });
+  expect(r.sit, 'sat up on the roller').toBeLessThan(35); expect(r.cross, 'the ankle up on the other knee').toBeGreaterThan(35); expect(r.knee, 'the knee falls open').toBeGreaterThan(25);
+  expect(r.addKnee, 'the leg out to the side').toBeGreaterThan(35); expect(r.ball, 'a ball where the routine uses one').toBe(true);
+});
