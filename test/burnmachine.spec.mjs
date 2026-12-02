@@ -536,7 +536,7 @@ test('feat 723 — crunches: the cross-body turns to each side, the vertical-leg
 
 test('feat 724 — horse stance and goddess are wide, chair pose has the arms up, the prisoner squat the hands behind the head, the curtsy lunge crosses behind', async ({ page }) => {
   const r = await page.evaluate(() => { const sp = id => { _rsRouted.delete(id); return rsRoutedSpec(id); }, F = (id, t) => rsFrame(sp(id), t);
-    const w = id => Math.round(Math.abs(F(id, 0).legs[0].ankle[2] - F(id, 0).legs[1].ankle[2])), c = F('chair-pose', 0), pr = F('prisoner-squat', 0), cl = F('curtsy-lunge', 0);
+    const w = id => Math.round(Math.abs(F(id, 0).legs[0].ankle[2] - F(id, 0).legs[1].ankle[2])), c = F('chair-pose', 0), pr = F('prisoner-squat', 0), cl = F('curtsy-lunge', 0.3);
     return { horse: w('horse-stance'), god: w('goddess-hold'), sq: w('bw-squat'), chair: Math.round(c.arms[0].grip[1] - c.arms[0].sh[1]), pris: Math.round(pr.arms[0].grip[1] - pr.arms[0].sh[1]), cross: Math.sign(cl.legs[0].ankle[2]) === Math.sign(cl.legs[1].ankle[2]) }; });
   expect(r.horse).toBeGreaterThan(r.sq + 30); expect(r.god).toBeGreaterThan(r.sq + 30);
   expect(r.chair, 'chair pose: the hands overhead').toBeGreaterThan(50); expect(r.pris, 'prisoner: the hands up by the head').toBeGreaterThan(15);
@@ -610,4 +610,57 @@ test('feat 731 — glute rolling sits on the roller with a figure-4 leg; the add
     return { sit: g.hip[1], cross: g.legs[0].ankle[1], knee: g.legs[0].knee[2], addKnee: a.legs[0].knee[2], ball: [].concat(b.props).some(q => q[0] === 'ball') }; });
   expect(r.sit, 'sat up on the roller').toBeLessThan(35); expect(r.cross, 'the ankle up on the other knee').toBeGreaterThan(35); expect(r.knee, 'the knee falls open').toBeGreaterThan(25);
   expect(r.addKnee, 'the leg out to the side').toBeGreaterThan(35); expect(r.ball, 'a ball where the routine uses one').toBe(true);
+});
+
+test('feat 732 — side-lying smashes keep the forearm and top foot planted; the oblique arm sweeps; the adductor bar rolls; the glute knee flosses; the calf roll crosses', async ({ page }) => {
+  const r = await page.evaluate(() => { const sp = id => { _rsRouted.delete(id); return rsRoutedSpec(id); }, W = (J, q) => (J.xf || (v => v))(q), d = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+    const it = sp('foam-it-band'), a = rsFrame(it, 0), b = rsFrame(it, 1), ob = sp('ms-oblique-side-smash'), o0 = rsFrame(ob, 0), o1 = rsFrame(ob, 1), ab = sp('ms-adductor-barbell-smash');
+    const bz = t => { const J = rsFrame(ab, t); return ab.props(J).find(q => q[0] === 'cap' && q[5] === 'steel')[1][2]; }, gl = sp('ms-glute-smash'), cf = rsFrame(sp('foam-calves'), 0.5), q = sp('foam-quads');
+    return { side: Math.abs(W(a, a.legs[0].hip)[1] - W(a, a.legs[1].hip)[1]), slide: d(W(a, a.legs[1].hip), W(b, b.legs[1].hip)), hand: d(W(a, a.arms[1].grip), W(b, b.arms[1].grip)), foot: d(W(a, a.legs[0].ankle), W(b, b.legs[0].ankle)),
+      elbowLow: Math.max(W(a, a.arms[1].el)[1], W(b, b.arms[1].el)[1]), over: W(o0, o0.arms[1].grip)[0] - W(o0, o0.head)[0], sweep: [W(o0, o0.arms[0].grip)[1], W(o1, o1.arms[0].grip)[1]],
+      ball: [].concat(sp('ms-side-hip-smashing').props).some(p => p[0] === 'ball'), seat: rsFrame(ab, 0).hip[1], roll: Math.abs(bz(1) - bz(0)), discs: ab.props(rsFrame(ab, 0)).filter(p => p[0] === 'disc').length,
+      floss: d(rsFrame(gl, 0).legs[0].knee, rsFrame(gl, 1).legs[0].knee), cross: cf.legs[1].ankle[1] - cf.legs[0].ankle[1], qel: d(rsFrame(q, 0).arms[0].el, rsFrame(q, 1).arms[0].el), qhip: Math.abs(rsFrame(q, 1).hip[0] - rsFrame(q, 0).hip[0]) }; });
+  expect(r.side, 'IT band: on the side, one hip over the other').toBeGreaterThan(12); expect(r.slide, 'the body rolls along the roller').toBeGreaterThan(15);
+  expect(r.hand, 'the bottom hand stays planted').toBeLessThan(1.5); expect(r.foot, 'the top foot stays planted').toBeLessThan(1.5); expect(r.elbowLow, 'the forearm stays down').toBeLessThan(12);
+  expect(r.over, 'oblique: the bottom arm reaches overhead').toBeGreaterThan(25); expect(r.sweep[0] - r.sweep[1], 'the top arm sweeps from overhead to the floor').toBeGreaterThan(45);
+  expect(r.ball, 'a ball at the side of the hip').toBe(true); expect(r.seat, 'the barbell smash is sat on the floor').toBeLessThan(20); expect(r.roll, 'the bar rolls along the thigh').toBeGreaterThan(15); expect(r.discs).toBe(2);
+  expect(r.floss, 'the crossed knee turns in and out').toBeGreaterThan(15); expect(r.cross, 'the other leg crossed on top').toBeGreaterThan(6);
+  expect(r.qhip, 'the quad roll slides').toBeGreaterThan(15); expect(r.qel, 'on forearms that stay put').toBeLessThan(3);
+});
+
+test('feat 733 — lunges step: back and in, out and back, one into the next; the slider glides; warriors hold their stances; ATG knees pass the toes', async ({ page }) => {
+  const r = await page.evaluate(() => { const sp = id => { _rsRouted.delete(id); return rsRoutedSpec(id); }, ts = n => Array.from({ length: n + 1 }, (_, i) => i / n);
+    const span = (s, f, a, b) => { const v = ts(60).filter(t => t >= a && t <= b).map(t => f(rsFrame(s, t))); return [Math.min(...v), Math.max(...v)]; };
+    const rv = sp('reverse-lunge'), fw = sp('forward-lunge'), wk = sp('walking-lunge'), sl = sp('slider-reverse-lunge'), w2 = rsFrame(sp('warrior-2-hold'), 1), w1 = rsFrame(sp('warrior-1-hold'), 1), atg = rsFrame(sp('atg-split-squat'), 0);
+    return { rvPlant: span(rv, J => J.legs[0].ankle[0], 0, 0.49), rvStep: span(rv, J => J.legs[1].ankle[0], 0, 0.49), rvSwap: span(rv, J => J.legs[1].ankle[0], 0.51, 0.99), rvUp: span(rv, J => J.hip[1], 0, 1)[1],
+      fwPlant: span(fw, J => J.legs[1].ankle[0], 0, 0.49), fwStep: span(fw, J => J.legs[0].ankle[0], 0, 0.49), wkUp: span(wk, J => J.hip[1], 0, 1)[1], wkA: rsFrame(wk, 0).legs[0].ankle[0], wkB: rsFrame(wk, 0.5).legs[0].ankle[0],
+      slLift: span(sl, J => J.legs[1].ankle[1], 0, 0.49)[1], rvLift: span(rv, J => J.legs[1].ankle[1], 0, 0.49)[1],
+      w2: { wide: Math.abs(w2.legs[0].ankle[2] - w2.legs[1].ankle[2]), arms: Math.abs(w2.arms[0].grip[2] - w2.arms[1].grip[2]), level: Math.abs(w2.arms[0].grip[1] - w2.arms[0].sh[1]) },
+      w1: { up: w1.arms[0].grip[1] - w1.head[1], flat: w1.legs[1].ankle[1] }, atg: atg.legs[0].knee[0] - atg.legs[0].ankle[0], reach: [rv, fw, wk, sl].every(s => ts(40).every(t => rsFrame(s, t).reach)) }; });
+  expect(r.rvPlant[1] - r.rvPlant[0], 'reverse: the front foot stays planted').toBeLessThan(1); expect(r.rvStep[1] - r.rvStep[0], 'and the other foot steps right back').toBeGreaterThan(60);
+  expect(r.rvSwap[1] - r.rvSwap[0], 'then the legs swap').toBeLessThan(1); expect(r.rvUp, 'and it stands up between reps').toBeGreaterThan(92);
+  expect(r.fwPlant[1] - r.fwPlant[0], 'forward: the back foot stays (only its heel rises)').toBeLessThan(10); expect(r.fwStep[1] - r.fwStep[0], 'the front foot steps well out').toBeGreaterThan(70);
+  expect(r.wkUp, 'walking: never stands up between lunges').toBeLessThan(91); expect(r.wkA, 'one foot in front').toBeGreaterThan(20); expect(r.wkB, 'then behind').toBeLessThan(-30);
+  expect(r.slLift, 'the slider foot glides along the floor').toBeLessThan(20); expect(r.rvLift, 'a stepping foot lifts').toBeGreaterThan(22);
+  expect(r.w2.wide, 'Warrior 2: feet wide across the body').toBeGreaterThan(110); expect(r.w2.arms, 'the arms out wide').toBeGreaterThan(120); expect(r.w2.level, 'and level').toBeLessThan(8);
+  expect(r.w1.up, 'Warrior 1: arms overhead').toBeGreaterThan(20); expect(r.w1.flat, 'the back foot flat').toBeLessThan(9);
+  expect(r.atg, 'ATG: the front knee well past the ankle').toBeGreaterThan(20); expect(r.reach, 'every foot reaches its spot').toBe(true);
+});
+
+test('feat 734 — plate exercises hold one plate the way each is done: at the rim, hugged, on the back, on the hips, between the palms, one or two per hand', async ({ page }) => {
+  const r = await page.evaluate(() => { const sp = id => { _rsRouted.delete(id); return rsRoutedSpec(id); }, ts = [0, 0.25, 0.5, 0.75, 1];
+    const n = id => (rsStageSvg(sp(id), 0.3, 'three', { fig: 'f', look: {} }).match(/class="rs-plate rim"/g) || []).length, gap = (s, t) => { const J = rsFrame(s, t); return Math.hypot(...J.arms[0].grip.map((v, i) => v - J.arms[1].grip[i])); };
+    const cu = sp('plate-curl'), hug = sp('plate-bear-hug-squat'), gm = rsFrame(sp('plate-good-morning'), 1), ht = rsFrame(sp('plate-hip-thrust'), 1), sv = sp('plate-press'), dl = sp('plate-deadlift'), tw = sp('plate-lunge-twist');
+    return { holds: ['plate-curl', 'plate-bear-hug-squat', 'plate-good-morning', 'plate-hip-thrust', 'plate-press', 'plate-lateral-raise', 'plate-pinch-carry', 'plate-deadlift'].map(id => sp(id).plateHold + '/' + sp(id).gear),
+      plates: { curl: n('plate-curl'), raise: n('plate-lateral-raise'), pinch: n('plate-pinch-carry'), hug: n('plate-bear-hug-squat'), hips: n('plate-hip-thrust') },
+      rim: ts.map(t => gap(cu, t)), hug: Math.max(...ts.map(t => gap(hug, t))), back: gm.arms[0].grip[1] - gm.arms[0].sh[1], hips: Math.hypot(ht.arms[0].grip[0] - ht.hip[0], ht.arms[0].grip[1] - ht.hip[1]), svend: Math.max(...ts.map(t => gap(sv, t))),
+      dl: [rsFrame(dl, 0).arms[0].grip, rsFrame(dl, 1).arms[0].grip].map(g => g.map(Math.round)), dlReach: [0, 0.1, 0.25, 0.4, 0.5, 0.6, 0.75, 0.9, 1].every(t => rsFrame(dl, t).reach),
+      twist: [rsFrame(tw, 0).twist !== undefined ? 0 : 0, (rsFrame(tw, 0).arms[0].grip[2] + rsFrame(tw, 0).arms[1].grip[2]) / 2, (rsFrame(tw, 1).arms[0].grip[2] + rsFrame(tw, 1).arms[1].grip[2]) / 2] }; });
+  expect(r.holds).toEqual(['rim/plate', 'hug/plate', 'back/plate', 'hips/plate', 'svend/plate', 'each/plate', 'pinch/plate', 'flat/plate']);
+  expect(r.plates).toEqual({ curl: 1, raise: 2, pinch: 4, hug: 1, hips: 1 });
+  r.rim.forEach(g => { expect(g, 'rim: the hands on the edge of one plate').toBeGreaterThan(36); expect(g).toBeLessThan(47); });
+  expect(r.hug, 'hugged: the hands together at the chest').toBeLessThan(20); expect(r.back, 'good morning: the hands up behind the head').toBeGreaterThan(0);
+  expect(r.hips, 'hip thrust: the hands on the plate at the hips').toBeLessThan(30); expect(r.svend, 'Svend press: squeezed between the palms').toBeLessThan(10);
+  expect(r.dl[0][1], 'plate deadlift: from the floor').toBeLessThan(8); expect(r.dl[0][0], 'in front of the toes').toBeGreaterThan(30); expect(r.dl[1][1], 'to the thighs').toBeGreaterThan(80); expect(r.dlReach).toBe(true);
+  expect(r.twist[1] - r.twist[2], 'lunge twist: the plate turns over the front leg at the bottom').toBeGreaterThan(20);
 });
