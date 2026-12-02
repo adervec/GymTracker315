@@ -496,3 +496,20 @@ test('feat 719 — Indian clubs: one-handed casts, mills and pendulums hold one 
   expect(r[0].clubs).toBe(1); expect(r[0].apart, 'one hand: the other is free').toBeGreaterThan(15); expect(r[1].clubs).toBe(1);
   expect(r[2].clubs, 'Gama cast: a club in each hand').toBe(2); expect(r[3].clubs, 'double-arm cast: both hands on one club').toBe(1);
 });
+
+test('feat 720 — push-up hand width follows the name; the tibialis raise lifts the toes with the heels down', async ({ page }) => {
+  const r = await page.evaluate(() => { const sp = id => { _rsRouted.delete(id); return rsRoutedSpec(id); };
+    const w = id => Math.round(Math.abs(rsFrame(sp(id), 0).arms[0].grip[2] - rsFrame(sp(id), 0).arms[1].grip[2]));
+    const tb = sp('tibialis-raise'), a = rsFrame(tb, 0), b = rsFrame(tb, 1);
+    return { w: ['wide-push-up', 'push-up', 'close-grip-push-up', 'diamond-push-up'].map(w), toe: Math.round((b.legs[0].fd[1] - a.legs[0].fd[1]) * 100), hip: Math.round(b.hip[1] - a.hip[1]) }; });
+  expect(r.w[0]).toBeGreaterThan(r.w[1] + 20); expect(r.w[2]).toBeLessThan(r.w[1] - 15); expect(r.w[3], 'diamond: the hands together').toBeLessThan(14);
+  expect(r.toe, 'the toes come up').toBeGreaterThan(20); expect(Math.abs(r.hip), 'the body stays still').toBeLessThan(2);
+});
+
+test('feat 721 — deadlifts start with the plates on the floor; the sumo stance is wide; the hamstring stretch has no weight', async ({ page }) => {
+  const r = await page.evaluate(() => { const sp = id => { _rsRouted.delete(id); return rsRoutedSpec(id); };
+    const c = rsFrame(sp('conventional-dl'), 0), su = rsFrame(sp('sumo-dl'), 0), rd = rsFrame(sp('romanian-dl'), 0), hs = sp('hamstring-stretch');
+    return { bar: Math.round(c.bar[1]), rdl: Math.round(rd.bar[1]), sumo: Math.round(su.legs[0].ankle[2] - su.legs[1].ankle[2]), conv: Math.round(c.legs[0].ankle[2] - c.legs[1].ankle[2]), hs: hs.equip, hand: Math.round(rsFrame(hs, 1).arms[0].grip[1]), trap: (() => { const t = sp('trap-bar-dl'); return t.props(rsFrame(t, 0)).length; })() }; });
+  expect(r.bar, 'the plates rest on the floor').toBeLessThan(28); expect(r.rdl, 'a Romanian deadlift still stops above the floor').toBeGreaterThan(35);
+  expect(r.sumo, 'sumo: feet wide').toBeGreaterThan(r.conv + 30); expect(r.hs).toBe('none'); expect(r.hand).toBeGreaterThan(0); expect(r.trap, 'the trap bar: a hexagon frame and a plate each side').toBeGreaterThan(7);
+});
