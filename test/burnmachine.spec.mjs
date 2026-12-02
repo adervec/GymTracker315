@@ -322,7 +322,7 @@ test('feat 703 — every option a catalogue row declares is read by its 3D movem
   // A row whose option the 3D movement never reads plays the movement's default (feat 700 found ~140 such rows).
   // Rig-wide options are read by rsApplyMods. KNOWN lists what is still ignored: shrink it, never grow it.
   const KNOWN = new Set(['handstand.press', 'ski-erg.strict', 'oly.rack', 'neck.load']);
-  const r = await page.evaluate(() => { const shared = new Set(['tempo', 'grip', 'uni', 'alt', 'kneel', 'seat', 'deficit', 'wall', 'ball', 'support', 'bag', 'sliders', 'leg1', 'barBands', 'straps', 'prone', 'sit', 'act', 'dead', 'holdAt']);
+  const r = await page.evaluate(() => { const shared = new Set(['tempo', 'grip', 'uni', 'alt', 'kneel', 'seat', 'deficit', 'wall', 'ball', 'support', 'bag', 'sliders', 'leg1', 'barBands', 'straps', 'prone', 'sit', 'act', 'dead', 'holdAt', 'archer']);
     const src = {}, out = new Set();
     FAMILIES.forEach(f => f.variations.forEach(v => { let s = null; try { s = repStudioSpec(v.id); } catch (e) {} if (!s || !s.motion || !RS_MOTIONS[s.motion]) return;
       const pin = RS_ROUTE[v.id], opts = (pin ? pin[2] : (motionForVariation(v.uuid) || {}).opts) || {};
@@ -470,4 +470,29 @@ test('feat 716 — single-arm and single-leg versions move one limb; the other r
     return { arms: ['one-arm-pull-up', 'single-arm-db-row', 'db-bench-1arm', 'chest-press-machine-1arm', 'one-arm-push-up', 'single-arm-pulldown', 'ab-wheel-single-arm'].map(id => [id, asym(id)]),
       legs: ['single-leg-box-jump', 'cable-1arm-1leg-shoulder-press'].map(id => [id, asym(id, true)]) }; });
   r.arms.concat(r.legs).forEach(([id, d]) => expect(d, id + ': the two sides differ').toBeGreaterThan(6));
+});
+
+test('feat 717 — the archer push-up, the one-arm overhead extension, the one-leg ball pike and the one-leg sled calf raise use one limb', async ({ page }) => {
+  const r = await page.evaluate(() => { const sp = id => { _rsRouted.delete(id); return rsRoutedSpec(id); };
+    const gap = (id, k) => { const J = rsFrame(sp(id), 1), a = J[k][0][k === 'arms' ? 'grip' : 'ankle'], b = J[k][1][k === 'arms' ? 'grip' : 'ankle']; return Math.round(Math.hypot(a[0] - b[0], a[1] - b[1])); };
+    return [gap('single-arm-overhead-tri', 'arms'), gap('sb-single-leg-pike', 'legs'), gap('horizontal-calf-raise-single', 'legs'), Math.abs(rsFrame(sp('archer-push-up'), 1).arms[1].grip[2])]; });
+  r.forEach(v => expect(v, 'the two limbs are in different places').toBeGreaterThan(20));
+  expect(r[3], 'archer push-up: the free hand reaches out wide on the floor').toBeGreaterThan(60);
+});
+
+test('feat 718 — the hollow and arch rocks rock a held shape; the human flag holds level off a vertical pole', async ({ page }) => {
+  const r = await page.evaluate(() => { const sp = id => { _rsRouted.delete(id); return rsRoutedSpec(id); };
+    const rock = id => { const s = sp(id), x = q => (rsFrame(s, q).xf || (v => v))(rsFrame(s, q).legs[0].ankle); return Math.round(Math.abs(x(0)[1] - x(1)[1])); };
+    const f = sp('human-flag-hold'), J = rsFrame(f, 1), xf = J.xf || (v => v), h = xf([J.hip[0], J.hip[1], 0]), g = J.arms.map(a => xf(a.grip));
+    return { hollow: rock('hollow-rock'), arch: rock('arch-rock'), flag: [h[1], Math.round(Math.abs(g[0][0] - g[1][0])), Math.round(Math.abs(g[0][1] - g[1][1]))] }; });
+  expect(r.hollow, 'hollow rock: the feet rise and fall').toBeGreaterThan(10); expect(r.arch, 'arch rock too').toBeGreaterThan(10);
+  expect(r.flag[0], 'flag: the hips are off the floor').toBeGreaterThan(80); expect(r.flag[1], 'the hands on one vertical pole').toBeLessThan(6); expect(r.flag[2], 'stacked one above the other').toBeGreaterThan(50);
+});
+
+test('feat 719 — Indian clubs: one-handed casts, mills and pendulums hold one club, the Gama cast a club in each hand', async ({ page }) => {
+  const r = await page.evaluate(() => { const sp = id => { _rsRouted.delete(id); return rsRoutedSpec(id); };
+    const n = id => { const s = sp(id), J = rsFrame(s, 0.5); return { clubs: s.props(J).filter(q => q[5] === 'wood').length, apart: Math.round(Math.abs(J.arms[0].grip[2] - J.arms[1].grip[2])) }; };
+    return ['club-inside-mill', 'club-outside-pendulum', 'club-gama-cast', 'club-double-arm-cast'].map(n); });
+  expect(r[0].clubs).toBe(1); expect(r[0].apart, 'one hand: the other is free').toBeGreaterThan(15); expect(r[1].clubs).toBe(1);
+  expect(r[2].clubs, 'Gama cast: a club in each hand').toBe(2); expect(r[3].clubs, 'double-arm cast: both hands on one club').toBe(1);
 });
