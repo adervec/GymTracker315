@@ -513,3 +513,40 @@ test('feat 721 — deadlifts start with the plates on the floor; the sumo stance
   expect(r.bar, 'the plates rest on the floor').toBeLessThan(28); expect(r.rdl, 'a Romanian deadlift still stops above the floor').toBeGreaterThan(35);
   expect(r.sumo, 'sumo: feet wide').toBeGreaterThan(r.conv + 30); expect(r.hs).toBe('none'); expect(r.hand).toBeGreaterThan(0); expect(r.trap, 'the trap bar: a hexagon frame and a plate each side').toBeGreaterThan(7);
 });
+
+test('feat 722 — a kettlebell passed hand to hand: round the waist, or a figure 8 through the legs', async ({ page }) => {
+  const r = await page.evaluate(() => { const sp = id => { _rsRouted.delete(id); return rsRoutedSpec(id); };
+    const bell = (s, t) => s.props(rsFrame(s, t)).find(q => q[0] === 'ball')[1];
+    const a = sp('kb-around-back-pass'), f = sp('kb-figure-8');
+    return { m: a.motion, front: Math.round(bell(a, 0)[0]), back: Math.round(bell(a, 0.5)[0]), side: Math.round(bell(a, 0.25)[2]), other: Math.round(bell(a, 0.75)[2]), f8: Math.round(bell(f, 0.25)[0]), f8y: Math.round(bell(f, 0)[1]) }; });
+  expect(r.m).toBe('kb-pass'); expect(r.front, 'in front').toBeGreaterThan(15); expect(r.back, 'behind the back').toBeLessThan(-15);
+  expect(r.side * r.other, 'round one side, then the other').toBeLessThan(0);
+  expect(r.f8, 'figure 8: back between the legs').toBeLessThan(0); expect(r.f8y, 'low, at the knees').toBeLessThan(45);
+});
+
+test('feat 723 — crunches: the cross-body turns to each side, the vertical-leg crunch has the legs up, the frog crunch the knees open', async ({ page }) => {
+  const r = await page.evaluate(() => { const sp = id => { _rsRouted.delete(id); return rsRoutedSpec(id); };
+    const x = sp('cross-body-crunch'), d = t => { const J = rsFrame(x, t); return J.arms[0].sh[1] - J.arms[1].sh[1]; };
+    const v = rsFrame(sp('vertical-leg-crunch'), 1), f = rsFrame(sp('frog-crunch'), 1), c = rsFrame(sp('crunch'), 1);
+    return { tw: [d(0.5), d(1)], vert: v.legs[0].ankle[1], frog: f.legs[0].knee[2], plain: c.legs[0].knee[2] }; });
+  expect(r.tw[0] * r.tw[1], 'turns one way, then the other').toBeLessThan(-50);
+  expect(r.vert, 'the feet up in the air').toBeGreaterThan(80);
+  expect(r.frog, 'the knees fall open').toBeGreaterThan(r.plain + 15);
+});
+
+test('feat 724 — horse stance and goddess are wide, chair pose has the arms up, the prisoner squat the hands behind the head, the curtsy lunge crosses behind', async ({ page }) => {
+  const r = await page.evaluate(() => { const sp = id => { _rsRouted.delete(id); return rsRoutedSpec(id); }, F = (id, t) => rsFrame(sp(id), t);
+    const w = id => Math.round(Math.abs(F(id, 0).legs[0].ankle[2] - F(id, 0).legs[1].ankle[2])), c = F('chair-pose', 0), pr = F('prisoner-squat', 0), cl = F('curtsy-lunge', 0);
+    return { horse: w('horse-stance'), god: w('goddess-hold'), sq: w('bw-squat'), chair: Math.round(c.arms[0].grip[1] - c.arms[0].sh[1]), pris: Math.round(pr.arms[0].grip[1] - pr.arms[0].sh[1]), cross: Math.sign(cl.legs[0].ankle[2]) === Math.sign(cl.legs[1].ankle[2]) }; });
+  expect(r.horse).toBeGreaterThan(r.sq + 30); expect(r.god).toBeGreaterThan(r.sq + 30);
+  expect(r.chair, 'chair pose: the hands overhead').toBeGreaterThan(50); expect(r.pris, 'prisoner: the hands up by the head').toBeGreaterThan(15);
+  expect(r.cross, 'curtsy: the back foot crosses to the same side as the front one').toBe(true);
+});
+
+test('feat 725 — hammer curls hold the dumbbells neutral, the cross-body hammer curls across, the waiter curl holds one bell upright in both hands', async ({ page }) => {
+  const r = await page.evaluate(() => { const sp = id => { _rsRouted.delete(id); return rsRoutedSpec(id); };
+    const h = sp('standing-hammer'), x = sp('cross-body-hammer'), w = sp('waiter-curl'), d = sp('db-curl');
+    return { h: h.dbAxis, x: [x.dbAxis, rsFrame(x, 1).arms[0].grip[2], rsFrame(d, 1).arms[0].grip[2]], w: [w.dbAxis, !!w.oneDb, Math.abs(rsFrame(w, 0).arms[0].grip[2])] }; });
+  expect(r.h).toBe('x'); expect(r.x[0]).toBe('x'); expect(r.x[1], 'across toward the other side').toBeLessThan(r.x[2] - 2);
+  expect(r.w[0]).toBe('y'); expect(r.w[1]).toBe(true); expect(r.w[2], 'both hands on the one bell').toBeLessThan(6);
+});
