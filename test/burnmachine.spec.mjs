@@ -560,3 +560,37 @@ test('feat 726 — treadmill walks walk, on the belt; the elliptical keeps the f
   expect(r.walkHi, 'walking: the feet stay low').toBeLessThan(r.runHi - 15); expect(r.belt, 'on the belt, not in it').toBeGreaterThan(10);
   expect(Math.max(...r.ex) - Math.min(...r.ex), 'the pedal travels forward and back').toBeGreaterThan(30); expect(r.eHi, 'but never lifts off it').toBeLessThan(25);
 });
+
+test('feat 727 — push-up variants: spider-man knee to elbow, typewriter side to side, staggered hands, clap', async ({ page }) => {
+  const r = await page.evaluate(() => { const sp = id => { _rsRouted.delete(id); return rsRoutedSpec(id); };
+    const sm = sp('spider-man-push-up'), tw = sp('typewriter-push-up'), st = rsFrame(sp('staggered-push-up'), 0), cl = sp('plyo-push-up-clap');
+    let clap = 1e9, lift = 0; for (let t = 0; t <= 1; t += 0.02) { const J = rsFrame(cl, t); clap = Math.min(clap, Math.abs(J.arms[0].grip[2] - J.arms[1].grip[2])); lift = Math.max(lift, J.arms[0].grip[1]); }
+    return { knee: [rsFrame(sm, 0.5).legs[0].knee[0], rsFrame(sm, 1).legs[1].knee[0], rsFrame(sm, 0).legs[0].knee[0]], tw: [rsFrame(tw, 0.5).arms[0].sh[2] + rsFrame(tw, 0.5).arms[1].sh[2], rsFrame(tw, 1).arms[0].sh[2] + rsFrame(tw, 1).arms[1].sh[2]],
+      st: st.arms[0].grip[0] - st.arms[1].grip[0], clap, lift }; });
+  expect(r.knee[0], 'one knee comes up toward the elbow').toBeGreaterThan(r.knee[2] + 40); expect(r.knee[1], 'then the other').toBeGreaterThan(r.knee[2] + 40);
+  expect(r.tw[0] * r.tw[1], 'the chest slides to one side, then the other').toBeLessThan(-200);
+  expect(Math.abs(r.st), 'one hand ahead of the other').toBeGreaterThan(20);
+  expect(r.clap, 'the hands meet').toBeLessThan(10); expect(r.lift, 'off the floor').toBeGreaterThan(20);
+});
+
+test('feat 728 — plank variants: high plank, up-down, leg lifts, body saw, plank jack, long lever', async ({ page }) => {
+  const r = await page.evaluate(() => { const sp = id => { _rsRouted.delete(id); return rsRoutedSpec(id); }, F = (id, t) => rsFrame(sp(id), t);
+    const elb = J => J.arms[0].sh[1] - J.arms[0].grip[1];
+    return { plank: elb(F('plank', 1)), high: elb(F('high-plank-hold', 1)), ud: [elb(F('plank-up-down', 0)), elb(F('plank-up-down', 0.5))],
+      lift: [F('plank-leg-lifts', 0.5).legs[0].ankle[1], F('plank-leg-lifts', 1).legs[1].ankle[1]], saw: F('slider-body-saw', 0).arms[0].sh[0] - F('slider-body-saw', 1).arms[0].sh[0],
+      jack: Math.abs(F('slider-plank-jack', 0.5).legs[0].ankle[2] - F('slider-plank-jack', 0.5).legs[1].ankle[2]), lever: F('long-lever-plank', 1).arms[0].el[0] - F('long-lever-plank', 1).arms[0].sh[0] }; });
+  expect(r.high, 'straight arms: the shoulders high over the hands').toBeGreaterThan(r.plank + 15);
+  expect(r.ud[1], 'up-down: from the forearms up to the hands').toBeGreaterThan(r.ud[0] + 15);
+  expect(r.lift[0], 'one leg lifts').toBeGreaterThan(35); expect(r.lift[1], 'then the other').toBeGreaterThan(35);
+  expect(r.saw, 'the body saws back over the forearms').toBeGreaterThan(10); expect(r.jack, 'the feet jump wide').toBeGreaterThan(50);
+  expect(r.lever, 'the elbows ahead of the shoulders').toBeGreaterThan(10);
+});
+
+test('feat 729 — pull-up variants: L-sit legs out, scapular arms straight, flexed-arm hang held high, chest to bar higher', async ({ page }) => {
+  const r = await page.evaluate(() => { const F = (id, t) => { _rsRouted.delete(id); return rsFrame(rsRoutedSpec(id), t); };
+    const ls = F('l-sit-pull-up', 0), sc = F('scapular-pull-up', 1), sc0 = F('scapular-pull-up', 0), fh = F('flexed-arm-hang', 0), pu = F('pull-up-pronated', 1), cb = F('chest-to-bar-pull-up', 1);
+    return { lsit: ls.legs[0].ankle[1] - ls.hip[1], scapUp: sc.arms[0].sh[1] - sc0.arms[0].sh[1], scapEl: sc.arms[0].el[1] - sc.arms[0].sh[1], hang: fh.arms[0].sh[1] - pu.arms[0].sh[1], ctb: cb.arms[0].sh[1] - pu.arms[0].sh[1] }; });
+  expect(Math.abs(r.lsit), 'L-sit: the feet level with the hips').toBeLessThan(15);
+  expect(r.scapUp, 'scapular: the body rises a little').toBeGreaterThan(3); expect(r.scapUp).toBeLessThan(12); expect(r.scapEl, 'arms still straight overhead').toBeGreaterThan(20);
+  expect(r.hang, 'the hang starts near the top').toBeGreaterThan(-8); expect(r.ctb, 'chest to bar: higher than a pull-up').toBeGreaterThan(5);
+});
