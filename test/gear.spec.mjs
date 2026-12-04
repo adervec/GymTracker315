@@ -45,11 +45,15 @@ test('feat 655 — an exercise named for a sandbag, mace, club, plate, keg, ston
     const draw = id => { _rsRouted.delete(id); return rsStageSvg(rsRoutedSpec(id), 0.6, 'three', { fig: 'm', look: {} }); }, iron = 'd="', dumb = svg => (svg.match(/class="rs-plate"/g) || []).length;
     out.bag = { svg: draw('sbag-deadlift').includes(RS_MAT.canvas[0]) || draw('sbag-deadlift').includes(rsMix(RS_MAT.canvas[0], '#ffffff', 0.55)), back: (() => { _rsRouted.delete('sbag-back-squat'); const s = rsRoutedSpec('sbag-back-squat'); return [s.equip, s.gear]; })() };
     out.hug = (() => { _rsRouted.delete('keg-carry'); return !!rsRoutedSpec('keg-carry').gearHug; })();
+    /* feat 843, 835, 836: some mace exercises draw the mace themselves, held the way the movement holds it (the shared implement
+       lays it level across the hands); they count as drawing a mace when their own props carry the mace head and no dumbbell */
+    out.maceOwn = []; FAMILIES.forEach(f => (f.variations || []).forEach(v => { if (!v.uuid || !/sledgehammer|\bmace\b|\bgada\b/i.test(v.title || '')) return; _rsRouted.delete(v.id); const s = rsRoutedSpec(v.id);
+      if (!s || s.motion === 'mace' || rsImplementFor(v.title, s)) return; if (s.equip !== 'dumbbell' && props(s, 0.5).some(q => q[0] === 'ball')) out.maceOwn.push(v.id); }));
     out.plain = (() => { const s = RS_MOTIONS.squat('dumbbell', {}); s.rig = true; rsApplyMods(s, {}); return s.gear === undefined; })();
     out.all = ['sbag-deadlift', 'mace-press', 'club-curl', 'landmine-press', 'landmine-row', 'smith-shrug', 'keg-carry', 'atlas-stone-load', 'yoke-walk', 'log-press', 'plate-front-raise'].every(id => ['side', 'front', 'back', 'reel'].every(v => { _rsRouted.delete(id); return rsStageSvg(rsRoutedSpec(id), 1, v, { fig: 'f', look: {} }).includes('<svg'); }));
     return out; }, props);
   expect(r.noDraw).toEqual([]); expect(r.smithNo).toEqual([]); expect(r.smith).toBeGreaterThanOrEqual(5);
-  expect(r.by.sandbag).toBeGreaterThan(25); expect(r.by.mace).toBeGreaterThan(25); expect(r.by.club).toBeGreaterThan(5); expect(r.by.plate).toBeGreaterThan(20); expect(r.by.landmine).toBeGreaterThan(8);
+  expect(r.by.sandbag).toBeGreaterThan(25); expect(r.by.mace + r.maceOwn.length, 'a mace drawn, by the implement or by the movement').toBeGreaterThan(25); expect(r.by.club).toBeGreaterThan(5); expect(r.by.plate).toBeGreaterThan(20); expect(r.by.landmine).toBeGreaterThan(8);
   ['keg', 'stone', 'log', 'yoke'].forEach(k => expect(r.by[k], k).toBeGreaterThan(0));
   expect(r.bag.back).toEqual(['barbell', 'sandbag']); expect(r.hug).toBe(true); expect(r.plain, 'a plain dumbbell squat is untouched').toBe(true); expect(r.all).toBe(true);
 });
