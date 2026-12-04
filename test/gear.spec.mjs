@@ -16,8 +16,8 @@ test('feat 653 — a roman chair or GHD sit-up is done on the GHD, and the back 
     const f = RS_MOTIONS.situp('none', {}); out.floor = props(f).some(q => q[q.length - 1] === 'mat');
     return out; }, props);
   ['roman-sit-up', 'roman-weighted-sit-up', 'roman-decline-sit-up', 'ghd-sit-up'].forEach(id => { const x = r[id];
-    expect(x.same, id + ': the shared GHD, nothing of its own').toBe(true); expect(x.mats).toBe('machine,pad'); expect(x.hip).toBeGreaterThan(80);
-    expect(x.headLow, id + ': the trunk starts below level').toBe(true); expect(x.headUp).toBe(true); expect(x.feet, id + ': feet locked at hip height').toBeLessThan(12); expect(x.reach).toBe(true); });
+    expect(x.same, id + ': the shared GHD, nothing of its own (the decline has its own steeper bench, feat 785)').toBe(id !== 'roman-decline-sit-up'); expect(x.mats).toBe('machine,pad'); expect(x.hip).toBeGreaterThan(80);
+    expect(x.headLow, id + ': the trunk starts below level').toBe(true); expect(x.headUp).toBe(true); if (id === 'roman-decline-sit-up') expect(x.feet, 'the decline: the feet locked above the hips').toBeGreaterThan(20); else expect(x.feet, id + ': feet locked at hip height').toBeLessThan(12); expect(x.reach).toBe(true); });
   expect(r.backExt).toBe(true); expect(r.floor, 'a plain sit-up is still on the floor').toBe(true);
 });
 
