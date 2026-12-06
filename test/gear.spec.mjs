@@ -53,7 +53,7 @@ test('feat 655 — an exercise named for a sandbag, mace, club, plate, keg, ston
     out.all = ['sbag-deadlift', 'mace-press', 'club-curl', 'landmine-press', 'landmine-row', 'smith-shrug', 'keg-carry', 'atlas-stone-load', 'yoke-walk', 'log-press', 'plate-front-raise'].every(id => ['side', 'front', 'back', 'reel'].every(v => { _rsRouted.delete(id); return rsStageSvg(rsRoutedSpec(id), 1, v, { fig: 'f', look: {} }).includes('<svg'); }));
     return out; }, props);
   expect(r.noDraw).toEqual([]); expect(r.smithNo).toEqual([]); expect(r.smith).toBeGreaterThanOrEqual(5);
-  expect(r.by.sandbag).toBeGreaterThan(25); expect(r.by.mace + r.maceOwn.length, 'a mace drawn, by the implement or by the movement').toBeGreaterThan(25); expect(r.by.club).toBeGreaterThan(5); expect(r.by.plate).toBeGreaterThan(20); expect(r.by.landmine).toBeGreaterThan(8);
+  expect(r.by.sandbag).toBeGreaterThan(25); expect(r.by.mace + r.maceOwn.length, 'a mace drawn, by the implement or by the movement').toBeGreaterThan(25); expect(r.by.club, 'club gear (the order-shield squat draws its own club, feat 861)').toBeGreaterThan(4); expect(r.by.plate).toBeGreaterThan(20); expect(r.by.landmine).toBeGreaterThan(8);
   ['keg', 'stone', 'log', 'yoke'].forEach(k => expect(r.by[k], k).toBeGreaterThan(0));
   expect(r.bag.back).toEqual(['barbell', 'sandbag']); expect(r.hug).toBe(true); expect(r.plain, 'a plain dumbbell squat is untouched').toBe(true); expect(r.all).toBe(true);
 });
