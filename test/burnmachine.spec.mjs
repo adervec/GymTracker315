@@ -1221,13 +1221,13 @@ test('feat 765 — the wrist roller turns (a stripe goes round, the cord leaves 
       band: (q => q ? R(q[2][1]) : null)(P('wr-band-resisted', 0.5).find(q => q[5] === 'band')), cable: (q => q ? R(q[2][0] - roller('wr-cable', 0.5)[1][0]) : null)(P('wr-cable', 0.5).find(q => q[5] === 'cable')), tower: P('wr-cable', 0.5).some(q => q[5] === 'machine'),
       plate: [R(P('wrist-roller', 0).find(q => q[0] === 'disc')[1][1]), R(P('wrist-roller', 1).find(q => q[0] === 'disc')[1][1])],
       ladder: ph('wr-ladder').filter(x => x.startsWith('Pause')).length, iso: [ph('wr-iso-hold').includes('Hold:20'), R(P('wr-iso-hold', 0.5).find(q => q[0] === 'disc')[1][1])],
-      ecc: (p => p.find(x => x.id === 'lower').sec / p.find(x => x.id === 'drive').sec)(sp('wr-eccentric-unroll').phases), two: ph('wr-two-way').some(x => x.startsWith('Roll back down')) }; });
+      ecc: (p => p.find(x => x.id === 'lower').sec / p.find(x => x.id === 'drive').sec)(sp('wr-eccentric-unroll').phases), two: ph('wr-two-way').filter(x => x.startsWith('Roll up')).length }; });
   Object.entries(r.reach).forEach(([id, b]) => expect(b, id + ': reaches').toBe(0));
-  expect(r.turn[0], 'the stripe goes round').toBeGreaterThan(0.2); expect(r.turn[1], 'the other way rolling back').toBeLessThan(-0.2); expect(r.side, 'the cord off the far side, or the near side rolling back').toEqual([1, -1]);
+  expect(r.turn[0], 'the stripe goes round').toBeGreaterThan(0.2); expect(r.turn[1], 'the other way rolling back').toBeLessThan(-0.2); expect(r.side, 'the forward roll winds the cord from the near side, the reverse from the far (feat 867)').toEqual([-1, 1]);
   expect(r.under, 'underhand: the elbows bent, the hands low').toBeGreaterThan(15); expect(r.over, 'overhead').toBeGreaterThan(190); expect(r.fat[1], 'the fat roller is thicker').toBeGreaterThan(r.fat[0] + 1);
-  expect(r.rack, 'a bar across a rack, on two uprights').toEqual([1, 2]); expect(r.band, 'a band to the floor').toBeLessThan(5); expect(r.cable, 'a cable to a low pulley ahead').toBeGreaterThan(30); expect(r.tower).toBe(true);
-  expect(r.plate[1] - r.plate[0], 'the weight climbs').toBeGreaterThan(60); expect(r.ladder, 'the ladder pauses twice').toBe(2); expect(r.iso[0], 'held twenty seconds').toBe(true);
-  expect(r.iso[1], 'halfway up').toBeGreaterThan(r.plate[0] + 25); expect(r.iso[1]).toBeLessThan(r.plate[1] - 25); expect(r.ecc, 'the unwind twice as slow').toBeGreaterThan(1.9); expect(r.two).toBe(true);
+  expect(r.rack, 'a barbell held straight out at shoulder height, no rack (feat 867)').toEqual([1, 0]); expect(r.band, 'a band to the floor').toBeLessThan(5); expect(r.cable, 'a cable to a low pulley ahead').toBeGreaterThan(30); expect(r.tower).toBe(true);
+  expect(r.plate[1] - r.plate[0], 'the weight climbs').toBeGreaterThan(60); expect(r.ladder, 'the ladder runs continuous cycles, no pauses (feat 867)').toBe(0); expect(r.iso[0], 'held twenty seconds').toBe(true);
+  expect(r.iso[1], 'halfway up').toBeGreaterThan(r.plate[0] + 25); expect(r.iso[1]).toBeLessThan(r.plate[1] - 25); expect(r.ecc, 'the unwind twice as slow').toBeGreaterThan(1.9); expect(r.two, 'two ways: roll up forward, then backward').toBe(2);
 });
 
 test('feat 766 — the calf, shin and hamstring smashes each their own way: a ball and a moving foot, a plate on the shin, a barbell, a ball under the hamstring on a box, the monkey bar, the shin tacks on the floor and in a chair, two balls under the shin, a partner, the bone saw, the ball whack', async ({ page }) => {
@@ -3281,4 +3281,48 @@ test('feat 865 — tibialis raises pull the toes up under their load, the hack s
   expect(r.ir, 'inverted row: the bar reaches the chest, not over the head').toBeGreaterThan(-5);
   r.seat.forEach(c => { expect(c).toMatch(/knees stay bent/); expect(c).not.toMatch(/straight/); });
   expect(r.wall[0], 'single-leg calf raise: a wall for the free hand').toBe(true); expect(r.wall[1], 'the hand on it').toBeGreaterThan(50);
+});
+
+test('feat 867 — ropes jump over the passes, the boxer skip and high knees alternate, crosses hold through the jump; side planks on a forward forearm, the star, the Copenhagens and the straps; the one-arm roller in the hand; the Roc-It seat rocks', async ({ page }) => {
+  const r = await page.evaluate(() => {
+    const sp = id => { _rsRouted.delete(id); return rsRoutedSpec(id); }, F = (id, t) => { const s = sp(id), J = rsFrame(s, t); return { s, J, X: J.xf || (q => q) }; }, R = Math.round, P = (id, t) => { const { s, J } = F(id, t); return [].concat(typeof s.props === 'function' ? s.props(J) : (s.props || [])); };
+  const foot = (id, t) => R(Math.min(...F(id, t).J.legs.map(l => l.ankle[1])));
+  const sp2 = F('side-plank', 1), el = sp2.X(sp2.J.arms[1].el), hd = sp2.X(sp2.J.arms[1].grip);
+  const star = F('star-side-plank', 1), sh = star.X(star.J.arms[1].sh), sg = star.X(star.J.arms[1].grip);
+  const ca = [0, 1].map(t => F('copenhagen-adduction', t)).map(f => R(f.X(f.J.legs[1].ankle)[1]));
+  const trx = F('trx-side-plank', 1), trxFoot = R(Math.min(...trx.J.legs.map(l => trx.X(l.ankle)[1])));
+  const one = F('wr-one-arm', 0.5), g = one.X(one.J.arms[0].grip), steel = P('wr-one-arm', 0.5).find(q => q[5] === 'steel'), rollerGap = R(Math.hypot(steel[1][0] - g[0], steel[1][1] - g[1]));
+  const box = id => [0.125, 0.375, 0.625, 0.875].map(t => R(F(id, t).J.legs[0].ankle[1] - F(id, t).J.legs[1].ankle[1]));
+  return { dbl: [foot('double-under', 0.25), foot('double-under', 0.75)], tri: [sp('jr-triple-unders').phases.length, ...[1 / 6, 0.5, 5 / 6].map(t => foot('jr-triple-unders', t))],
+    boxer: box('jr-boxer-skip'), knee: R(Math.max(...[0.25, 0.75].map(t => Math.max(...F('jr-high-knees', t).J.legs.map(l => l.knee[1]))))), cross: R(F('jr-criss-cross', 0.25).J.arms[0].grip[2]),
+    elbowZ: R(Math.abs(F('jump-rope', 0).J.arms[0].el[2])), fore: R(Math.abs(hd[2] - el[2])), star: [R(sh[1]), R(Math.abs(sg[0] - sh[0]))], ca, trxFoot, rollerGap,
+    roc: (q => R(q[2][1] - q[1][1]))(P('roc-it-ab-crunch', 1)[0]), two: sp('wr-two-way').phases.map(p => p.label).filter(l => l.startsWith('Roll up')).length };
+  });
+  expect(Math.min(...r.dbl), 'double unders: the feet are off the floor at both passes').toBeGreaterThan(11);
+  expect(r.tri[0], 'triple unders: three passes').toBe(3); expect(Math.min(...r.tri.slice(1)), 'all three in the air').toBeGreaterThan(10);
+  expect(r.boxer[0] * r.boxer[2], 'the boxer skip: the lifted foot swaps each turn').toBeLessThan(0); expect(r.knee, 'high knees: a knee to hip height').toBeGreaterThan(85);
+  expect(r.cross, 'criss-cross: the arms still crossed as the rope passes under').toBeLessThan(0); expect(r.elbowZ, 'the elbows in by the ribs').toBeLessThan(26);
+  expect(r.fore, 'side plank: the bottom forearm points forward').toBeGreaterThan(20); expect(r.star[0], 'star: up on the straight arm').toBeGreaterThan(55); expect(r.star[1], 'the hand under the shoulder').toBeLessThan(8);
+  expect(r.ca[1] - r.ca[0], 'Copenhagen adduction: the bottom leg drives up').toBeGreaterThan(20); expect(r.trxFoot, 'TRX side plank: the feet up in the straps').toBeGreaterThan(25);
+  expect(r.rollerGap, 'one-arm roller: in the working hand').toBeLessThan(5); expect(r.roc, 'the Roc-It seat tips forward, its rear rising').toBeLessThan(-4); expect(r.two, 'two-way: rolled up both ways').toBe(2);
+});
+
+test('feat 877 — the tire flip pushes the tire over to land flat on the far side, and the reset walks up to it', async ({ page }) => {
+  const r = await page.evaluate(() => (() => { const sp = id => { _rsRouted.delete(id); return rsRoutedSpec(id); }; const S = sp('tire-flip');
+  const ends = s => { const J = rsFrame(S, s); const pr = typeof S.props === 'function' ? S.props(J) : S.props; const c = pr.find(p => p[0] === 'cap' && p[1][2] === 0); return { a: c[1], b: c[2], ft: J.legs.map(l => l.ankle[0]) }; };
+  const ang = e => Math.atan2(e.a[1] - e.b[1], e.b[0] - e.a[0]) * 180 / Math.PI;
+  const e0 = ends(0), eP = S.phases.find(p => /Push/.test(p.label)), eR = S.phases.find(p => /Reset/.test(p.label));
+  const ePush = ends(eP.to), eEnd = ends(1);
+  const maxAng = Math.max(...[0.5, 0.6, 0.7, eP.to].map(s => ang(ends(s))));
+  const tops = [eP.to, 0.85, 1].map(s => Math.max(ends(s).a[1], ends(s).b[1]));
+  return { ang0: Math.round(ang(e0)), maxAng: Math.round(maxAng), pushEndTop: Math.round(Math.max(...tops)), farMinX: Math.round(Math.min(ePush.a[0], ePush.b[0])),
+    resetFwd: eR.to > eR.from, ftMove: Math.round(Math.min(...eEnd.ft) - Math.min(...ends(eR.from).ft)), reach: [0, 0.2, 0.4, 0.5, 0.6, 1].every(s => rsFrame(S, s).reach !== false) }; })()
+);
+  expect(r.ang0, 'the tire starts flat on the floor').toBeLessThan(10);
+  expect(r.maxAng, 'the push takes the tire past vertical and over').toBeGreaterThan(150);
+  expect(r.pushEndTop, 'after the push the tire lies flat (no end above 30 cm)').toBeLessThan(30);
+  expect(r.farMinX, 'it lands on the far side of its pivot, away from the lifter').toBeGreaterThan(140);
+  expect(r.resetFwd, 'Reset plays forward, not the lift in reverse').toBe(true);
+  expect(r.ftMove, 'the lifter walks forward to the tire in its new place').toBeGreaterThan(30);
+  expect(r.reach, 'the hands reach the tire').toBe(true);
 });

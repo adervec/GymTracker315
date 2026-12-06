@@ -25,7 +25,7 @@ test('feat 654 — every TRX and ring variation has its straps and its anchor, a
   const r = await page.evaluate((P) => { const props = eval(P), out = { missing: [], bad: [], lean: {} };
     const ids = Object.keys(RS_ROUTE).filter(k => RS_ROUTE[k][0] === 'suspension').concat(Object.keys(RS_GEAR).filter(k => RS_GEAR[k].straps));
     ids.forEach(id => { if (!_rsIdToUuid) rsRoutedSpec('x'); if (!_rsIdToUuid.get(id)) { out.missing.push(id); return; } _rsRouted.delete(id); const s = rsRoutedSpec(id); if (!s) { out.bad.push(id + ' no spec'); return; }
-      const p = props(s), anchor = p.filter(q => q[0] === 'cap' && q[2] && q[2][1] > 200).length >= 2, hands = s.equip === 'band' && s.lineFrom && (typeof s.lineFrom === 'function' ? true : s.lineFrom[1] > 200), feet = !!s.footStraps;
+      const p = props(s), anchor = p.filter(q => q[0] === 'cap' && q[2] && q[2][1] > 200).length >= 2, hands = s.equip === 'band' && s.lineFrom && (typeof s.lineFrom === 'function' ? true : s.lineFrom[1] > 200), feet = !!s.footStraps || p.some(q => q[0] === 'cap' && q[5] === 'band' && q[1] && q[2] && Math.max(q[1][1], q[2][1]) > 200 && Math.min(q[1][1], q[2][1]) < 60) /* feat 867: the TRX side planks draw their own foot straps */;
       if (!anchor) out.bad.push(id + ' no anchor'); if (!hands && !feet) out.bad.push(id + ' no straps');
       if (!['side', 'three', 'front', 'reel'].every(v => { _rsRouted.delete(id); return rsStageSvg(rsRoutedSpec(id), 1, v, { fig: 'f', look: {} }).includes('<svg'); })) out.bad.push(id + ' does not draw');
       });
