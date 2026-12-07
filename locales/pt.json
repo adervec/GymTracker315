@@ -1948,6 +1948,11 @@
   "many": "{label} a partir da próxima série · {n} séries mantêm seu acessório",
   "other": "{label} a partir da próxima série · {n} séries mantêm seu acessório"
  },
+ "{label} from the next set on · {n} set keeps its version|{label} from the next set on · {n} sets keep their version": {
+  "one": "{label} a partir da próxima série · {n} série mantém sua versão",
+  "many": "{label} a partir da próxima série · {n} séries mantêm sua versão",
+  "other": "{label} a partir da próxima série · {n} séries mantêm sua versão"
+ },
  "{label} needs one-time setup — see Cloud Sync": "{label} precisa de uma configuração inicial — veja Sincronização na nuvem",
  "{label} — clip {name}": "{label} — clipe {name}",
  "{length} entry (last {LOG_MAX}). Kept separate from your data — never written into the export JSON.|{length} entries (last {LOG_MAX}). Kept separate from your data — never written into the export JSON.": {

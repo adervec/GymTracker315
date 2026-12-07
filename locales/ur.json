@@ -1924,6 +1924,10 @@
   "one": "{label} اگلے سیٹ سے · {n} سیٹ اپنا اٹیچمنٹ برقرار رکھے گا",
   "other": "{label} اگلے سیٹ سے · {n} سیٹ اپنا اٹیچمنٹ برقرار رکھیں گے"
  },
+ "{label} from the next set on · {n} set keeps its version|{label} from the next set on · {n} sets keep their version": {
+  "one": "{label} اگلے سیٹ سے · {n} سیٹ اپنا ورژن برقرار رکھے گا",
+  "other": "{label} اگلے سیٹ سے · {n} سیٹ اپنا ورژن برقرار رکھیں گے"
+ },
  "{label} needs one-time setup — see Cloud Sync": "{label} کو ایک بار کا سیٹ اپ درکار ہے — کلاؤڈ سنک دیکھیں",
  "{label} — clip {name}": "{label} — کلپ {name}",
  "{length} entry (last {LOG_MAX}). Kept separate from your data — never written into the export JSON.|{length} entries (last {LOG_MAX}). Kept separate from your data — never written into the export JSON.": {

@@ -8748,7 +8748,24 @@ const LIMB_VERSIONS = [
   ['specialty-implements/power-twister-single-arm', 'specialty-implements/power-twister-bend'],   // Power Twister Single-Arm Bend -> Power Twister Bend
   ['mace-club-work/mace-360-single', 'mace-club-work/mace-360-detailed'],   // Single-Arm Mace 360 -> Mace 360
   ['mace-club-work/mace-single-arm-press', 'mace-club-work/mace-press'],   // Mace Single-Arm Press -> Mace Press
-  ['swiss-ball-work/sb-single-leg-wall-squat', 'swiss-ball-work/sb-wall-squat'],   // Single-Leg Ball Wall Squat -> Ball Wall Squat
+  ['swiss-ball-work/sb-single-leg-wall-squat', 'swiss-ball-work/sb-wall-squat'],
+  /* feat 887 — the same setup one limb or two, so a sheet can mix them */
+  ['leg-press/single-leg-press', 'leg-press/standard-leg-press'],
+  ['leg-extension/single-leg-ext', 'leg-extension/standard-leg-ext'],
+  ['leg-curl/single-leg-curl', 'leg-curl/lying-leg-curl'],
+  ['leg-curl/single-leg-ball-curl', 'leg-curl/swiss-ball-curl'],
+  ['swiss-ball-work/sb-single-leg-bridge', 'swiss-ball-work/sb-reverse-bridge'],
+  ['row/lf-row-single-arm', 'row/lf-row-neutral'],
+  ['row/plate-single-arm-row', 'row/plate-bent-row'],
+  ['ybell-work/yb-single-arm-row', 'ybell-work/yb-bent-row'],
+  ['shoulder-press/cable-1arm-shoulder-press', 'shoulder-press/cable-shoulder-press'],
+  ['tricep-extension/single-arm-overhead-tri', 'tricep-extension/db-overhead-ext'],
+  ['kettlebell-specific/kb-one-arm-swing', 'kettlebell-specific/kb-swing-detailed'],
+  ['deadlift/single-leg-rdl', 'deadlift/romanian-dl'],
+  ['deadlift/single-arm-dl', 'deadlift/db-deadlift'],
+  ['hip-thrust/single-leg-hip-thrust', 'hip-thrust/bb-hip-thrust'],
+  ['squat/single-leg-wall-sit', 'squat/wall-squat-iso'],
+  ['calf-raise/single-leg-calf', 'calf-raise/deficit-calf-raise'],   // Single-Leg Ball Wall Squat -> Ball Wall Squat
 ];
 const _LIMB_PARENT = new Map(), _LIMB_KIDS = new Map();
 function applyLimbVersions() {
@@ -43100,7 +43117,7 @@ function bindPickerResults() {
 
 // feat 499 — the picker's destruction point, split out so it can also run after a confirm.
 function _applyPickedVar(varUuid, info) {
-      if (pending.varUuid !== varUuid) (pending.sets || []).forEach(s => { delete s.subUuid; });   // feat 593
+      if (pending.varUuid !== varUuid) (pending.sets || []).forEach(s => { delete s.subUuid; delete s.varUuid; });   // feat 593; feat 887 — and the limb version
       pending.varUuid = varUuid;
       pending.subUuid = info ? defaultSubUuid(info.variation) : null; // feat 462
       modalState.setupOpen = false; pending.defaultWeight = null; // feat 85 — collapse the configurator on exercise switch, but KEEP the loaded setup (persists by type within the workout)
@@ -43644,9 +43661,12 @@ function renderSetsForm() {
   const mixSub = !!(sub && state.workoutControls && state.workoutControls.mixSubvariations && !modalState.isEditing);
 
   // feat 593 — when the sheet holds more than one attachment, each run of sets is labelled where it starts
-  const effSub = s => (s && s.subUuid) || pending.subUuid || null;
+  const effSub = s => setSubOf(s);   // feat 887 — a set done with the other limb version keeps that version's attachment
   const subLabel = u => { const o = sub && info ? info.variation.subvariation.options.find(x => x.uuid === u) : null; return o ? o.label : ''; };
-  const mixedRun = !!sub && !modalState.isEditing && new Set(pending.sets.map(effSub)).size > 1;
+  const mixedRun = !!sub && !modalState.isEditing && new Set(pending.sets.filter(x => setVarOf(x) === pending.varUuid).map(effSub)).size > 1;
+  const mixedVer = !modalState.isEditing && new Set(pending.sets.map(setVarOf)).size > 1;   // feat 887 — two-limb and one-limb sets in one sheet
+  const runKey = x => setVarOf(x) + '|' + (effSub(x) || '');
+  const runLabel = x => [mixedVer ? limbLabel(setVarOf(x)) : '', mixedRun && setVarOf(x) === pending.varUuid ? subLabel(effSub(x)) : ''].filter(Boolean).join(' · ');
   // Build set rows with overload coloring + record hint on the bottom-most set
   const setsHtml = pending.sets.map((s, i) => {
     const isLast = i === pending.sets.length - 1;
@@ -43660,12 +43680,12 @@ function renderSetsForm() {
 
     // Color row if both weight and reps specified (feat 517 — 0 / negative added load counts for holds + bodyweight)
     if ((wNum > 0 || (M.mode !== 'standard' && wNum != null && !isNaN(wNum)) || M.mode === 'bodyweight') && rNum > 0) { // feat 519 — blank = bodyweight
-      const score = getOverloadScore(pending.varUuid, effSub(s), { w: wNum, r: rNum }, currentSessionDate); // feat 593 — judged against its own attachment's history
+      const score = getOverloadScore(setVarOf(s), effSub(s), { w: wNum, r: rNum }, currentSessionDate);   /* feat 887 — and its own version's */ // feat 593 — judged against its own attachment's history
       if (score) {
         rowClass += ` overload-${score.level}`;
         overloadTagHtml = `<div class="set-overload-tag ${score.level}">${score.label}</div>`;
       }
-      overloadTagHtml += objectiveTierTagHtml(pending.varUuid, { w: wNum, r: rNum }); // feat 428 — population-standard read next to the history-relative tag
+      overloadTagHtml += objectiveTierTagHtml(setVarOf(s), { w: wNum, r: rNum }); // feat 428 — population-standard read next to the history-relative tag
     }
 
     // Record hint on bottom set with one input filled (feat 517 — one shared copy, see recordHintText)
@@ -43698,9 +43718,9 @@ function renderSetsForm() {
     // feat 457 — each set is one block (row + its hold timer + its sub-variation select) so newest-first can
     // flip the VISUAL order with flex column-reverse without touching DOM order. Every positional lookup in
     // the sheet (updateRowLive's rows[idx], the numpad's data-i selectors) keeps working untouched.
-    const runStart = mixedRun && (i === 0 || effSub(pending.sets[i - 1]) !== effSub(s));
+    const runStart = (mixedRun || mixedVer) && (i === 0 || runKey(pending.sets[i - 1]) !== runKey(s));
     if (runStart && i > 0) rowClass += ' sub-change';
-    const mark = runStart ? `<div class="set-sub-mark${i > 0 ? ' change' : ''}">${i > 0 ? '↪ ' : ''}${escapeHtml(subLabel(effSub(s)))}</div>` : '';
+    const mark = runStart ? `<div class="set-sub-mark${i > 0 ? ' change' : ''}">${i > 0 ? '↪ ' : ''}${escapeHtml(runLabel(s))}</div>` : '';
     const markTop = mark && !newestSetFirst(), markBottom = mark && newestSetFirst();   // the label sits where the run begins in reading order
     const chip = setChipState(i);
     return `<div class="set-block${chip.done ? ' done' : ''}"${newestSetFirst() ? ` style="order:${-i}"` : ''}>
@@ -43718,7 +43738,7 @@ function renderSetsForm() {
       </div>
       ${holdTimerHtml}
       ${markBottom ? mark : ''}
-      ${mixSub ? `<div class="set-sub-row"><span class="set-sub-lbl">${escapeHtml(sub.label)}</span><select class="set-sub-select" data-set-sub="${i}">${subOptions(info.variation).map(o => `<option value="${o.uuid}" ${((s.subUuid || pending.subUuid) === o.uuid) ? 'selected' : ''}>${escapeHtml(o.label)}</option>`).join('')}</select></div>` : ''}
+      ${mixSub && setVarOf(s) === pending.varUuid ? `<div class="set-sub-row"><span class="set-sub-lbl">${escapeHtml(sub.label)}</span><select class="set-sub-select" data-set-sub="${i}">${subOptions(info.variation).map(o => `<option value="${o.uuid}" ${((s.subUuid || pending.subUuid) === o.uuid) ? 'selected' : ''}>${escapeHtml(o.label)}</option>`).join('')}</select></div>` : ''}
     </div>`;
   }).join('');
 
@@ -45142,7 +45162,7 @@ function updateRowLive(idx) {
   paintActiveSet(); // feat 463 — className was just reset, and finishing a set moves the marker to ANOTHER row
 
   if ((wNum > 0 || (exMode(pending.varUuid).mode !== 'standard' && wNum != null && !isNaN(wNum)) || exMode(pending.varUuid).mode === 'bodyweight') && rNum > 0) { // feat 517/519 — blank = bodyweight
-    const score = getOverloadScore(pending.varUuid, pending.subUuid, { w: wNum, r: rNum }, currentSessionDate);
+    const score = getOverloadScore(setVarOf(s), setSubOf(s), { w: wNum, r: rNum }, currentSessionDate);   /* feat 887 */
     if (score) {
       row.classList.add(`overload-${score.level}`);
       const tag = document.createElement('div');
@@ -45150,7 +45170,7 @@ function updateRowLive(idx) {
       tag.textContent = score.label;
       row.appendChild(tag);
     }
-    const objHtml = objectiveTierTagHtml(pending.varUuid, { w: wNum, r: rNum }); // feat 428
+    const objHtml = objectiveTierTagHtml(setVarOf(s), { w: wNum, r: rNum }); // feat 428; feat 887 — the set's own version
     if (objHtml) row.insertAdjacentHTML('beforeend', objHtml);
   }
 
@@ -45189,7 +45209,7 @@ function setChipState(i) {
   const s = (pending.sets || [])[i] || {}, r = parseFloat(s.r), w = parseFloat(s.w);
   const idx = modalState.isEditing ? -1 : activeSetIndex(pending.sets);
   const done = r > 0 && i !== idx && modalState.setOpen !== i;
-  return { done, html: `<i>${i + 1}</i>${r > 0 ? escapeHtml(fmtSetFor(pending.varUuid, isNaN(w) ? 0 : w, s.r)) : ''}` };
+  return { done, html: `<i>${i + 1}</i>${r > 0 ? escapeHtml(fmtSetFor(setVarOf(s), isNaN(w) ? 0 : w, s.r)) : ''}` };
 }
 /* feat 593 — ATTACHMENTS FOLLOW THE SET. Switching the attachment chip used to re-label every set in the sheet, because
    a set without its own `subUuid` saved under whatever was selected at Save. Now a switch first stamps each set you
@@ -45202,6 +45222,36 @@ function freezeSetAttachments() {
   let n = 0;
   (pending.sets || []).forEach(s => { if (setEntered(s) && !s.subUuid) { s.subUuid = pending.subUuid; n++; } });
   return n;
+}
+/* feat 887 — MIX TWO-LIMB AND ONE-LIMB SETS IN ONE SHEET. The Version chips (feat 584) used to swap the whole sheet for
+   the other exercise, so a one-armed set in the middle of a two-armed exercise meant leaving it, and the sets already
+   typed were thrown away (the discard guard only asks from two sets up). Now a switch works like an attachment switch
+   (feat 593): every set already DONE keeps the version it was done with, the sheet carries on with the other version
+   for the sets still to come, and Save files each set under its own version: one entry per version, so each keeps its
+   own history, records and tiers, and nothing saved changes shape. A row with a weight but no reps yet is the set you
+   are about to do, so it moves with the switch (and drops the old version's attachment, which the new one does not
+   have). With nothing done yet, or while editing a saved entry, it is the old plain switch. In a superset the member
+   you are on changes version too, so its sets stay with it. */
+function setVarOf(s) { return (s && s.varUuid) || pending.varUuid; }
+function setSubOf(s) { return (s && s.varUuid && s.varUuid !== pending.varUuid) ? ((s && s.subUuid) || null) : (((s && s.subUuid) || pending.subUuid) || null); }
+function setDone(s) { return !!s && s.r !== '' && s.r != null && parseFloat(s.r) > 0; }
+function switchLimbVersion(uuid) {
+  const info = VAR_INDEX.get(uuid); if (!info || uuid === pending.varUuid) return;
+  const ss = (modalState.supersetMode && pending.superset) ? pending.superset : null, m = ss ? ssList(ss)[ss.active || 0] : null;
+  const done = (pending.sets || []).filter(setDone);
+  if (modalState.isEditing || (!done.length && !m)) { startExerciseFromSuggestion(uuid); return; }
+  const from = pending.varUuid, fromSub = pending.subUuid || null;
+  let kept = 0;
+  pending.sets.forEach(x => {
+    if (setDone(x)) { if (!x.varUuid) { x.varUuid = from; if (!x.subUuid && fromSub) x.subUuid = fromSub; kept++; } }
+    else { delete x.varUuid; delete x.subUuid; }
+  });
+  pending.varUuid = uuid; pending.subUuid = defaultSubUuid(info.variation); pending.defaultWeight = null;
+  if (m && m.varUuid === from) { m.varUuid = uuid; m.subUuid = pending.subUuid || null; }
+  if (!pending.sets.some(x => !setDone(x))) pending.sets.push({ w: '', r: '' });
+  if (ss) ssSync();
+  savePending(); renderModal(); updateFAB(); updateSaveBtn();
+  if (kept) toast(t.n('{label} from the next set on · {n} set keeps its version', '{label} from the next set on · {n} sets keep their version', kept, { label: limbLabel(uuid), n: kept }));
 }
 function flashSetField(i, f) {
   const inp = document.querySelector('#trk-sets-container .set-input[data-i="' + i + '"][data-field="' + f + '"]');
@@ -45241,7 +45291,7 @@ function commitSetField(i, f, val) {
     const _edge = s.ts && !wasDone && parseFloat(s.r) > 0;
     // feat 577 — the set's quality is worked out once, for the spoken record line AND the melody / clip
     const _wantLvl = _edge && !modalState.isEditing && (setQualityToneEnabled() || hasCustomClip('pr') || hasCustomClip('progress') || coachEventCfg('record.new').on || coachEventCfg('record.progress').on);
-    const _sc = _wantLvl ? getOverloadScore(pending.varUuid, pending.subUuid, { w: s.w, r: s.r }, new Date().toISOString()) : null, _lvl = _wantLvl ? (_sc ? _sc.level : 'baseline') : null;
+    const _sc = _wantLvl ? getOverloadScore(setVarOf(s), setSubOf(s), { w: s.w, r: s.r }, new Date().toISOString()) : null, _lvl = _wantLvl ? (_sc ? _sc.level : 'baseline') : null;
     if (_edge && typeof annunceSetEnd === 'function') annunceSetEnd(_lvl, s); // feat 207
     if (_edge && !modalState.isEditing && (setQualityToneEnabled() || hasCustomClip('pr') || hasCustomClip('progress'))) { // feat 435 — quality melody on the same rising edge
       const lvl = _lvl;
@@ -45555,7 +45605,7 @@ function bindSetsForm() {
   document.getElementById('trk-fixw-open')?.addEventListener('click', showFixWeightsPopup); // feat 572 — holds
 
   document.querySelectorAll('#trk-limb-select [data-limb-pick]').forEach(b => b.addEventListener('click', () => { // feat 584 — the other version is its own exercise
-    if (pending.varUuid !== b.dataset.limbPick) startExerciseFromSuggestion(b.dataset.limbPick);
+    if (pending.varUuid !== b.dataset.limbPick) switchLimbVersion(b.dataset.limbPick);   /* feat 887 — done sets keep their version */
   }));
   document.querySelectorAll('#trk-sub-select [data-sub-pick]').forEach(b => b.addEventListener('click', () => { // feat 532 — in-app chips, not the OS dropdown
     if (pending.subUuid === b.dataset.subPick) return;
@@ -46000,10 +46050,10 @@ function saveSuperset() {
   const now = new Date().toISOString(), groups = [];
   list.forEach(m => {   // feat 594 — each member's sets, each under its own attachment (feat 593)
     const by = {};
-    (m.sets || []).filter(x => isSetValid(x, m.varUuid)).forEach(x => {
-      const sub = x.subUuid || m.subUuid || null, k = sub || '';
+    (m.sets || []).filter(x => isSetValid(x, x.varUuid || m.varUuid)).forEach(x => {
+      const v = x.varUuid || m.varUuid, sub = (x.varUuid && x.varUuid !== m.varUuid) ? (x.subUuid || null) : (x.subUuid || m.subUuid || null), k = v + '|' + (sub || ''); /* feat 887 — and its limb version */
       const o = { w: x.w, r: x.r, ts: x.ts || now }; if (x.wTs) o.wTs = x.wTs; if (x.rpe != null && x.rpe !== '') o.rpe = x.rpe;
-      (by[k] = by[k] || { varUuid: m.varUuid, subUuid: sub, sets: [] }).sets.push(o);
+      (by[k] = by[k] || { varUuid: v, subUuid: sub, sets: [] }).sets.push(o);
     });
     Object.keys(by).forEach(k => groups.push(by[k]));
   });
@@ -46195,8 +46245,8 @@ function saveSets(endingWorkout) {
   const mix = !!(info0 && info0.variation.subvariation && state.workoutControls && state.workoutControls.mixSubvariations && !modalState.isEditing);
   // Filter to valid sets, preserving each set's last-edit timestamp (fallback to save time)
   const validSets = pending.sets
-    .filter(s => isSetValid(s, undefined, true)) // feat 364 — keep over-limit sets here; the soft confirm / hard block below decides their fate
-    .map(s => ({ w: s.w, r: s.r, wTs: s.wTs || undefined, ts: s.ts || nowIso, rpe: (s.rpe === '' || s.rpe == null) ? undefined : s.rpe, _sub: (s.subUuid || pending.subUuid) || null })); // feat 593 — a set keeps the attachment it was done with
+    .filter(s => isSetValid(s, setVarOf(s), true)) // feat 364 — keep over-limit sets here; the soft confirm / hard block below decides their fate
+    .map(s => ({ w: s.w, r: s.r, wTs: s.wTs || undefined, ts: s.ts || nowIso, rpe: (s.rpe === '' || s.rpe == null) ? undefined : s.rpe, _sub: setSubOf(s), _var: setVarOf(s) })); /* feat 887 — and the limb version it was done with */ // feat 593 — a set keeps the attachment it was done with
   if (validSets.length === 0) { toast(t('Enter at least one set')); return Promise.resolve(false); }
   // feat 63 — a bodyweight exercise needs a recorded bodyweight to be meaningful; block until one exists.
   if (exMode(pending.varUuid).load === 'assist' && getCurrentBodyweightKg() == null) { // feat 519 — a crunch never needed it
@@ -46230,12 +46280,12 @@ function saveSets(endingWorkout) {
       }
       // feat 88 — group the saved sets by sub-option → one exercise entry per sub (mix off = a single group)
       const order = [], groups = {};
-      validSets.forEach(s => { const k = s._sub || ''; if (!groups[k]) { groups[k] = []; order.push(k); } groups[k].push(clean(s)); });
+      validSets.forEach(s => { const k = s._var + '|' + (s._sub || ''); if (!groups[k]) { groups[k] = { v: s._var, sub: s._sub || null, sets: [] }; order.push(k); } groups[k].sets.push(clean(s)); }); // feat 887 — by limb version too
       order.forEach(k => {
-        const subU = k || null;
-        const existing = session.exercises.find(e => e.varUuid === pending.varUuid && (e.subUuid || null) === subU);
-        if (existing) existing.sets = [...existing.sets, ...groups[k]];
-        else session.exercises.push({ varUuid: pending.varUuid, subUuid: subU, sets: groups[k] });
+        const g = groups[k];
+        const existing = session.exercises.find(e => e.varUuid === g.v && (e.subUuid || null) === g.sub);
+        if (existing) existing.sets = [...existing.sets, ...g.sets];
+        else session.exercises.push({ varUuid: g.v, subUuid: g.sub, sets: g.sets });
       });
       saveState();
       toast(`Saved ${validSets.length} set${validSets.length === 1 ? '' : 's'}`);
@@ -46282,10 +46332,10 @@ function saveSets(endingWorkout) {
       msg = `⚠️ One or more weights exceed the limit (${maxW} ${state.unit}${exMaxW(pending.varUuid) ? ', this exercise\'s cap' : ''}).\n\nSave ${validSets.length} set${validSets.length === 1 ? '' : 's'} for ${exName} anyway?`;
       title = 'Over the weight limit'; danger = true;
     } else {
-      const setLines = validSets.map((s, i) => `  Set ${i+1}: ${s.w}${state.unit} × ${s.r} reps`).join('\n');
+      const setLines = validSets.map((s, i) => `  Set ${i+1}: ${s.w}${state.unit} × ${s.r} reps${s._var !== pending.varUuid ? ' (' + limbLabel(s._var) + ')' : ''}`).join('\n');
       msg = `Save ${validSets.length} set${validSets.length === 1 ? '' : 's'} for ${exName}?\n\n${setLines}`;
     }
-    const trendNote = saveSetsTrendComment(pending.varUuid, validSets); // feat 335 — coach's trend-impact note
+    const trendNote = saveSetsTrendComment(pending.varUuid, validSets.filter(s => s._var === pending.varUuid));   /* feat 887 — the trend of the version on screen */ // feat 335 — coach's trend-impact note
     if (trendNote) msg += `\n\n${trendNote}`;
     return confirmDialog(msg, { title, okLabel: t('Save'), danger }).then(ok => ok ? commit() : false);
   }
@@ -46582,7 +46632,7 @@ document.addEventListener('keydown', e => {
 document.addEventListener('click', uiTapFeedback, true);
 
 // feat 53 — single source of truth for the build stamp; auto-rewritten by the .githooks pre-commit hook.
-const APP_BUILD = 'build 615 · 2026-12-06 15:39';
+const APP_BUILD = 'build 616 · 2026-12-06 20:24';
 
 /* ============================================================
    REST TIMER RUNTIME (feat 51) — global bar + 1s tick.

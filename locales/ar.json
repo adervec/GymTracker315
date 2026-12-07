@@ -2020,6 +2020,14 @@
   "many": "{label} من المجموعة التالية · {n} مجموعة تحتفظ بملحقها",
   "other": "{label} من المجموعة التالية · {n} مجموعة تحتفظ بملحقها"
  },
+ "{label} from the next set on · {n} set keeps its version|{label} from the next set on · {n} sets keep their version": {
+  "zero": "{label} من المجموعة التالية · {n} مجموعة تحتفظ بنسختها",
+  "one": "{label} من المجموعة التالية · {n} مجموعة تحتفظ بنسختها",
+  "two": "{label} من المجموعة التالية · {n} مجموعتان تحتفظان بنسختهما",
+  "few": "{label} من المجموعة التالية · {n} مجموعات تحتفظ بنسختها",
+  "many": "{label} من المجموعة التالية · {n} مجموعة تحتفظ بنسختها",
+  "other": "{label} من المجموعة التالية · {n} مجموعة تحتفظ بنسختها"
+ },
  "{label} needs one-time setup — see Cloud Sync": "{label} يحتاج إعدادًا لمرة واحدة — انظر المزامنة السحابية",
  "{label} — clip {name}": "{label} — مقطع {name}",
  "{length} entry (last {LOG_MAX}). Kept separate from your data — never written into the export JSON.|{length} entries (last {LOG_MAX}). Kept separate from your data — never written into the export JSON.": {

@@ -1900,6 +1900,9 @@
  "{label} from the next set on · {n} set keeps its attachment|{label} from the next set on · {n} sets keep their attachment": {
   "other": "{label} mulai set berikutnya · {n} set tetap memakai aksesorinya"
  },
+ "{label} from the next set on · {n} set keeps its version|{label} from the next set on · {n} sets keep their version": {
+  "other": "{label} mulai set berikutnya · {n} set tetap memakai versinya"
+ },
  "{label} needs one-time setup — see Cloud Sync": "{label} perlu penyiapan sekali — lihat Sinkronisasi Cloud",
  "{label} — clip {name}": "{label} — klip {name}",
  "{length} entry (last {LOG_MAX}). Kept separate from your data — never written into the export JSON.|{length} entries (last {LOG_MAX}). Kept separate from your data — never written into the export JSON.": {

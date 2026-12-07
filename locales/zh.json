@@ -1900,6 +1900,9 @@
  "{label} from the next set on · {n} set keeps its attachment|{label} from the next set on · {n} sets keep their attachment": {
   "other": "{label} 从下一组开始 · {n} 组保留原配件"
  },
+ "{label} from the next set on · {n} set keeps its version|{label} from the next set on · {n} sets keep their version": {
+  "other": "{label} 从下一组开始 · {n} 组保留原版本"
+ },
  "{label} needs one-time setup — see Cloud Sync": "{label} 需要一次性设置——请参阅云同步",
  "{label} — clip {name}": "{label} — 短片 {name}",
  "{length} entry (last {LOG_MAX}). Kept separate from your data — never written into the export JSON.|{length} entries (last {LOG_MAX}). Kept separate from your data — never written into the export JSON.": {

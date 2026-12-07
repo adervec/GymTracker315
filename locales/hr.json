@@ -1948,6 +1948,11 @@
   "few": "{label} od sljedeće serije · {n} serije zadržavaju svoj nastavak",
   "other": "{label} od sljedeće serije · {n} serija zadržava svoj nastavak"
  },
+ "{label} from the next set on · {n} set keeps its version|{label} from the next set on · {n} sets keep their version": {
+  "one": "{label} od sljedeće serije · {n} serija zadržava svoju verziju",
+  "few": "{label} od sljedeće serije · {n} serije zadržavaju svoju verziju",
+  "other": "{label} od sljedeće serije · {n} serija zadržava svoju verziju"
+ },
  "{label} needs one-time setup — see Cloud Sync": "{label} treba jednokratno postavljanje — vidi Sinkronizacija u oblaku",
  "{label} — clip {name}": "{label} — isječak {name}",
  "{length} entry (last {LOG_MAX}). Kept separate from your data — never written into the export JSON.|{length} entries (last {LOG_MAX}). Kept separate from your data — never written into the export JSON.": {

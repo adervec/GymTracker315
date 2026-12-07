@@ -1924,6 +1924,10 @@
   "one": "{label} kuanzia seti ijayo · seti {n} inabaki na kiambatisho chake",
   "other": "{label} kuanzia seti ijayo · seti {n} zinabaki na viambatisho vyake"
  },
+ "{label} from the next set on · {n} set keeps its version|{label} from the next set on · {n} sets keep their version": {
+  "one": "{label} kuanzia seti ijayo · seti {n} inabaki na toleo lake",
+  "other": "{label} kuanzia seti ijayo · seti {n} zinabaki na matoleo yake"
+ },
  "{label} needs one-time setup — see Cloud Sync": "{label} inahitaji usanidi wa mara moja — tazama Usawazishaji wa Wingu",
  "{label} — clip {name}": "{label} — klipu {name}",
  "{length} entry (last {LOG_MAX}). Kept separate from your data — never written into the export JSON.|{length} entries (last {LOG_MAX}). Kept separate from your data — never written into the export JSON.": {
