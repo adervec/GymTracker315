@@ -3762,3 +3762,169 @@ test('feat 886 — one-leg work looks one-legged: the golden rooster shin hangs 
   expect(r.level, 'horizontal calf raise: the legs level with the hips').toBeLessThan(12);
   expect(r.cues[0]).toMatch(/other foot/); expect(r.cues[1]).toMatch(/working heel/); expect(r.cues[2]).toMatch(/The knee stays straight/);
 });
+
+test('feat 878 — the TRX lunge straps keep their length (the straight arms rise toward the anchor as the hips sink), and the Smith split squat bar stays on its rails', async ({ page }) => {
+  const r = await page.evaluate(() => { const sp = id => { _rsRouted.delete(id); return rsRoutedSpec(id); }, R = v => Math.round(v * 10) / 10, ts = Array.from({ length: 81 }, (_, i) => i / 80);
+    const trx = ['trx-front-lunge', 'trx-step-back-lunge'].map(id => { const s = sp(id), A = s.lineFrom || [0, 0, 0], L = [], arm = [], miss = ts.filter(t => !rsFrame(s, t).reach).length;
+      ts.forEach(t => rsFrame(s, t).arms.forEach((a, i) => { const sd = i ? -1 : 1; L.push(Math.hypot(a.grip[0] - A[0], a.grip[1] - A[1], a.grip[2] - sd * A[2])); arm.push(Math.hypot(...a.grip.map((v, k) => v - a.sh[k]))); }));
+      const up = J => J.arms[0].grip[1] - J.arms[0].sh[1];
+      return [s.equip, R(Math.max(...L) - Math.min(...L)), R(Math.min(...arm)), miss, R(up(rsFrame(s, 0.3)) - up(rsFrame(s, 0)))]; });
+    const sm = sp('smith-split-squat'), rail = rsFrameAt(sm, 0).bar[0], bx = ts.map(t => Math.abs(rsFrame(sm, t).bar3[0] - rail));
+    return { trx, smith: [R(Math.max(...bx)), R(rsFrame(sm, 1).bar3[1] - rsFrame(sm, 0).bar3[1])] }; });
+  r.trx.forEach(([eq, stretch, arm, miss, rise]) => { expect(eq, 'the straps are drawn').toBe('band'); expect(stretch, 'a TRX strap does not stretch: the hands stay one strap length from the anchor all rep').toBeLessThan(3);
+    expect(arm, 'the arms stay straight').toBeGreaterThan(60); expect(miss, 'the hands reach the handles').toBe(0); expect(rise, 'the arms rise toward the anchor as the hips sink').toBeGreaterThan(15); });
+  expect(r.smith[0], 'the Smith split squat bar stays on the rails it starts on').toBeLessThan(1); expect(r.smith[1], 'and still travels down and up').toBeGreaterThan(25);
+});
+
+test('feat 880 — the single-leg RDL is stood on one leg all rep, the free foot hovering and in the picture; one-leg ball curls and the one-bell deadlift speak of one heel and a bell', async ({ page }) => {
+  const r = await page.evaluate(() => { const sp = id => { _rsRouted.delete(id); return REP_STUDIO[id] || rsRoutedSpec(id); }, R = v => Math.round(v * 10) / 10, d3 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+    const sl = REP_STUDIO['single-leg-rdl']; let lift = 99, toe = 99, len = 0;
+    for (let i = 0; i <= 40; i++) { const J = rsFrame(sl, i / 40), f = J.legs[1], fd = f.fd || [1, 0];   /* the free foot is drawn along fd (flat when it has none) */
+      lift = Math.min(lift, f.ankle[1] - J.legs[0].ankle[1]); toe = Math.min(toe, f.ankle[1] + fd[1] * RS.toe - fd[0] * 4.3);
+      len = Math.max(len, Math.abs(d3(f.hip, f.knee) - RS.thigh), Math.abs(d3(f.knee, f.ankle) - RS.shank)); }
+    const B = rsFrame(sl, 0), T = rsFrame(sl, 1), th = J => Math.atan2(J.legs[1].knee[1] - J.legs[1].hip[1], J.legs[1].knee[0] - J.legs[1].hip[0]) * 180 / Math.PI;
+    const line = Math.abs(((th(B) - (B.torso + 180)) % 360 + 540) % 360 - 180), seen = ['side', 'three'].map(v => R(rsProject(v, sl.cam)(B.legs[1].ankle)[0]));
+    const cues = id => sp(id).phases.map(p => p.cue).join(' | ');
+    return { lift: R(lift), toe: R(toe), len: R(len), line: R(line), top: [R(T.legs[1].ankle[0] - T.legs[0].ankle[0]), R(T.legs[1].ankle[1])], seen,
+      curl: ['sb-single-leg-curl', 'single-leg-ball-curl'].map(id => [/\bheels\b|\bhamstrings\b/i.test(cues(id)), /One heel/.test(cues(id))]), two: /Heels on the ball/.test(cues('swiss-ball-curl')),
+      bell: /\bbar\b/i.test(cues('single-arm-dl')) }; });
+  expect(r.lift, 'single-leg RDL: the free foot never comes down to the floor (it was set down from mid-rise and the top stood on two feet)').toBeGreaterThan(8);
+  expect(r.toe, 'nor do its toes').toBeGreaterThan(6);
+  expect(r.len, 'the free leg keeps its length').toBeLessThan(0.5);
+  expect(r.line, 'at the stretch the free leg and the trunk make one long line').toBeLessThan(6);
+  expect(r.top[0], 'at the top the free foot hovers behind the standing foot').toBeLessThan(-10); expect(r.top[1], 'off the floor').toBeGreaterThan(15);
+  r.seen.forEach(x => expect(x, 'the free foot stays in the picture at the stretch (side and three-quarter views)').toBeGreaterThan(0));
+  r.curl.forEach(([two, one]) => { expect(two, 'one-leg ball curl: no two-leg cues').toBe(false); expect(one, 'its cues speak of one heel').toBe(true); });
+  expect(r.two, 'the two-leg ball curl keeps its own cues').toBe(true);
+  expect(r.bell, 'one-bell deadlift: no cue speaks of a bar').toBe(false);
+});
+
+test('feat 881 — one-arm overhead work: a snatched kettlebell drops back down in front of the body, the one-arm mace press and the see-saw press lock out, the one-leg press stands over its foot, the one-arm dumbbell snatch jumps with a long arm, the bottoms-up clean racks the bell straight up, and a level mace or sandbag keeps its size and goes up in front of the face', async ({ page }) => {
+  const r = await page.evaluate(() => { const sp = id => { _rsRouted.delete(id); return rsRoutedSpec(id); }, R = v => Math.round(v * 10) / 10;
+    const ang = (a, b, c) => { const u = [0, 1, 2].map(k => a[k] - b[k]), v = [0, 1, 2].map(k => c[k] - b[k]); return Math.acos((u[0] * v[0] + u[1] * v[1] + u[2] * v[2]) / Math.hypot(...u) / Math.hypot(...v)) * 180 / Math.PI; };
+    /* how far a point sits in front of the trunk's axis (hip middle to shoulder middle, side view) */
+    const fwd = (J, p) => { const H = [0, 1].map(k => (J.legs[0].hip[k] + J.legs[1].hip[k]) / 2), S = [0, 1].map(k => (J.arms[0].sh[k] + J.arms[1].sh[k]) / 2), d = [S[0] - H[0], S[1] - H[1]], L = Math.hypot(d[0], d[1]); return ((p[0] - H[0]) * d[1] - (p[1] - H[1]) * d[0]) / L; };
+    /* the last phase (the drop into the swing, or the lower to the floor or the hang): the working hand and its bell */
+    const drop = id => { const s = sp(id), q = s.phases[s.phases.length - 1]; let hand = 99, bell = 99; for (let i = 0; i <= 60; i++) { const J = rsFrame(s, q.from + (q.to - q.from) * i / 60); J.arms.forEach((a, k) => { if (s.uni && k) return; const d = s.kbDir(J, k, a); hand = Math.min(hand, fwd(J, a.grip)); bell = Math.min(bell, fwd(J, [a.grip[0] + d[0] * 11, a.grip[1] + d[1] * 11])); }); } return { id, label: q.label, hand: R(hand), bell: R(bell) }; };
+    const ms = sp('mace-single-arm-press'), mJ = rsFrame(ms, 1);
+    const cl = sp('cable-1arm-1leg-shoulder-press'), leg = [0, 0.5, 1].map(t => { const J = rsFrame(cl, t), pz = (J.legs[0].hip[2] + J.legs[1].hip[2]) / 2, foot = J.legs.reduce((a, l) => l.ankle[1] < a.ankle[1] ? l : a); return R(Math.abs(pz - foot.ankle[2])); });
+    const expl = ['db-snatch', 'yb-snatch'].map(id => { const s = sp(id), q = s.phases.find(p => p.label === 'Explode'); let lo = 180, out = 0; for (let i = 0; i <= 20; i++) { const J = rsFrame(s, q.from + (q.to - q.from) * i / 20); lo = Math.min(lo, ang(J.arms[0].sh, J.arms[0].el, J.arms[0].grip)); if (!J.reach) out++; } return { id, lo: R(lo), out }; });
+    /* the see-saw press: at each end of the loop the high arm is straight */
+    const ss = sp('kb-see-saw-press'), saw = [0, 1].map(t => { const J = rsFrame(ss, t), a = J.arms.reduce((p, q) => q.grip[1] > p.grip[1] ? q : p); return R(ang(a.sh, a.el, a.grip)); });
+    /* the bottoms-up clean at the end of its Rack: the bell and the forearm upright */
+    const bu = sp('kb-bottoms-up-clean'), bJ = rsFrame(bu, bu.phases.find(p => p.label === 'Rack').to), bA = bJ.arms[0], bD = bu.kbDir(bJ, 0, bA), fa = _rv.norm(_rv.sub(bA.grip, bA.el));
+    /* a mace or a sandbag held level in both hands: the hand spacing never changes, and the implement (round its centre line) stays clear of the head */
+    const lvl = ['mace-offset-press', 'mace-kneeling-press', 'mace-push-press', 'mace-z-press', 'sbag-strict-press', 'sbag-push-press', 'sbag-z-press'].map(id => { const s = sp(id), rad = s.gear === 'sandbag' ? 9.5 : 1.5; let w0 = 1e9, w1 = 0, clear = 99;
+      for (let i = 0; i <= 40; i++) { const J = rsFrame(s, i / 40), g = J.arms.map(a => a.grip), w = Math.abs(g[0][2] - g[1][2]), m = [(g[0][0] + g[1][0]) / 2, (g[0][1] + g[1][1]) / 2]; w0 = Math.min(w0, w); w1 = Math.max(w1, w); clear = Math.min(clear, Math.hypot(m[0] - J.head[0], m[1] - J.head[1]) - RS.headR - rad); }
+      return { id, gear: s.gear, slide: R(w1 - w0), clear: R(clear) }; });
+    return { drop: ['kb-snatch', 'kb-snatch-detailed', 'kb-dead-snatch', 'kb-hang-snatch', 'kb-swing-clean-snatch', 'kb-double-snatch'].map(drop), mace: R(ang(mJ.arms[0].sh, mJ.arms[0].el, mJ.arms[0].grip)), maceUp: R(mJ.arms[0].grip[1] - mJ.head[1]), leg, expl, saw,
+      bu: { bell: R(bD[1] * 100) / 100, forearm: R(fa[1] * 100) / 100 }, lvl }; });
+  r.drop.forEach(x => { expect(x.hand, x.id + ' (' + x.label + '): the hand comes down in front of the face and the chest, not behind the head or through the trunk').toBeGreaterThan(0);
+    expect(x.bell, x.id + ' (' + x.label + '): the bell falls in front, it does not slide down the back').toBeGreaterThan(-9); });
+  expect(r.mace, 'the one-arm mace press locks out straight over the shoulder (the elbow stayed bent 45 degrees)').toBeGreaterThan(160); expect(r.maceUp, 'the hand high over the head').toBeGreaterThan(30);
+  r.leg.forEach(d => expect(d, 'on one foot the hips sit over that foot, not 14 cm beside it').toBeLessThan(4));
+  r.expl.forEach(x => { expect(x.lo, x.id + ': the arm is still long through the jump and shrug').toBeGreaterThan(140); expect(x.out, x.id + ': and the hand reaches the bell').toBe(0); });
+  r.saw.forEach(e => expect(e, 'see-saw press: the top arm locks out, the biceps by the ear (it stayed bent 33 degrees)').toBeGreaterThan(160));
+  expect(r.bu.bell, 'bottoms-up clean: the bell stands straight up on the fist in the rack (it leaned 35 degrees across the face)').toBeGreaterThan(0.96); expect(r.bu.forearm, 'over a vertical forearm').toBeGreaterThan(0.96);
+  r.lvl.forEach(x => { expect(['mace', 'sandbag'], x.id).toContain(x.gear); expect(x.slide, x.id + ': the hands keep one spacing on it, so it keeps its size (they slid 24 cm together)').toBeLessThan(1);
+    expect(x.clear, x.id + ': it goes up in front of the face, not through the head').toBeGreaterThan(0); });
+});
+
+test('feat 883 — one arm at a time: the alternating curls take turns, a whole rep per arm while the other hangs still; the Cuban press locks out overhead; the triceps machines have an arm pad as wide as the arms; the one-arm cable front raise pulls from beside the working leg; the one-arm wrist roller is coached for one hand', async ({ page }) => {
+  const r = await page.evaluate(() => { const sp = id => { _rsRouted.delete(id); return rsRoutedSpec(id); }, R = v => Math.round(v * 10) / 10, FT = (s, t) => rsFrame(s, rsAt(s, t).s);
+    const ang = (a, o, b) => Math.acos(_rsClamp(_rv.dot(_rv.norm(_rv.sub(a, o)), _rv.norm(_rv.sub(b, o))), -1, 1)) * 180 / Math.PI;
+    const segD = (p1, q1, p2, q2) => { const d1 = _rv.sub(q1, p1), d2 = _rv.sub(q2, p2), w = _rv.sub(p1, p2), a = _rv.dot(d1, d1), e = _rv.dot(d2, d2), b = _rv.dot(d1, d2), c = _rv.dot(d1, w), f = _rv.dot(d2, w), den = a * e - b * b;
+      let u = den > 1e-9 ? _rsClamp((b * f - c * e) / den, 0, 1) : 0, v = (b * u + f) / e; if (v < 0) { v = 0; u = _rsClamp(-c / a, 0, 1); } else if (v > 1) { v = 1; u = _rsClamp((b - c) / a, 0, 1); }
+      return [_rv.len(_rv.sub(_rv.add(p1, _rv.mul(d1, u)), _rv.add(p2, _rv.mul(d2, v)))), u, v]; };
+    /* alternating curls: how far each hand rises in each Curl phase, how long each Lower lasts, how close the bells come, and the palm (90 neutral, 0 up) */
+    const turns = id => { const s = sp(id); let t = 0; const at = s.phases.map(p => { const q = [t, t + p.sec, p]; t += p.sec; return q; }), curls = at.filter(q => q[2].label === 'Curl');
+      const hand = (J, i) => typeof s.hand === 'function' ? s.hand(J, i) : s.hand;
+      const rise = curls.map(([t0, t1]) => { const a = FT(s, t0 + 0.001), b = FT(s, t1 - 0.001); return [0, 1].map(i => R(b.arms[i].grip[1] - a.arms[i].grip[1])); });
+      const palm = curls.slice(0, 1).map(([t0, t1]) => { const a = FT(s, t0 + 0.001), b = FT(s, t1 - 0.001); return [hand(a, 0), hand(b, 0), hand(b, 1)].map(x => x == null ? null : Math.round(x)); })[0];
+      let near = 1e9; for (let k = 0; k < 240; k++) { const J = FT(s, rsTotal(s) * k / 240); near = Math.min(near, _rv.len(_rv.sub(J.arms[0].grip, J.arms[1].grip))); }
+      return { curls: curls.length, rise, lower: at.filter(q => q[2].label === 'Lower').map(q => q[2].sec), near: R(near), palm }; };
+    /* the top of the Cuban press: the elbow angle and the hand's height over the shoulder */
+    const top = id => { const J = rsFrame(sp(id), 1); return J.arms.map(a => [R(ang(a.sh, a.el, a.grip)), R(a.grip[1] - a.sh[1])]); };
+    /* the triceps machines: the gap from each upper arm (radius 6.4 at the shoulder to 5.0 at the elbow) to the nearest pad */
+    const pad = id => { const s = sp(id), J = rsFrame(s, 0.5), P = [].concat(typeof s.props === 'function' ? s.props(J) : (s.props || [])).filter(q => q[0] === 'cap' && q[5] === 'pad');
+      return J.arms.map(a => R(Math.min(...P.map(q => { const [d, u, v] = segD(a.sh, a.el, q[1], q[2]); return d - (6.4 - 1.4 * u) - (q[3] + (q[4] - q[3]) * v); })))); };
+    /* the one-arm cable front raise: the cable's clearance from the working leg (thigh 10.6 to 6.6, shin 6.0 to 3.7) over the rep */
+    const cab = (() => { const s = sp('cable-front-raise-1arm'); let lo = 1e9; for (let t = 0; t <= 1.0001; t += 0.05) { const J = rsFrame(s, t), g = J.arms[0].grip, l = J.legs[0];
+      [[l.hip, l.knee, 10.6, 6.6], [l.knee, l.ankle, 6.0, 3.7]].forEach(([p, q, r0, r1]) => { const [d, , v] = segD(s.lineFrom, g, p, q); lo = Math.min(lo, d - (r0 + (r1 - r0) * v) - 0.7); }); } return R(lo); })();
+    const wr = sp('wr-one-arm').phases.map(p => p.cue);
+    return { cross: turns('cross-body-hammer'), blaster: turns('blaster-db-alt-curl'), cuban1: top('cuban-press-single-arm')[0], cubanK: top('cuban-press-half-kneeling'), rot: top('cuban-rotation-db')[0][0],
+      pads: ['lifefitness-triceps-1arm', 'lifefitness-triceps-extension', 'mts-tricep-extension'].map(pad), cab, cab2: sp('cable-front-raise').lineFrom[2],
+      wr: [wr.some(c => /hand over hand/.test(c)), wr.some(c => /^One arm straight out/.test(c))] }; });
+  ['cross', 'blaster'].forEach(k => { const x = r[k];
+    expect(x.curls, k + ': a Curl phase for each arm').toBe(2);
+    x.rise.forEach(([a, b]) => { expect(Math.max(a, b), k + ': one hand curls up').toBeGreaterThan(40); expect(Math.min(Math.abs(a), Math.abs(b)), k + ': while the other hangs still').toBeLessThan(2); });
+    expect(x.rise[0][0] > x.rise[0][1] && x.rise[1][1] > x.rise[1][0], k + ': first one arm, then the other').toBe(true);
+    x.lower.forEach(sec => expect(sec, k + ': three slow seconds down').toBeGreaterThanOrEqual(2.9));
+    expect(x.near, k + ': the two dumbbells never meet').toBeGreaterThan(30); });
+  expect(r.blaster.palm, 'the blaster curl turns the palm up from neutral as it rises; the resting hand stays neutral').toEqual([90, 0, 90]); expect(r.cross.palm, 'the hammer stays thumbs up').toEqual([90, 90, 90]);
+  [r.cuban1].concat(r.cubanK).forEach(([bend, up]) => { expect(bend, 'the Cuban press locks out: the elbow nearly straight').toBeGreaterThan(160); expect(up, 'the hand high over the shoulder').toBeGreaterThan(62); });
+  expect(r.rot, 'the rotation-only drill still does not press').toBeLessThan(100);
+  r.pads.forEach(g => g.forEach(x => { expect(x, 'the upper arm lies on the pad').toBeLessThan(1); expect(x, 'not sunk through it').toBeGreaterThan(-4); }));
+  expect(r.cab, 'one-arm cable front raise: the cable runs clear of the working leg').toBeGreaterThan(2); expect(r.cab2, 'the two-arm cable front raise still pulls from between the feet').toBe(0);
+  expect(r.wr, 'the one-arm roller: no hand over hand, one arm out').toEqual([false, true]);
+});
+
+test('feat 884 — one-arm pulls: the free hand rests on its own thigh, the trap-3 arm stays straight, the Meadows row stretches, the archer draws to the chin, the cable shrug crosses in front of the legs, and the one-arm cues are singular', async ({ page }) => {
+  const r = await page.evaluate(() => { const sp = id => { _rsRouted.delete(id); return rsRoutedSpec(id); }, F = (id, t) => rsFrame(sp(id), t), R = x => Math.round(x * 10) / 10;
+    const D = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+    const seg = (p, a, b) => { const ab = a.map((v, k) => b[k] - v), t = Math.max(0, Math.min(1, ab.reduce((s, v, k) => s + v * (p[k] - a[k]), 0) / ab.reduce((s, v) => s + v * v, 0))); return [D(p, a.map((v, k) => v + ab[k] * t)), t]; };
+    /* the Meadows pulldown: the free (second) hand on its own side, the elbow out beside the body, not across the belly */
+    const mp = [0, 1].map(t => F('meadows-pulldown', t).arms[1]), meadowsPd = [Math.max(...mp.map(a => a.grip[2])), Math.max(...mp.map(a => a.el[2]))];
+    /* the trap-3 raise: the shoulder-to-hand distance all the way up (the arm is 67.8 long) */
+    const t3 = Math.min(...[0, 0.25, 0.5, 0.75, 1].map(t => { const a = F('trap-3-raise', t).arms[0]; return D(a.sh, a.grip); }));
+    /* the one-arm seated rows: the free hand on top of its own thigh (centre line to hand 8 to 13 cm), planted through the rep */
+    const seated = ['lf-dual-pulley-row-1arm', 'freemotion-1arm-seated-row', 'shotgun-row', 'stirrup-attachment', 'd-handle'].map(id => { const J = [0, 1].map(t => F(id, t)), d = J.map(j => seg(j.arms[1].grip, j.legs[1].hip, j.legs[1].knee)[0]);
+      return [id, R(Math.min(...d)), R(Math.max(...d)), R(D(J[0].arms[1].grip, J[1].arms[1].grip))]; });
+    /* the Meadows row: the working shoulder drops below the free one at the bottom, level again at the top */
+    const mr = [0, 1].map(t => { const J = F('meadows-row', t); return R(J.arms[1].sh[1] - J.arms[0].sh[1]); });
+    /* the expander archer pull: the drawing hand comes back beside the chin, the elbow high, the hand never drifting out wide */
+    const ar = sp('expander-archer-pull'), aJ = rsFrame(ar, 1), arch = [R(D(aJ.arms[0].grip, aJ.head)), R(aJ.arms[0].el[1] - aJ.arms[0].sh[1]), R(Math.max(...[0, 0.25, 0.5, 0.75, 1].map(t => rsFrame(ar, t).arms[0].grip[2])))];
+    /* the one-arm cable shrug: the cable from the low pulley to the hand stays clear of both legs (thigh 10.6 to 6.6, knee 7.1, shin 6 to 3.7, the cable 0.7) */
+    const cs = sp('cable-shrug-1arm'), cable = Math.min(...[0, 0.5, 1].map(t => { const J = rsFrame(cs, t), g = J.arms[0].grip, lf = cs.lineFrom; let m = 1e9;
+      for (let i = 0; i <= 100; i++) { const u = i / 100, p = lf.map((v, k) => v + (g[k] - v) * u); J.legs.forEach(l => { const th = seg(p, l.hip, l.knee), sh = seg(p, l.knee, l.ankle); m = Math.min(m, th[0] - (10.6 - 4 * th[1]), sh[0] - (6 - 2.3 * sh[1]), D(p, l.knee) - 7.1); }); }
+      return m - 0.7; }));
+    /* one arm works: no cue speaks of arms, elbows or blades in the plural */
+    const plural = ['meadows-pulldown', 'meadows-row', 'landmine-archer-row', 'yb-single-arm-row', 'plate-single-arm-row', 'lf-dual-pulley-row-1arm', 'freemotion-1arm-seated-row', 'stirrup-attachment', 'd-handle', 'lf-row-single-arm'].filter(id => sp(id).phases.some(p => /\b(arms|elbows|blades)\b/.test(p.cue)));
+    return { meadowsPd, t3: R(t3), seated, mr, arch, cable: R(cable), plural }; });
+  expect(r.meadowsPd[0], 'Meadows pulldown: the free hand rests on its own thigh').toBeLessThan(-10); expect(r.meadowsPd[1], 'its elbow out beside the body').toBeLessThan(-18);
+  expect(r.t3, 'trap-3 raise: the arm stays straight from the hang to the Y').toBeGreaterThan(64);
+  r.seated.forEach(([id, lo, hi, slide]) => { expect(lo, id + ': the free hand on its thigh, not sunk into it').toBeGreaterThan(8); expect(hi, id + ': and not hanging below the knee').toBeLessThan(13); expect(slide, id + ': planted while the trunk leans').toBeLessThan(1); });
+  expect(r.mr[0], 'Meadows row: the working shoulder drops at the bottom').toBeGreaterThan(5); expect(Math.abs(r.mr[1]), 'and is level again at the top').toBeLessThan(1);
+  expect(r.arch[0], 'archer: the drawing hand beside the chin').toBeLessThan(24); expect(r.arch[1], 'the elbow high').toBeGreaterThan(8); expect(r.arch[2], 'drawn straight back, not out wide').toBeLessThan(15);
+  expect(r.cable, 'one-arm cable shrug: the cable crosses in front of both legs').toBeGreaterThan(2);
+  expect(r.plural, 'one-arm cues in the singular').toEqual([]);
+});
+
+test('feat 885 — one-arm pushes look like their names: the typewriter slides to a straight far arm, one-arm machines and strap work say one handle and stand more upright, the free hand sits on the hip, the seat, the mat or the strap, the alternating cable press holds one handle at the chest, the clock press changes angle and the rotation opens the arms into one line', async ({ page }) => {
+  const r = await page.evaluate(() => { const sp = id => { _rsRouted.delete(id); return rsRoutedSpec(id); }, F = (id, t) => rsFrame(sp(id), t), R = Math.round;
+    const sub = (a, b) => a.map((x, i) => x - b[i]), len = v => Math.hypot(...v), nrm = v => v.map(x => x / len(v)), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], deg = c => Math.acos(Math.max(-1, Math.min(1, c))) * 180 / Math.PI;
+    const bend = a => 180 - deg(dot(nrm(sub(a.sh, a.el)), nrm(sub(a.grip, a.el)))), lean = (id, t) => { const J = F(id, t), a = J.legs[0].ankle; return Math.abs(Math.atan2(J.shd[0] - a[0], J.shd[1] - a[1]) * 180 / Math.PI); };
+    const seg = (p, a, b) => { const ab = sub(b, a), k = Math.max(0, Math.min(1, dot(sub(p, a), ab) / dot(ab, ab))); return len(sub(p, a.map((x, i) => x + ab[i] * k))); };
+    const tw = [0.5, 1].map(t => F('typewriter-push-up', t)), sc = F('seated-cable-chest-press-1arm', 1), sf = F('seated-cable-chest-press-1arm', 0.5).arms[1].grip;
+    const seatGap = Math.hypot(Math.max(0, -14 - sf[0], sf[0] - 18), Math.max(0, 44 - sf[1], sf[1] - 50), Math.max(0, Math.abs(sf[2]) - 15));
+    const alt = sp('cable-alt-chest-press'), T = rsTotal(alt), sides = new Set(); let other = 0;
+    for (let i = 0; i < 80; i++) { const J = rsFrameAt(alt, T * i / 80), d = J.arms.map(a => a.grip[0] - a.sh[0]); if (Math.max(...d) > 45) { sides.add(d[0] > d[1] ? 0 : 1); other = Math.max(other, Math.min(...d)); } }
+    const ck = sp('trx-clock-press'), reach = ck.phases.filter(p => p.label === 'Reach').map(p => { const a = rsFrame(ck, p.from).arms[1]; return nrm(sub(a.grip, a.sh)); });
+    const pp = sp('trx-power-pull'), P1 = rsFrame(pp, 1), row = F('trx-single-arm-row', 0.5), O = F('trx-press-rotation', 1);
+    return { typeFar: [R(bend(tw[0].arms[1])), R(bend(tw[1].arms[0]))],
+      machine: ['chest-press-machine-1arm', 'incline-press-machine-1arm', 'shoulder-press-machine-1arm'].map(id => /the other hand holds its handle still/.test(sp(id).phases.find(p => p.label === 'Press').cue)),
+      cable: [R(sc.arms[0].grip[2]), R(seatGap)], wheel: R(Math.max(...[0, 0.5, 1].map(t => F('ab-wheel-single-arm', t).arms[1].grip[1]))), alt: [sides.size, R(other)],
+      leans: [R(lean('trx-row', 0) - lean('trx-single-arm-row', 0)), R(lean('trx-chest-press', 0) - lean('trx-single-arm-chest-press', 0)), R(lean('trx-chest-press', 0) - lean('trx-press-rotation', 0))],
+      rowHip: R(len(sub(row.arms[1].grip, row.legs[1].hip))), clock: reach.length > 2 ? R(deg(dot(reach[0], reach[2]))) : 0, strap: R(seg(P1.arms[1].grip, P1.arms[0].grip, pp.lineFrom)),
+      line: R(deg(dot(nrm(sub(O.arms[0].grip, O.arms[0].sh)), nrm(sub(O.arms[1].grip, O.arms[1].sh))))), twist: R(rsPoseAt(sp('trx-press-rotation'), 1).twist || 0) }; });
+  r.typeFar.forEach(b => expect(b, 'typewriter: at each end of the low slide the far arm is nearly straight out to the side').toBeLessThan(30));
+  expect(r.machine, 'one-arm machines: one handle moves, the other hand holds its handle').toEqual([true, true, true]);
+  expect(r.cable[0], 'one-arm seated cable press: the hand finishes across the midline').toBeLessThan(-2); expect(r.cable[1], 'the free hand on the seat').toBeLessThan(6);
+  expect(r.wheel, 'one-arm ab wheel: the free hand on the mat').toBeLessThan(6);
+  expect(r.alt[0], 'alternating cable press: each arm presses').toBe(2); expect(r.alt[1], 'while one handle is out, the other stays at the chest').toBeLessThan(20);
+  r.leans.forEach(d => expect(d, 'one-arm strap work stands more upright than the two-arm version').toBeGreaterThan(10));
+  expect(r.rowHip, 'TRX single-arm row: the free hand on the hip').toBeLessThan(25);
+  expect(r.clock, 'clock press: the long arm reaches to a new angle rep to rep').toBeGreaterThan(40);
+  expect(r.strap, 'power pull: closed, the free hand is on the strap').toBeLessThan(4);
+  expect(r.line, 'press with rotation: open, the arms in one line').toBeGreaterThan(160); expect(r.twist, 'the chest turns open').toBeGreaterThan(70);
+});
