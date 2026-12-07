@@ -1,6 +1,8 @@
 // feat 509 — a 🌍 Tiers slide in the tips carousel: what Light / Average / Heavy / Elite / Inhuman would take
 // for THIS exercise, in your units, for your bodyweight / gender / age. The scaling was factored out of
 // objectiveSetTier into objectiveTierFactors so the slide and the per-set chip can never disagree.
+// feat 889 — the cutoffs are now fact-based (objtier.spec.mjs); a bodyweight lift shows reps at bodyweight and
+// the load to add for 5, and the slide says what the brackets mean.
 import { test, expect } from '@playwright/test';
 
 const APP = '/gym-tracker.html';
@@ -29,21 +31,21 @@ test('feat 509 — the slide shows every tier as a 1-rep and 5-rep load, from th
     state.sessions = [];
     const box = document.createElement('div'); box.innerHTML = tiersSlideHtml(v, null);
     const rows = [...box.querySelectorAll('.tiers-row')].map(tr => [...tr.children].map(td => td.textContent.trim()));
-    return { rows, t: STRENGTH_STANDARDS['squat'] };
+    const snap = x => String(Math.round(x / 2.5) * 2.5);
+    return { rows, want: objectiveTierFactors(v).cut.map(x => snap(x * 100)), text: box.textContent };
   }, v);
-  // male, 100 kg, no age → factor 1, so the 1-rep load is just cutoff × 100, snapped to 2.5 kg
+  // the 1-rep load is the shared cutoff × your bodyweight, snapped to 2.5 kg
   expect(r.rows.map(x => x[0])).toEqual(['Light', 'Average', 'Heavy', 'Elite', 'Inhuman']);
   expect(r.rows[0][1]).toBe('below Average');
-  expect(r.rows[1][1]).toBe(String(r.t[0] * 100));   // 125
-  expect(r.rows[3][1]).toBe(String(r.t[2] * 100));   // 225
-  expect(r.rows[4][1]).toBe(String(r.t[3] * 100));   // 325 — feat 503's record-anchored Inhuman
+  expect(r.rows.slice(1).map(x => x[1])).toEqual(r.want);
+  expect(r.text).toMatch(/Average is stronger than 20%.*Heavy 80%.*Elite 95%/);   // feat 889 — the brackets say what they mean
   // 5 reps of a lighter load reach the same e1RM (Epley), snapped to plates
   expect(+r.rows[1][2]).toBeLessThan(+r.rows[1][1]);
 });
 
 test('feat 509 — the slide and the per-set chip agree on every boundary', async ({ page }) => {
   const v = await squat(page);
-  await bio(page, 'female', 63);   // a non-trivial factor (female ×0.65) to exercise the shared scaling
+  await bio(page, 'female', 63);   // a non-trivial factor (women's table, 63 kg off the 60 kg reference) to exercise the shared scaling
   const r = await page.evaluate((v) => {
     const box = document.createElement('div'); box.innerHTML = tiersSlideHtml(v, null);
     const shown = [...box.querySelectorAll('.tiers-row')].slice(1).map(tr => ({
@@ -71,8 +73,9 @@ test('feat 509 — your best set is marked on its tier', async ({ page }) => {
   const v = await squat(page);
   await bio(page, 'male', 100);
   const r = await page.evaluate((v) => {
+    const F = objectiveTierFactors(v), w = Math.round(F.cut[2] * 100 * 1.03 / (1 + 5 / 30));   // 5 reps just over the Elite line
     state.sessions = [{ id: 'h', date: new Date(Date.now() - 86400000).toISOString(),
-      exercises: [{ varUuid: v, subUuid: null, sets: [{ w: 200, r: 5 }], topSet: { w: 200, r: 5 } }] }]; // e1RM 233 → Elite
+      exercises: [{ varUuid: v, subUuid: null, sets: [{ w, r: 5 }], topSet: { w, r: 5 } }] }];
     const box = document.createElement('div'); box.innerHTML = tiersSlideHtml(v, null);
     return { mine: [...box.querySelectorAll('.tiers-row.mine')].map(tr => tr.children[0].textContent.trim()),
       you: (box.querySelector('.tiers-you') || {}).textContent || '' };
@@ -111,4 +114,23 @@ test('feat 509 — Tiers is a real carousel tab on the sheet', async ({ page }) 
   expect(r.tab).toBe(true);
   expect(r.shown).toBe(true);
   expect(r.hasTable).toBe(true);
+});
+
+test('feat 889 — a bodyweight lift shows the reps at bodyweight and the load to add for 5', async ({ page }) => {
+  await bio(page, 'male', 80);
+  const r = await page.evaluate(() => {
+    let v = null; for (const [u, i] of VAR_INDEX) if (i.variation.id === 'standard-push-up') v = u;
+    state.sessions = [];
+    const box = document.createElement('div'); box.innerHTML = tiersSlideHtml(v, null);
+    const head = [...box.querySelectorAll('.tiers-tbl th')].map(th => th.textContent.trim());
+    const rows = [...box.querySelectorAll('.tiers-row')].map(tr => [...tr.children].map(td => td.textContent.trim()));
+    const F = objectiveTierFactors(v), chipAt = n => objectiveSetTier(v, { w: '', r: n }).label;
+    return { head, rows, avgReps: +rows[1][1], chipAtAvg: chipAt(+rows[1][1]), chipBelow: chipAt(+rows[1][1] - 1), add5: rows[2][2], text: box.textContent, bwf: F.bwf };
+  });
+  expect(r.head).toEqual(['Tier', 'Reps at bodyweight', 'Added for 5']);
+  expect(r.avgReps).toBeGreaterThan(14); expect(r.avgReps).toBeLessThan(26);
+  expect(r.chipAtAvg).toBe('Average');                 // the printed reps reach the tier on the chip
+  expect(r.chipBelow).toBe('Light');
+  expect(r.add5).toMatch(/^\+\d/);
+  expect(r.text).toMatch(/moves about \d+% of your bodyweight/);
 });

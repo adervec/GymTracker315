@@ -11294,7 +11294,7 @@ function buildMorningBrief(nowMs) {
     openQuestions: (state.analysisRequests || []).filter(r => r && r.status !== 'answered').map(r => ({ id: r.id, question: r.q, created: r.created })),
     method: {
       e1RM: 'Epley — weight × (1 + reps/30), RPE-aware when RPE was logged. The same number the app\'s trends and targets use.',
-      tier: 'Objective population standard for this bodyweight / gender / age, reps capped at 12. Machine and isolation lifts cap at Elite (feats 503/508).',
+      tier: 'Population percentile among people who log the lift (StrengthLevel): Average from the 20th, Heavy from the 80th, Elite from the 95th, Inhuman near the raw world record; scaled to bodyweight (allometric), sex (own female data) and age (McCulloch / Foster). Reps capped at 12 for loaded lifts; bodyweight lifts count every rep on the share of bodyweight they move. Machines and lever-limited lifts stop at Elite (feat 889).',
       trend30Pct: 'Best e1RM in the last 30 days against the best in the 30 days before that.',
       plateau: 'Top e1RM has held within ±2% for 3+ sessions spanning 2+ weeks, with the best 3+ sessions old. A lift that keeps RE-MATCHING its best does not trip this — so also read trend30Pct: 0% across 3+ sessions in 30 days is a stall too.',
       newAllTimeBest30: 'The best e1RM of the last 30 days is strictly ABOVE everything before it — matching an old best does not count.',
@@ -16435,56 +16435,636 @@ function getOverloadScore(varUuid, subUuid, set, currentSessionDate) {
   return { score: pct, label, level, oneRM: setOneRM, prevTopOneRM: prevTop };
 }
 
-/* ---- feat 428 — OBJECTIVE set tier: how the set ranks against POPULATION strength standards for the
-   user's own bodyweight / gender / age, shown next to the history-relative overload tag.
-   ponytail: strengthlevel-flavored e1RM÷bodyweight cutoffs for the big families only — indicative, not
-   fitted; a machine's leverage varies brand to brand. Height is deliberately unused: the bodyweight
-   ratio already absorbs body size and no credible height-adjusted standards exist. Extend the table
-   per family if a read is wanted elsewhere. ---- */
-const STRENGTH_STANDARDS = { // family id → [light→average, →heavy, →elite, →inhuman] e1RM÷BW cutoffs (male, ~25-35y)
-  // feat 438 — retuned a full tier stricter after field feedback ("mediocre sets read elite"): bounds now
-  // sit on strengthlevel-style novice / intermediate / advanced / elite 1RM ratios.
-  /* feat 503 — the TOP bound specifically was still handed out too freely, and on some movements a bodyweight
-     ratio cannot express the feats the tier is named for. Two changes:
-     (a) MACHINE / HEAVY-ISOLATION families get only THREE cutoffs, so they cap at Elite and can never read
-         Inhuman. Machine leverage differs by manufacturer, stacks run out, and partial ROM inflates the
-         number, so "4.5× bodyweight on a leg press" is a sled geometry statement, not a human one. At 80 kg
-         the old top bounds meant a 360 kg leg press, a 200 kg calf raise, a 248 kg hip thrust, a 120 kg leg
-         curl — loads plenty of gym regulars hit.
-     (b) Where a lift HAS real raw records, Inhuman is set near them (~90% of the all-time raw world-record
-         ratio for an ~83-93 kg lifter) instead of at merely-very-strong. The old 3.00× deadlift line was
-         BELOW Eddie Hall's 500 kg at ~196 kg bodyweight (~2.55×), so the scale flattered light lifters and
-         under-rated the actual strongman feats. Incline/decline scale off bench by their usual ratios.
-     Lower bounds are untouched.
-     feat 508 — the families feat 503 left alone (no comparable record to anchor to) were set instead from what
-     each movement PHYSICALLY entails — its lever, what really limits it, whether a machine or cable stack caps
-     it, and whether a heavy rep is a feat or just a cheat. Each line carries its own rationale. Four are capped at
-     Elite (lat pulldown, tricep extension, chest fly, pullover), one raised (row), six kept because their top
-     already marks a genuine physical ceiling. */
-  'squat':               [1.25, 1.75, 2.25, 3.25], // feat 503 — raw WR ~3.6x at 83kg
-  'deadlift':            [1.50, 2.00, 2.50, 3.85], // feat 503 — raw WR ~4.3x at 83kg
-  'flat-bench-press':    [0.85, 1.25, 1.75, 2.50], // feat 503 — raw WR ~2.75x at 83kg
-  'incline-bench-press': [0.75, 1.10, 1.55, 2.10], // feat 503 — ~0.85x of bench
-  'decline-bench-press': [0.90, 1.30, 1.80, 2.55], // feat 503 — ~1.02x of bench
-  'shoulder-press':      [0.55, 0.80, 1.05, 1.35], // feat 508 — KEPT — strict press: no leg drive, a long lever overhead, the whole body bracing a bar it cannot rest; 1.35× strict IS record territory
-  'row':                 [0.80, 1.10, 1.40, 2.00], // feat 508 — RAISED — limited by grip and a lower-back isometric, and routinely inflated by body english; the top needs headroom above cheat-row loads
-  'lat-pulldown':        [0.70, 1.00, 1.25], // feat 508 — CAPPED — a machine; past bodyweight the thigh pad is what holds you down, so the top end tests the stack, not you
-  'leg-press':           [2.00, 2.75, 3.50], // feat 503 — machine/isolation: caps at Elite, no Inhuman
-  'hip-thrust':          [1.30, 1.90, 2.50], // feat 503 — machine/isolation: caps at Elite, no Inhuman
-  'lunge':               [0.70, 1.00, 1.35, 1.70], // feat 508 — KEPT — balance-limited with one working leg under a held load; 1.7× is exceptional for exactly that reason
-  'leg-extension':       [0.85, 1.25, 1.65], // feat 503 — machine/isolation: caps at Elite, no Inhuman
-  'leg-curl':            [0.60, 0.90, 1.20], // feat 503 — machine/isolation: caps at Elite, no Inhuman
-  'calf-raise':          [1.00, 1.50, 2.00], // feat 503 — machine/isolation: caps at Elite, no Inhuman
-  'bicep-curl':          [0.40, 0.60, 0.85, 1.10], // feat 508 — KEPT — short lever, small muscle; 1.1× strict sits at the strict-curl record
-  'hammer-curl':         [0.28, 0.45, 0.60, 0.75], // feat 508 — KEPT — neutral grip recruits brachioradialis; 0.75× bodyweight PER DUMBBELL strict is beyond nearly anyone
-  'tricep-extension':    [0.45, 0.65, 0.90], // feat 508 — CAPPED — mostly stack-capped cable pushdowns, plus skull crushers where the elbow joint, not the muscle, sets the limit
-  'chest-fly':           [0.60, 0.90, 1.25], // feat 508 — CAPPED — the long lever keeps a true fly light; load it heavy and the elbows bend into a press, and most variants are pec-deck/cable stacks
-  'shrugs':              [1.20, 1.70, 2.20], // feat 503 — machine/isolation: caps at Elite, no Inhuman
-  'pullover':            [0.45, 0.65, 0.90], // feat 508 — CAPPED — long-lever shoulder extension at end range; no maximal-pullover culture exists, and grinding one is an injury, not a feat
-  'lateral-raise':       [0.12, 0.22, 0.33, 0.45], // feat 508 — KEPT — a very long lever on a small muscle; 0.45× per DB STRICT is inhuman (heavy laterals are swung, not raised)
-  'front-raise':         [0.14, 0.25, 0.36, 0.50], // feat 508 — KEPT — the same lever problem with the slightly stronger anterior delt
+/* ---- feat 889 — FACT-BASED TIERS. The 🌍 chip on a set says how strong it is against the people who log that lift. Until now
+   it used one bodyweight-ratio table per exercise FAMILY for men of 25-35, then flat guesses: every dumbbell variation ×0.40,
+   every kettlebell ×0.35, every "single-arm / single-leg" title ×0.55, women ×0.65, a linear age drift and a plain bodyweight
+   ratio. A front squat was judged as a back squat, a cable curl as a barbell curl, and push-ups, pull-ups and dips got nothing.
+   Now every tier is a fact with a source:
+   - THE BRACKETS ARE PERCENTILES of people who log the lift (StrengthLevel's population and level names): Average from the
+     20th percentile (their Novice), Heavy from the 80th (Advanced), Elite from the 95th (Elite), Inhuman from about 90% of the
+     raw all-time record where real records exist. Light is everything under Average. A family with no meaningful record, or
+     whose top end measures a machine stack or a cheat rather than a person, stops at Elite.
+   - TIER_FAMILY gives each family's reference lift and its cutoffs as e1RM ÷ bodyweight for men at 80 kg and women at 60 kg
+     (their own data, not a flat female factor), ages 23-40.
+   - TIER_VAR gives every variation that HAS a defensible standard its force profile: k = its 1RM as a share of the reference
+     lift's, in the way the app logs it (one dumbbell for a two-dumbbell upper-body lift, the total held for a lower-body
+     lift, one side's stack on an independent-arm machine, added load for a bodyweight lift), bwf = the share of bodyweight a
+     bodyweight lift really moves (a push-up about 0.64, a pull-up about 0.95), cap = stops at Elite, and a one-line source.
+     A one-arm or one-leg variation has its own k, so mixing versions in one sheet (feat 887) judges each set on its own.
+   - Bodyweight scales allometrically (standards ∝ bodyweight^b, fitted to StrengthLevel's tables), so a heavy lifter needs a
+     smaller multiple of bodyweight than a light one, and age uses the McCulloch (masters) and Foster (teen) coefficients.
+   A variation without a defensible standard gets no chip rather than a guess. Data and sources: DESIGN.md (feat 889). ---- */
+const TIER_BW_EXP = {"m":[1.13,0.87,0.79,0.6],"f":[0.91,0.62,0.55,0.65]};   // standards ∝ bodyweight^b per tier [Average, Heavy, Elite, Inhuman], fitted to StrengthLevel's tables (Inhuman: record classes)
+const TIER_BW_RANGE = { m: [50, 140], f: [40, 120] };   // the scaling holds over these bodyweights (kg); outside them it uses the nearest end
+const TIER_AGE = [[13,0.781],[14,0.813],[15,0.847],[16,0.885],[17,0.926],[18,0.943],[19,0.962],[20,0.971],[21,0.98],[22,0.99],[23,1.0],[40,1.0],[41,0.99],[42,0.98],[43,0.97],[44,0.959],[45,0.948],[46,0.936],[47,0.924],[48,0.912],[49,0.898],[50,0.885],[51,0.872],[52,0.858],[53,0.845],[54,0.831],[55,0.816],[56,0.803],[57,0.789],[58,0.775],[59,0.76],[60,0.746],[61,0.732],[62,0.718],[63,0.704],[64,0.69],[65,0.676],[66,0.662],[67,0.648],[68,0.635],[69,0.621],[70,0.608],[71,0.595],[72,0.582],[73,0.569],[74,0.557],[75,0.545],[76,0.533],[77,0.521],[78,0.51],[79,0.499],[80,0.488],[81,0.477],[82,0.467],[83,0.457],[84,0.447],[85,0.437],[86,0.428],[87,0.419],[88,0.41],[89,0.401],[90,0.392]];   // [age, factor]: 1 / the McCulloch (masters) and Foster (teen) coefficients; 23-40 = 1
+const TIER_FAMILY = {   // family → [reference variation, men at 80 kg, women at 60 kg: e1RM ÷ bodyweight from [Average, Heavy, Elite, Inhuman (null = stops at Elite)], its own bodyweight exponents when StrengthLevel has them]
+  "abs-dynamic": ["cable-crunch",[0.55,1.213,1.625,null],[0.483,1.167,1.583,null]],
+  "adductor": ["hip-adduction-machine",[0.84,1.81,2.4,null],[0.67,1.57,2.12,null],{"m":[0.776,0.549,0.487,0.6],"f":[0.573,0.376,0.31,0.65]}],
+  "back-extension": ["fixed-back-extension",[0.9,1.88,2.46,null],[0.72,1.58,2.1,null],{"m":[1.103,0.839,0.733,0.6],"f":[0.591,0.397,0.33,0.65]}],
+  "bicep-curl": ["bb-curl",[0.413,0.788,1,null],[0.233,0.567,0.783,null],{"m":[1.0,0.69,0.653,0.6],"f":[0.855,0.526,0.507,0.65]}],
+  "calf-raise": ["standing-calf",[1.1,2.59,3.53,null],[0.78,2.22,3.17,null],{"m":[0.776,0.549,0.487,0.6],"f":[0.573,0.376,0.31,0.65]}],
+  "chest-fly": ["db-fly",[0.188,0.438,0.588,null],[0.117,0.283,0.383,null],{"m":[1.145,0.753,0.704,0.6],"f":[1.0,0.565,0.542,0.65]}],
+  "deadlift": ["conventional-dl",[1.49,2.45,2.99,4.25],[1,1.93,2.48,3.6],{"m":[1.054,0.811,0.738,0.6],"f":[0.797,0.537,0.484,0.65]}],
+  "decline-bench-press": ["bb-decline",[0.988,1.663,2.05,2.85],[0.533,1.183,1.583,2.23],{"m":[1.118,0.867,0.764,0.6],"f":[1.066,0.724,0.573,0.65]}],
+  "dips": ["bodyweight-dip",[1.275,1.963,2.338,2.67],[0.95,1.567,1.917,2.12],{"m":[1.043,0.845,0.771,0.6],"f":[1.128,0.869,0.761,0.65]}],
+  "flat-bench-press": ["bb-flat-bench",[0.938,1.55,1.888,2.62],[0.517,1.1,1.467,2.07],{"m":[1.118,0.867,0.764,0.6],"f":[1.066,0.724,0.573,0.65]}],
+  "front-raise": ["db-front-raise",[0.125,0.338,0.475,null],[0.083,0.233,0.317,null],{"m":[0.802,0.638,0.553,0.6],"f":[0.658,0.458,0.351,0.65]}],
+  "glute-accessories": ["hip-abduction",[0.79,1.69,2.24,null],[0.75,1.65,2.2,null],{"m":[0.776,0.549,0.487,0.6],"f":[0.573,0.376,0.31,0.65]}],
+  "hammer-curl": ["standing-hammer",[0.2,0.413,0.525,null],[0.133,0.283,0.367,null],{"m":[1.145,0.66,0.569,0.6],"f":[0.851,0.48,0.496,0.65]}],
+  "hip-thrust": ["bb-hip-thrust",[1.2,2.66,3.56,null],[1.05,2.45,3.32,null],{"m":[1.311,0.887,0.753,0.6],"f":[0.612,0.368,0.325,0.65]}],
+  "incline-bench-press": ["bb-incline",[0.825,1.363,1.675,2.33],[0.417,0.933,1.267,1.79],{"m":[1.215,0.953,0.853,0.6],"f":[1.13,0.746,0.665,0.65]}],
+  "lat-pulldown": ["standard-pulldown",[0.8,1.35,1.663,null],[0.55,1,1.267,null],{"m":[0.805,0.624,0.566,0.6],"f":[0.542,0.397,0.357,0.65]}],
+  "lateral-raise": ["db-lateral",[0.125,0.313,0.425,null],[0.1,0.217,0.283,null],{"m":[0.802,0.638,0.553,0.6],"f":[0.658,0.458,0.351,0.65]}],
+  "leg-curl": ["lying-leg-curl",[0.58,1.13,1.45,null],[0.4,0.85,1.12,null],{"m":[0.776,0.549,0.487,0.6],"f":[0.573,0.376,0.31,0.65]}],
+  "leg-extension": ["standard-leg-ext",[0.9,1.75,2.25,null],[0.63,1.43,1.92,null],{"m":[0.776,0.549,0.487,0.6],"f":[0.573,0.376,0.31,0.65]}],
+  "leg-press": ["standard-leg-press",[2.03,3.86,4.94,null],[1.45,3.4,4.62,null],{"m":[1.111,0.795,0.709,0.6],"f":[0.928,0.588,0.507,0.65]}],
+  "lunge": ["bulgarian-split-squat",[1.35,1.98,2.38,3.27],[1.2,1.8,2.17,2.84],{"m":[1.148,0.878,0.793,0.6],"f":[0.854,0.63,0.55,0.65]}],
+  "obliques": ["cable-wood-chop",[0.238,0.75,1.1,null],[0.183,0.517,0.733,null]],
+  "olympic-lifts": ["clean-and-jerk",[0.838,1.475,1.85,2.41],[0.65,1.15,1.45,2.16],{"m":[1.035,0.744,0.681,0.6],"f":[0.558,0.393,0.342,0.65]}],
+  "pull-up": ["pull-up-pronated",[1.125,1.625,1.888,2.05],[0.883,1.333,1.583,1.8],{"m":[0.932,0.808,0.713,0.6],"f":[1.019,0.835,0.753,0.65]}],
+  "pullover": ["db-pullover",[0.3,0.613,0.813,null],[0.2,0.433,0.583,null],{"m":[0.805,0.624,0.566,0.6],"f":[0.542,0.397,0.357,0.65]}],
+  "push-ups": ["standard-push-up",[1.067,1.92,2.432,3.38],[0.789,1.323,1.643,2.32],{"m":[1.043,0.845,0.771,0.6],"f":[1.128,0.869,0.761,0.65]}],
+  "rear-delt": ["rear-delt-fly-db",[0.113,0.363,0.525,null],[0.083,0.25,0.35,null],{"m":[0.802,0.638,0.553,0.6],"f":[0.658,0.458,0.351,0.65]}],
+  "reverse-curl": ["ez-reverse-curl",[0.325,0.713,0.95,null],[0.217,0.517,0.7,null],{"m":[1.0,0.69,0.653,0.6],"f":[0.855,0.526,0.507,0.65]}],
+  "row": ["bb-bent-row",[0.825,1.425,1.763,2.27],[0.483,0.983,1.3,1.72],{"m":[1.174,0.863,0.762,0.6],"f":[0.715,0.505,0.415,0.65]}],
+  "shoulder-press": ["bb-ohp",[0.575,1.013,1.263,1.45],[0.333,0.717,0.95,1.12],{"m":[1.186,0.888,0.827,0.6],"f":[0.897,0.619,0.571,0.65]}],
+  "shrugs": ["bb-shrug",[1.063,2.188,2.875,null],[0.583,1.583,2.233,null],{"m":[1.054,0.811,0.738,0.6],"f":[0.797,0.537,0.484,0.65]}],
+  "squat": ["bb-back-squat",[1.26,2.1,2.58,3.99],[0.82,1.65,2.15,3.38],{"m":[1.148,0.878,0.793,0.6],"f":[0.854,0.63,0.55,0.65]}],
+  "strongman": ["log-press",[0.725,1.263,1.575,1.7],[0.517,0.983,1.267,1.41]],
+  "tricep-extension": ["straight-bar-pushdown",[0.45,1,1.338,null],[0.283,0.7,0.983,null],{"m":[1.111,0.698,0.644,0.6],"f":[0.946,0.568,0.515,0.65]}],
+  "wrist-curl": ["barbell-wrist-curl",[0.263,0.925,1.375,null],[0.133,0.717,1.133,null]],
 };
-const STANDARDS_PER_HAND = new Set(['lateral-raise', 'front-raise', 'hammer-curl']); // cutoffs are per dumbbell — no DB rescale
+const TIER_VAR = {   // variation → [k (1RM ÷ the reference's, as logged), log (t total, h one implement per hand, s one side, b bodyweight + added), share of bodyweight moved, stops at Elite, anchor family, source]
+  /* abs-dynamic */
+  "cable-crunch": [1,"t",0,1,0,"Reference lift for its family · StrengthLevel data"],
+  "kneeling-cable-crunch-v": [1,"t",0,1,0,"1 × Cable Crunch · StrengthLevel data"],
+  "machine-crunch": [1,"t",0,1,0,"1 × Cable Crunch · StrengthLevel data"],
+  "mts-ab-crunch": [1,"t",0,1,0,"1 × Cable Crunch · StrengthLevel data, biomechanics"],
+  "roc-it-ab-crunch": [1,"t",0,1,0,"1 × Cable Crunch · StrengthLevel data, biomechanics"],
+  "standing-cable-crunch": [0.92,"t",0,1,0,"0.92 × Cable Crunch · StrengthLevel data"],
+  /* adductor */
+  "hip-adduction-machine": [1,"t",0,1,0,"Reference lift for its family · StrengthLevel data, estimate"],
+  /* back-extension */
+  "45-back-extension": [0.78,"b",0.52,1,0,"0.78 × Fixed Back Extension Machine · StrengthLevel data, biomechanics, estimate"],
+  "fixed-back-extension": [1,"t",0,1,0,"Reference lift for its family · StrengthLevel data"],
+  "good-morning": [0.74,"t",0,1,0,"0.74 × Fixed Back Extension Machine · StrengthLevel data"],
+  "horizontal-back-extension": [0.7,"b",0.52,1,0,"0.7 × Fixed Back Extension Machine · StrengthLevel data, biomechanics"],
+  "roc-it-back-extension": [1,"t",0,1,0,"1 × Fixed Back Extension Machine · StrengthLevel data, estimate"],
+  /* bicep-curl */
+  "bayesian-curl": [0.6,"t",0,1,0,"0.6 × Barbell Curl · StrengthLevel data"],
+  "bb-curl": [1,"t",0,1,0,"Reference lift for its family · StrengthLevel data, records"],
+  "blaster-bb-curl": [0.8,"t",0,1,0,"0.8 × Barbell Curl · StrengthLevel data, estimate"],
+  "blaster-cable-curl": [0.88,"t",0,1,0,"0.88 × Barbell Curl · StrengthLevel data, estimate"],
+  "blaster-db-alt-curl": [0.4,"h",0,1,0,"0.4 × Barbell Curl · StrengthLevel data, estimate"],
+  "blaster-db-curl": [0.4,"h",0,1,0,"0.4 × Barbell Curl · StrengthLevel data, estimate"],
+  "blaster-ez-curl": [0.8,"t",0,1,0,"0.8 × Barbell Curl · StrengthLevel data, estimate"],
+  "cable-curl": [1.1,"t",0,1,0,"1.1 × Barbell Curl · StrengthLevel data"],
+  "concentration-curl": [0.49,"h",0,1,0,"0.49 × Barbell Curl · StrengthLevel data"],
+  "crucifix-curl": [0.82,"t",0,1,0,"0.82 × Barbell Curl · StrengthLevel data"],
+  "db-curl": [0.5,"h",0,1,0,"0.5 × Barbell Curl · StrengthLevel data, estimate"],
+  "db-preacher-curl-1arm": [0.48,"h",0,1,0,"0.48 × Barbell Curl · StrengthLevel data"],
+  "drag-curl": [0.85,"t",0,1,0,"0.85 × Barbell Curl · StrengthLevel data, biomechanics, estimate"],
+  "freemotion-curl": [0.55,"s",0,1,0,"0.55 × Barbell Curl · StrengthLevel data"],
+  "freemotion-preacher-curl": [0.52,"s",0,1,0,"0.52 × Barbell Curl · StrengthLevel data"],
+  "freemotion-preacher-curl-1arm": [0.56,"s",0,1,0,"0.56 × Barbell Curl · StrengthLevel data"],
+  "incline-curl": [0.43,"h",0,1,0,"0.43 × Barbell Curl · StrengthLevel data"],
+  "lifefitness-preacher-curl": [1.2,"t",0,1,0,"1.2 × Barbell Curl · StrengthLevel data, published research, estimate"],
+  "lifefitness-preacher-curl-1arm": [0.64,"t",0,1,0,"0.64 × Barbell Curl · StrengthLevel data, published research, estimate"],
+  "lying-cable-curl": [1.2,"t",0,1,0,"1.2 × Barbell Curl · StrengthLevel data, estimate"],
+  "lying-db-curl": [0.39,"h",0,1,0,"0.39 × Barbell Curl · StrengthLevel data, estimate"],
+  "machine-bicep-curl-1arm": [0.64,"t",0,1,0,"0.64 × Barbell Curl · StrengthLevel data, published research, estimate"],
+  "machine-curl": [1.2,"t",0,1,0,"1.2 × Barbell Curl · StrengthLevel data, published research, estimate"],
+  "mts-bicep-curl": [0.6,"s",0,1,0,"0.6 × Barbell Curl · StrengthLevel data, published research, estimate"],
+  "narrow-grip-curl": [0.95,"t",0,1,0,"0.95 × Barbell Curl · StrengthLevel data, estimate"],
+  "preacher-curl": [0.98,"t",0,1,0,"0.98 × Barbell Curl · StrengthLevel data"],
+  "roc-it-biceps-curl": [1.2,"t",0,1,0,"1.2 × Barbell Curl · StrengthLevel data, published research, estimate"],
+  "spider-curl": [0.38,"h",0,1,0,"0.38 × Barbell Curl · StrengthLevel data"],
+  "wide-grip-curl": [0.95,"t",0,1,0,"0.95 × Barbell Curl · StrengthLevel data, estimate"],
+  /* calf-raise */
+  "barbell-calf-raise": [0.89,"t",0,1,0,"0.89 × Standing Calf Raise · StrengthLevel data"],
+  "hack-squat-calf": [1,"t",0,1,0,"1 × Standing Calf Raise · StrengthLevel data"],
+  "horizontal-calf-raise": [1.4,"t",0,1,0,"1.4 × Standing Calf Raise · StrengthLevel data"],
+  "horizontal-calf-raise-single": [0.74,"t",0,1,0,"0.74 × Standing Calf Raise · StrengthLevel data, estimate"],
+  "leg-press-calf": [1.44,"t",0,1,0,"1.44 × Standing Calf Raise · StrengthLevel data"],
+  "seated-calf": [0.71,"t",0,1,0,"0.71 × Standing Calf Raise · StrengthLevel data"],
+  "seated-db-calf-raise": [0.71,"t",0,1,0,"0.71 × Standing Calf Raise · StrengthLevel data"],
+  "single-leg-calf": [0.8,"b",0.99,1,0,"0.8 × Standing Calf Raise · biomechanics"],
+  "smith-calf": [0.9,"t",0,1,0,"0.9 × Standing Calf Raise · StrengthLevel data"],
+  "standing-calf": [1,"t",0,1,0,"Reference lift for its family · StrengthLevel data, estimate"],
+  /* chest-fly */
+  "cable-fly-high": [1.57,"s",0,1,0,"1.57 × Dumbbell Fly · StrengthLevel data, estimate"],
+  "cable-fly-low": [1.4,"s",0,1,0,"1.4 × Dumbbell Fly · StrengthLevel data, biomechanics, estimate"],
+  "cable-fly-mid": [1.57,"s",0,1,0,"1.57 × Dumbbell Fly · StrengthLevel data, estimate"],
+  "db-fly": [1,"h",0,1,0,"Reference lift for its family · StrengthLevel data, published research, estimate"],
+  "decline-db-fly": [1.07,"h",0,1,0,"1.07 × Dumbbell Fly · StrengthLevel data, published research, estimate"],
+  "freemotion-chest-fly": [1.57,"s",0,1,0,"1.57 × Dumbbell Fly · StrengthLevel data, estimate"],
+  "freemotion-chest-fly-dome": [1.26,"s",0,1,0,"1.26 × Dumbbell Fly · StrengthLevel data, estimate"],
+  "freemotion-crossover": [1.57,"s",0,1,0,"1.57 × Dumbbell Fly · StrengthLevel data, estimate"],
+  "freemotion-crossover-1arm": [1.65,"s",0,1,0,"1.65 × Dumbbell Fly · StrengthLevel data, estimate"],
+  "incline-cable-fly": [1.4,"s",0,1,0,"1.4 × Dumbbell Fly · StrengthLevel data, biomechanics, estimate"],
+  "incline-db-fly": [1.08,"h",0,1,0,"1.08 × Dumbbell Fly · StrengthLevel data, published research, estimate"],
+  "padded-pec-deck": [3.42,"t",0,1,0,"3.42 × Dumbbell Fly · StrengthLevel data, estimate"],
+  "pec-deck": [3.42,"t",0,1,0,"3.42 × Dumbbell Fly · StrengthLevel data, estimate"],
+  "pec-deck-1arm": [1.78,"t",0,1,0,"1.78 × Dumbbell Fly · StrengthLevel data, estimate"],
+  "plate-loaded-fly": [1.71,"s",0,1,0,"1.71 × Dumbbell Fly · StrengthLevel data, published research, estimate"],
+  /* core-stability */
+  "bosu-push-up": [0.9,"b",0.57,1,"push-ups","0.9 × Standard Push-Up · StrengthLevel data, published research, estimate"],
+  /* crossfit-moves */
+  "barbell-cluster": [0.78,"t",0,0,"olympic-lifts","0.78 × Clean & Jerk · StrengthLevel data, estimate"],
+  "db-snatch": [0.35,"h",0,1,"olympic-lifts","0.35 × Clean & Jerk · StrengthLevel data"],
+  "thruster": [0.82,"t",0,0,"olympic-lifts","0.82 × Clean & Jerk · StrengthLevel data, records"],
+  /* deadlift */
+  "american-deadlift": [0.8,"t",0,0,0,"0.8 × Conventional Deadlift · StrengthLevel data"],
+  "block-pull": [1.23,"t",0,1,0,"1.23 × Conventional Deadlift · StrengthLevel data"],
+  "conventional-dl": [1,"t",0,0,0,"Reference lift for its family · StrengthLevel data, records"],
+  "db-deadlift": [0.61,"t",0,1,0,"0.61 × Conventional Deadlift · StrengthLevel data"],
+  "db-rdl": [0.62,"t",0,1,0,"0.62 × Conventional Deadlift · StrengthLevel data"],
+  "deficit-dl": [0.93,"t",0,0,0,"0.93 × Conventional Deadlift · StrengthLevel data"],
+  "hook-assisted-dl": [1.05,"t",0,1,0,"1.05 × Conventional Deadlift · StrengthLevel data, estimate"],
+  "hook-rack-pull": [1.3,"t",0,1,0,"1.3 × Conventional Deadlift · StrengthLevel data, estimate"],
+  "kickstand-rdl": [0.55,"t",0,1,0,"0.55 × Conventional Deadlift · StrengthLevel data, biomechanics"],
+  "paused-dl": [0.9,"t",0,0,0,"0.9 × Conventional Deadlift · StrengthLevel data"],
+  "romanian-dl": [0.8,"t",0,0,0,"0.8 × Conventional Deadlift · StrengthLevel data"],
+  "single-arm-dl": [0.4,"t",0,1,0,"0.4 × Conventional Deadlift · StrengthLevel data, estimate"],
+  "single-leg-rdl": [0.42,"t",0,1,0,"0.42 × Conventional Deadlift · StrengthLevel data"],
+  "snatch-grip-dl": [0.86,"t",0,0,0,"0.86 × Conventional Deadlift · StrengthLevel data"],
+  "stiff-leg-dl": [0.82,"t",0,0,0,"0.82 × Conventional Deadlift · StrengthLevel data"],
+  "sumo-dl": [1,"t",0,0,0,"1 × Conventional Deadlift · StrengthLevel data"],
+  "trap-bar-dl": [1.07,"t",0,0,0,"1.07 × Conventional Deadlift · StrengthLevel data"],
+  /* decline-bench-press */
+  "bb-decline": [1,"t",0,0,0,"Reference lift for its family · StrengthLevel data, records, biomechanics"],
+  "db-decline": [0.38,"h",0,0,0,"0.38 × Decline Barbell Press · StrengthLevel data, published research"],
+  "fixed-decline-press": [0.87,"t",0,1,0,"0.87 × Decline Barbell Press · StrengthLevel data, published research, estimate"],
+  "mts-decline-press": [0.43,"s",0,1,0,"0.43 × Decline Barbell Press · StrengthLevel data, published research, estimate"],
+  "roc-it-decline-press": [0.87,"t",0,1,0,"0.87 × Decline Barbell Press · StrengthLevel data, published research, estimate"],
+  "smith-decline": [0.97,"t",0,1,0,"0.97 × Decline Barbell Press · StrengthLevel data"],
+  /* dips */
+  "bench-dip": [0.81,"b",0.6,1,0,"0.81 × Bodyweight Dip · StrengthLevel data, biomechanics"],
+  "bodyweight-dip": [1,"b",0.95,0,0,"Reference lift for its family · StrengthLevel data, records, biomechanics"],
+  "parallette-dip": [0.9,"b",0.95,0,0,"0.9 × Bodyweight Dip · StrengthLevel data, estimate"],
+  "ring-dip": [0.89,"b",0.95,0,0,"0.89 × Bodyweight Dip · StrengthLevel data"],
+  "roc-it-dip": [0.87,"t",0,1,0,"0.87 × Bodyweight Dip · StrengthLevel data, published research"],
+  "straight-bar-dip": [0.85,"b",0.95,0,0,"0.85 × Bodyweight Dip · StrengthLevel data, biomechanics, estimate"],
+  "weighted-dip": [1,"b",0.95,0,0,"1 × Bodyweight Dip · StrengthLevel data, records"],
+  /* equipment-hacks */
+  "bench-decline-pushup": [0.95,"b",0.72,0,"push-ups","0.95 × Standard Push-Up · StrengthLevel data, published research"],
+  "dead-bench": [0.93,"t",0,0,"flat-bench-press","0.93 × Barbell Flat Bench Press · StrengthLevel data, published research"],
+  "low-cable-face-pull": [2.53,"t",0,1,"rear-delt","2.53 × DB Rear Delt Fly · StrengthLevel data, estimate"],
+  "preacher-rear-delt": [0.85,"h",0,1,"rear-delt","0.85 × DB Rear Delt Fly · StrengthLevel data"],
+  "preacher-skullcrusher": [0.7,"t",0,1,"tricep-extension","0.7 × Straight Bar Pushdown · StrengthLevel data"],
+  "pulldown-kneeling-crunch": [1,"t",0,1,"abs-dynamic","1 × Cable Crunch · StrengthLevel data"],
+  "pulldown-tricep-pushdown": [1,"t",0,1,"tricep-extension","1 × Straight Bar Pushdown · StrengthLevel data, estimate"],
+  "smith-low-row-row": [1,"t",0,1,"row","1 × Barbell Bent-Over Row · StrengthLevel data, estimate"],
+  /* flat-bench-press */
+  "bb-flat-bench": [1,"t",0,0,0,"Reference lift for its family · StrengthLevel data, records"],
+  "board-press": [1.1,"t",0,1,0,"1.1 × Barbell Flat Bench Press · StrengthLevel data"],
+  "chest-press-machine-1arm": [0.45,"s",0,1,0,"0.45 × Barbell Flat Bench Press · StrengthLevel data, published research, biomechanics, estimate"],
+  "close-grip-bench": [0.94,"t",0,0,0,"0.94 × Barbell Flat Bench Press · StrengthLevel data"],
+  "db-bench-1arm": [0.4,"h",0,0,0,"0.4 × Barbell Flat Bench Press · StrengthLevel data, published research"],
+  "db-flat-bench": [0.42,"h",0,0,0,"0.42 × Barbell Flat Bench Press · StrengthLevel data, published research"],
+  "db-squeeze-press": [0.36,"h",0,0,0,"0.36 × Barbell Flat Bench Press · StrengthLevel data"],
+  "deficit-push-up": [0.92,"b",0.64,0,"push-ups","0.92 × Standard Push-Up · StrengthLevel data, biomechanics"],
+  "fat-grip-bench": [0.92,"t",0,0,0,"0.92 × Barbell Flat Bench Press · StrengthLevel data, estimate"],
+  "fixed-chest-press": [0.87,"t",0,1,0,"0.87 × Barbell Flat Bench Press · StrengthLevel data, published research"],
+  "floor-press": [0.97,"t",0,0,0,"0.97 × Barbell Flat Bench Press · StrengthLevel data"],
+  "larsen-press": [0.93,"t",0,0,0,"0.93 × Barbell Flat Bench Press · StrengthLevel data, estimate"],
+  "mts-chest-press": [0.43,"s",0,1,0,"0.43 × Barbell Flat Bench Press · StrengthLevel data, published research, biomechanics, estimate"],
+  "paused-bench": [0.94,"t",0,0,0,"0.94 × Barbell Flat Bench Press · StrengthLevel data, published research"],
+  "perfect-pushup-close": [0.87,"b",0.65,0,"push-ups","0.87 × Standard Push-Up · StrengthLevel data, published research"],
+  "perfect-pushup-deep": [0.92,"b",0.64,0,"push-ups","0.92 × Standard Push-Up · StrengthLevel data, biomechanics"],
+  "perfect-pushup-rotating": [1,"b",0.64,0,"push-ups","1 × Standard Push-Up · StrengthLevel data, biomechanics"],
+  "perfect-pushup-wide": [1,"b",0.64,0,"push-ups","1 × Standard Push-Up · StrengthLevel data, published research"],
+  "plate-loaded-iso-press": [0.43,"s",0,1,0,"0.43 × Barbell Flat Bench Press · StrengthLevel data, published research, biomechanics, estimate"],
+  "push-up": [1,"b",0.64,0,"push-ups","1 × Standard Push-Up · StrengthLevel data, published research, biomechanics"],
+  "roc-it-flat-press": [0.87,"t",0,1,0,"0.87 × Barbell Flat Bench Press · StrengthLevel data, published research"],
+  "smith-flat-bench": [0.97,"t",0,1,0,"0.97 × Barbell Flat Bench Press · StrengthLevel data"],
+  "spoto-press": [0.91,"t",0,0,0,"0.91 × Barbell Flat Bench Press · StrengthLevel data, published research"],
+  /* front-raise */
+  "barbell-front-raise": [2.17,"t",0,1,0,"2.17 × DB Front Raise · StrengthLevel data"],
+  "cable-front-raise": [2.1,"t",0,1,0,"2.1 × DB Front Raise · StrengthLevel data, biomechanics, estimate"],
+  "cable-front-raise-1arm": [1.11,"t",0,1,0,"1.11 × DB Front Raise · StrengthLevel data, biomechanics, estimate"],
+  "db-front-raise": [1,"h",0,1,0,"Reference lift for its family · StrengthLevel data, estimate"],
+  "incline-front-raise": [0.85,"h",0,1,0,"0.85 × DB Front Raise · StrengthLevel data, estimate"],
+  "plate-front-raise": [1.9,"t",0,1,0,"1.9 × DB Front Raise · StrengthLevel data, biomechanics"],
+  /* glute-accessories */
+  "cable-kickback": [0.5,"t",0,1,0,"0.5 × Hip Abduction Machine · StrengthLevel data"],
+  "cable-pull-through": [0.42,"t",0,1,"hip-thrust","0.42 × Barbell Hip Thrust · StrengthLevel data"],
+  "glute-hyper": [0.8,"b",0.52,1,"back-extension","0.8 × Fixed Back Extension Machine · StrengthLevel data, biomechanics"],
+  "hip-abduction": [1,"t",0,1,0,"Reference lift for its family · StrengthLevel data, estimate"],
+  "kas-glute-bridge": [1,"t",0,1,"hip-thrust","1 × Barbell Hip Thrust · StrengthLevel data, estimate"],
+  /* hammer-curl */
+  "bayesian-hammer": [1.06,"t",0,1,0,"1.06 × Standing DB Hammer · StrengthLevel data"],
+  "blaster-hammer-curl": [0.8,"h",0,1,0,"0.8 × Standing DB Hammer · StrengthLevel data, estimate"],
+  "cross-body-hammer": [0.95,"h",0,1,0,"0.95 × Standing DB Hammer · StrengthLevel data, estimate"],
+  "freemotion-hammer-curl": [0.98,"s",0,1,0,"0.98 × Standing DB Hammer · StrengthLevel data"],
+  "hammer-preacher": [0.95,"h",0,1,0,"0.95 × Standing DB Hammer · StrengthLevel data"],
+  "incline-hammer": [0.87,"h",0,1,0,"0.87 × Standing DB Hammer · StrengthLevel data"],
+  "kb-hammer-curl": [0.85,"h",0,1,0,"0.85 × Standing DB Hammer · StrengthLevel data, biomechanics, estimate"],
+  "lifefitness-preacher-hammer": [1.2,"t",0,1,"bicep-curl","1.2 × Barbell Curl · StrengthLevel data, published research, estimate"],
+  "lifefitness-preacher-hammer-1arm": [0.64,"t",0,1,"bicep-curl","0.64 × Barbell Curl · StrengthLevel data, published research, estimate"],
+  "rope-hammer": [1.97,"t",0,1,0,"1.97 × Standing DB Hammer · StrengthLevel data"],
+  "standing-hammer": [1,"h",0,1,0,"Reference lift for its family · StrengthLevel data, estimate"],
+  "zottman-curl": [0.83,"h",0,1,0,"0.83 × Standing DB Hammer · StrengthLevel data"],
+  /* hip-thrust */
+  "b-stance-hip-thrust": [0.65,"t",0,1,0,"0.65 × Barbell Hip Thrust · StrengthLevel data, biomechanics"],
+  "bb-hip-thrust": [1,"t",0,1,0,"Reference lift for its family · StrengthLevel data, estimate"],
+  "glute-drive-1leg": [0.5,"t",0,1,0,"0.5 × Barbell Hip Thrust · estimate"],
+  "glute-drive-machine": [1,"t",0,1,0,"1 × Barbell Hip Thrust · StrengthLevel data, estimate"],
+  "nautilus-glute-bridge": [0.92,"t",0,1,0,"0.92 × Barbell Hip Thrust · StrengthLevel data, estimate"],
+  "nautilus-glute-bridge-1leg": [0.46,"t",0,1,0,"0.46 × Barbell Hip Thrust · StrengthLevel data, estimate"],
+  "single-leg-hip-thrust": [0.45,"t",0,1,0,"0.45 × Barbell Hip Thrust · biomechanics, estimate"],
+  "smith-hip-thrust": [1,"t",0,1,0,"1 × Barbell Hip Thrust · StrengthLevel data"],
+  /* incline-bench-press */
+  "bb-incline": [1,"t",0,0,0,"Reference lift for its family · StrengthLevel data, records, biomechanics"],
+  "db-incline": [0.45,"h",0,0,0,"0.45 × Incline Barbell Bench · StrengthLevel data, published research"],
+  "fixed-incline-press": [0.87,"t",0,1,0,"0.87 × Incline Barbell Bench · StrengthLevel data, published research, estimate"],
+  "incline-db-press-1arm": [0.43,"h",0,0,0,"0.43 × Incline Barbell Bench · StrengthLevel data, published research"],
+  "incline-db-rotation": [0.43,"h",0,0,0,"0.43 × Incline Barbell Bench · StrengthLevel data, published research, estimate"],
+  "incline-paused": [0.94,"t",0,0,0,"0.94 × Incline Barbell Bench · StrengthLevel data, published research"],
+  "incline-press-machine-1arm": [0.45,"s",0,1,0,"0.45 × Incline Barbell Bench · StrengthLevel data, published research, estimate"],
+  "low-incline": [1.06,"t",0,0,0,"1.06 × Incline Barbell Bench · StrengthLevel data, biomechanics"],
+  "mts-incline-press": [0.43,"s",0,1,0,"0.43 × Incline Barbell Bench · StrengthLevel data, published research, estimate"],
+  "plate-incline-press": [0.43,"s",0,1,0,"0.43 × Incline Barbell Bench · StrengthLevel data, published research, estimate"],
+  "roc-it-incline-press": [0.87,"t",0,1,0,"0.87 × Incline Barbell Bench · StrengthLevel data, published research, estimate"],
+  "smith-incline": [0.97,"t",0,1,0,"0.97 × Incline Barbell Bench · StrengthLevel data"],
+  /* kettlebell-specific */
+  "kb-clean-detailed": [0.37,"h",0,1,"olympic-lifts","0.37 × Clean & Jerk · estimate"],
+  "kb-curl": [0.43,"h",0,1,"bicep-curl","0.43 × Barbell Curl · StrengthLevel data, biomechanics"],
+  "kb-dead-clean": [0.33,"h",0,1,"olympic-lifts","0.33 × Clean & Jerk · estimate"],
+  "kb-dead-snatch": [0.29,"h",0,1,"olympic-lifts","0.29 × Clean & Jerk · estimate"],
+  "kb-deadlift": [0.6,"t",0,1,"deadlift","0.6 × Conventional Deadlift · StrengthLevel data, biomechanics"],
+  "kb-double-clean": [0.31,"h",0,1,"olympic-lifts","0.31 × Clean & Jerk · estimate"],
+  "kb-double-deadlift": [0.31,"h",0,1,"deadlift","0.31 × Conventional Deadlift · StrengthLevel data"],
+  "kb-double-front-squat": [0.28,"h",0,1,"squat","0.28 × Barbell Back Squat · StrengthLevel data, estimate"],
+  "kb-double-jerk": [0.55,"h",0,0,"shoulder-press","0.55 × Barbell Overhead Press · estimate"],
+  "kb-double-press": [0.46,"h",0,0,"shoulder-press","0.46 × Barbell Overhead Press · estimate"],
+  "kb-double-snatch": [0.27,"h",0,1,"olympic-lifts","0.27 × Clean & Jerk · estimate"],
+  "kb-front-squat": [0.3,"h",0,1,"squat","0.3 × Barbell Back Squat · StrengthLevel data, estimate"],
+  "kb-goblet-squat-v": [0.35,"t",0,1,"squat","0.35 × Barbell Back Squat · StrengthLevel data"],
+  "kb-half-snatch": [0.32,"h",0,1,"olympic-lifts","0.32 × Clean & Jerk · estimate"],
+  "kb-hang-clean": [0.34,"h",0,1,"olympic-lifts","0.34 × Clean & Jerk · StrengthLevel data"],
+  "kb-hang-snatch": [0.29,"h",0,1,"olympic-lifts","0.29 × Clean & Jerk · StrengthLevel data"],
+  "kb-jerk": [0.63,"h",0,0,"shoulder-press","0.63 × Barbell Overhead Press · StrengthLevel data, estimate"],
+  "kb-push-press": [0.58,"h",0,0,"shoulder-press","0.58 × Barbell Overhead Press · StrengthLevel data"],
+  "kb-push-up": [0.92,"b",0.6,0,"push-ups","0.92 × Standard Push-Up · StrengthLevel data, published research, biomechanics"],
+  "kb-renegade-row": [0.34,"h",0,1,"row","0.34 × Barbell Bent-Over Row · StrengthLevel data"],
+  "kb-see-saw-press": [0.48,"h",0,0,"shoulder-press","0.48 × Barbell Overhead Press · StrengthLevel data, estimate"],
+  "kb-snatch-detailed": [0.32,"h",0,1,"olympic-lifts","0.32 × Clean & Jerk · StrengthLevel data, estimate"],
+  "kb-staggered-deadlift": [0.41,"t",0,1,"deadlift","0.41 × Conventional Deadlift · biomechanics"],
+  "kb-suitcase-deadlift": [0.4,"t",0,1,"deadlift","0.4 × Conventional Deadlift · StrengthLevel data, estimate"],
+  "kb-tall-kneeling-press": [0.44,"h",0,0,"shoulder-press","0.44 × Barbell Overhead Press · biomechanics"],
+  "kb-upright-row": [3,"t",0,1,"lateral-raise","3 × Standing DB Lateral Raise · StrengthLevel data, estimate"],
+  /* landmine-work */
+  "landmine-archer-row": [0.6,"t",0,0,"row","0.6 × Barbell Bent-Over Row · StrengthLevel data, estimate"],
+  "landmine-bear-hug-squat": [0.71,"t",0,1,"squat","0.71 × Barbell Back Squat · StrengthLevel data"],
+  "landmine-row": [0.97,"t",0,0,"row","0.97 × Barbell Bent-Over Row · StrengthLevel data"],
+  "landmine-squat": [0.71,"t",0,1,"squat","0.71 × Barbell Back Squat · StrengthLevel data"],
+  /* lat-pulldown */
+  "close-grip-pulldown": [1.09,"t",0,1,0,"1.09 × Standard Lat Pulldown · StrengthLevel data, published research"],
+  "freemotion-pulldown": [0.5,"s",0,1,0,"0.5 × Standard Lat Pulldown · StrengthLevel data, estimate"],
+  "freemotion-standing-1arm-pulldown": [0.69,"s",0,1,0,"0.69 × Standard Lat Pulldown · StrengthLevel data, estimate"],
+  "hook-pulldown": [1,"t",0,1,0,"1 × Standard Lat Pulldown · StrengthLevel data, biomechanics"],
+  "lf-dual-pulley-pulldown": [0.5,"s",0,1,0,"0.5 × Standard Lat Pulldown · StrengthLevel data, estimate"],
+  "lf-dual-pulley-pulldown-1arm": [0.7,"s",0,1,0,"0.7 × Standard Lat Pulldown · StrengthLevel data, estimate"],
+  "meadows-pulldown": [0.63,"t",0,1,0,"0.63 × Standard Lat Pulldown · StrengthLevel data, biomechanics"],
+  "mts-front-pulldown": [0.55,"s",0,1,0,"0.55 × Standard Lat Pulldown · StrengthLevel data, published research, estimate"],
+  "neutral-pulldown": [1.04,"t",0,1,0,"1.04 × Standard Lat Pulldown · StrengthLevel data, estimate"],
+  "plate-loaded-pulldown": [0.55,"s",0,1,0,"0.55 × Standard Lat Pulldown · StrengthLevel data, published research, estimate"],
+  "reverse-grip-pulldown": [1.1,"t",0,1,0,"1.1 × Standard Lat Pulldown · StrengthLevel data"],
+  "rope-pulldown": [0.9,"t",0,1,0,"0.9 × Standard Lat Pulldown · StrengthLevel data, estimate"],
+  "single-arm-pulldown": [0.7,"t",0,1,0,"0.7 × Standard Lat Pulldown · StrengthLevel data"],
+  "standard-pulldown": [1,"t",0,1,0,"Reference lift for its family · StrengthLevel data, published research"],
+  "straight-arm-pulldown": [0.68,"t",0,1,0,"0.68 × Standard Lat Pulldown · StrengthLevel data, estimate"],
+  "straight-arm-pulldown-1arm": [0.37,"t",0,1,0,"0.37 × Standard Lat Pulldown · StrengthLevel data, estimate"],
+  "wide-grip-pulldown": [1,"t",0,1,0,"1 × Standard Lat Pulldown · StrengthLevel data"],
+  /* lateral-raise */
+  "15-rep-lateral": [0.85,"h",0,1,0,"0.85 × Standing DB Lateral Raise · StrengthLevel data, estimate"],
+  "barbell-upright-row": [3.51,"t",0,1,0,"3.51 × Standing DB Lateral Raise · StrengthLevel data"],
+  "behind-back-cable": [1.05,"s",0,1,0,"1.05 × Standing DB Lateral Raise · StrengthLevel data, estimate"],
+  "cable-lateral": [1.11,"s",0,1,0,"1.11 × Standing DB Lateral Raise · StrengthLevel data, estimate"],
+  "cable-upright-row": [3.75,"t",0,1,0,"3.75 × Standing DB Lateral Raise · StrengthLevel data, estimate"],
+  "cuffed-cable-lateral": [1.11,"s",0,1,0,"1.11 × Standing DB Lateral Raise · StrengthLevel data, estimate"],
+  "db-lateral": [1,"h",0,1,0,"Reference lift for its family · StrengthLevel data, estimate"],
+  "db-scaption": [1.03,"h",0,1,0,"1.03 × Standing DB Lateral Raise · StrengthLevel data, biomechanics, estimate"],
+  "db-upright-row": [1.49,"h",0,1,0,"1.49 × Standing DB Lateral Raise · StrengthLevel data, estimate"],
+  "freemotion-lateral": [1.11,"s",0,1,0,"1.11 × Standing DB Lateral Raise · StrengthLevel data, estimate"],
+  "leaning-cable-lateral": [1,"s",0,1,0,"1 × Standing DB Lateral Raise · StrengthLevel data, estimate"],
+  "machine-lateral": [3.26,"t",0,1,0,"3.26 × Standing DB Lateral Raise · StrengthLevel data, estimate"],
+  "machine-lateral-1arm": [1.7,"t",0,1,0,"1.7 × Standing DB Lateral Raise · StrengthLevel data, estimate"],
+  "seated-db-lateral": [0.9,"h",0,1,0,"0.9 × Standing DB Lateral Raise · StrengthLevel data, estimate"],
+  "y-raise": [0.6,"h",0,1,0,"0.6 × Standing DB Lateral Raise · StrengthLevel data, biomechanics"],
+  /* leg-curl */
+  "eccentric-lying-leg-curl": [0.72,"t",0,1,0,"0.72 × Lying Leg Curl · StrengthLevel data, published research, estimate"],
+  "lying-leg-curl": [1,"t",0,1,0,"Reference lift for its family · StrengthLevel data, estimate"],
+  "mts-leg-curl": [0.75,"s",0,1,0,"0.75 × Lying Leg Curl · StrengthLevel data, published research, estimate"],
+  "roc-it-leg-curl": [1.28,"t",0,1,0,"1.28 × Lying Leg Curl · StrengthLevel data"],
+  "seated-leg-curl": [1.28,"t",0,1,0,"1.28 × Lying Leg Curl · StrengthLevel data"],
+  "single-leg-curl": [0.53,"t",0,1,0,"0.53 × Lying Leg Curl · published research, estimate"],
+  "standing-leg-curl": [0.8,"t",0,1,0,"0.8 × Lying Leg Curl · StrengthLevel data"],
+  "toes-variations": [1,"t",0,1,0,"1 × Lying Leg Curl · biomechanics"],
+  /* leg-extension */
+  "mts-leg-extension": [0.5,"s",0,1,0,"0.5 × Standard (Toes Neutral) · StrengthLevel data, published research, estimate"],
+  "roc-it-leg-extension": [1,"t",0,1,0,"1 × Standard (Toes Neutral) · StrengthLevel data, published research, estimate"],
+  "single-leg-ext": [0.53,"t",0,1,0,"0.53 × Standard (Toes Neutral) · published research"],
+  "sissy-squat": [1.15,"b",0.88,1,0,"1.15 × Standard (Toes Neutral) · StrengthLevel data, biomechanics"],
+  "standard-leg-ext": [1,"t",0,1,0,"Reference lift for its family · StrengthLevel data, published research"],
+  "toes-in-leg-ext": [1,"t",0,1,0,"1 × Standard (Toes Neutral) · StrengthLevel data, biomechanics"],
+  "toes-out-leg-ext": [1,"t",0,1,0,"1 × Standard (Toes Neutral) · StrengthLevel data, biomechanics"],
+  /* leg-press */
+  "belt-squat": [0.8,"t",0,1,0,"0.8 × Standard (Mid Feet) · StrengthLevel data"],
+  "hack-squat": [0.66,"t",0,1,0,"0.66 × Standard (Mid Feet) · StrengthLevel data, biomechanics"],
+  "hack-squat-1leg": [0.27,"t",0,1,0,"0.27 × Standard (Mid Feet) · StrengthLevel data, biomechanics"],
+  "hack-squat-high-feet": [0.66,"t",0,1,0,"0.66 × Standard (Mid Feet) · StrengthLevel data"],
+  "hack-squat-low-feet": [0.63,"t",0,1,0,"0.63 × Standard (Mid Feet) · StrengthLevel data, biomechanics"],
+  "hack-squat-machine": [0.66,"t",0,1,0,"0.66 × Standard (Mid Feet) · StrengthLevel data, biomechanics"],
+  "high-wide-leg-press": [1,"t",0,1,0,"1 × Standard (Mid Feet) · StrengthLevel data, biomechanics"],
+  "incline-plate-leg-press": [1,"t",0,1,0,"1 × Standard (Mid Feet) · StrengthLevel data, published research"],
+  "low-narrow-leg-press": [0.95,"t",0,1,0,"0.95 × Standard (Mid Feet) · StrengthLevel data, biomechanics"],
+  "pendulum-squat": [0.6,"t",0,1,0,"0.6 × Standard (Mid Feet) · StrengthLevel data, estimate"],
+  "reverse-hack-squat": [0.6,"t",0,1,0,"0.6 × Standard (Mid Feet) · StrengthLevel data, estimate"],
+  "roc-it-leg-press": [0.77,"t",0,1,0,"0.77 × Standard (Mid Feet) · StrengthLevel data"],
+  "single-leg-press": [0.55,"t",0,1,0,"0.55 × Standard (Mid Feet) · StrengthLevel data, published research"],
+  "standard-leg-press": [1,"t",0,1,0,"Reference lift for its family · StrengthLevel data, published research"],
+  /* lunge */
+  "bulgarian-split-squat": [1,"b",0.8,0,0,"Reference lift for its family · StrengthLevel data, published research, biomechanics"],
+  "curtsy-lunge": [0.82,"b",0.65,0,0,"0.82 × Bulgarian Split Squat · biomechanics, estimate"],
+  "deficit-reverse-lunge": [0.86,"b",0.65,0,0,"0.86 × Bulgarian Split Squat · StrengthLevel data, biomechanics"],
+  "ffe-split-squat": [0.86,"b",0.65,0,0,"0.86 × Bulgarian Split Squat · StrengthLevel data"],
+  "forward-lunge": [0.88,"b",0.65,0,0,"0.88 × Bulgarian Split Squat · StrengthLevel data"],
+  "lateral-lunge": [0.85,"b",0.75,0,0,"0.85 × Bulgarian Split Squat · StrengthLevel data, biomechanics"],
+  "reverse-lunge": [0.92,"b",0.65,0,0,"0.92 × Bulgarian Split Squat · StrengthLevel data"],
+  "smith-reverse-lunge": [0.76,"t",0,1,"squat","0.76 × Barbell Back Squat · StrengthLevel data"],
+  "smith-split-squat": [0.72,"t",0,1,"squat","0.72 × Barbell Back Squat · StrengthLevel data"],
+  "stationary-split-squat": [0.92,"b",0.65,0,0,"0.92 × Bulgarian Split Squat · StrengthLevel data, published research"],
+  "step-up": [0.88,"b",0.94,0,0,"0.88 × Bulgarian Split Squat · biomechanics"],
+  "walking-lunge": [0.87,"b",0.65,0,0,"0.87 × Bulgarian Split Squat · StrengthLevel data, published research"],
+  /* medicine-ball */
+  "med-ball-pushup": [0.9,"b",0.61,0,"push-ups","0.9 × Standard Push-Up · StrengthLevel data, published research, estimate"],
+  /* obliques */
+  "cable-core-rotation": [0.9,"t",0,1,0,"0.9 × Cable Wood Chop · StrengthLevel data, biomechanics, estimate"],
+  "cable-reverse-chop": [0.9,"t",0,1,0,"0.9 × Cable Wood Chop · StrengthLevel data, estimate"],
+  "cable-wood-chop": [1,"t",0,1,0,"Reference lift for its family · StrengthLevel data"],
+  "side-bend": [0.99,"t",0,1,0,"0.99 × Cable Wood Chop · StrengthLevel data"],
+  "suitcase-deadlift": [0.4,"t",0,1,"deadlift","0.4 × Conventional Deadlift · StrengthLevel data, estimate"],
+  /* olympic-lifts */
+  "barbell-high-pull": [0.87,"t",0,1,0,"0.87 × Clean & Jerk · StrengthLevel data"],
+  "clean-and-jerk": [1,"t",0,0,0,"Reference lift for its family · StrengthLevel data, records"],
+  "clean-deadlift": [0.88,"t",0,0,"deadlift","0.88 × Conventional Deadlift · StrengthLevel data, estimate"],
+  "clean-from-blocks": [0.95,"t",0,0,0,"0.95 × Clean & Jerk · StrengthLevel data"],
+  "clean-pull": [1.26,"t",0,1,0,"1.26 × Clean & Jerk · StrengthLevel data"],
+  "db-hang-power-clean": [0.33,"h",0,1,0,"0.33 × Clean & Jerk · StrengthLevel data, estimate"],
+  "hang-clean": [0.92,"t",0,0,0,"0.92 × Clean & Jerk · StrengthLevel data"],
+  "hang-power-snatch": [0.7,"t",0,0,0,"0.7 × Clean & Jerk · StrengthLevel data"],
+  "hang-squat-clean": [0.94,"t",0,0,0,"0.94 × Clean & Jerk · StrengthLevel data"],
+  "kb-clean": [0.37,"h",0,1,0,"0.37 × Clean & Jerk · StrengthLevel data, estimate"],
+  "kb-snatch": [0.32,"h",0,1,0,"0.32 × Clean & Jerk · StrengthLevel data, estimate"],
+  "muscle-snatch": [0.69,"t",0,1,0,"0.69 × Clean & Jerk · StrengthLevel data"],
+  "power-clean": [0.96,"t",0,0,0,"0.96 × Clean & Jerk · StrengthLevel data, records"],
+  "power-jerk": [0.92,"t",0,0,0,"0.92 × Clean & Jerk · StrengthLevel data"],
+  "power-snatch": [0.74,"t",0,0,0,"0.74 × Clean & Jerk · StrengthLevel data"],
+  "push-jerk": [0.92,"t",0,0,0,"0.92 × Clean & Jerk · StrengthLevel data"],
+  "push-press": [0.85,"t",0,0,0,"0.85 × Clean & Jerk · StrengthLevel data"],
+  "snatch-balance": [0.83,"t",0,1,0,"0.83 × Clean & Jerk · StrengthLevel data, published research"],
+  "snatch-from-blocks": [0.76,"t",0,0,0,"0.76 × Clean & Jerk · StrengthLevel data"],
+  "snatch-pull": [1.05,"t",0,1,0,"1.05 × Clean & Jerk · StrengthLevel data"],
+  "split-jerk": [1,"t",0,0,0,"1 × Clean & Jerk · StrengthLevel data"],
+  "squat-clean": [1.01,"t",0,0,0,"1.01 × Clean & Jerk · StrengthLevel data"],
+  "squat-jerk": [1,"t",0,0,0,"1 × Clean & Jerk · StrengthLevel data, biomechanics"],
+  "squat-snatch": [0.81,"t",0,0,0,"0.81 × Clean & Jerk · StrengthLevel data, records"],
+  /* pin-lifts */
+  "pin-press": [1.1,"t",0,1,"flat-bench-press","1.1 × Barbell Flat Bench Press · StrengthLevel data"],
+  "rack-pull-from-knee": [1.23,"t",0,1,"deadlift","1.23 × Conventional Deadlift · StrengthLevel data"],
+  /* pull-up */
+  "archer-pull-up": [0.8,"b",0.95,0,0,"0.8 × Pull-Up (Pronated) · biomechanics"],
+  "chest-to-bar-pull-up": [0.92,"b",0.95,0,0,"0.92 × Pull-Up (Pronated) · StrengthLevel data, biomechanics"],
+  "chin-up": [1,"b",0.95,0,0,"1 × Pull-Up (Pronated) · StrengthLevel data, biomechanics"],
+  "close-grip-chin-up": [1,"b",0.95,0,0,"1 × Pull-Up (Pronated) · StrengthLevel data, biomechanics"],
+  "commando-pull-up": [0.95,"b",0.95,0,0,"0.95 × Pull-Up (Pronated) · StrengthLevel data, biomechanics, estimate"],
+  "l-sit-pull-up": [0.85,"b",0.95,0,0,"0.85 × Pull-Up (Pronated) · StrengthLevel data, biomechanics, estimate"],
+  "mixed-grip-pull-up": [1,"b",0.95,0,0,"1 × Pull-Up (Pronated) · StrengthLevel data, biomechanics"],
+  "muscle-up": [0.67,"b",0.95,0,0,"0.67 × Pull-Up (Pronated) · StrengthLevel data, records"],
+  "neutral-pull-up": [1.01,"b",0.95,0,0,"1.01 × Pull-Up (Pronated) · StrengthLevel data, biomechanics"],
+  "one-arm-pull-up": [0.6,"b",0.97,0,0,"0.6 × Pull-Up (Pronated) · StrengthLevel data, published research, biomechanics"],
+  "pull-up-pronated": [1,"b",0.95,0,0,"Reference lift for its family · StrengthLevel data, records, published research, biomechanics"],
+  "sternum-chin-up": [0.9,"b",0.95,0,0,"0.9 × Pull-Up (Pronated) · StrengthLevel data, biomechanics"],
+  "weighted-pull-up": [1,"b",0.95,0,0,"1 × Pull-Up (Pronated) · StrengthLevel data, records"],
+  "wide-grip-pull-up": [0.95,"b",0.95,0,0,"0.95 × Pull-Up (Pronated) · StrengthLevel data, estimate"],
+  /* pullover */
+  "cable-pullover": [0.68,"t",0,1,"lat-pulldown","0.68 × Standard Lat Pulldown · StrengthLevel data, estimate"],
+  "db-pullover": [1,"t",0,1,0,"Reference lift for its family · StrengthLevel data, estimate"],
+  "ez-bar-pullover": [1.4,"t",0,1,0,"1.4 × DB Pullover · StrengthLevel data"],
+  /* push-ups */
+  "archer-push-up": [0.41,"b",0.5,0,0,"0.41 × Standard Push-Up · StrengthLevel data, biomechanics"],
+  "decline-push-up": [0.95,"b",0.72,0,0,"0.95 × Standard Push-Up · StrengthLevel data, published research, biomechanics"],
+  "deficit-push-up-v": [0.92,"b",0.64,0,0,"0.92 × Standard Push-Up · StrengthLevel data, biomechanics"],
+  "feet-elevated-ring-push-up": [0.86,"b",0.72,0,0,"0.86 × Standard Push-Up · StrengthLevel data, published research, estimate"],
+  "handstand-push-up": [0.58,"b",0.96,0,0,"0.58 × Standard Push-Up · StrengthLevel data, biomechanics"],
+  "knuckle-push-up": [1,"b",0.64,0,0,"1 × Standard Push-Up · StrengthLevel data, biomechanics"],
+  "one-arm-push-up": [0.37,"b",0.67,0,0,"0.37 × Standard Push-Up · StrengthLevel data, biomechanics"],
+  "pike-feet-elevated": [0.62,"b",0.85,0,0,"0.62 × Standard Push-Up · StrengthLevel data, biomechanics"],
+  "pike-push-up-v": [0.76,"b",0.65,0,0,"0.76 × Standard Push-Up · StrengthLevel data, biomechanics"],
+  "ring-push-up": [0.9,"b",0.64,0,0,"0.9 × Standard Push-Up · StrengthLevel data, estimate"],
+  "spider-man-push-up": [0.95,"b",0.68,0,0,"0.95 × Standard Push-Up · biomechanics, estimate"],
+  "staggered-push-up": [0.97,"b",0.64,0,0,"0.97 × Standard Push-Up · StrengthLevel data, biomechanics"],
+  "standard-push-up": [1,"b",0.64,0,0,"Reference lift for its family · StrengthLevel data, published research, biomechanics"],
+  "wide-push-up": [1,"b",0.64,0,0,"1 × Standard Push-Up · StrengthLevel data, published research"],
+  /* rear-delt */
+  "cable-rear-delt-fly": [1.38,"s",0,1,0,"1.38 × DB Rear Delt Fly · StrengthLevel data, estimate"],
+  "chest-supported-rear-delt-raise": [0.85,"h",0,1,0,"0.85 × DB Rear Delt Fly · StrengthLevel data, estimate"],
+  "face-pull": [2.98,"t",0,1,0,"2.98 × DB Rear Delt Fly · StrengthLevel data, estimate"],
+  "face-pull-1arm": [1.73,"t",0,1,0,"1.73 × DB Rear Delt Fly · StrengthLevel data, estimate"],
+  "rear-delt-fly-db": [1,"h",0,1,0,"Reference lift for its family · StrengthLevel data, estimate"],
+  "rear-delt-row": [3,"t",0,1,0,"3 × DB Rear Delt Fly · StrengthLevel data, biomechanics, estimate"],
+  "reverse-pec-deck": [3.36,"t",0,1,0,"3.36 × DB Rear Delt Fly · StrengthLevel data, estimate"],
+  "reverse-pec-deck-1arm": [1.75,"t",0,1,0,"1.75 × DB Rear Delt Fly · StrengthLevel data, estimate"],
+  "side-lying-rear-delt-fly": [0.6,"h",0,1,0,"0.6 × DB Rear Delt Fly · StrengthLevel data, biomechanics"],
+  /* reverse-curl */
+  "blaster-reverse-curl": [0.8,"t",0,1,0,"0.8 × EZ-Bar Reverse Curl · StrengthLevel data, estimate"],
+  "cable-reverse-curl": [1.1,"t",0,1,0,"1.1 × EZ-Bar Reverse Curl · StrengthLevel data, estimate"],
+  "db-reverse-curl": [0.48,"h",0,1,0,"0.48 × EZ-Bar Reverse Curl · StrengthLevel data, estimate"],
+  "ez-reverse-curl": [1,"t",0,1,0,"Reference lift for its family · StrengthLevel data"],
+  "freemotion-reverse-curl": [0.55,"s",0,1,0,"0.55 × EZ-Bar Reverse Curl · StrengthLevel data, estimate"],
+  "lifefitness-preacher-reverse": [1.2,"t",0,1,0,"1.2 × EZ-Bar Reverse Curl · StrengthLevel data, published research, estimate"],
+  "lifefitness-preacher-reverse-1arm": [0.64,"t",0,1,0,"0.64 × EZ-Bar Reverse Curl · StrengthLevel data, published research, estimate"],
+  "reverse-preacher": [0.95,"t",0,1,0,"0.95 × EZ-Bar Reverse Curl · StrengthLevel data, estimate"],
+  "roc-it-reverse-curl": [1.2,"t",0,1,0,"1.2 × EZ-Bar Reverse Curl · StrengthLevel data, estimate"],
+  /* roman-chair */
+  "roman-back-ext-bw": [0.78,"b",0.52,1,"back-extension","0.78 × Fixed Back Extension Machine · StrengthLevel data, biomechanics, estimate"],
+  "roman-glute-focus": [0.8,"b",0.52,1,"back-extension","0.8 × Fixed Back Extension Machine · StrengthLevel data"],
+  "roman-horizontal-back-ext": [0.7,"b",0.52,1,"back-extension","0.7 × Fixed Back Extension Machine · StrengthLevel data, biomechanics"],
+  "roman-weighted-back-ext": [0.78,"b",0.52,1,"back-extension","0.78 × Fixed Back Extension Machine · StrengthLevel data"],
+  /* row */
+  "bb-bent-row": [1,"t",0,0,0,"Reference lift for its family · StrengthLevel data, records, biomechanics"],
+  "chest-supported-db-row": [0.47,"h",0,0,0,"0.47 × Barbell Bent-Over Row · StrengthLevel data, published research, estimate"],
+  "chest-supported-tbar-row": [0.92,"t",0,1,0,"0.92 × Barbell Bent-Over Row · StrengthLevel data, estimate"],
+  "deficit-pendlay-row": [1,"t",0,0,0,"1 × Barbell Bent-Over Row · StrengthLevel data, biomechanics"],
+  "fixed-chest-supported-row": [1.1,"t",0,1,0,"1.1 × Barbell Bent-Over Row · StrengthLevel data, published research, estimate"],
+  "freemotion-1arm-seated-row": [0.72,"s",0,1,0,"0.72 × Barbell Bent-Over Row · StrengthLevel data, estimate"],
+  "freemotion-seated-row": [0.5,"s",0,1,0,"0.5 × Barbell Bent-Over Row · StrengthLevel data, estimate"],
+  "gorilla-row": [0.46,"h",0,0,0,"0.46 × Barbell Bent-Over Row · StrengthLevel data, biomechanics, estimate"],
+  "helms-row": [0.95,"t",0,0,0,"0.95 × Barbell Bent-Over Row · StrengthLevel data, biomechanics"],
+  "hook-bb-row": [1,"t",0,0,0,"1 × Barbell Bent-Over Row · StrengthLevel data, biomechanics"],
+  "inverted-row": [1.1,"b",0.68,1,0,"1.1 × Barbell Bent-Over Row · StrengthLevel data, published research, biomechanics"],
+  "kroc-row": [0.53,"h",0,1,0,"0.53 × Barbell Bent-Over Row · StrengthLevel data, estimate"],
+  "lf-dual-pulley-row": [0.5,"s",0,1,0,"0.5 × Barbell Bent-Over Row · StrengthLevel data, estimate"],
+  "lf-dual-pulley-row-1arm": [0.72,"s",0,1,0,"0.72 × Barbell Bent-Over Row · StrengthLevel data, estimate"],
+  "lf-row-neutral": [1.1,"t",0,1,0,"1.1 × Barbell Bent-Over Row · StrengthLevel data, published research, estimate"],
+  "lf-row-pronated": [1,"t",0,1,0,"1 × Barbell Bent-Over Row · StrengthLevel data, estimate"],
+  "lf-row-single-arm": [0.66,"t",0,1,0,"0.66 × Barbell Bent-Over Row · StrengthLevel data, published research, estimate"],
+  "lf-row-supinated": [1.05,"t",0,1,0,"1.05 × Barbell Bent-Over Row · StrengthLevel data, estimate"],
+  "meadows-row": [0.67,"t",0,0,0,"0.67 × Barbell Bent-Over Row · StrengthLevel data"],
+  "mts-high-row": [0.55,"s",0,1,0,"0.55 × Barbell Bent-Over Row · StrengthLevel data, published research, estimate"],
+  "mts-iso-row": [0.6,"s",0,1,0,"0.6 × Barbell Bent-Over Row · StrengthLevel data, published research, estimate"],
+  "mts-low-row": [0.6,"s",0,1,0,"0.6 × Barbell Bent-Over Row · StrengthLevel data, published research, estimate"],
+  "pendlay-row": [1.05,"t",0,0,0,"1.05 × Barbell Bent-Over Row · StrengthLevel data"],
+  "plate-loaded-iso-row": [0.6,"s",0,1,0,"0.6 × Barbell Bent-Over Row · StrengthLevel data, published research, estimate"],
+  "roc-it-row": [1.1,"t",0,1,0,"1.1 × Barbell Bent-Over Row · StrengthLevel data, published research, estimate"],
+  "seal-row": [1,"t",0,0,0,"1 × Barbell Bent-Over Row · StrengthLevel data"],
+  "seated-cable-row": [1.01,"t",0,1,0,"1.01 × Barbell Bent-Over Row · StrengthLevel data, published research"],
+  "seated-low-row-machine": [1,"t",0,1,0,"1 × Barbell Bent-Over Row · StrengthLevel data, estimate"],
+  "shotgun-row": [0.68,"t",0,1,0,"0.68 × Barbell Bent-Over Row · StrengthLevel data, estimate"],
+  "single-arm-db-row": [0.5,"h",0,0,0,"0.5 × Barbell Bent-Over Row · StrengthLevel data"],
+  "t-bar-row": [0.97,"t",0,0,0,"0.97 × Barbell Bent-Over Row · StrengthLevel data"],
+  "yates-row": [1.15,"t",0,0,0,"1.15 × Barbell Bent-Over Row · StrengthLevel data"],
+  /* shoulder-press */
+  "arnold-press": [0.4,"h",0,0,0,"0.4 × Barbell Overhead Press · StrengthLevel data, estimate"],
+  "bb-ohp": [1,"t",0,0,0,"Reference lift for its family · StrengthLevel data, records, biomechanics"],
+  "db-shoulder-press": [0.54,"h",0,0,0,"0.54 × Barbell Overhead Press · StrengthLevel data, published research, estimate"],
+  "db-shoulder-press-1arm": [0.54,"h",0,0,0,"0.54 × Barbell Overhead Press · StrengthLevel data, estimate"],
+  "db-standing-press": [0.51,"h",0,0,0,"0.51 × Barbell Overhead Press · StrengthLevel data, published research, estimate"],
+  "fat-grip-ohp": [0.95,"t",0,0,0,"0.95 × Barbell Overhead Press · StrengthLevel data, estimate"],
+  "half-kneeling-press": [0.47,"h",0,0,0,"0.47 × Barbell Overhead Press · StrengthLevel data, biomechanics"],
+  "kb-press": [0.48,"h",0,0,0,"0.48 × Barbell Overhead Press · StrengthLevel data, estimate"],
+  "landmine-press": [0.96,"t",0,1,0,"0.96 × Barbell Overhead Press · StrengthLevel data"],
+  "machine-bn-press": [0.98,"t",0,1,0,"0.98 × Barbell Overhead Press · StrengthLevel data"],
+  "machine-shoulder-press": [1.16,"t",0,1,0,"1.16 × Barbell Overhead Press · StrengthLevel data, published research"],
+  "mts-shoulder-press": [0.58,"s",0,1,0,"0.58 × Barbell Overhead Press · StrengthLevel data, published research, estimate"],
+  "pike-push-up": [0.76,"b",0.65,0,"push-ups","0.76 × Standard Push-Up · StrengthLevel data, biomechanics"],
+  "plate-loaded-iso-shoulder-press": [0.58,"s",0,1,0,"0.58 × Barbell Overhead Press · StrengthLevel data, published research, estimate"],
+  "roc-it-shoulder-press": [1.16,"t",0,1,0,"1.16 × Barbell Overhead Press · StrengthLevel data, published research"],
+  "seated-barbell-press": [1.08,"t",0,0,0,"1.08 × Barbell Overhead Press · StrengthLevel data"],
+  "shoulder-press-machine-1arm": [0.61,"s",0,1,0,"0.61 × Barbell Overhead Press · StrengthLevel data, published research, estimate"],
+  "smith-machine-shoulder-press": [1.08,"t",0,1,0,"1.08 × Barbell Overhead Press · StrengthLevel data"],
+  "standing-arnold-press": [0.38,"h",0,0,0,"0.38 × Barbell Overhead Press · StrengthLevel data, estimate"],
+  "viking-press": [1.54,"t",0,1,0,"1.54 × Barbell Overhead Press · StrengthLevel data"],
+  "z-press": [0.95,"t",0,0,0,"0.95 × Barbell Overhead Press · StrengthLevel data"],
+  /* shrugs */
+  "bb-shrug": [1,"t",0,1,0,"Reference lift for its family · StrengthLevel data"],
+  "behind-back-bb-shrug": [0.92,"t",0,1,0,"0.92 × Barbell Shrug · StrengthLevel data"],
+  "behind-back-cable-shrug": [0.76,"t",0,1,0,"0.76 × Barbell Shrug · StrengthLevel data"],
+  "cable-shrug": [0.83,"t",0,1,0,"0.83 × Barbell Shrug · StrengthLevel data, estimate"],
+  "cable-shrug-1arm": [0.46,"t",0,1,0,"0.46 × Barbell Shrug · StrengthLevel data, estimate"],
+  "calf-machine-shrug": [1.16,"t",0,1,0,"1.16 × Barbell Shrug · StrengthLevel data"],
+  "db-shrug": [0.37,"h",0,1,0,"0.37 × Barbell Shrug · StrengthLevel data, estimate"],
+  "db-shrug-1arm": [0.37,"h",0,1,0,"0.37 × Barbell Shrug · StrengthLevel data, estimate"],
+  "fat-grip-shrug": [0.6,"t",0,1,0,"0.6 × Barbell Shrug · StrengthLevel data, biomechanics, estimate"],
+  "hook-shrug": [1.05,"t",0,1,0,"1.05 × Barbell Shrug · StrengthLevel data, estimate"],
+  "plate-loaded-shrug": [1.16,"t",0,1,0,"1.16 × Barbell Shrug · StrengthLevel data"],
+  "smith-shrug": [0.98,"t",0,1,0,"0.98 × Barbell Shrug · StrengthLevel data"],
+  "snatch-grip-shrug": [0.85,"t",0,1,0,"0.85 × Barbell Shrug · StrengthLevel data, estimate"],
+  "trap-bar-shrug": [1.04,"t",0,1,0,"1.04 × Barbell Shrug · StrengthLevel data"],
+  /* slider-work */
+  "slider-reverse-lunge": [0.9,"b",0.65,0,"lunge","0.9 × Bulgarian Split Squat · StrengthLevel data, published research, estimate"],
+  /* specialty-bars */
+  "cambered-bar-squat": [0.9,"t",0,0,"squat","0.9 × Barbell Back Squat · StrengthLevel data, estimate"],
+  "safety-squat-bar": [0.89,"t",0,0,"squat","0.89 × Barbell Back Squat · StrengthLevel data, published research"],
+  "swiss-bar-press": [0.95,"t",0,0,"flat-bench-press","0.95 × Barbell Flat Bench Press · StrengthLevel data, estimate"],
+  /* squat */
+  "anderson-squat": [1.17,"t",0,1,0,"1.17 × Barbell Back Squat · StrengthLevel data, biomechanics"],
+  "asymmetric-squat": [0.8,"t",0,0,0,"0.8 × Barbell Back Squat · StrengthLevel data, biomechanics"],
+  "bb-back-squat": [1,"t",0,0,0,"Reference lift for its family · StrengthLevel data, records"],
+  "box-pistol-squat": [0.95,"b",0.94,1,0,"0.95 × Barbell Back Squat · StrengthLevel data, biomechanics"],
+  "box-squat": [1.17,"t",0,1,0,"1.17 × Barbell Back Squat · StrengthLevel data, biomechanics"],
+  "box-squat-detailed": [1.17,"t",0,1,0,"1.17 × Barbell Back Squat · StrengthLevel data, biomechanics"],
+  "dumbbell-squat": [0.58,"t",0,1,0,"0.58 × Barbell Back Squat · StrengthLevel data, biomechanics"],
+  "front-squat": [0.8,"t",0,0,0,"0.8 × Barbell Back Squat · StrengthLevel data, published research"],
+  "goblet-squat": [0.35,"t",0,1,0,"0.35 × Barbell Back Squat · StrengthLevel data, biomechanics"],
+  "hatfield-squat": [1.1,"t",0,1,0,"1.1 × Barbell Back Squat · StrengthLevel data, estimate"],
+  "heels-elevated-squat": [0.95,"t",0,0,0,"0.95 × Barbell Back Squat · StrengthLevel data, biomechanics"],
+  "jefferson-squat": [1,"t",0,0,0,"1 × Barbell Back Squat · StrengthLevel data"],
+  "kb-squat": [0.4,"t",0,1,0,"0.4 × Barbell Back Squat · StrengthLevel data, biomechanics, estimate"],
+  "one-and-quarter-squat": [0.78,"t",0,0,0,"0.78 × Barbell Back Squat · StrengthLevel data, estimate"],
+  "overhead-squat": [0.6,"t",0,0,0,"0.6 × Barbell Back Squat · StrengthLevel data, records"],
+  "pause-squat": [0.98,"t",0,0,0,"0.98 × Barbell Back Squat · StrengthLevel data, published research"],
+  "paused-squat": [0.94,"t",0,0,0,"0.94 × Barbell Back Squat · StrengthLevel data, published research, estimate"],
+  "pin-squat-detailed": [1.17,"t",0,1,0,"1.17 × Barbell Back Squat · StrengthLevel data, biomechanics"],
+  "pistol-squat": [0.85,"b",0.94,1,0,"0.85 × Barbell Back Squat · StrengthLevel data, published research, biomechanics"],
+  "safety-bar-squat": [0.89,"t",0,0,0,"0.89 × Barbell Back Squat · StrengthLevel data, published research"],
+  "shrimp-squat": [0.85,"b",0.94,1,0,"0.85 × Barbell Back Squat · StrengthLevel data, biomechanics"],
+  "smith-squat": [0.89,"t",0,1,0,"0.89 × Barbell Back Squat · StrengthLevel data, biomechanics"],
+  "sots-front-squat": [0.76,"t",0,0,0,"0.76 × Barbell Back Squat · StrengthLevel data, published research, estimate"],
+  "sprinter-squat": [0.9,"b",0.94,1,0,"0.9 × Barbell Back Squat · StrengthLevel data, biomechanics"],
+  "tempo-squat": [0.85,"t",0,0,0,"0.85 × Barbell Back Squat · StrengthLevel data, estimate"],
+  "tempo-squat-detailed": [0.8,"t",0,0,0,"0.8 × Barbell Back Squat · StrengthLevel data, estimate"],
+  "wedge-squat": [0.9,"t",0,0,0,"0.9 × Barbell Back Squat · StrengthLevel data, biomechanics"],
+  "zercher-squat": [0.85,"t",0,0,0,"0.85 × Barbell Back Squat · StrengthLevel data"],
+  /* strongman */
+  "axle-clean-press": [0.88,"t",0,0,0,"0.88 × Log Press · StrengthLevel data, estimate"],
+  "axle-deadlift": [0.75,"t",0,1,"deadlift","0.75 × Conventional Deadlift · StrengthLevel data, estimate"],
+  "circus-db-press": [0.58,"h",0,1,0,"0.58 × Log Press · biomechanics, estimate"],
+  "log-press": [1,"t",0,0,0,"Reference lift for its family · StrengthLevel data, records, biomechanics"],
+  /* swiss-ball-work */
+  "sb-db-chest-press": [0.4,"h",0,1,"flat-bench-press","0.4 × Barbell Flat Bench Press · StrengthLevel data, published research, estimate"],
+  "sb-db-fly": [0.95,"h",0,1,"chest-fly","0.95 × Dumbbell Fly · StrengthLevel data, published research, estimate"],
+  "sb-incline-press": [0.43,"h",0,1,"incline-bench-press","0.43 × Incline Barbell Bench · StrengthLevel data, published research, estimate"],
+  "sb-pullover": [0.95,"t",0,1,"pullover","0.95 × DB Pullover · StrengthLevel data, estimate"],
+  "sb-push-up-feet": [0.86,"b",0.74,1,"push-ups","0.86 × Standard Push-Up · published research, estimate"],
+  "sb-seated-biceps-curl": [0.46,"h",0,1,"bicep-curl","0.46 × Barbell Curl · StrengthLevel data, estimate"],
+  "sb-seated-lateral-raise": [0.87,"h",0,1,"lateral-raise","0.87 × Standing DB Lateral Raise · StrengthLevel data, estimate"],
+  "sb-seated-shoulder-press": [0.48,"h",0,1,"shoulder-press","0.48 × Barbell Overhead Press · StrengthLevel data, published research"],
+  "sb-seated-triceps-ext": [0.53,"t",0,1,"tricep-extension","0.53 × Straight Bar Pushdown · StrengthLevel data, estimate"],
+  /* tricep-extension */
+  "cable-tricep-kickback": [0.33,"t",0,1,0,"0.33 × Straight Bar Pushdown · StrengthLevel data, estimate"],
+  "close-grip-push-up": [0.89,"b",0.65,0,"push-ups","0.89 × Standard Push-Up · StrengthLevel data, published research"],
+  "db-overhead-ext": [0.56,"t",0,1,0,"0.56 × Straight Bar Pushdown · StrengthLevel data, estimate"],
+  "db-skull-crusher-1arm": [0.37,"h",0,1,0,"0.37 × Straight Bar Pushdown · StrengthLevel data, estimate"],
+  "diamond-push-up": [0.81,"b",0.65,0,"push-ups","0.81 × Standard Push-Up · StrengthLevel data, published research"],
+  "ez-bar-overhead-extension": [0.8,"t",0,1,0,"0.8 × Straight Bar Pushdown · StrengthLevel data"],
+  "freemotion-pushdown": [0.5,"s",0,1,0,"0.5 × Straight Bar Pushdown · StrengthLevel data"],
+  "freemotion-pushdown-1arm": [0.54,"s",0,1,0,"0.54 × Straight Bar Pushdown · StrengthLevel data"],
+  "incline-skull-crusher": [0.7,"t",0,1,0,"0.7 × Straight Bar Pushdown · StrengthLevel data, estimate"],
+  "jm-press": [1.22,"t",0,1,0,"1.22 × Straight Bar Pushdown · StrengthLevel data"],
+  "lifefitness-triceps-1arm": [0.7,"t",0,1,0,"0.7 × Straight Bar Pushdown · StrengthLevel data, published research, estimate"],
+  "lifefitness-triceps-extension": [1.32,"t",0,1,0,"1.32 × Straight Bar Pushdown · StrengthLevel data, published research, estimate"],
+  "lying-cable-tri-extension": [0.74,"t",0,1,0,"0.74 × Straight Bar Pushdown · StrengthLevel data, estimate"],
+  "mts-tricep-extension": [0.66,"s",0,1,0,"0.66 × Straight Bar Pushdown · StrengthLevel data, published research, estimate"],
+  "neutral-db-lying-extension": [0.39,"h",0,1,0,"0.39 × Straight Bar Pushdown · StrengthLevel data, estimate"],
+  "overhead-rope-ext": [0.76,"t",0,1,0,"0.76 × Straight Bar Pushdown · StrengthLevel data"],
+  "reverse-grip-pushdown": [0.92,"t",0,1,0,"0.92 × Straight Bar Pushdown · StrengthLevel data"],
+  "reverse-grip-pushdown-1arm": [0.5,"t",0,1,0,"0.5 × Straight Bar Pushdown · StrengthLevel data"],
+  "rolling-db-extension": [0.47,"h",0,1,0,"0.47 × Straight Bar Pushdown · StrengthLevel data, estimate"],
+  "rope-pushdown": [0.84,"t",0,1,0,"0.84 × Straight Bar Pushdown · StrengthLevel data"],
+  "single-arm-overhead-tri": [0.4,"h",0,1,0,"0.4 × Straight Bar Pushdown · StrengthLevel data, estimate"],
+  "skull-crusher": [0.74,"t",0,1,0,"0.74 × Straight Bar Pushdown · StrengthLevel data"],
+  "smith-jm-press": [1.22,"t",0,1,0,"1.22 × Straight Bar Pushdown · StrengthLevel data"],
+  "straight-bar-overhead-extension": [0.84,"t",0,1,0,"0.84 × Straight Bar Pushdown · StrengthLevel data, estimate"],
+  "straight-bar-pushdown": [1,"t",0,1,0,"Reference lift for its family · StrengthLevel data"],
+  "tate-press": [0.46,"h",0,1,0,"0.46 × Straight Bar Pushdown · StrengthLevel data, estimate"],
+  "tricep-kickback": [0.35,"h",0,1,0,"0.35 × Straight Bar Pushdown · StrengthLevel data, estimate"],
+  /* trx-work */
+  "trx-inverted-row": [1.05,"b",0.66,1,"row","1.05 × Barbell Bent-Over Row · StrengthLevel data, biomechanics, estimate"],
+  "trx-split-squat": [0.93,"b",0.85,1,"lunge","0.93 × Bulgarian Split Squat · published research, biomechanics"],
+  /* wrist-curl */
+  "barbell-wrist-curl": [1,"t",0,1,0,"Reference lift for its family · StrengthLevel data"],
+  "behind-back-wrist-curl": [1.1,"t",0,1,0,"1.1 × Barbell Wrist Curl · StrengthLevel data, estimate"],
+  "reverse-wrist-curl": [0.68,"t",0,1,0,"0.68 × Barbell Wrist Curl · StrengthLevel data, published research"],
+  "wrist-curl-extensor": [0.41,"h",0,1,0,"0.41 × Barbell Wrist Curl · StrengthLevel data, published research, estimate"],
+  "wrist-curl-flexor": [0.62,"h",0,1,0,"0.62 × Barbell Wrist Curl · StrengthLevel data, estimate"],
+  /* ybell-work */
+  "yb-arnold-press": [0.4,"h",0,1,"shoulder-press","0.4 × Barbell Overhead Press · StrengthLevel data"],
+  "yb-biceps-curl": [0.5,"h",0,1,"bicep-curl","0.5 × Barbell Curl · StrengthLevel data"],
+  "yb-chest-fly": [1,"h",0,1,"chest-fly","1 × Dumbbell Fly · StrengthLevel data"],
+  "yb-concentration-curl": [0.49,"h",0,1,"bicep-curl","0.49 × Barbell Curl · StrengthLevel data"],
+  "yb-front-raise": [1,"h",0,1,"front-raise","1 × DB Front Raise · StrengthLevel data"],
+  "yb-hammer-curl": [1,"h",0,1,"hammer-curl","1 × Standing DB Hammer · StrengthLevel data"],
+  "yb-lateral-raise": [1,"h",0,1,"lateral-raise","1 × Standing DB Lateral Raise · StrengthLevel data"],
+  "yb-pike-push-up": [0.7,"b",0.6,0,"push-ups","0.7 × Standard Push-Up · StrengthLevel data, published research, biomechanics"],
+  "yb-push-up": [0.92,"b",0.59,0,"push-ups","0.92 × Standard Push-Up · StrengthLevel data, published research, biomechanics"],
+  "yb-reverse-fly": [1,"h",0,1,"rear-delt","1 × DB Rear Delt Fly · StrengthLevel data"],
+  "yb-single-push-up": [0.95,"b",0.61,0,"push-ups","0.95 × Standard Push-Up · StrengthLevel data, published research, biomechanics"],
+  "yb-spider-push-up": [0.87,"b",0.63,0,"push-ups","0.87 × Standard Push-Up · published research, biomechanics"],
+  "yb-triceps-extension": [0.38,"h",0,1,"tricep-extension","0.38 × Straight Bar Pushdown · StrengthLevel data"],
+};
 const OBJ_TIERS = [
   { key: 'light',   label: 'Light' },
   { key: 'average', label: 'Average' },
@@ -16492,85 +17072,104 @@ const OBJ_TIERS = [
   { key: 'elite',   label: 'Elite' },
   { key: 'inhuman', label: 'Inhuman' },
 ];
-/* feat 509 — the bodyweight / gender / age / dumbbell / one-limb scaling objectiveSetTier applies, factored out
-   so the Tiers slide shows EXACTLY the thresholds the per-set 🌍 chip judges against. The lines were moved
-   verbatim, multiplication order included, so the two cannot disagree on a borderline set. */
+function tierAgeFactor(age) {
+  if (age == null || !(age > 0)) return 1;
+  const T = TIER_AGE; if (age <= T[0][0]) return T[0][1];
+  for (let i = 1; i < T.length; i++) if (age <= T[i][0]) { const [a0, f0] = T[i - 1], [a1, f1] = T[i]; return f0 + (f1 - f0) * (age - a0) / (a1 - a0); }
+  return T[T.length - 1][1];
+}
+// The force profile behind a variation's tiers, or null when it has no defensible standard.
+function tierProfile(info) {
+  const v = info && TIER_VAR[info.variation.id]; if (!v) return null;
+  const fam = v[4] || info.family.id, F = TIER_FAMILY[fam]; if (!F) return null;
+  return { fam, ref: F[0], m: F[1], f: F[2], exp: F[3] || TIER_BW_EXP, k: v[0], log: v[1], bwf: v[2] || 0, cap: !!v[3] || F[1][3] == null, note: v[5] || '' };
+}
+/* feat 509 — the thresholds the per-set 🌍 chip judges against, shared with the Tiers slide so the two cannot disagree on a
+   borderline set. feat 889 — rebuilt on the fact-based profile: cut[i] is the e1RM ÷ bodyweight needed for tier i + 1. */
 function objectiveTierFactors(varUuid, info) {
   info = info || VAR_INDEX.get(varUuid);
   if (!info) return null;
+  const P = tierProfile(info); if (!P) return null;
+  const M = exMode(varUuid);
+  if (M.mode === 'time' || M.mode === 'distance' || M.load === 'none') return null;   // reps alone, holds and carries have no load standard
+  if (M.mode === 'bodyweight' && P.log !== 'b') return null;                            // a bodyweight set cannot use a load-only profile (a loaded set CAN use a bodyweight + added one: a weighted back extension)
   const g = state.profile && state.profile.gender;
   const bwKg = getCurrentBodyweightKg();
   if (!g || !bwKg) return null; // insufficient biometrics
   const bw = state.unit === 'kg' ? bwKg : kgToLb(bwKg);
-  const genderF = g === 'male' ? 1 : g === 'female' ? 0.65 : 0.82; // 'other' → midpoint of the two tables
   const age = state.profile.dob ? ageFromDob(state.profile.dob) : null;
-  const ageF = age == null ? 1 : age > 35 ? Math.max(0.6, 1 - 0.008 * (age - 35)) : (age < 18 ? 0.9 : 1); // masters drift ≈0.8%/yr
-  const kind = autoSetupKind(varUuid); // feat 438 — variation-aware scaling, not just the family's convention
-  const dbF = (!STANDARDS_PER_HAND.has(info.family.id) && kind === 'dumbbell') ? 0.4
-    : (!STANDARDS_PER_HAND.has(info.family.id) && kind === 'kettlebell') ? 0.35 : 1; // one DB/KB ≈ 40/35% of the barbell total
-  const uniF = (kind !== 'dumbbell' && kind !== 'kettlebell'
-    && /(?:^|\W)(?:single|one)[- ]?(?:leg|arm)|unilateral|pistol/i.test((info.variation.title || '') + ' ' + (info.variation.id || ''))) ? 0.55 : 1; // one limb ≈ 55% of the pair
-  return { bw, genderF, ageF, dbF, uniF, kind, gender: g, age };
+  const ageF = tierAgeFactor(age);
+  const male = g === 'male', female = g === 'female';
+  const T = male ? P.m : female ? P.f : P.m.map((x, i) => (x == null || P.f[i] == null) ? null : (x + P.f[i]) / 2);   // 'other' → midpoint of the two tables
+  const refKg = male ? 80 : female ? 60 : 70, R = male ? TIER_BW_RANGE.m : female ? TIER_BW_RANGE.f : [45, 130];
+  const X = P.exp, E = male ? X.m : female ? X.f : X.m.map((x, i) => (x + X.f[i]) / 2);   // the family's own exponents where StrengthLevel has them
+  const bwC = Math.min(R[1], Math.max(R[0], bwKg));   // outside the fitted range, the nearest end's standard in kg
+  const cut = [];   // standard (kg) = cutoff × refKg × (bw / refKg)^b, per tier b, read as a multiple of YOUR bodyweight
+  for (let i = 0; i < (P.cap ? 3 : 4); i++) { if (T[i] == null) break; cut.push(T[i] * P.k * ageF * Math.pow(bwC / refKg, E[i] - 1) * (bwC / bwKg)); }
+  return { bw, cut, bwf: P.bwf, log: P.log, k: P.k, ageF, gender: g, age, note: P.note, ref: P.ref, fam: P.fam };
 }
+// the load a set really moves: bodyweight lifts add the share of bodyweight the limbs carry (an assist is a negative add)
+function tierLoad(F, w) { return F.log === 'b' ? F.bwf * F.bw + (parseFloat(w) || 0) : (parseFloat(w) || 0); }
+// loaded lifts: reps capped at 12 (Epley runs wild past that, feat 438); bodyweight standards are REP standards (a novice man
+// does about 20 push-ups), built on the same Epley over every rep, so a bodyweight set counts them all (up to 100)
+function tierReps(F, r) { return Math.min(parseFloat(r) || 0, F.log === 'b' ? 100 : 12); }
 function objectiveSetTier(varUuid, set) {
-  const info = VAR_INDEX.get(varUuid);
-  if (!info || exMode(varUuid).mode !== 'standard') return null;
-  const table = STRENGTH_STANDARDS[info.family.id];
-  if (!table) return null;
-  const w = parseFloat(set.w), r = parseFloat(set.r);
-  if (!(w > 0) || !(r > 0)) return null;
-  const F = objectiveTierFactors(varUuid, info); // feat 509 — the scaling now lives in one shared helper
-  if (!F) return null; // insufficient biometrics → no objective read
-  const { bw, genderF, ageF, dbF, uniF } = F;
-  const ratio = estimated1RM(w, Math.min(r, 12)) / bw; // feat 438 — Epley runs wild past ~12 reps; cap the inflation
+  const F = objectiveTierFactors(varUuid); if (!F || !F.cut.length) return null;
+  const r = parseFloat(set.r), L = tierLoad(F, set.w);
+  if (!(r > 0) || !(L > 0)) return null;
+  const ratio = estimated1RM(L, tierReps(F, r)) / F.bw;
   let tier = 0;
-  // feat 503 — bound by the family's OWN cutoff count: a 3-entry table caps at Elite and never reads Inhuman
-  // (it used to stop only because `ratio >= undefined` is false, which worked by accident).
-  while (tier < table.length && ratio >= table[tier] * genderF * ageF * dbF * uniF) tier++;
+  while (tier < F.cut.length && ratio >= F.cut[tier]) tier++;
+  if (F.log === 'b' && r > 12 && tier > 3) tier = 3;   // Inhuman is a 1-rep record line: endurance reps alone cannot reach it
   return { tier, key: OBJ_TIERS[tier].key, label: OBJ_TIERS[tier].label, ratio: Math.round(ratio * 100) / 100 };
 }
-/* feat 509 — "add an option in the tips carousel showing the calculated tiers". The 🌍 chip says which tier a
-   set landed in; this says what EACH tier would take, in your units, for your bodyweight / gender / age — so the
-   label stops being a verdict you cannot argue with. Shown as a 1-rep and a 5-rep load, snapped to plates. */
+/* feat 509 — the Tiers slide: what EACH tier takes, in your units, for your bodyweight / gender / age, as a 1-rep and a 5-rep
+   load snapped to plates. feat 889 — from the fact-based cutoffs; a bodyweight lift shows the load to ADD (BW = none). */
 function tiersSlideHtml(varUuid, subUuid) {
   const info = VAR_INDEX.get(varUuid);
-  const table = (info && exMode(varUuid).mode === 'standard') ? STRENGTH_STANDARDS[info.family.id] : null;
-  if (!table) return '<div class="excar-empty">No population strength standard for this movement, so it has no tiers. They exist for the main compounds and accessories with comparable data.</div>';
+  const P = info ? tierProfile(info) : null, M = exMode(varUuid);
+  if (!P || M.mode === 'time' || M.mode === 'distance' || M.load === 'none' || (M.mode === 'bodyweight' && P.log !== 'b'))
+    return `<div class="excar-empty">${t('No population strength standard for this movement, so it has no tiers. Tiers exist where published data or a firm ratio to a lift with data says what strong is.')}</div>`;
   const F = objectiveTierFactors(varUuid, info);
   if (!F) return `<div class="excar-empty">${t('Add your {p1} in Profile to see what each tier means in {unit} for you.', { p1: ((state.profile && state.profile.gender) ? t('bodyweight') : t('gender')), unit: (escapeHtml(state.unit)) })}</div>`;
-  const u = state.unit, step = u === 'lb' ? 5 : 2.5;
+  const u = state.unit, step = u === 'lb' ? 5 : 2.5, isBw = F.log === 'b', bwPart = isBw ? F.bwf * F.bw : 0;
   const snap = x => Math.round(x / step) * step;
-  const mult = F.genderF * F.ageF * F.dbF * F.uniF;
-  // your best ever, read the way objectiveSetTier reads a set (Epley capped at 12 reps)
-  let best = 0;
+  // a bodyweight lift: the reps at bodyweight that reach the tier, and the load to add for 5 (— = bodyweight is enough)
+  const cells = (e1, top) => isBw ? [(bwPart > 0 && !top) ? (e1 <= bwPart ? '1' : (n => n > 100 ? '100+' : String(n))(Math.ceil(30 * (e1 / bwPart - 1)))) : '—', (a => a <= 0 ? '—' : '+' + a)(snap(e1 / (1 + 5 / 30) - bwPart))]
+    : [String(snap(e1)), String(snap(e1 / (1 + 5 / 30)))];
+  let best = 0, mine = null;   // your best ever, read set by set exactly as the chip reads it (so the Inhuman rule for long bodyweight sets holds here too)
   getHistoryByKey(varUuid, subUuid).forEach(h => (h.sets || []).forEach(s => {
-    const w = parseFloat(s.w), r = parseFloat(s.r);
-    if (!(w > 0) || !(r > 0)) return;
-    const e = estimated1RM(w, Math.min(r, 12)) || 0;
+    const r = parseFloat(s.r), L = tierLoad(F, s.w);
+    if (!(L > 0) || !(r > 0)) return;
+    const e = estimated1RM(L, tierReps(F, r)) || 0, o = objectiveSetTier(varUuid, s);
     if (e > best) best = e;
+    if (o && (!mine || o.tier > mine.tier)) mine = o;
   }));
-  const mine = best > 0 ? objectiveSetTier(varUuid, { w: best, r: 1 }) : null;
-  const perDb = STANDARDS_PER_HAND.has(info.family.id) || F.dbF < 1;
   const rows = OBJ_TIERS.map((tv, i) => {
     const cls = `tiers-row obj-${tv.key}${mine && mine.key === tv.key ? ' mine' : ''}`;
     if (i === 0) return `<tr class="${cls}"><td>${tv.label}</td><td colspan="2" class="tiers-below">${t('below Average')}</td></tr>`;
-    if (i - 1 >= table.length) return '';                 // a capped family has no Inhuman row
-    const e1 = table[i - 1] * mult * F.bw;
-    return `<tr class="${cls}"><td>${tv.label}</td><td>${snap(e1)}</td><td>${snap(e1 / (1 + 5 / 30))}</td></tr>`;
+    if (i - 1 >= F.cut.length) return '';                 // a capped profile has no Inhuman row
+    const e1 = F.cut[i - 1] * F.bw;
+    const c = cells(e1, i === 4);   // a bodyweight lift's Inhuman row: only added load for a few reps reaches it
+    return `<tr class="${cls}"><td>${tv.label}</td><td>${c[0]}</td><td>${c[1]}</td></tr>`;
   }).join('');
-  const capped = table.length < OBJ_TIERS.length - 1;
+  const capped = F.cut.length < OBJ_TIERS.length - 1;
   const who = [F.bw.toFixed(0) + u, F.gender, F.age != null ? F.age + 'y' : null].filter(Boolean).join(' · ');
+  const perDb = F.log === 'h';
   return `<div class="tiers-wrap">
     <div class="tiers-head">${t('What each tier takes for you <span class="tiers-who">{who}</span>', { who: (escapeHtml(who)) })}</div>
-    <table class="tiers-tbl"><thead><tr><th>${t('Tier')}</th><th>${t('1 rep')}</th><th>${t('5 reps')}</th></tr></thead><tbody>${rows}</tbody></table>
-    <div class="tiers-note">${t('{u}{p2}, snapped to the nearest {step}. The tier is judged on your estimated 1RM, reps capped at 12.', { u: (escapeHtml(u)), p2: (perDb ? t(' per dumbbell') : ''), step: (step) })}</div>
-    ${capped ? '<div class="tiers-note">No Inhuman tier here — a machine or cable stack caps it, or the lever makes a maximal rep a cheat rather than a feat.</div>' : ''}
-    <div class="tiers-you">${mine ? `Your best: ≈${snap(best)}${escapeHtml(u)} e1RM → <b>${mine.label}</b>` : 'Log a set to see where you sit.'}</div>
+    <table class="tiers-tbl"><thead><tr><th>${t('Tier')}</th><th>${isBw ? t('Reps at bodyweight') : t('1 rep')}</th><th>${isBw ? t('Added for 5') : t('5 reps')}</th></tr></thead><tbody>${rows}</tbody></table>
+    ${isBw ? `<div class="tiers-note">${t('This lift moves about {pct}% of your bodyweight, so every rep counts toward its estimated 1RM; added load is in {u}, snapped to the nearest {step}.', { pct: Math.round(F.bwf * 100), u: escapeHtml(u), step })}</div>`
+      : `<div class="tiers-note">${t('{u}{p2}, snapped to the nearest {step}. The tier is judged on your estimated 1RM, reps capped at 12.', { u: (escapeHtml(u)), p2: (perDb ? t(' per dumbbell') : ''), step: (step) })}</div>`}
+    <div class="tiers-note">${t('Average is stronger than 20% of people who log this lift, Heavy 80%, Elite 95%; Inhuman is near the world record.')}</div>
+    ${capped ? `<div class="tiers-note">${t('No Inhuman tier here: a machine or cable stack caps it, or the lever makes a maximal rep a cheat rather than a feat.')}</div>` : ''}
+    ${F.note ? `<div class="tiers-note tiers-src">${escapeHtml(F.note)}</div>` : ''}
+    <div class="tiers-you">${mine ? t('Your best: ≈{w}{u} e1RM → <b>{tier}</b>', { w: snap(best), u: escapeHtml(u), tier: mine.label }) : t('Log a set to see where you sit.')}</div>
   </div>`;
 }
 function objectiveTierTagHtml(varUuid, set) {
   const o = objectiveSetTier(varUuid, set);
-  return o ? `<div class="set-obj-tag obj-${o.key}" title="Objective read for your bodyweight/gender/age: e1RM ≈ ${o.ratio}× bodyweight">🌍 ${o.label}</div>` : '';
+  return o ? `<div class="set-obj-tag obj-${o.key}" title="${escapeAttr(t('How this set ranks among people who log this lift, for your bodyweight, sex and age: e1RM ≈ {ratio}× bodyweight', { ratio: o.ratio }))}">🌍 ${o.label}</div>` : '';
 }
 
 function getProgressionSuggestion(varUuid, subUuid) {
@@ -46744,7 +47343,7 @@ document.addEventListener('keydown', e => {
 document.addEventListener('click', uiTapFeedback, true);
 
 // feat 53 — single source of truth for the build stamp; auto-rewritten by the .githooks pre-commit hook.
-const APP_BUILD = 'build 617 · 2026-12-07 01:12';
+const APP_BUILD = 'build 618 · 2026-12-07 02:33';
 
 /* ============================================================
    REST TIMER RUNTIME (feat 51) — global bar + 1s tick.
@@ -54857,61 +55456,102 @@ function importanceBadge(id, mega) {
    DIFFICULTY RATINGS (variation-level)
    inferred from variation IDs / titles when not explicitly set
    ============================================================ */
-const difficultyOverrides = {
-  // EXPERT - rare, dangerous, or highly skilled moves
-  'pistol-squat':'exp','dragon-flag':'exp','muscle-up':'exp','korean-dip':'exp',
-  'power-snatch':'exp','depth-jump':'exp','clap-push-up':'exp','nordic-curl':'exp',
-  'one-arm-pull-up':'exp','planche':'exp','front-lever':'exp','single-leg-box-jump':'exp',
-  'jefferson-curl':'exp','toes-to-bar':'exp','ring-dip':'exp','l-sit-pull-up':'exp',
-  // ADVANCED
-  'weighted-dip':'adv','weighted-pull-up':'adv','archer-pull-up':'adv',
-  'bulgarian-split-squat':'adv','deficit-dl':'adv','snatch-grip-dl':'adv',
-  'paused-bench':'adv','paused-dl':'adv','pause-squat':'adv','tempo-squat':'adv',
-  'zercher-squat':'adv','box-squat':'adv','front-squat':'adv','anderson-squat':'adv',
-  'pin-press':'adv','power-clean':'adv','hang-clean':'adv','push-jerk':'adv',
-  'push-press':'adv','thruster':'adv','wallball':'adv','kipping-pull-up':'adv',
-  'double-under':'adv','tire-flip':'adv','yoke-walk':'adv','log-press':'adv',
-  'sandbag-shoulder':'adv','farmers-walk-heavy':'adv','kb-snatch':'adv',
-  'kb-clean':'adv','turkish-get-up':'adv','kb-windmill':'adv','ab-wheel':'adv',
-  'sissy-squat':'adv','reverse-nordic':'adv','single-arm-dl':'adv',
-  'cyclist-squat':'adv','jefferson-squat':'adv','cossack-squat':'adv',
-  'skater-jump':'adv','lateral-box-jump':'adv','box-jump':'adv','broad-jump':'adv',
-  'broad-jump-rebound':'adv','medicine-ball-slam':'adv','jm-press':'adv',
-  'tate-press':'adv','larsen-press':'adv','spoto-press':'adv','seal-row':'adv',
-  'meadows-row':'adv','batwing-row':'adv','helms-row':'adv','pendlay-row':'adv',
-  'stiff-leg-dl':'adv','single-leg-rdl':'adv','single-leg-hip-thrust':'adv',
-  'single-leg-calf':'adv','glute-ham-raise':'adv','hanging-leg-raise':'adv',
-  'v-up':'adv','hollow-body-hold':'adv','copenhagen-plank':'adv','dragon-flag':'exp',
-  'pike-push-up':'adv','deficit-push-up':'adv','diamond-push-up':'adv',
-  'arnold-press':'adv','standing-arnold-press':'adv','z-press':'adv','bradford-press':'adv','svend-press':'adv',
-  'sleeper-stretch':'adv','sandbag-carry':'adv','fran':'adv','helen':'adv','murph':'adv',
-  'filthy-fifty':'adv','karen':'adv','death-by':'adv','cindy':'adv',
-  // BEGINNER
-  'push-up':'beg','bw-squat':'beg','bw-glute-bridge':'beg','plank':'beg',
-  'side-plank':'beg','crunch':'beg','dead-bug':'beg','bird-dog':'beg',
-  'wall-slide':'beg','cat-cow':'beg','superman':'beg','goblet-squat':'beg',
-  'bench-dip':'beg','assisted-dip':'beg','lf-assisted-chin':'beg','banded-pull-up':'beg',
-  'machine-shoulder-press':'beg','roc-it-chest-press':'beg','roc-it-row':'beg',
-  'pec-deck':'beg','reverse-pec-deck':'beg','seated-leg-curl':'beg','lying-leg-curl':'beg',
-  'standing-calf':'beg','seated-calf':'beg','leg-press':'beg','standard-leg-ext':'beg',
-  'nautilus-glute-bridge':'beg','cable-kickback':'beg','hip-abduction':'beg',
-  'banded-clamshell':'beg','banded-glute-bridge':'beg','frog-pump':'beg','glute-march':'beg',
-  'banded-clamshell-correct':'beg','glute-med-side-leg-raise':'beg',
-  'wall-angel':'beg','dead-bug-corrective':'beg','cat-cow':'beg',
-  'belly-breathing':'beg','box-breathing':'beg','physio-sigh':'beg','478-breathing':'beg',
-  'tm-walk':'beg','bike-steady':'beg','ellip-steady':'beg','stair-steady':'beg',
-  'leg-swings':'beg','arm-circles':'beg','walking-lunges-warm':'beg','hip-circles':'beg',
-  'world-greatest-stretch':'beg','tspine-rotation':'beg','inchworm':'beg',
-  'pigeon-pose':'beg','couch-stretch':'beg','hamstring-stretch':'beg','doorway-pec':'beg',
-  '90-90-stretch':'beg','puppy-pose':'beg','child-pose':'beg','butterfly-stretch':'beg',
-  'foam-quads':'beg','foam-it-band':'beg','foam-glutes':'beg','foam-upper-back':'beg',
-  'foam-calves':'beg','lacrosse-pec':'beg','band-pull-apart':'beg','band-pull-through':'beg',
-  'band-face-pull':'beg','banded-hip-thrust':'beg','banded-monster-walk':'beg',
-  'cable-external-rotation':'beg','cable-internal-rotation':'beg','side-lying-er':'beg',
-  'face-pull-l-fly':'beg','banded-pull-apart-cuff':'beg','5-minute-warmup':'beg',
-  'full-body-warmup':'beg','upper-warmup':'beg','lower-warmup':'beg','cooldown':'beg',
-  'sleep-protocol':'beg','protein-target':'beg','hydration':'beg','active-recovery':'beg',
-  'nap-protocol':'beg','sauna':'beg','full-body':'beg','5-minute-warmup':'beg'
+const difficultyOverrides = {   // feat 889 — every exercise, judged on what it demands (force through the working limb or lever, balance, skill, risk), not on load: beg / int / adv / exp
+  /* abs-dynamic */ "ab-coaster":"beg","ab-rollout-crunch":"beg","band-kneeling-crunch":"beg","bicycle-crunch":"beg","butterfly-crunch":"beg","cable-crunch":"beg","cable-hip-flexion":"beg","captains-chair-knee-raise":"beg","cocoon":"beg","cross-body-crunch":"beg","crunch":"beg","decline-sit-up":"beg","dragon-crunch":"adv","dragon-flag":"adv","flutter-kicks":"beg","frog-crunch":"beg","hanging-knee-raise":"beg","hanging-leg-raise":"int","heel-touches":"beg","hollow-body-hold":"int","jackknife":"int","janda-sit-up":"int","kneeling-cable-crunch-v":"beg","lying-ab-crunch-machine":"beg","lying-leg-raise":"beg","lying-windshield-wiper":"int","machine-crunch":"beg","mts-ab-crunch":"beg","oblique-crunch":"beg","plate-sit-up":"beg","plate-toe-touch":"beg","reverse-crunch":"beg","roc-it-ab-crunch":"beg","scissor-kicks":"beg","seated-leg-tuck":"beg","sicilian-crunch":"int","side-jackknife":"beg","standing-cable-crunch":"beg","toes-to-bar":"adv","v-crunch":"beg","v-up":"int","vertical-leg-crunch":"beg","weighted-crunch":"beg",
+  /* adductor */ "ball-squeeze":"beg","cable-adduction":"beg","copenhagen-adduction":"int","hip-adduction-machine":"beg","side-lying-adduction":"beg","sumo-squat-narrow":"int",
+  /* assault-bike */ "assault-intervals":"beg","assault-steady":"beg","assault-tabata":"beg",
+  /* atg-knees-over-toes */ "atg-split-squat":"int","backwards-sled-drag":"beg","elephant-walk":"beg","kneeling-jefferson-curl":"int","patrick-step":"beg","reverse-treadmill":"beg","sissy-squat-atg":"int","tibialis-raise-wall":"beg",
+  /* back-extension */ "45-back-extension":"beg","back-extension-hold":"beg","banded-reverse-hyper":"beg","bird-dog":"beg","fixed-back-extension":"beg","good-morning":"int","horizontal-back-extension":"beg","partner-floor-back-extension":"beg","reverse-hyper-machine":"beg","roc-it-back-extension":"beg","single-leg-reverse-hyper":"beg","sorensen-hold":"beg","strict-reverse-hyper":"beg","superman":"beg","swiss-ball-back-extension":"beg",
+  /* benchmark-wods */ "cindy":"int","death-by":"int","filthy-fifty":"int","fran":"int","helen":"int","karen":"beg","murph":"int",
+  /* bicep-curl */ "21s":"beg","band-biceps-curl":"beg","bayesian-curl":"beg","bb-curl":"beg","blaster-21s":"beg","blaster-bb-curl":"beg","blaster-cable-curl":"beg","blaster-db-alt-curl":"beg","blaster-db-curl":"beg","blaster-ez-curl":"beg","cable-curl":"beg","concentration-curl":"beg","crucifix-curl":"beg","db-curl":"beg","db-preacher-curl-1arm":"beg","drag-curl":"beg","freemotion-curl":"beg","freemotion-preacher-curl":"beg","freemotion-preacher-curl-1arm":"beg","hercules-hold":"beg","incline-curl":"beg","isometric-curl-hold":"beg","lifefitness-preacher-curl":"beg","lifefitness-preacher-curl-1arm":"beg","lying-cable-curl":"beg","lying-db-curl":"beg","machine-bicep-curl-1arm":"beg","machine-curl":"beg","mts-bicep-curl":"beg","narrow-grip-curl":"beg","plate-curl":"beg","plate-pinch-curl":"beg","preacher-curl":"beg","roc-it-biceps-curl":"beg","spider-curl":"beg","waiter-curl":"beg","wide-grip-curl":"beg",
+  /* bike */ "bike-hills":"beg","bike-intervals":"beg","bike-steady":"beg","recumbent-bike":"beg",
+  /* boxing-bag */ "boxing-combo-drills":"int","boxing-double-end":"int","boxing-heavy-bag":"int","boxing-jump-rope":"beg","boxing-kick-rounds":"int","boxing-pad-work":"int","boxing-shadow":"beg","boxing-speed-bag":"int","boxing-weighted-shadow":"beg",
+  /* breathing */ "478-breathing":"beg","belly-breathing":"beg","box-breathing":"beg","cyclic-sighing":"beg","nasal-breathing-cardio":"beg","physio-sigh":"beg","resonance-breathing":"beg",
+  /* cable-attachments */ "ankle-strap-cable":"beg","d-handle":"beg","ez-curl-cable-bar":"beg","lat-bar":"beg","mag-grip":"beg","pronation-supination-handle":"beg","rotating-handle":"beg","shoulder-saver":"beg","spider-handle":"beg","stirrup-attachment":"beg","straight-bar-attachment":"beg","tricep-rope":"beg","v-bar":"beg",
+  /* calf-raise */ "band-calf-raise":"beg","barbell-calf-raise":"beg","bent-knee-wall-calf-raise":"beg","calf-raise-hold":"beg","deficit-calf-raise":"beg","donkey-calf":"beg","eccentric-heel-drop":"beg","farmers-calf-raise":"int","hack-squat-calf":"beg","horizontal-calf-raise":"beg","horizontal-calf-raise-single":"beg","leg-press-calf":"beg","plate-calf-raise":"beg","rack-calf-isometric":"beg","seated-calf":"beg","seated-db-calf-raise":"beg","single-leg-calf":"int","smith-calf":"beg","standing-calf":"beg",
+  /* cardio-machine-extras */ "arc-trainer":"beg","curve-tm":"beg","jacobs-ladder":"beg","ski-erg":"beg","versaclimber":"beg",
+  /* cardio-machines-extra */ "curve-treadmill":"beg","echo-bike":"beg","skierg-machine":"beg","stairmaster-extended":"beg",
+  /* chest-fly */ "band-chest-fly":"beg","cable-fly-high":"beg","cable-fly-low":"beg","cable-fly-mid":"beg","db-around-the-world":"beg","db-fly":"beg","decline-db-fly":"beg","freemotion-chest-fly":"beg","freemotion-chest-fly-dome":"int","freemotion-crossover":"beg","freemotion-crossover-1arm":"beg","incline-cable-fly":"beg","incline-db-fly":"beg","padded-pec-deck":"beg","pec-deck":"beg","pec-deck-1arm":"beg","plate-loaded-fly":"beg","ring-fly":"adv","svend-press":"beg",
+  /* climbing */ "bouldering-indoor":"beg","bouldering-outdoor":"int","climbing-toprope":"beg","hangboard-dead-hang":"int","hangboard-half-crimp":"adv","hangboard-open-hand":"adv","hangboard-repeater":"adv","pinch-block-hold":"beg",
+  /* conditioning */ "battle-ropes":"beg","box-step-overs":"int","bronco-test":"int","burpee":"int","carioca":"beg","flat-sprints":"int","hill-sprint":"int","jump-rope":"beg","jumping-jacks":"beg","mountain-climbers":"beg","other-cardio":"beg","plate-sled-push":"beg","shuttle-run":"int","sit-outs":"beg","sled-drag":"beg","sled-push":"beg","sledgehammer-swings":"int","squat-thrust":"beg",
+  /* core-stability */ "ab-wheel":"adv","ab-wheel-band":"int","ab-wheel-eccentric":"adv","ab-wheel-hold":"adv","ab-wheel-incline":"beg","ab-wheel-oblique":"adv","ab-wheel-single-arm":"adv","ab-wheel-standing":"exp","ab-wheel-wall":"beg","balance-board-hold":"beg","bear-plank-hold":"beg","bird-dog-hold":"beg","bosu-push-up":"int","bosu-single-leg-hold":"beg","bosu-squat":"int","dead-bug":"beg","dead-bug-hold":"beg","high-plank-hold":"beg","kb-windmill":"int","long-lever-plank":"int","mcgill-curl-up":"beg","pallof-iso-hold":"beg","pallof-press":"beg","plank":"beg","plank-leg-lifts":"beg","plank-shoulder-taps":"int","plank-up-down":"int","plate-dead-bug":"beg","plate-get-up":"int","reverse-plank-hold":"beg","rkc-plank":"beg","short-lever-copenhagen":"int","side-plank":"beg","side-plank-hip-dip":"beg","star-side-plank":"int","stir-the-pot":"int","stomach-vacuum-hold":"beg","suitcase-carry":"beg","suitcase-iso-hold":"beg","turkish-get-up":"int","weighted-plank-hold":"beg",
+  /* corrective */ "banded-clamshell-correct":"beg","chin-tucks":"beg","dead-bug-corrective":"beg","glute-med-side-leg-raise":"beg","hip-airplane":"int","jefferson-curl":"int","mcgill-big-3":"beg","pelvic-floor-hold":"beg","thoracic-extension-roller":"beg","wall-angel":"beg",
+  /* crossfit-moves */ "bar-facing-burpee":"int","barbell-cluster":"adv","burpee-box-jump-over":"int","db-snatch":"int","devil-press":"int","double-under":"int","kipping-pull-up":"int","legless-rope-climb":"adv","plate-burpee-overhead":"int","plate-ground-to-overhead":"int","plate-thruster":"beg","rope-climb":"int","sumo-deadlift-high-pull":"int","thruster":"int","wall-walk":"int","wallball":"beg",
+  /* deadlift */ "american-deadlift":"int","band-rdl":"beg","block-pull":"int","cable-rdl":"beg","conventional-dl":"int","db-deadlift":"beg","db-rdl":"beg","deficit-dl":"int","hook-assisted-dl":"int","hook-high-rep-rdl":"int","hook-rack-pull":"int","kb-swing":"int","kickstand-rdl":"int","paused-dl":"int","plate-deadlift":"beg","plate-good-morning":"int","plate-jefferson-curl":"int","plate-rdl":"beg","rack-pull-isometric":"int","romanian-dl":"int","single-arm-dl":"int","single-leg-rdl":"int","snatch-grip-dl":"int","speed-deadlift":"int","stiff-leg-dl":"int","sumo-dl":"int","trap-bar-dl":"int",
+  /* decline-bench-press */ "bb-decline":"int","cable-decline-press":"beg","db-decline":"int","fixed-decline-press":"beg","mts-decline-press":"beg","roc-it-decline-press":"beg","smith-decline":"beg",
+  /* dips */ "assisted-dip":"beg","band-assisted-dip":"beg","bench-dip":"beg","bodyweight-dip":"int","dip-bottom-hold":"int","korean-dip":"adv","parallette-dip":"int","ring-dip":"adv","roc-it-dip":"beg","russian-dip":"adv","straight-bar-dip":"int","weighted-dip":"int",
+  /* elliptical */ "ellip-reverse":"beg","ellip-steady":"beg",
+  /* equipment-hacks */ "around-the-world":"beg","bench-decline-pushup":"int","cable-rope-climb":"beg","dead-bench":"int","hyperext-decline-situp":"int","hyperext-reverse-nordic":"adv","hyperext-sissy-squat":"int","incline-bench-reversed":"beg","leg-curl-glute-bridge":"beg","low-cable-face-pull":"beg","plate-press":"beg","preacher-rear-delt":"beg","preacher-skullcrusher":"beg","pulldown-kneeling-crunch":"beg","pulldown-tricep-pushdown":"beg","roman-chair-l-sit":"int","seated-good-morning":"int","smith-inverted-row":"int","smith-low-row-row":"int","tibialis-leg-extension":"beg","wall-sit":"beg",
+  /* flat-bench-press */ "bb-flat-bench":"int","board-press":"int","cable-alt-chest-press":"int","cable-alt-press-rotation":"int","cable-chest-press":"beg","cable-seated-chest-press":"beg","chest-press-machine-1arm":"beg","close-grip-bench":"int","db-bench-1arm":"int","db-flat-bench":"int","db-squeeze-press":"int","deficit-push-up":"int","fat-grip-bench":"int","fixed-chest-press":"beg","floor-press":"int","larsen-press":"int","mts-chest-press":"beg","paused-bench":"int","perfect-pushup-close":"int","perfect-pushup-deep":"int","perfect-pushup-rotating":"int","perfect-pushup-wide":"int","plate-loaded-iso-press":"beg","push-up":"int","roc-it-flat-press":"beg","seated-cable-chest-press-1arm":"beg","smith-flat-bench":"beg","spoto-press":"int",
+  /* foam-rolling */ "foam-calves":"beg","foam-glutes":"beg","foam-it-band":"beg","foam-quads":"beg","foam-upper-back":"beg","lacrosse-pec":"beg","massage-gun":"beg","peanut-ball":"beg","stretching-strap":"beg","yoga-wheel":"beg",
+  /* front-raise */ "band-front-raise":"beg","barbell-front-raise":"beg","cable-front-raise":"beg","cable-front-raise-1arm":"beg","db-front-raise":"beg","incline-front-raise":"beg","plate-front-hold":"beg","plate-front-raise":"beg","plate-steering-wheel":"beg",
+  /* glute-accessories */ "band-standing-kickback":"beg","banded-clamshell":"beg","banded-glute-bridge":"beg","cable-kickback":"beg","cable-pull-through":"beg","donkey-kick":"beg","fire-hydrant":"beg","frog-hip-thrust":"beg","frog-pump":"beg","glute-hyper":"beg","glute-march":"beg","hip-abduction":"beg","kas-glute-bridge":"beg","lifefitness-glute-kickback":"beg","reverse-hyper":"beg","seated-band-abduction":"beg","single-leg-bridge-hold":"beg","single-leg-hip-bridge-bench":"int","standing-hip-abduction":"beg",
+  /* grip-training */ "claw-gripper-hold":"beg","claw-gripper-press":"beg","claw-gripper-single":"beg","farmers-walk-grip":"beg","fat-grip-hold":"beg","fat-grip-thickness-ladder":"beg","fat-grip-work":"int","finger-extension-band":"beg","finger-trainer-press":"beg","grip-ring-squeeze":"beg","gripper-crush":"beg","hook-free-top-set":"int","plate-flip":"int","plate-pinch-grip":"beg","plate-pinch-hold":"beg","rice-bucket":"beg","rice-circuit":"beg","rice-dig":"beg","rice-finger-spread":"beg","rice-grab-crush":"beg","rice-twist":"beg","support-bar-hang":"beg","thick-bar-hold":"beg","towel-hang":"int","wr-arms-extended":"beg","wr-band-resisted":"beg","wr-barbell-mounted":"beg","wr-cable":"beg","wr-eccentric-unroll":"beg","wr-elbows-bent":"beg","wr-fat-grip":"beg","wr-forward-roll":"beg","wr-iso-hold":"beg","wr-ladder":"beg","wr-one-arm":"beg","wr-overhead":"int","wr-preacher-supported":"beg","wr-rack-supported":"beg","wr-reverse-roll":"beg","wr-seated-thighs":"beg","wr-two-way":"beg","wr-underhand-roll":"beg","wrist-roller":"beg",
+  /* gymnastics-core */ "arch-hold":"beg","arch-rock":"int","back-bridge-hold":"int","back-lever-hold":"exp","chest-to-wall-handstand":"int","crow-pose-hold":"int","elbow-lever-hold":"adv","freestanding-handstand-hold":"adv","frog-stand":"int","front-lever-hold":"exp","front-lever-raise":"exp","handstand-shoulder-taps":"adv","handstand-walk":"adv","hollow-rock":"int","hollow-tuck-hold":"beg","human-flag-hold":"exp","ice-cream-maker":"adv","l-sit":"int","parallette-support-hold":"beg","pike-compression-lift":"int","planche-lean-hold":"int","straddle-l-sit":"adv","straddle-planche-hold":"exp","tripod-headstand":"int","tuck-front-lever-hold":"adv","tuck-front-lever-row":"adv","tuck-l-sit":"int","tuck-planche-hold":"adv","v-sit-gymnastics":"adv","wall-handstand-hold":"int",
+  /* hammer-curl */ "band-hammer-curl":"beg","bayesian-hammer":"beg","blaster-hammer-curl":"beg","cross-body-hammer":"beg","fat-grip-hammer-curl":"beg","freemotion-hammer-curl":"beg","hammer-preacher":"beg","incline-hammer":"beg","kb-hammer-curl":"beg","lifefitness-preacher-hammer":"beg","lifefitness-preacher-hammer-1arm":"beg","rope-hammer":"beg","standing-hammer":"beg","zottman-curl":"beg",
+  /* hip-thrust */ "b-stance-hip-thrust":"beg","bb-hip-thrust":"beg","bw-glute-bridge":"beg","db-hip-thrust":"beg","feet-elevated-glute-bridge":"beg","glute-drive-1leg":"beg","glute-drive-machine":"beg","hip-thrust-top-hold":"beg","nautilus-glute-bridge":"beg","nautilus-glute-bridge-1leg":"beg","plate-glute-bridge":"beg","plate-hip-thrust":"beg","single-leg-hip-thrust":"int","smith-hip-thrust":"beg",
+  /* hyrox */ "hyrox-burpee-broad":"int","hyrox-doubles":"int","hyrox-farmers-carry":"beg","hyrox-row":"beg","hyrox-sandbag-lunge":"int","hyrox-ski-erg":"beg","hyrox-sled-pull":"beg","hyrox-sled-push":"beg","hyrox-wall-ball":"beg",
+  /* incline-bench-press */ "bb-incline":"int","cable-incline-press":"beg","db-incline":"int","fixed-incline-press":"beg","incline-db-press-1arm":"int","incline-db-rotation":"int","incline-paused":"int","incline-press-machine-1arm":"beg","low-incline":"int","mts-incline-press":"beg","plate-incline-press":"beg","roc-it-incline-press":"beg","smith-incline":"beg",
+  /* iso-poses */ "boat-pose-hold":"beg","bow-pose":"int","bridge-hold":"beg","camel-pose":"int","chair-pose":"beg","goddess-hold":"beg","half-moon-pose":"int","horse-stance":"beg","locust-hold":"beg","tree-pose":"beg","warrior-1-hold":"beg","warrior-2-hold":"beg","warrior-3-hold":"int","zhan-zhuang":"beg",
+  /* jaw-training */ "jaw-exerciser-reps":"beg","jaw-iso-clench":"beg","jaw-mastic-hold":"beg","resisted-jaw-opening":"beg","resisted-lateral-jaw-shift":"beg",
+  /* jump-rope-skills */ "jr-basic-bounce":"beg","jr-boxer-skip":"beg","jr-cordless":"beg","jr-criss-cross":"int","jr-double-unders":"int","jr-freestyle":"int","jr-front-back":"beg","jr-heavy-rope":"beg","jr-high-knees":"beg","jr-side-swing":"beg","jr-side-to-side":"beg","jr-single-leg":"int","jr-speed-intervals":"beg","jr-tabata-emom":"beg","jr-triple-unders":"adv",
+  /* kettlebell-specific */ "kb-alt-swing":"int","kb-american-swing":"int","kb-armbar":"int","kb-armor-building":"int","kb-around-back-pass":"int","kb-around-the-world":"beg","kb-bear-hug-carry":"beg","kb-bent-arm-bar":"int","kb-bent-arm-getup":"adv","kb-bent-press":"adv","kb-biathlon":"adv","kb-bottoms-up-carry":"int","kb-bottoms-up-clean":"int","kb-bottoms-up-curl":"int","kb-bottoms-up-getup":"adv","kb-bottoms-up-goblet-squat":"int","kb-bottoms-up-hold":"int","kb-bottoms-up-press":"int","kb-clean-and-press-complex":"int","kb-clean-detailed":"int","kb-clean-flip":"adv","kb-clean-press-ladder":"int","kb-cross-carry":"int","kb-curl":"beg","kb-dead-clean":"int","kb-dead-snatch":"adv","kb-dead-stop-swing":"int","kb-deadlift":"beg","kb-deck-squat":"int","kb-double-clean":"int","kb-double-clean-squat-press":"int","kb-double-deadlift":"beg","kb-double-front-squat":"int","kb-double-jerk":"adv","kb-double-overhead-squat":"adv","kb-double-press":"int","kb-double-snatch":"adv","kb-double-swing":"int","kb-figure-8":"int","kb-figure-8-hold":"int","kb-front-squat":"beg","kb-getup-situp":"int","kb-goblet-carry":"beg","kb-goblet-squat-v":"beg","kb-gorilla-high-pull":"int","kb-half-getup":"int","kb-half-snatch":"adv","kb-halo":"beg","kb-hand-to-hand-clean":"int","kb-hang-clean":"int","kb-hang-snatch":"adv","kb-high-pull":"int","kb-jerk":"adv","kb-juggle-flip":"adv","kb-juggling-flow":"adv","kb-long-cycle":"adv","kb-low-windmill":"adv","kb-man-maker":"int","kb-one-arm-swing":"int","kb-overhead-lunge":"int","kb-overhead-squat":"adv","kb-pendulum-swing":"int","kb-pirate-ships":"beg","kb-plank-drag":"int","kb-prying-goblet":"beg","kb-push-press":"int","kb-push-up":"int","kb-rack-walk":"beg","kb-renegade-row":"int","kb-seated-trident":"beg","kb-see-saw-press":"int","kb-snatch-detailed":"adv","kb-sots-press":"adv","kb-staggered-deadlift":"beg","kb-staggered-swing":"int","kb-suitcase-deadlift":"int","kb-swing-clean-snatch":"adv","kb-swing-detailed":"int","kb-swing-lunge-high-pull":"int","kb-swing-toss":"int","kb-tall-kneeling-press":"int","kb-turkish-get-up-v":"int","kb-turkish-stand":"beg","kb-upright-row":"beg","kb-walking-swing":"int","kb-windmill-v":"int","kb-wood-chop":"beg","spartan-uppercut":"int",
+  /* landmine-work */ "landmine-archer-row":"int","landmine-bear-hug-squat":"beg","landmine-clean":"int","landmine-deadlift":"beg","landmine-linear-jammer":"int","landmine-rdl":"beg","landmine-rotation":"int","landmine-row":"int","landmine-squat":"beg","landmine-thruster":"int","landmine-windmill":"int",
+  /* lat-pulldown */ "band-lat-pulldown":"beg","close-grip-pulldown":"beg","fat-grip-pulldown":"beg","freemotion-1arm-pulldown-rotation":"beg","freemotion-alt-pulldown":"beg","freemotion-pulldown":"beg","freemotion-standing-1arm-pulldown":"beg","hook-pulldown":"beg","kneeling-pulldown":"beg","lf-dual-pulley-pulldown":"beg","lf-dual-pulley-pulldown-1arm":"beg","meadows-pulldown":"beg","mts-front-pulldown":"beg","neutral-pulldown":"beg","plate-loaded-pulldown":"beg","reverse-grip-pulldown":"beg","rope-pulldown":"beg","single-arm-pulldown":"beg","standard-pulldown":"beg","straight-arm-pulldown":"beg","straight-arm-pulldown-1arm":"beg","wide-grip-pulldown":"beg",
+  /* lateral-raise */ "15-rep-lateral":"beg","band-lateral-raise":"beg","barbell-upright-row":"int","behind-back-cable":"beg","cable-lateral":"beg","cable-upright-row":"beg","cable-y-raise":"beg","cuffed-cable-lateral":"beg","db-lateral":"beg","db-scaption":"beg","db-upright-row":"beg","freemotion-lateral":"beg","lateral-raise-hold":"beg","leaning-cable-lateral":"beg","lu-raise":"beg","machine-lateral":"beg","machine-lateral-1arm":"beg","plate-lateral-raise":"beg","seated-db-lateral":"beg","y-raise":"beg",
+  /* leg-curl */ "band-assisted-nordic":"int","banded-leg-curl":"beg","db-leg-curl":"int","eccentric-lying-leg-curl":"beg","glute-ham-raise":"adv","leg-curl-iso-hold":"beg","long-lever-bridge-hold":"beg","lying-leg-curl":"beg","mts-leg-curl":"beg","nordic-curl":"adv","roc-it-leg-curl":"beg","seated-leg-curl":"beg","single-leg-ball-curl":"int","single-leg-curl":"beg","sliding-leg-curl":"beg","standing-cable-leg-curl":"beg","standing-leg-curl":"beg","swiss-ball-curl":"beg","toes-variations":"beg",
+  /* leg-extension */ "band-leg-extension":"beg","banded-terminal-knee-extension":"beg","cyclist-squat":"int","mts-leg-extension":"beg","poliquin-step-up":"int","reverse-nordic":"adv","roc-it-leg-extension":"beg","single-leg-ext":"beg","sissy-hack-squat":"int","sissy-squat":"adv","sissy-squat-bench":"int","sissy-squat-hold":"int","spanish-squat":"beg","spanish-squat-hold":"beg","standard-leg-ext":"beg","toes-in-leg-ext":"beg","toes-out-leg-ext":"beg",
+  /* leg-press */ "belt-squat":"beg","hack-squat":"beg","hack-squat-1leg":"int","hack-squat-high-feet":"beg","hack-squat-low-feet":"beg","hack-squat-machine":"beg","high-wide-leg-press":"beg","incline-plate-leg-press":"beg","low-narrow-leg-press":"beg","pendulum-squat":"beg","reverse-hack-squat":"beg","roc-it-leg-press":"beg","single-leg-press":"beg","standard-leg-press":"beg",
+  /* loaded-carries */ "farmers-walk":"beg","farmers-walk-trap-bar":"beg","fat-grip-carry":"beg","front-rack-carry":"beg","hook-carry":"beg","overhead-carry":"int","plate-bear-hug-carry":"beg","plate-front-carry":"beg","plate-overhead-carry":"int","plate-pinch-carry":"beg","rucking":"beg","sandbag-carry-bear-hug":"beg","yoke-walk-carry":"adv","zercher-carry":"int",
+  /* lunge */ "band-lunge":"int","bulgarian-split-squat":"int","cable-lunge":"int","crossover-step-up":"int","curtsy-lunge":"int","deficit-reverse-lunge":"int","ffe-split-squat":"int","forward-lunge":"int","jump-lunge":"int","lateral-lunge":"int","lateral-step-down":"beg","lateral-step-up":"int","plate-bulgarian-split":"int","plate-lunge-twist":"int","plate-overhead-lunge":"int","plate-reverse-lunge":"int","plate-step-up":"int","reverse-lunge":"int","smith-reverse-lunge":"beg","smith-split-squat":"beg","split-squat-iso-hold":"beg","stationary-split-squat":"int","step-up":"int","walking-lunge":"int",
+  /* mace-club-work */ "club-back-pendulum":"beg","club-barbarian-squat":"int","club-bent-press":"adv","club-booster":"int","club-bull-rush":"int","club-cast-press":"int","club-clock-squat":"int","club-cossack":"int","club-cross-swing":"beg","club-curl":"beg","club-double-arm-cast":"int","club-flag-press":"adv","club-front-pendulum":"beg","club-gama-cast":"adv","club-grave-digger":"int","club-head-cast":"beg","club-inside-cast":"int","club-inside-mill":"int","club-inside-pendulum":"beg","club-military-press":"int","club-mill-flow":"int","club-order":"beg","club-order-shield":"int","club-order-shield-squat":"int","club-outside-cast":"int","club-outside-mill":"int","club-outside-pendulum":"beg","club-pendulum-squat":"beg","club-rockit":"int","club-shield-cast":"int","club-side-flag":"adv","club-side-swing":"beg","club-single-arm-cast":"int","club-snap-press":"int","club-swipe":"int","club-swipe-complex":"adv","club-torch-press":"int","club-two-hands-anyhow":"int","clubbell-swing":"int","double-clubbell-mill":"adv","gada-swing":"adv","indian-club-warmup":"beg","mace-10-2":"int","mace-10-2-press":"int","mace-360-coiled":"int","mace-360-detailed":"int","mace-360-single":"adv","mace-360-squat":"int","mace-balance":"int","mace-ballistic-curl":"int","mace-barbarian-squat":"int","mace-barbarian-swing":"int","mace-bull-skull":"int","mace-clean":"int","mace-clean-press":"int","mace-cossack-squat":"int","mace-curl":"beg","mace-deadlift":"beg","mace-flow":"adv","mace-front-lever-raise":"beg","mace-front-lunge":"int","mace-front-pendulum":"beg","mace-front-squat":"beg","mace-get-up":"adv","mace-good-morning":"int","mace-grave-digger":"int","mace-grip-pushup":"int","mace-halo":"int","mace-hammer-curl":"beg","mace-hand-switch":"adv","mace-high-pull":"int","mace-insides-outsides":"int","mace-kneeling-360":"int","mace-kneeling-press":"int","mace-lateral-lunge":"int","mace-lawnmower-row":"beg","mace-offset-press":"int","mace-overhead-squat":"adv","mace-press":"int","mace-pronation-supination":"beg","mace-pullover":"beg","mace-push-press":"int","mace-rainbow":"beg","mace-renegade-row":"int","mace-reverse-curl":"beg","mace-reverse-lever":"int","mace-reverse-lunge":"int","mace-seated-twist":"beg","mace-shoulder-cast":"int","mace-shovels":"beg","mace-side-bend":"beg","mace-side-lever-raise":"beg","mace-side-pendulum":"beg","mace-single-arm-press":"int","mace-skull-crusher":"beg","mace-snatch":"adv","mace-tire-strike":"int","mace-triceps-extension":"int","mace-uppercut":"int","mace-windmill":"int","mace-wood-chop":"int","mace-z-press":"int","mugdar-jori":"adv","persian-meel":"adv","zurkhaneh-sang":"int",
+  /* medicine-ball */ "med-ball-chest-pass":"beg","med-ball-lateral-toss":"beg","med-ball-overhead-back-toss":"beg","med-ball-overhead-forward-throw":"beg","med-ball-pushup":"int","med-ball-rotational-throw":"beg","med-ball-russian-twist":"beg","med-ball-scoop-toss":"beg","med-ball-slam":"beg","med-ball-soccer-throw":"beg","med-ball-supine-chest-throw":"int","med-ball-toss-sit-up":"beg","wall-ball-shot":"beg",
+  /* mobility-system */ "ms-adductor-barbell-smash":"beg","ms-adductor-smash":"beg","ms-anterior-compartment-smash":"beg","ms-ball-whack":"beg","ms-banded-bully":"beg","ms-banded-classic-pc":"beg","ms-banded-elbow-distraction":"beg","ms-banded-elbow-extension":"beg","ms-banded-heel-cord-anterior":"beg","ms-banded-heel-cord-posterior":"beg","ms-banded-hip-extension":"beg","ms-banded-hip-single-leg-squat":"int","ms-banded-lateral-opener":"beg","ms-banded-overhead-distraction":"beg","ms-banded-super-frog":"int","ms-banded-wrist":"beg","ms-barbell-calf-smash":"beg","ms-barbell-quad-smash":"beg","ms-barbell-shoulder-smash":"beg","ms-bilateral-ir":"beg","ms-bilateral-shoulder-flexion":"beg","ms-bone-saw-calf":"beg","ms-bully-extension":"beg","ms-calf-smash":"beg","ms-classic-calf-mob":"beg","ms-classic-spinal-twist":"beg","ms-classic-triceps-lat":"beg","ms-couch-mobilization":"beg","ms-cueing-ir-distraction":"beg","ms-executive-hip":"beg","ms-executive-hip-workaround":"beg","ms-executive-shin-floss":"beg","ms-first-rib":"int","ms-flexion-gapping-knee":"beg","ms-forearm-double-ball":"beg","ms-forefoot-mobilization":"beg","ms-forefoot-strumming":"beg","ms-gap-and-smash":"beg","ms-gentle-hip-distraction":"beg","ms-global-gut-smash":"beg","ms-global-ir":"beg","ms-global-plantar-flexion":"beg","ms-glute-smash":"beg","ms-high-glute-smash":"beg","ms-hip-capsule-ir":"beg","ms-hip-capsule-mob":"beg","ms-hip-er-flexion":"beg","ms-ir-workaround":"beg","ms-jilly-gut-smash":"beg","ms-lateral-anterior-shin":"beg","ms-lateral-hip-opener":"beg","ms-lateral-side-opener":"beg","ms-low-back-double":"beg","ms-low-back-single":"beg","ms-medial-shin-floss":"beg","ms-monkey-bar-death":"int","ms-oblique-side-smash":"beg","ms-olympic-wall-squat":"beg","ms-olympic-wall-squat-er":"beg","ms-olympic-wall-squat-ir":"beg","ms-organizing-scapula":"beg","ms-overhead-er-bias":"beg","ms-overhead-rib":"beg","ms-overhead-tissue-smash":"beg","ms-plantar-smash":"beg","ms-posterior-chain-floss":"beg","ms-posterior-chain-smash":"beg","ms-psoas-smash":"beg","ms-quad-smash":"beg","ms-reverse-ballerina":"beg","ms-reverse-sleeper":"beg","ms-roller-calf-smash":"beg","ms-shin-double-ball":"beg","ms-shoulder-capsule":"beg","ms-shoulder-rotator-smash":"beg","ms-side-hip-smashing":"beg","ms-single-leg-flexion-er":"beg","ms-sink-mobilization":"beg","ms-super-couch":"beg","ms-super-d-capsule":"beg","ms-super-frog":"int","ms-super-front-rack":"beg","ms-super-plates":"beg","ms-superfriend-calf-smash":"beg","ms-superfriend-quad-smash":"beg","ms-suprapatella-smash":"beg","ms-targeted-gut-smash":"beg","ms-terminal-knee-extension":"beg","ms-tke-voodoo":"beg","ms-trailing-leg-extension":"beg","ms-triceps-smash":"beg","ms-triple-bully":"int","ms-tspine-ball-extension":"beg","ms-tspine-barbell":"beg","ms-tspine-double-ball":"beg","ms-tspine-extension":"beg","ms-tspine-internal-rotation":"beg","ms-tspine-keg-anchor":"beg","ms-tspine-keg-global":"beg","ms-tspine-overhead-bias":"beg","ms-tspine-plate-smash":"beg","ms-tspine-side-roll":"beg","ms-tspine-side-to-side":"beg","ms-voodoo-ankle":"beg","ms-voodoo-calf":"beg","ms-voodoo-elbow":"beg","ms-voodoo-groin-hamstring":"beg","ms-voodoo-knee":"beg","ms-voodoo-superfriend":"beg","ms-weighted-calf-smash":"beg",
+  /* mobility-warmup */ "arm-circles":"beg","cossack-flow":"int","frankenstein-walks":"beg","half-kneeling-wall-tspine-rotation":"beg","hip-circles":"beg","inchworm":"beg","leg-swings":"beg","pilates-rollup":"beg","shoulder-passthrough":"beg","spiderman-lunge":"beg","sun-salutation":"beg","taichi-cloud-hands":"beg","tspine-rotation":"beg","walking-lunges-warm":"int","world-greatest-stretch":"beg",
+  /* movement-flow */ "bear-crawl":"beg","crab-walk":"beg","duck-walk":"int","inchworm-flow":"beg","lateral-crawl":"beg",
+  /* neck-training */ "band-harness-lateral-flexion":"beg","band-harness-neck-flexion":"beg","band-neck-extension":"beg","band-neck-flexion":"beg","banded-neck-rotation":"beg","four-way-neck-machine":"beg","front-neck-bridge":"adv","neck-ext-weighted":"beg","neck-extension-bw":"beg","neck-flex-weighted":"beg","neck-flexion-bw":"beg","neck-harness":"int","neck-harness-band-iso":"beg","neck-harness-ext":"int","neck-harness-iso-hold":"beg","neck-iso-hold":"beg","neck-lateral":"beg","neck-lateral-raise":"beg","neck-plate":"beg","standing-neck-harness-ext":"int","wrestler-bridge":"adv",
+  /* obliques */ "band-woodchopper":"beg","cable-core-rotation":"beg","cable-golf-swing":"int","cable-reverse-chop":"beg","cable-wood-chop":"beg","copenhagen-plank":"adv","hanging-knee-raise-twist":"int","landmine-180":"int","lifefitness-torso-rotation":"beg","pallof-rotation":"beg","plate-russian-twist":"beg","plate-side-bend":"beg","plate-windmill":"int","plate-woodchop":"beg","roc-it-oblique":"beg","russian-twist":"beg","side-bend":"beg","side-plank-reach":"beg","spell-caster":"int","suitcase-deadlift":"int",
+  /* olympic-lifts */ "barbell-high-pull":"int","clean-and-jerk":"adv","clean-deadlift":"int","clean-from-blocks":"adv","clean-pull":"int","db-hang-power-clean":"int","frankenstein-squat":"int","hang-clean":"int","hang-power-snatch":"adv","hang-squat-clean":"adv","jerk-dip-squat":"int","kb-clean":"int","kb-snatch":"adv","muscle-snatch":"int","power-clean":"adv","power-jerk":"adv","power-snatch":"adv","push-jerk":"adv","push-press":"int","snatch-balance":"adv","snatch-from-blocks":"adv","snatch-pull":"int","split-jerk":"adv","squat-clean":"adv","squat-jerk":"exp","squat-snatch":"adv",
+  /* outdoor-cardio */ "cross-country-skiing":"int","downhill-skiing":"int","easy-recovery-run":"beg","hiking":"beg","kayaking":"int","mountain-biking":"int","open-water-swim":"adv","outdoor-run":"beg","outdoor-walk":"beg","pool-swim":"int","road-cycling":"beg","skating":"int","stand-up-paddle":"beg","swim-intervals":"int","tempo-run":"int","track-intervals":"int","trail-run":"int","zone-2-run":"beg",
+  /* pilates-mat */ "pilates-criss-cross":"beg","pilates-hundred":"beg","pilates-roll-up":"beg","pilates-saw":"beg","pilates-side-plank-hold":"beg","pilates-single-leg-stretch":"beg","pilates-swan":"beg","pilates-teaser":"int",
+  /* pin-lifts */ "pin-press":"int","rack-pull-from-knee":"int",
+  /* plyo-advanced */ "broad-jump-rebound":"int","clap-push-up":"int","clapping-pull-up":"adv","explosive-pull-up":"int","incline-plyo-push-up":"beg","kb-plyo-push-up":"adv","lateral-box-jump":"int","medicine-ball-rotational-throw":"beg","medicine-ball-slam":"beg","plate-push-up-hop":"int","single-leg-box-jump":"adv","skater-jump":"adv",
+  /* plyometrics */ "a-skip":"beg","bounds":"adv","box-jump":"int","box-jump-over":"int","broad-jump":"int","butt-kicks":"beg","db-jump-squat":"int","depth-drop":"beg","depth-jump":"adv","frog-jump":"int","high-knees":"beg","hurdle-hops":"int","jump-squat":"beg","jump-squat-180":"int","kb-goblet-jump-squat":"int","kb-lateral-hop":"beg","kb-sumo-jump-squat":"int","kneeling-jump":"int","ladder-icky-shuffle":"beg","ladder-lateral-in-out":"beg","ladder-single-leg-hop":"int","ladder-two-in-two-out":"beg","lateral-hurdle-hops":"beg","plate-hop-overs":"beg","plate-jump-squat":"int","plate-overhead-jump-squat":"int","pogo-hops":"beg","seated-box-jump":"int","single-leg-broad-jump":"adv","single-leg-lateral-hop":"adv","single-leg-pogo":"int","snap-down":"beg","split-squat-jump-bulgarian":"adv","star-jump":"beg","trap-bar-jump":"int","tuck-jump":"int",
+  /* pull-up */ "active-hang":"beg","archer-pull-up":"adv","around-the-world-pull-up":"adv","band-assisted-pull-up":"beg","chest-to-bar-pull-up":"int","chin-up":"int","chin-up-90-hold":"int","close-grip-chin-up":"int","commando-pull-up":"int","dead-hang":"beg","eccentric-pull-up":"int","fat-grip-pull-up":"int","flexed-arm-hang":"int","gorilla-chin-crunch":"int","hanging-windshield-wiper":"adv","l-sit-pull-up":"adv","lf-assisted-chin":"beg","mixed-grip-pull-up":"int","muscle-up":"adv","negative-muscle-up":"adv","neutral-pull-up":"int","one-arm-dead-hang":"adv","one-arm-pull-up":"exp","pull-up-pronated":"int","scapular-pull-up":"beg","skin-the-cat":"int","sternum-chin-up":"int","towel-pull-up":"int","typewriter-pull-up":"adv","weighted-pull-up":"int","wide-grip-pull-up":"int",
+  /* pullover */ "cable-pullover":"beg","db-pullover":"beg","ez-bar-pullover":"int","machine-pullover":"beg","plate-pullover":"beg",
+  /* push-ups */ "archer-push-up":"int","aztec-push-up":"exp","band-resisted-pushup":"int","box-plyo-push-up":"adv","decline-push-up":"int","deficit-push-up-v":"int","feet-elevated-ring-push-up":"int","finger-grip-push-up":"int","fingertip-push-up":"adv","handstand-push-up":"adv","hindu-push-up":"int","incline-push-up":"beg","knuckle-push-up":"int","maltese-push-up":"adv","one-arm-push-up":"adv","pike-feet-elevated":"int","pike-push-up-v":"int","planche-push-up":"adv","plyo-push-up-clap":"int","pseudo-planche-push-up":"adv","push-up-bottom-hold":"int","ring-push-up":"int","scorpion-push-up":"int","sphinx-push-up":"int","spider-man-push-up":"int","staggered-push-up":"int","standard-push-up":"int","superman-push-up":"adv","tiger-bend-push-up":"adv","typewriter-push-up":"adv","wall-push-up":"beg","wide-push-up":"int",
+  /* rear-delt */ "cable-rear-delt-fly":"beg","chest-supported-rear-delt-raise":"beg","face-pull":"beg","face-pull-1arm":"beg","prone-incline-ytw":"beg","prone-y-hold":"beg","rear-delt-fly-db":"beg","rear-delt-row":"beg","reverse-pec-deck":"beg","reverse-pec-deck-1arm":"beg","reverse-snow-angel":"beg","side-lying-rear-delt-fly":"beg","trap-3-raise":"beg","w-raise":"beg",
+  /* recovery-protocols */ "active-recovery":"beg","cold-exposure":"beg","hydration":"beg","nap-protocol":"beg","protein-target":"beg","sauna":"beg","sleep-protocol":"beg",
+  /* resistance-bands */ "band-around-bar":"int","band-bench-press":"beg","band-face-pull":"beg","band-glute-bridge":"beg","band-good-morning":"beg","band-pallof-press":"beg","band-pull-apart":"beg","band-pull-through":"beg","band-row":"beg","band-tricep-pushdown":"beg","banded-hip-thrust":"beg","banded-monster-walk":"beg","banded-pull-up":"beg","banded-walk-lateral":"beg","iron-neck-band":"beg","monster-walk":"beg","overcoming-iso":"int","reverse-band-bench":"int",
+  /* reverse-curl */ "band-reverse-curl":"beg","blaster-reverse-curl":"beg","cable-reverse-curl":"beg","db-reverse-curl":"beg","ez-reverse-curl":"beg","freemotion-reverse-curl":"beg","lifefitness-preacher-reverse":"beg","lifefitness-preacher-reverse-1arm":"beg","plate-reverse-curl":"beg","reverse-preacher":"beg","roc-it-reverse-curl":"beg",
+  /* roman-chair */ "ghd-sit-up":"adv","roman-back-ext-bw":"beg","roman-decline-sit-up":"int","roman-glute-focus":"beg","roman-good-morning":"int","roman-hip-thrust":"int","roman-horizontal-back-ext":"beg","roman-l-sit-hold":"int","roman-leg-raise":"int","roman-oblique-side-bend":"int","roman-reverse-hyper":"beg","roman-reverse-nordic":"adv","roman-russian-twist":"beg","roman-single-leg-back-ext":"int","roman-sit-up":"int","roman-superman":"beg","roman-twisting-back-ext":"int","roman-weighted-back-ext":"beg","roman-weighted-sit-up":"int",
+  /* rotator-cuff */ "banded-pull-apart-cuff":"beg","cable-external-rotation":"beg","cable-internal-rotation":"beg","cuban-press-band":"beg","cuban-press-cable":"int","cuban-press-db":"int","cuban-press-ez":"int","cuban-press-half-kneeling":"int","cuban-press-prone":"int","cuban-press-single-arm":"int","cuban-rotation-db":"beg","face-pull-l-fly":"beg","plate-halo":"beg","side-lying-er":"beg","sleeper-stretch":"beg",
+  /* row */ "batwing-row":"beg","bb-bent-row":"int","cable-high-row":"beg","chest-supported-db-row":"beg","chest-supported-tbar-row":"beg","deficit-pendlay-row":"int","fat-grip-bb-row":"int","fixed-chest-supported-row":"beg","freemotion-1arm-lunge-row-rotation":"int","freemotion-1arm-seated-row":"beg","freemotion-alt-row-rotation":"beg","freemotion-row":"beg","freemotion-seated-row":"beg","freemotion-standing-alt-row-rotation":"beg","gorilla-row":"int","helms-row":"int","hook-bb-row":"int","inverted-row":"int","kroc-row":"int","lf-dual-pulley-row":"beg","lf-dual-pulley-row-1arm":"beg","lf-row-grip-cycle":"beg","lf-row-neutral":"beg","lf-row-pronated":"beg","lf-row-single-arm":"beg","lf-row-supinated":"beg","meadows-row":"int","mts-high-row":"beg","mts-iso-row":"beg","mts-low-row":"beg","pendlay-row":"int","plate-bent-row":"int","plate-loaded-iso-row":"beg","plate-single-arm-row":"beg","ring-row":"beg","roc-it-row":"beg","seal-row":"beg","seated-cable-row":"beg","seated-low-row-machine":"beg","shotgun-row":"beg","single-arm-db-row":"beg","t-bar-row":"int","yates-row":"int",
+  /* rower */ "row-2k":"int","row-intervals":"beg","row-sprints":"int","row-steady":"beg",
+  /* sandbag-work */ "sbag-around-world":"beg","sbag-back-squat":"int","sbag-bear-crawl-drag":"int","sbag-bear-hug-carry":"beg","sbag-bear-hug-lunge":"int","sbag-bear-hug-squat":"beg","sbag-bent-row":"int","sbag-burpee":"int","sbag-carry-medley":"int","sbag-clean-bear-hug":"int","sbag-clean-press":"int","sbag-complex":"int","sbag-deadlift":"beg","sbag-drag":"beg","sbag-emom-shoulder":"int","sbag-fill-progression":"beg","sbag-floor-press":"beg","sbag-front-rack-carry":"beg","sbag-front-squat":"int","sbag-get-up":"int","sbag-good-morning":"int","sbag-ground-to-overhead":"int","sbag-hold":"beg","sbag-lap":"int","sbag-lap-and-shoulder":"int","sbag-over-bar-throw":"int","sbag-over-shoulder-toss":"int","sbag-overhead-carry":"int","sbag-push-press":"int","sbag-rdl":"int","sbag-rotational-toss":"beg","sbag-russian-twist":"beg","sbag-shoulder":"int","sbag-shoulder-carry":"beg","sbag-shouldered-lunge":"int","sbag-shouldered-squat":"int","sbag-split-squat":"int","sbag-strict-press":"int","sbag-suitcase-carry":"beg","sbag-swing":"int","sbag-z-press":"int","sbag-zercher-carry":"int","sbag-zercher-squat":"int",
+  /* serratus-scap */ "bear-crawl-shoulder-tap":"int","push-up-plus":"int","scap-pull-up":"int","scapular-push-up":"beg","serratus-punch":"beg","wall-slide":"beg",
+  /* session-templates */ "arm-day":"beg","leg-day":"int","lower-day":"int","pull-day":"int","push-day":"int","upper-day":"int",
+  /* shoulder-press */ "arnold-press":"int","band-overhead-press":"beg","bb-ohp":"int","bradford-press":"adv","cable-1arm-1leg-shoulder-press":"int","cable-1arm-shoulder-press":"int","cable-shoulder-press":"beg","cable-standing-shoulder-press":"int","db-shoulder-press":"int","db-shoulder-press-1arm":"int","db-standing-press":"int","fat-grip-ohp":"int","half-kneeling-press":"int","kb-press":"int","landmine-press":"beg","machine-bn-press":"adv","machine-shoulder-press":"beg","mts-shoulder-press":"beg","pike-push-up":"int","plate-loaded-iso-shoulder-press":"beg","plate-overhead-hold":"beg","plate-push-press":"int","plate-strict-press":"beg","rack-press-isometric":"int","roc-it-shoulder-press":"beg","seated-barbell-press":"int","shoulder-press-machine-1arm":"beg","smith-machine-shoulder-press":"beg","standing-arnold-press":"int","viking-press":"int","z-press":"int",
+  /* shrugs */ "band-shrug":"beg","bb-shrug":"beg","behind-back-bb-shrug":"beg","behind-back-cable-shrug":"beg","cable-shrug":"beg","cable-shrug-1arm":"beg","calf-machine-shrug":"beg","db-shrug":"beg","db-shrug-1arm":"beg","dip-shrug":"int","fat-grip-shrug":"beg","hook-shrug":"beg","kelso-shrug":"beg","plate-loaded-shrug":"beg","plate-shrug":"beg","plate-upright-row":"beg","shrug-top-hold":"beg","smith-shrug":"beg","snatch-grip-shrug":"beg","trap-bar-shrug":"beg",
+  /* slider-work */ "slider-bear-crawl":"int","slider-body-saw":"int","slider-chest-fly":"adv","slider-hamstring-curl":"int","slider-knee-tuck":"int","slider-lateral-lunge":"int","slider-mountain-climber":"beg","slider-pike":"int","slider-plank-jack":"beg","slider-reverse-lunge":"int",
+  /* specialty-bars */ "cambered-bar-squat":"int","safety-squat-bar":"int","swiss-bar-press":"int","trap-bar-everything":"beg",
+  /* specialty-implements */ "bulgarian-bag-spin":"int","burn-machine-extended":"beg","burn-machine-overhead":"int","burn-machine-rotation":"beg","expander-archer-pull":"beg","expander-back-press":"beg","expander-curl":"beg","expander-front-pull":"beg","expander-overhead-pulldown":"int","indian-club-circle":"beg","mace-squat-press":"int","macebell-tomahawk":"int","power-twister-behind-back":"beg","power-twister-behind-neck":"int","power-twister-bend":"beg","power-twister-iso-hold":"beg","power-twister-overhead-bend":"int","power-twister-reverse-bend":"beg","power-twister-side-bend":"beg","power-twister-single-arm":"beg","power-twister-wrist-bend":"beg","steel-mace-360":"int","ybell-press":"int",
+  /* squat */ "anderson-squat":"int","asymmetric-squat":"int","band-squat":"beg","barbell-kneeling-squat":"int","bb-back-squat":"int","box-pistol-squat":"int","box-squat":"int","box-squat-detailed":"int","bw-squat":"beg","cable-squat":"beg","cossack-squat":"int","dragon-pistol-squat":"exp","dumbbell-squat":"beg","front-squat":"int","goblet-squat":"beg","goblet-squat-hold":"beg","hatfield-squat":"int","heels-elevated-squat":"int","hindu-squat":"beg","jefferson-squat":"int","kb-squat":"beg","one-and-quarter-squat":"int","overhead-squat":"adv","pause-squat":"int","paused-squat":"int","pin-squat-detailed":"int","pistol-squat":"adv","plate-bear-hug-squat":"beg","plate-cossack-squat":"int","plate-overhead-squat":"int","plate-sissy-squat":"adv","prisoner-squat":"beg","rack-squat-isometric":"int","safety-bar-squat":"int","shrimp-squat":"adv","single-leg-wall-sit":"int","slant-board-squat":"beg","smith-squat":"beg","sots-front-squat":"int","sots-press":"adv","speed-squat":"int","sprinter-squat":"adv","tempo-squat":"int","tempo-squat-detailed":"int","wall-squat-iso":"beg","wedge-squat":"int","zercher-squat":"int",
+  /* stairmaster */ "stair-kickback":"beg","stair-side":"beg","stair-skip-step":"beg","stair-steady":"beg",
+  /* static-stretch */ "90-90-stretch":"beg","butterfly-stretch":"beg","cat-cow":"beg","child-pose":"beg","cobra-stretch":"beg","couch-stretch":"beg","cow-face-arms":"beg","doorway-pec":"beg","downward-dog":"beg","frog-stretch":"int","front-splits":"adv","garland-pose":"beg","hamstring-stretch":"beg","kneeling-quad-stretch":"beg","lizard-pose":"beg","lying-figure-4":"beg","middle-splits":"adv","neck-stretch":"beg","pancake-stretch":"int","pigeon-pose":"beg","puppy-pose":"beg","seated-forward-fold":"beg","seated-spinal-twist":"beg","standing-side-bend":"beg","thread-needle":"beg","wall-shoulder-stretch":"beg",
+  /* strongman */ "arm-over-arm-sled-pull":"beg","atlas-stone-load":"adv","axle-clean-press":"adv","axle-deadlift":"int","car-deadlift":"int","circus-db-press":"adv","conans-wheel":"int","farmers-walk-heavy":"int","frame-carry":"int","keg-carry":"int","keg-load":"int","log-press":"adv","power-stairs":"int","rickshaw-carry":"int","sandbag-carry":"int","sandbag-load":"int","sandbag-over-bar":"int","sandbag-shoulder":"int","tire-flip":"adv","yoke-walk":"adv",
+  /* swiss-ball-work */ "sb-atomic-push-up":"int","sb-back-extension":"beg","sb-ball-pass":"int","sb-bird-dog":"int","sb-bridge":"beg","sb-bridge-hold":"beg","sb-chest-opener":"beg","sb-childs-pose":"beg","sb-crunch":"beg","sb-curl-to-bridge":"beg","sb-db-chest-press":"int","sb-db-fly":"int","sb-dead-bug":"beg","sb-decline-crunch":"beg","sb-hamstring-stretch":"beg","sb-held-squat":"beg","sb-hip-extension":"beg","sb-hip-flexor-stretch":"beg","sb-incline-press":"int","sb-knee-tuck":"int","sb-kneeling-balance":"adv","sb-lateral-stretch":"beg","sb-leg-raise":"beg","sb-lunge-foot-on-ball":"int","sb-marching-bridge":"int","sb-mountain-climber":"int","sb-oblique-crunch":"beg","sb-overhead-squat":"beg","sb-pelvic-tilt":"beg","sb-pike":"int","sb-plank-feet":"int","sb-plank-forearms":"int","sb-plank-roll-in":"int","sb-prone-cobra":"beg","sb-prone-ytw":"beg","sb-pullover":"int","sb-push-up-feet":"int","sb-push-up-hands":"int","sb-quadruped-hold":"int","sb-reverse-bridge":"beg","sb-reverse-crunch":"beg","sb-reverse-hyper":"beg","sb-rollout":"beg","sb-russian-twist":"beg","sb-seated-balance":"beg","sb-seated-biceps-curl":"beg","sb-seated-bounce":"beg","sb-seated-heel-raise":"beg","sb-seated-lateral-raise":"beg","sb-seated-march":"beg","sb-seated-rotation":"beg","sb-seated-shoulder-press":"int","sb-seated-single-leg":"beg","sb-seated-triceps-ext":"beg","sb-side-plank":"int","sb-single-leg-bridge":"int","sb-single-leg-curl":"int","sb-single-leg-pike":"adv","sb-single-leg-wall-squat":"int","sb-situp":"beg","sb-spinal-decompression":"beg","sb-split-squat":"int","sb-standing-balance":"adv","sb-standing-rollout":"int","sb-standing-squeeze":"beg","sb-superman":"beg","sb-supine-squeeze":"beg","sb-tall-kneeling-balance":"adv","sb-thoracic-extension":"beg","sb-tuck-to-pike":"int","sb-walkout":"beg","sb-walkout-push-up":"int","sb-wall-push-up":"beg","sb-wall-squat":"beg","sb-wall-squat-hold":"beg","sb-weighted-crunch":"beg","sb-windshield-wiper":"int",
+  /* systema */ "systema-breath-hold":"beg","systema-breathing-pushup":"int","systema-breathing-squat":"beg","systema-fluid-flow":"beg","systema-slow-rolling":"beg","systema-tension-wave":"beg",
+  /* tai-chi */ "taichi-brush-knee":"beg","taichi-commencement":"beg","taichi-golden-rooster":"beg","taichi-grasp-sparrows-tail":"int","taichi-horse-stance":"beg","taichi-standing-post":"beg",
+  /* tempo-methods */ "1.5-reps":"int","bfr-arm-training":"int","bfr-leg-training":"int","bfr-walking":"beg","cluster-sets":"int","drop-sets":"beg","iso-holds":"beg","paused-reps":"int","slow-eccentric":"beg",
+  /* tibialis */ "banded-tibialis":"beg","cable-tibialis-raise":"beg","plate-tibialis":"beg","tib-bar":"beg","tibialis-raise":"beg","toe-walk":"beg",
+  /* treadmill */ "incline-walk":"beg","japanese-interval-walking":"beg","tm-intervals":"beg","tm-run":"beg","tm-sprints":"int","tm-walk":"beg","twelve-three-thirty":"beg",
+  /* tricep-extension */ "band-oh-tricep-ext":"beg","band-pushdown":"beg","bodyweight-triceps-extension":"int","cable-tricep-kickback":"beg","close-grip-push-up":"int","cross-body-cable-extension":"beg","db-overhead-ext":"beg","db-skull-crusher-1arm":"beg","diamond-push-up":"int","ez-bar-overhead-extension":"int","freemotion-pushdown":"beg","freemotion-pushdown-1arm":"beg","incline-skull-crusher":"beg","jm-press":"int","katana-extension":"beg","lifefitness-triceps-1arm":"beg","lifefitness-triceps-extension":"beg","lying-cable-tri-extension":"beg","mts-tricep-extension":"beg","neutral-db-lying-extension":"beg","overhead-rope-ext":"beg","plate-overhead-ext":"beg","plate-skullcrusher":"beg","reverse-grip-pushdown":"beg","reverse-grip-pushdown-1arm":"beg","rolling-db-extension":"int","rope-pushdown":"beg","single-arm-overhead-tri":"beg","skull-crusher":"beg","smith-jm-press":"beg","straight-bar-overhead-extension":"beg","straight-bar-pushdown":"beg","tate-press":"int","tricep-kickback":"beg",
+  /* trx-work */ "trx-atomic-push-up":"int","trx-balance-lunge":"int","trx-biceps-curl":"beg","trx-body-saw":"int","trx-burpee":"int","trx-chest-fly":"int","trx-chest-press":"beg","trx-clock-press":"int","trx-crossing-balance-lunge":"int","trx-deep-squat":"beg","trx-explosive-row":"int","trx-face-pull":"beg","trx-fallout":"int","trx-front-lunge":"beg","trx-hamstring-curl":"beg","trx-hamstring-runner":"int","trx-hamstring-stretch":"beg","trx-high-row":"beg","trx-hip-drop":"int","trx-hip-flexor-stretch":"beg","trx-hip-hinge":"beg","trx-hip-press":"beg","trx-i-fly":"beg","trx-inverted-row":"int","trx-jump-squat":"beg","trx-knee-tuck":"int","trx-lat-stretch":"beg","trx-low-high-row":"beg","trx-mid-row":"beg","trx-mountain-climber":"int","trx-oblique-crunch":"int","trx-overhead-squat":"beg","trx-pec-stretch":"beg","trx-pike":"int","trx-plank":"int","trx-power-pull":"int","trx-press-rotation":"int","trx-push-up":"int","trx-reverse-crunch":"int","trx-reverse-fly":"beg","trx-row":"beg","trx-shoulder-opener":"beg","trx-side-lunge":"beg","trx-side-plank":"int","trx-single-arm-chest-press":"int","trx-single-arm-row":"int","trx-single-leg-deadlift":"beg","trx-single-leg-hip-press":"int","trx-single-leg-squat":"int","trx-split-squat":"int","trx-sprinter-start":"beg","trx-squat":"beg","trx-step-back-lunge":"beg","trx-sumo-squat":"beg","trx-t-fly":"beg","trx-thoracic-rotation":"beg","trx-triceps-extension":"int","trx-w-fly":"beg","trx-y-fly":"beg",
+  /* warmup-templates */ "5-minute-warmup":"beg","bar-ramp-up":"int","cooldown":"beg","full-body-warmup":"beg","lower-warmup":"beg","upper-warmup":"beg",
+  /* workout-templates */ "arnold-split":"int","bro-split":"int","full-body":"beg","ppl":"int","ppl-5day":"int","upper-lower":"int",
+  /* wrist-curl */ "barbell-wrist-curl":"beg","behind-back-wrist-curl":"beg","db-pronation-supination":"beg","farmers-carry":"beg","finger-curls":"beg","plate-lever-deviation":"beg","plate-pinch":"beg","radial-deviation":"beg","reverse-wrist-curl":"beg","ulnar-deviation":"beg","wrist-curl-extensor":"beg","wrist-curl-flexor":"beg",
+  /* ybell-work */ "yb-alt-swing":"int","yb-arnold-press":"int","yb-around-body":"beg","yb-bent-row":"int","yb-biceps-curl":"beg","yb-bottoms-up-press":"int","yb-burpee":"int","yb-chest-fly":"beg","yb-chest-press":"int","yb-clean":"int","yb-clean-press":"int","yb-clean-squat-press":"int","yb-concentration-curl":"beg","yb-cross-catch":"int","yb-db-press":"int","yb-deadlift":"beg","yb-flow":"adv","yb-front-raise":"beg","yb-front-squat":"beg","yb-get-up":"int","yb-goblet-squat":"beg","yb-grip-change-complex":"int","yb-halo":"beg","yb-hammer-curl":"beg","yb-hammer-curl-squat":"beg","yb-high-pull":"int","yb-lateral-raise":"beg","yb-mb-press":"beg","yb-mountain-climber":"beg","yb-overhead-press":"int","yb-pike-push-up":"int","yb-plank":"beg","yb-plank-drag":"int","yb-pullover":"beg","yb-punch-press":"int","yb-push-press":"int","yb-push-up":"int","yb-push-up-row":"int","yb-racked-lunge":"int","yb-reverse-fly":"beg","yb-rotational-punch":"beg","yb-russian-twist":"beg","yb-single-arm-row":"int","yb-single-push-up":"int","yb-sit-up":"beg","yb-situp-press":"beg","yb-snatch":"adv","yb-snatch-windmill":"adv","yb-spider-push-up":"int","yb-squat-cross-catch":"adv","yb-squat-punch":"beg","yb-swing":"int","yb-triceps-extension":"beg","yb-two-hand-halo":"beg","yb-windmill":"int","yb-wood-chop":"beg",
 };
 function getDifficulty(varId, parentId) {
   if (difficultyOverrides[varId]) return difficultyOverrides[varId];
