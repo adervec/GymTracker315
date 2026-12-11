@@ -1,0 +1,74 @@
+// feat 895 — a long sheet (the end-of-workout report) fits a phone and scrolls with its buttons in view, so End
+// Workout works on the first try; a tapped native <select> opens the app's own choice sheet; and after switching
+// the version or attachment mid-exercise, each finished set's chip says which it was.
+import { test, expect } from '@playwright/test';
+
+test.beforeEach(async ({ page }) => {
+  await page.setViewportSize({ width: 393, height: 727 });
+  await page.goto('/gym-tracker.html', { waitUntil: 'load' });
+  await page.waitForFunction(() => typeof selectSheet === 'function' && VAR_INDEX.size > 0, null, { timeout: 15000 });
+});
+
+test('feat 895 — the end-of-workout sheet fits the screen and its End button is reachable', async ({ page }) => {
+  await page.evaluate(() => { const vs = [...VAR_INDEX.keys()].slice(0, 6), now = Date.now();
+    state.sessions = [{ id: 's1', date: new Date(now - 3 * 60000).toISOString(), exercises: vs.map(v => ({ varUuid: v, subUuid: null, sets: [{ w: 50, r: 8 }, { w: 55, r: 6 }] })) }];
+    saveState(); render(); endWorkout(false); });
+  await page.waitForTimeout(500);
+  const r = await page.evaluate(() => { const back = document.querySelector('.choice-backdrop.open'), sh = back.querySelector('.choice-sheet').getBoundingClientRect();
+    const b = back.querySelector('.choice-btn').getBoundingClientRect(); return { vh: innerHeight, top: sh.top, bottom: sh.bottom, btn: b.bottom, scrolls: getComputedStyle(back.querySelector('.choice-sheet')).overflowY }; });
+  expect(r.top).toBeGreaterThanOrEqual(0);
+  expect(r.bottom).toBeLessThanOrEqual(r.vh);
+  expect(r.btn).toBeLessThanOrEqual(r.vh);
+  expect(r.scrolls).toBe('auto');
+  await page.locator('.choice-backdrop.open .choice-btn').first().click();
+  await page.waitForTimeout(400);
+  expect(await page.evaluate(() => !!state.sessions[0].endedAt)).toBe(true);
+});
+
+test('feat 895 — a select opens the app sheet with the current option marked, and a pick fires change once', async ({ page }) => {
+  const r = await page.evaluate(async () => {
+    document.body.insertAdjacentHTML('beforeend', '<select id="tsel" aria-label="Pick"><option value="a">Alpha</option><option value="b">Beta</option><option value="c" disabled>Gone</option></select>');
+    const sel = document.getElementById('tsel'); let chg = 0; sel.addEventListener('change', () => chg++);
+    selectSheet(sel); await new Promise(res => setTimeout(res, 300));
+    const back = document.querySelector('.choice-backdrop.open'), title = back.querySelector('.choice-title').textContent;
+    const btns = [...back.querySelectorAll('.choice-btn')].map(b => b.textContent + (b.classList.contains('primary') ? '*' : ''));
+    [...back.querySelectorAll('.choice-btn')].find(b => b.textContent === 'Beta').click(); await new Promise(res => setTimeout(res, 300));
+    return { title, btns, v: sel.value, chg };
+  });
+  expect(r.title).toBe('Pick');
+  expect(r.btns).toEqual(['Alpha*', 'Beta']);
+  expect(r.v).toBe('b');
+  expect(r.chg).toBe(1);
+});
+
+test('feat 895 — on a touch screen tapping a select never opens the phone picker', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'touch only');
+  await page.evaluate(() => document.body.insertAdjacentHTML('beforeend', '<select id="tsel" aria-label="Pick" style="position:fixed;top:100px;left:20px;z-index:99999;font-size:20px"><option value="a">Alpha</option><option value="b">Beta</option></select>'));
+  await page.locator('#tsel').tap(); await page.waitForTimeout(400);
+  expect(await page.evaluate(() => !!document.querySelector('.choice-backdrop.open'))).toBe(true);
+});
+
+test('feat 895 — after a version switch each finished set says which version it was', async ({ page }) => {
+  const chips = await page.evaluate(async () => {
+    const byId = new Map(); FAMILIES.forEach(f => (f.variations || []).forEach(v => byId.set(f.id + '/' + v.id, v.uuid)));
+    const par = byId.get('flat-bench-press/db-flat-bench'), kid = byId.get('flat-bench-press/db-bench-1arm'), now = new Date().toISOString(), wait = ms => new Promise(r => setTimeout(r, ms));
+    state.sessions = []; pending = { varUuid: par, subUuid: null, sets: [{ w: 30, r: 10, ts: now }, { w: '', r: '' }], cardio: null, defaultWeight: null, superset: null };
+    openLogModal(); modalState.showPicker = false; modalState.isEditing = false; renderModal(); await wait(300);
+    switchLimbVersion(kid); await wait(300); Object.assign(pending.sets[1], { w: 32, r: 8, ts: now }); renderModal(); await wait(300);
+    return [...document.querySelectorAll('#trk-sets-container .set-chip')].map(c => (c.querySelector('.set-chip-tag') || {}).textContent || '');
+  });
+  expect(chips).toEqual(['Both arms', 'Single arm']);
+});
+
+test('feat 896 — the study podcast has its own section, and the glossary grew without duplicate terms', async ({ page }) => {
+  const r = await page.evaluate(async () => { navTo('glossary'); await new Promise(res => setTimeout(res, 500));
+    return { n: glossary.length, dup: glossary.length - new Set(glossary.map(g => g.term.toLowerCase())).size, bad: glossary.filter(g => !g.term || !g.def || !g.cat).length,
+      card: !!document.querySelector('.gloss-pod-card #gloss-listen-btn'), cardHead: (document.querySelector('.gloss-pod-head') || {}).textContent,
+      filterApart: !!document.querySelector('.gloss-study-bar .gloss-read-filter') && !document.querySelector('.gloss-study-bar #gloss-listen-btn') }; });
+  expect(r.n).toBeGreaterThan(1000);
+  expect(r.dup).toBe(0);
+  expect(r.bad).toBe(0);
+  expect(r.card).toBe(true);
+  expect(r.cardHead).toContain('Study podcast');
+  expect(r.filterApart).toBe(true);
+});
