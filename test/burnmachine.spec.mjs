@@ -95,7 +95,7 @@ test('feat 680 — snatches and jerks finish overhead, pulls stop at the shrug, 
     const end = (id, at) => { const s = sp(id), J = rsFrame(s, at == null ? 1 : at), hy = Math.max(...J.arms.map(a => a.grip[1])); return { motion: s.motion, over: hy > J.head[1] + 10, rack: Math.abs(hy - J.shd[1]) < 25 && hy < J.head[1] }; };
     const peak = id => { const s = sp(id); let hi = -1e9; for (let t = 0; t <= 1; t += 0.02) { const J = rsFrame(s, t); hi = Math.max(hi, Math.max(...J.arms.map(a => a.grip[1])) - J.head[1]); } return { motion: s.motion, over: hi > 10 }; };   // a bell's loop ends back at the hike (feat 768)
     const split = (s => { const J = rsFrame(s, 0.52); return Math.abs(J.legs[0].ankle[0] - J.legs[1].ankle[0]); })(sp('split-jerk'));
-    return { snatch: ['power-snatch', 'squat-snatch', 'db-snatch'].map(id => end(id)).concat([peak('kb-snatch')]), jerk: [end('push-jerk', 0.74), end('split-jerk', 0.74), end('clean-and-jerk'), peak('kb-long-cycle')], back: end('split-jerk', 1), pull: ['clean-pull', 'snatch-pull'].map(id => end(id)), clean: end('power-clean'), split }; });
+    return { snatch: ['power-snatch', 'squat-snatch'].map(id => end(id)).concat([peak('db-snatch'), peak('kb-snatch')]),   /* feat 898 — the dumbbell snatch loops two reps from the floor */ jerk: [end('push-jerk', 0.74), end('split-jerk', 0.74), end('clean-and-jerk'), peak('kb-long-cycle')], back: end('split-jerk', 1), pull: ['clean-pull', 'snatch-pull'].map(id => end(id)), clean: end('power-clean'), split }; });
   r.snatch.concat(r.jerk).forEach(x => { expect(x.motion).toBe('oly'); expect(x.over, 'locked out overhead').toBe(true); });
   r.pull.forEach(x => { expect(x.over).toBe(false); expect(x.rack).toBe(false); });
   expect(r.clean.rack, 'the clean still ends racked on the shoulders').toBe(true); expect(r.back.rack, 'the jerk comes back to the rack, not back through the catch').toBe(true); expect(r.split, 'the split jerk catches in a split').toBeGreaterThan(40);
@@ -324,7 +324,7 @@ test('feat 703 — every option a catalogue row declares is read by its 3D movem
   // A row whose option the 3D movement never reads plays the movement's default (feat 700 found ~140 such rows).
   // Rig-wide options are read by rsApplyMods. KNOWN lists what is still ignored: shrink it, never grow it.
   const KNOWN = new Set(['handstand.press', 'ski-erg.strict', 'neck.load']);
-  const r = await page.evaluate(() => { const shared = new Set(['tempo', 'grip', 'uni', 'alt', 'kneel', 'seat', 'deficit', 'wall', 'ball', 'support', 'bag', 'sliders', 'leg1', 'barBands', 'straps', 'prone', 'sit', 'act', 'dead', 'holdAt', 'archer', 'floss', 'imp', 'bosu']);
+  const r = await page.evaluate(() => { const shared = new Set(['tempo', 'grip', 'uni', 'alt', 'kneel', 'seat', 'deficit', 'wall', 'ball', 'support', 'bag', 'sliders', 'leg1', 'barBands', 'straps', 'prone', 'sit', 'act', 'dead', 'holdAt', 'archer', 'floss', 'imp', 'bosu', 'circus']);
     const src = {}, out = new Set();
     FAMILIES.forEach(f => f.variations.forEach(v => { let s = null; try { s = repStudioSpec(v.id); } catch (e) {} if (!s || !s.motion || !RS_MOTIONS[s.motion]) return;
       const pin = RS_ROUTE[v.id], opts = (pin ? pin[2] : (motionForVariation(v.uuid) || {}).opts) || {};
@@ -1290,8 +1290,8 @@ test('feat 768 — kettlebell cleans and snatches swing: hiked between the legs,
       labels: ['kb-clean-press-ladder', 'kb-long-cycle', 'kb-armor-building', 'kb-half-snatch'].map(id => sp(id).phases.map(p => p.label).filter((l, i, a) => a.indexOf(l) === i).join('/')), smooth: ['kb-clean', 'kb-snatch', 'kb-armor-building'].map(smooth),
       jerkBell: sp('kb-jerk').kbHold }; });
   Object.entries(r.reach).forEach(([id, b]) => expect(b, id + ': reaches').toBe(0));
-  expect(r.swing[0], 'the bell hiked back low between the legs').toBeLessThan(60); expect(r.swing[1], 'in a hinge').toBeLessThan(80);
-  expect(r.rack[0], 'racked at the chest').toBeGreaterThan(-30); expect(r.rack[1], 'down along the arm in the swing').toBeLessThan(-0.8); expect(r.rack[2], 'off the hang in the rack').toBeGreaterThan(-0.5); expect(r.rack[3], 'outside the forearm').toBeGreaterThan(0.5);
+  expect(r.swing[0], 'the bell hiked back between the legs, the wrists at the groin (feat 897)').toBeLessThan(72); expect(r.swing[1], 'in a hinge').toBeLessThan(88);
+  expect(r.rack[0], 'racked at the chest').toBeGreaterThan(-30); expect(r.rack[1], 'down and back along the arm in the swing (feat 897)').toBeLessThan(-0.5); expect(r.rack[2], 'off the hang in the rack').toBeGreaterThan(-0.5); expect(r.rack[3], 'outside the forearm').toBeGreaterThan(0.5);
   expect(r.bu, 'bottoms up: standing on the hand').toBeGreaterThan(0.7); expect(r.dbl, 'two bells, or one').toEqual([false, true]); expect(r.snatch, 'the snatch locks out overhead').toBeGreaterThan(55);
   expect(r.dead[0], 'the dead clean starts from the floor').toBeLessThan(32); expect(r.hang[0], 'the hang clean from in front of the thighs').toBeGreaterThan(60); expect(r.hang[2], 'in front of the knees, not between them').toBeGreaterThan(0);
   expect(r.labels[0]).toContain('Press'); expect(r.labels[1]).toContain('Dip'); expect(r.labels[2]).toContain('Front squat'); expect(r.labels[3]).toContain('Rack');
@@ -4033,4 +4033,26 @@ test('feat 894 — a one-arm shrug lifts only the loaded shoulder; a two-arm shr
   expect(r.cab1[0]).toBeGreaterThan(6); expect(Math.abs(r.cab1[1])).toBeLessThan(2);
   r.db2.concat(r.bb).forEach(v => expect(v, 'two-arm shrugs lift both shoulders').toBeGreaterThan(6));
   expect(r.cue).toBe(true);
+});
+
+test('feat 897 — the kettlebell hike: wrists high in the groin, the bell behind them, hips back', async ({ page }) => {
+  const r = await page.evaluate(() => ['kb-snatch', 'kb-clean', 'kb-half-snatch'].map(id => { _rsRouted.delete(id); const J = rsFrame(rsRoutedSpec(id), 0), g = J.arms[0].grip;
+    return { id, gy: Math.round(g[1]), gx: Math.round(g[0]), knee: Math.round(J.legs[0].knee[0]), hip: Math.round(J.hip[1]) }; }));
+  r.forEach(q => { expect(q.gy, q.id + ': the wrist is up in the groin, not at the knee').toBeGreaterThan(60);
+    expect(q.gx, q.id + ': the hand is well behind the knees').toBeLessThan(q.knee - 15); expect(q.hip, q.id + ': hips high, not squatting').toBeGreaterThan(80); });
+});
+
+test('feat 898 — the dumbbell snatch changes hands each rep: the first rep on one arm, the second on the other, the hands meeting on the bell at the floor', async ({ page }) => {
+  const r = await page.evaluate(() => { _rsRouted.delete('db-snatch'); const S = rsRoutedSpec('db-snatch'), top = s => { const J = rsFrame(S, s); return J.arms.map(a => Math.round(a.grip[1])).concat(Math.round(J.arms[0].grip[2])); };
+    const lo = rsFrame(S, 0.5), hi1 = [0.3, 0.32, 0.35].map(top), hi2 = [0.8, 0.82, 0.85].map(top);
+    return { hi1, hi2, gap: Math.round(Math.hypot(...lo.arms[0].grip.map((v, i) => v - lo.arms[1].grip[i]))), n: S.phases.length, uni: !!S.uni }; });
+  r.hi1.forEach(q => { expect(q[0], 'rep one: the bell overhead').toBeGreaterThan(170); expect(q[2], 'in the +z hand').toBeGreaterThan(10); });
+  r.hi2.forEach(q => { expect(q[0], 'rep two: the bell overhead').toBeGreaterThan(170); expect(q[2], 'in the other hand').toBeLessThan(-10); });
+  expect(r.gap, 'at the floor both hands are on the bell').toBeLessThan(16);
+  expect(r.n).toBe(12); expect(r.uni).toBe(true);
+});
+
+test('feat 901 — the circus dumbbell has a thick handle and two big round ends; an ordinary dumbbell is unchanged', async ({ page }) => {
+  const r = await page.evaluate(() => ['circus-db-press', 'standing-arnold-press'].map(id => { _rsRouted.delete(id); const S = rsRoutedSpec(id); return { circus: !!S.circus, svg: rsStageSvg(S, 1, 'three', { fig: 'm', noPath: true, filter: 'none' }).length }; }));
+  expect(r[0].circus).toBe(true); expect(r[1].circus).toBe(false); expect(r[0].svg).toBeGreaterThan(1000);
 });

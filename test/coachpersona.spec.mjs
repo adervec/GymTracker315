@@ -57,17 +57,18 @@ test('feat 296 — coachPhrase reshapes the cue wording per persona', async ({ p
       hypeWork: phr('hype', 'hiitWork', 'Work — Burpee', { ex: 'Burpee' }),
       zenRest: phr('zen', 'hiitRest', 'Rest'),
       analystGo: phr('analyst', 'go', 'Go'),
+      zenPool: coachPersona('zen').flavor.hiitRest,
     };
   });
   expect(r.neutralStart).toBe('Last set');                 // neutral keeps the base wording
   expect(r.gruffStart).toBe('Last set');                   // gruff: voice only, base wording
   expect(r.hypeStart).toContain('Last set');
   expect(r.hypeStart).not.toBe('Last set');                // …but reshaped
-  expect(r.sergeantStart).toMatch(/^LAST SET[,!]/);       // shouts (feat 601: one of several wordings)
+  expect(r.sergeantStart).toContain('LAST SET');           // shouts (feat 601, 900: one of many wordings)
   expect(r.sergeantWork).toContain('BURPEE');
   expect(r.hypeWork).toContain('Burpee');
-  expect(r.zenRest).toMatch(/^Rest./);                  // calm rest wording (feat 601: one of several)
-  expect(['Execute.', 'Begin.']).toContain(r.analystGo);
+  expect(r.zenPool).toContain(r.zenRest);           // a calm rest line from zen's own pool (feat 900)
+  expect(r.analystGo.split(' ').length).toBeLessThanOrEqual(5);   // a short go word (feat 900: many)
 });
 
 test('feat 296 — the settings persona picker renders pills and selecting one persists + syncs the voice mode', async ({ page }) => {

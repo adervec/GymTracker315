@@ -72,3 +72,36 @@ test('feat 896 — the study podcast has its own section, and the glossary grew 
   expect(r.cardHead).toContain('Study podcast');
   expect(r.filterApart).toBe(true);
 });
+
+test('feat 899 — on a touch screen the picker search opens the in-app keyboard; keys filter the list in view and Go picks the top match', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'touch only');
+  await page.evaluate(() => openLogModal()); await page.waitForSelector('#trk-picker-input');
+  await page.locator('#trk-picker-input').tap(); await page.waitForTimeout(300);
+  const r0 = await page.evaluate(() => ({ open: !!document.querySelector('#osk-kb.open'), im: document.getElementById('trk-picker-input').inputMode }));
+  expect(r0.open).toBe(true); expect(r0.im, 'the phone keyboard is suppressed').toBe('none');
+  for (const k of 'squat') await page.locator(`#osk-kb [data-osk="${k}"]`).tap();
+  const r1 = await page.evaluate(() => { const kb = document.getElementById('osk-kb').getBoundingClientRect(), inp = document.getElementById('trk-picker-input'), row = document.querySelector('#trk-picker-results-wrap .picker-var');
+    return { v: inp.value, focus: document.activeElement === inp, inBottom: inp.getBoundingClientRect().bottom, kbTop: kb.top, rowBottom: row ? row.getBoundingClientRect().bottom : 9999, rowText: row ? row.textContent : '' }; });
+  expect(r1.v).toBe('squat'); expect(r1.focus, 'the box keeps the focus').toBe(true);
+  expect(r1.inBottom, 'the search box is above the keyboard').toBeLessThan(r1.kbTop); expect(r1.rowBottom, 'the top result is in view above it').toBeLessThan(r1.kbTop);
+  expect(r1.rowText.toLowerCase()).toContain('squat');
+  await page.locator('#osk-kb [data-osk="bs"]').tap(); expect(await page.inputValue('#trk-picker-input')).toBe('squa');
+  await page.locator('#osk-kb [data-osk="go"]').tap(); await page.waitForTimeout(400);
+  expect(await page.evaluate(() => ({ kb: !!document.querySelector('#osk-kb.open'), picked: !!pending.varUuid && !document.getElementById('trk-picker-input') }))).toEqual({ kb: false, picked: true });
+});
+
+test('feat 899 — with the setting off the phone keyboard is used', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'touch only');
+  await page.evaluate(() => { state.workoutControls.searchKeyboard = false; openLogModal(); }); await page.waitForSelector('#trk-picker-input');
+  await page.locator('#trk-picker-input').tap(); await page.waitForTimeout(300);
+  expect(await page.evaluate(() => !!document.querySelector('#osk-kb.open'))).toBe(false);
+});
+
+test('feat 900 — every coach with a voice has deep pools, set cues keep the cue, and a line does not come back until most of the pool was heard', async ({ page }) => {
+  const r = await page.evaluate(() => { const P = COACH_PERSONAS.filter(p => !p.sys), ev = ['workout.start', 'workout.end', 'record.new', 'record.progress', 'target.open', 'plan.half', 'plan.last', 'plan.done', 'rest.long', 'rest.quip', 'pace.lull'];
+    const thin = [], bad = []; P.forEach(p => { ev.forEach(e => { if ((p.lines[e] || []).length < 25) thin.push(p.id + ' ' + e); }); if (p.id !== 'gruff') ['setStart', 'setEnd', 'hiitWork', 'hiitRest', 'hiitPrep', 'go'].forEach(k => { if ((p.flavor[k] || []).length < 18) thin.push(p.id + ' ' + k); });   /* gruff: plain set calls (feat 296) */
+      if (p.flavor) ['setStart', 'setEnd'].forEach(k => (p.flavor[k] || []).forEach(x => { if ((x.match(/\{b\}/gi) || []).length !== 1) bad.push(p.id + ': ' + x); })); (p.lines['target.open'] || []).forEach(x => { if (!/\{set\}/.test(x)) bad.push(p.id + ': ' + x); }); });
+    const pool = P[0].lines['rest.quip'], got = []; for (let i = 0; i < Math.floor(pool.length * 0.7); i++) got.push(coachPick('t900', pool, {}));
+    return { thin, bad, dup: got.length - new Set(got).size }; });
+  expect(r.thin).toEqual([]); expect(r.bad).toEqual([]); expect(r.dup, 'no repeats within 70% of a pool').toBe(0);
+});

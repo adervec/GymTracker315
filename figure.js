@@ -317,7 +317,8 @@ function rsPoseAt(spec, s) {
   return K[K.length - 1][1];
 }
 function rsRigFrame(spec, s) {
-  const Q = rsPoseAt(spec, _rsClamp(s, 0, 1)), R = Math.PI / 180, plat = spec.plat || 0;
+  let sw = false; if (spec.twoSides != null) { const c = _rsClamp(s, 0, 1); sw = c >= 0.5; s = (spec.twoSides + (sw ? c - 0.5 : c) * 2) % 1; }   /* feat 898 — the second rep on the other side */
+  const Q0 = rsPoseAt(spec, _rsClamp(s, 0, 1)), Q = sw && Array.isArray(Q0.arms) ? Object.assign({}, Q0, { arms: [Q0.arms[1], Q0.arms[0]], twist: -(Q0.twist || 0), shrug: Array.isArray(Q0.shrug) ? [Q0.shrug[1], Q0.shrug[0]] : Q0.shrug }) : Q0, R = Math.PI / 180, plat = spec.plat || 0;
   const hip = [Q.pelvis[0], Q.pelvis[1], Q.pz || 0], curl = Q.curl || 0, lean = (Q.lean || 0) * R, seg = RS.trunk / 3;
   const spine = [hip.slice()]; let p = hip.slice(), ang = Q.trunk;
   [14, 36, 54].forEach((c, i) => { ang = Q.trunk - curl * c; const r = ang * R; p = [p[0] + seg * Math.cos(r) * Math.cos(lean), p[1] + seg * Math.sin(r) * Math.cos(lean), p[2] + seg * Math.sin(lean)]; spine.push(p.slice()); });
@@ -367,6 +368,7 @@ function rsRigFrame(spec, s) {
      a missing one blends from zero. */
   if (Q.yaw) { const yr = Q.yaw * R, cy = Math.cos(yr), sy = Math.sin(yr), f0 = J.xf, p0 = f0 ? f0(hip) : hip;
     J.xf = (q) => { const a = f0 ? f0(q) : [q[0], q[1], q[2] || 0], dx = a[0] - p0[0], dz = a[2] - p0[2]; return [p0[0] + dx * cy - dz * sy, a[1], p0[2] + dx * sy + dz * cy]; }; }
+  if (sw) { J.arms.reverse(); J.sw = true; }   /* feat 898 — arms[0] stays the working arm, so the weight is drawn in it */
   return J;
 }
 /* props: the scenery a movement needs, as primitives the scene draws.
@@ -5404,6 +5406,11 @@ RS_MOTIONS['climb'] = (eq, o) => {
 // ================= batch 6: power and conditioning =================
 // explicit phases: [label, seconds, from, to, muscles, cue]; main = the phases to check the positions by
 const _mSeq = (rows, main) => ({ phases: rows.map((r, i) => ({ id: 'p' + i, label: r[0], sec: r[1], from: r[2], to: r[3], m: r[4] || {}, cue: r[5] })), main });
+/* feat 898 — two reps, one per side: the loop plays the movement from s = f (the floor) round to f again, then once more
+   mirrored, so a one-arm lift that changes hands each rep does. rsRigFrame maps s and swaps the arms; f null: as it was. */
+const _rsTwoSides = (f, S) => { if (f == null) return S; const m = (x, end) => { const v = ((x - f) % 1 + 1) % 1; return end && v < 1e-9 ? 1 : v; };
+  const P = S.phases.map(p => Object.assign({}, p, { from: m(p.from) / 2, to: m(p.to, p.from !== p.to) / 2 }));
+  return Object.assign(S, { twoSides: f, noPath: true, phases: P.concat(P.map((p, i) => Object.assign({}, p, { id: 'q' + i, from: p.from + 0.5, to: p.to + 0.5 }))) }); };
 const _mAbs = (pel, t, off) => { const s = _mShd(pel, t); return [s[0] + off[0], s[1] + off[1]]; };
 const _mPull = { quads: 0.9, glutes: 0.8, hams: 0.7, erectors: 0.9, traps: 0.6, lats: 0.6, forearms: 0.7 };
 
@@ -5467,7 +5474,7 @@ RS_MOTIONS['oly'] = (eq, o) => {
   if (eq === 'kettlebell') { if (!o.jerk) {
     const dbl = !!o.dbl, f2 = _mFeet(dbl ? 20 : 14), z = dbl ? 4 : 0, dy = dbl ? 1.6 : 0,   /* the wider stance for two bells stands a little lower */ A = (q, pl) => ({ to: [q[0], q[1], q[2] + z], pole: pl }), free = q => ({ to: q, pole: [0, -0.4, 1] }),
       lock = (pl, t) => { const sh = _mShd(pl, t), dz = 18 + z - RS.shHalf; return [2, sh[1] + Math.sqrt(RS.arm ** 2 - (2 - sh[0]) ** 2 - dz * dz) - 0.6, 18]; };   /* feat 842 — lock: the hand straight over the shoulder, the arm locked (the lockout stopped short, the elbow bent 35 degrees) */
-    const pose = { hike: [[-24, 74], 36, A([-4, 52, 6], [0, -0.2, 1]), [-2, 60, 22]], floor: [[-27, 60], 28, A([12, 21, dbl ? 8 : 0], [0, -0.3, 1]), [4, 32, 22]], hang: [[-10, 88], 58, A([14, 70, 7], [0, -0.3, 1]), [6, 74, 24]],
+    const pose = { hike: [[-32, 84], 25, A([-29, 66, 4], [0.3, -0.2, 0.8]), [-2, 66, 22]],   /* feat 897 — the hike: hips back and high, the trunk 25 degrees above level, the wrists up in the groin and the bell behind them (it hung at the knees in a squat) */ floor: [[-27, 60], 28, A([12, 21, dbl ? 8 : 0], [0, -0.3, 1]), [4, 32, 22]], hang: [[-10, 88], 58, A([14, 70, 7], [0, -0.3, 1]), [6, 74, 24]],
       snap: [[-1, RS_HIP - 0.4 - dy], 92, A([16, 98, 9], [0.2, 0.6, 1]), [4, 84, 25]], rack: [[-2, RS_HIP - 0.6 - dy], 88, A([14, 140, 6], [0, -1, 0]), [4, 84, 24]], dip: [[-3, RS_HIP - 10], 88, A([14, 131, 6], [0, -1, 0]), [4, 76, 24]],   /* the upper arm down the ribs, the hand at the chin */
       over: [[-1, RS_HIP - 0.4 - dy], 90, A(lock([-1, RS_HIP - 0.4 - dy], 90), [0.2, -0.3, 1]), [6, 86, 26]],
       drive: [[-1, RS_HIP - 0.2 - dy], 90, A([13, 170 - dy, 14], [0.5, -1, 0.5]), [4, 86, 24]], catch: [[-3, RS_HIP - 12 - dy], 88, A(lock([-3, RS_HIP - 12 - dy], 88), [0.2, -0.3, 1]), [6, 74, 26]],   /* feat 842 — the long cycle's jerk: the legs drive the bell off the chest, then the knees bend again under it as the arm locks */ top: [[-1, RS_HIP - 0.5 - dy], 91, A([56, 122, 8], [0, -1, 0.5]), [4, 84, 24]],   /* feat 769 — top: a swing's float, the arm straight out at chest height */ squat: [[-10, 52], 78, A([16, 97, 6], [0, -1, 0]), [14, 50, 26]] };
@@ -5577,10 +5584,11 @@ RS_MOTIONS['oly'] = (eq, o) => {
     const KN = [[-29, 80 - W], 36 - W, [8, 44], pullS, 0], HG = [[-24, 85 - W], 50 - W, [11, 60], pullS, 0], FL = pl ? [[-28, 56], 33, [7.5, 20.5], pullS, 0] : [[-28, 59 - W], 35 - W, [7.5, eq === 'barbell' ? 22.5 : 24], pullS, 0];
     const W4 = oneWay([[0].concat(FL), [0.32].concat(KN), ...(one ? [[0.45, [-14, 91], 67, [10, 72.5], pullS, 0]] : []), [0.56, [-1, 97 - W / 2], 94, [11, one ? 93.6 : 106], pullS, 7],   /* feat 881 — one bell: the arm still hangs long through the jump, the bell at the hip at the top (at 106 the elbow was already bent 70 degrees); the key at 0.45 keeps it long and within reach on the way */ [0.67, tp, 89, _mAbs(tp, 89, [14, 17]), { grip: G, pole: [0.1, 0.4, 1] }, 0], [0.78, C, 84, OV(C, 84), overA, 0], [1, [-1, RS_HIP - 0.4], 90, OV([-1, RS_HIP - 0.4], 90), overA, 0]],
       [[FS, 89, _mAbs(FS, 89, [15, 12]), { grip: G, pole: [0.2, -0.2, 1] }, 0], [[-3, RS_HIP - 2.5], 86, [6, 84], pullS, 0], HG, KN]), f = W4.f, w3 = (a, b, c) => pl ? c : one ? b : a;
-    return Object.assign(mk(W4.K),
+    if (o.sw) W4.K.forEach(k => { const fl = Math.abs(k[0] - f) < 1e-9; k[4] = [fl ? Object.assign({}, k[4], { grip: 4 }) : k[4], { f: fl ? -9 : 0, a: fl ? -13 : 8, e: 6 }]; });   /* feat 898 — at the floor the bell stands between the feet and the free hand comes to it too: there the hands change over */
+    return _rsTwoSides(o.sw ? f : null, Object.assign(mk(W4.K), o.sw ? { uni: true } : {},
       _mSeq([['Set', 1.0, f, f, { erectors: 0.6, lats: 0.6, abs: 0.6, forearms: 0.5 }, w3('Wide grip, shoulders over the bar, back flat, arms long.', 'One hand on the bell, the shoulders over it, back flat, the arm long.', 'The plate on its edge between the feet, hands on the rim at 3 and 9, hips back, chest up.')], ['First pull', 0.7, f, 0.32, _mPull, w3('Push the floor away and keep the bar close past the knees.', 'Push the floor away and keep the bell close past the knees.', 'Push the floor away and pull the plate up close to the body.')],
         ['Explode', 0.28, 0.32, 0.56, Object.assign({}, _mPull, { glutes: 1, calves: 0.9, traps: 1 }), w3('Jump and shrug as the bar reaches the hips; arms still straight.', 'Jump and shrug as the bell reaches the hips; the arm still straight.', 'Extend the hips hard as the plate passes them; the arms still long.')], ['Catch', 0.3, 0.56, 0.78, { delts: 1, triceps: 0.8, quads: 0.9, abs: 0.7 }, o.squat ? 'Pull under into a full squat and punch the arms locked overhead.' : w3('Pull under and punch the arms locked overhead, knees soft.', 'Pull under and punch the arm locked overhead, knees soft.', 'Ride that extension and punch the plate overhead, knees soft.')],
-        ['Stand', 0.8, 0.78, 1, { quads: 0.9, glutes: 0.7, delts: 0.7 }, w3('Stand up with the bar locked overhead, over the middle of the foot.', 'Stand up with the bell locked overhead, over the middle of the foot.', 'Stand tall with the plate locked overhead.')], ['Lower', 2.0, 0, f, { erectors: 0.6, delts: 0.4, hams: 0.5 }, pl ? 'Bring the plate down to the hips, then hinge it back to the floor under control.' : 'Bring it down to the hips, then hinge it back to the floor.']], [1, 3])); }
+        ['Stand', 0.8, 0.78, 1, { quads: 0.9, glutes: 0.7, delts: 0.7 }, w3('Stand up with the bar locked overhead, over the middle of the foot.', 'Stand up with the bell locked overhead, over the middle of the foot.', 'Stand tall with the plate locked overhead.')], ['Lower', 2.0, 0, f, { erectors: 0.6, delts: 0.4, hams: 0.5 }, pl ? 'Bring the plate down to the hips, then hinge it back to the floor under control.' : 'Bring it down to the hips, then hinge it back to the floor.']], [1, 3]))); }
   /* feat 777 — from: 'hang' stands with the bar at the thighs and hinges it down to just above the knees before the jump;
      'blocks' starts from a dead stop with the bar resting on blocks at that height, so there is no first pull. squat: the
      bar is received in a full front squat and stood up from there (a power clean catches it high). */
@@ -7385,7 +7393,7 @@ function rsImplementFor(title, spec) {
   RS_ROUTE['jr-single-leg'] = ['rope', 'none', { single: 1 }]; RS_ROUTE['jr-criss-cross'] = ['rope', 'none', { cross: 1 }];
   /* feat 680 — the snatch, the jerk, the pulls and the clean-and-press family, each finishing where the lift finishes */
   Object.entries({ 'power-snatch': ['barbell', { snatch: 1 }], 'hang-power-snatch': ['barbell', { snatch: 1 }], 'muscle-snatch': ['barbell', { snatch: 1 }], 'snatch-from-blocks': ['barbell', { snatch: 1 }], 'squat-snatch': ['barbell', { snatch: 1, squat: 1 }],
-    'db-snatch': ['dumbbell', { snatch: 1, uni: 1 }], 'yb-snatch': ['dumbbell', { snatch: 1, uni: 1 }], 'mace-snatch': ['dumbbell', { snatch: 1 }], 'kb-snatch': ['kettlebell', { snatch: 1, uni: 1 }], 'kb-snatch-detailed': ['kettlebell', { snatch: 1, uni: 1 }],
+    'db-snatch': ['dumbbell', { snatch: 1, uni: 1, sw: 1 }], 'yb-snatch': ['dumbbell', { snatch: 1, uni: 1 }], 'mace-snatch': ['dumbbell', { snatch: 1 }], 'kb-snatch': ['kettlebell', { snatch: 1, uni: 1 }], 'kb-snatch-detailed': ['kettlebell', { snatch: 1, uni: 1 }],
     'kb-half-snatch': ['kettlebell', { snatch: 1, uni: 1 }], 'kb-hang-snatch': ['kettlebell', { snatch: 1, uni: 1 }], 'kb-dead-snatch': ['kettlebell', { snatch: 1, uni: 1 }], 'kb-double-snatch': ['kettlebell', { snatch: 1 }],
     'push-jerk': ['barbell', { jerk: 'push' }], 'power-jerk': ['barbell', { jerk: 'push' }], 'split-jerk': ['barbell', { jerk: 'split' }], 'squat-jerk': ['barbell', { jerk: 'squat' }], 'kb-jerk': ['kettlebell', { jerk: 'push', uni: 1 }], 'kb-double-jerk': ['kettlebell', { jerk: 'push' }],
     'clean-pull': ['barbell', { pull: 1 }], 'snatch-pull': ['barbell', { pull: 1, snatch: 1 }],
@@ -7433,7 +7441,7 @@ function rsImplementFor(title, spec) {
   Object.entries({ 'hangboard-half-crimp': ['pull-up', 'none', { tempo: 'hold', dead: 1 }], 'hangboard-open-hand': ['pull-up', 'none', { tempo: 'hold', dead: 1 }], 'hangboard-repeater': ['pull-up', 'none', { tempo: 'hold', dead: 1 }], 'towel-hang': ['pull-up', 'none', { tempo: 'hold', dead: 1 }],
     'dead-hang': ['pull-up', 'none', { tempo: 'hold', dead: 1 }], 'one-arm-dead-hang': ['pull-up', 'none', { tempo: 'hold', dead: 1, uni: 1 }], 'support-bar-hang': ['pull-up', 'none', { tempo: 'hold', dead: 1 }],
     'tricep-kickback': ['kickback', 'dumbbell', {}], 'ez-bar-overhead-extension': ['overhead-ext', 'barbell', {}], 'fixed-chest-supported-row': ['machine-row', 'machine', {}], 'tate-press': ['skull', 'dumbbell', {}],
-    'circus-db-press': ['vertical-press', 'dumbbell', { uni: 1 }],
+    'circus-db-press': ['vertical-press', 'dumbbell', { uni: 1, circus: 1 }],
     'farmers-calf-raise': ['calf-raise', 'dumbbell', {}],
     'trx-jump-squat': ['jump', 'none', { mode: 'squat' }],
     'ab-rollout-crunch': ['mountain-climber', 'none', { tuck: 1 }], 'frog-stretch': ['quadruped', 'none', { child: 1 }], 'camel-pose': ['floor-pose', 'none', { kind: 'revnordic' }],
@@ -8696,6 +8704,7 @@ function rsApplyMods(spec, o) {
     spec.low = o.kneel ? { dy: RS_HIP - 0.4 - 50.2, kind: o.kneel === 'half' ? 'half' : 'kneel' } : { dy: RS_HIP - 0.4 - 56, kind: 'seat' };
     const p0 = spec.props, base = (J) => (typeof p0 === 'function' ? p0(J) : p0) || [];
     spec.props = (J) => base(J).concat(spec.low.kind === 'seat' ? rsProp.seat(-14, 18, 50) : rsProp.mat(-70, 60)); }
+  if (o.circus) spec.circus = true;   /* feat 901 — the circus dumbbell: drawn with a thick handle and big round ends */
   if (o.deficit && !spec.deficit && !spec.low && spec.keys.every(k => oneLimb(k[1].legs) && k[1].legs.to && Math.abs(k[1].legs.to[1] - RS.ankleY) < 1 && !k[1].roll && !k[1].tilt)) {   // deficit: stood on a block, so the weight travels further
     const fx = k0.legs.to[0], p0 = spec.props, pb = (J) => (typeof p0 === 'function' ? p0(J) : p0) || []; spec.rise = 8; spec.deficit = true; spec.props = (J) => pb(J).concat([['box', fx - 20, fx + 24, 0, 8, -28, 28, 'wood']]); }
   /* feat 780 — bosu: stood on the dome of a BOSU (a cap of a 34 cm sphere on a 32 cm platform), the whole body 22 cm up */
@@ -9414,6 +9423,7 @@ function rsScene(spec, J, view, phase, fig, look) {
       capsule(pv, end, 1.6, 1.6, RS_MAT.steel, 'bar', 0.4); ball(pv, 4.2, RS_MAT.machine, 'machine', 0.3); disc(_rv.add(mid, _rv.mul(d, front ? -16 : 18)), front ? 12 : 17, 'x', RS_MAT.p20, 'plate', 3.4); }
   } else if (spec.rig && spec.equip === 'dumbbell') {                                                    // feat 623 — a dumbbell in each working hand, along the axis the grip gives it
     J.arms.forEach((a, i) => { if (a.free || ((spec.uni || spec.oneDb) && i === 1)) return; const g = spec.oneDb ? [b[0], b[1], b[2] || 0] : a.grip, ax = spec.dbAxis === 'hand' ? (rsHandFrame(spec, J, a, i, a.el) || { T: [0, 0, 1] }).T : spec.dbAxis === 'z' ? [0, 0, 1] : spec.dbAxis === 'y' ? [0, 1, 0] : [1, 0, 0], q = (k) => [g[0] + ax[0] * k, g[1] + ax[1] * k, g[2] + ax[2] * k];
+      if (spec.circus) { capsule(q(-8), q(8), 3.1, 3.1, RS_MAT.steel, 'bar', 0.55); [-1, 1].forEach(e => ball(q(e * 18), 11, RS_MAT.iron, 'plate', 0.45)); return; }   /* feat 901 — a 6 cm handle between two 22 cm globes */
       capsule(q(-7), q(7), 1.3, 1.3, RS_MAT.steel, 'bar', 0.55); [-1, 1].forEach(e => capsule(q(e * 6.5), q(e * 12.5), 6.2, 6.2, RS_MAT.iron, 'plate', 0.5)); });
   } else if (spec.rig && spec.equip === 'kettlebell') {
     J.arms.forEach((a, i) => { if (a.free || (spec.uni && i === 1) || (spec.kbOne && i === 1)) return; const g = spec.kbOne ? [b[0], b[1], b[2] || 0] : a.grip, hd = spec.kbHold ? spec.kbHold[i] : spec.kbUp ? 'up' : 'down', d = spec.kbDir ? spec.kbDir(J, i, a) : hd === 'up' ? (spec.kbOne ? [0, 1, 0] : _rv.norm(_rv.sub(a.grip, a.el))) : hd === 'rack' ? _rv.norm([-0.35, -0.3, (i ? -1 : 1) * 0.88]) : [0, -1, 0];   // feat 739 — kbHold per arm: a racked bell rests outside the forearm
