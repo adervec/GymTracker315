@@ -26,7 +26,7 @@ test('heatRegionValues: bench work heats the chest region; unmodeled regions are
     const get = (t) => vals.find(x => x.term === t);
     return { pec: get('Pec / Pectorals').v, forearms: get('Forearms').v, hams: get('Hams / Hamstrings').v, n: vals.length };
   });
-  expect(r.n).toBe(18);            // every wireframe region gets a value entry (feat 602: + neck, jaw)
+  expect(r.n).toBe(27);            // every wireframe region gets a value entry (feat 602: + neck, jaw; feat 903: + 9 neglected muscles)
   expect(r.pec).toBeGreaterThan(0);  // bench heats the pecs
   expect(r.forearms).toBe(0);        // feat 602 — modeled now (grip), untouched this week
   expect(r.hams).toBe(0);            // untouched this week
@@ -128,9 +128,10 @@ test('feat 597 — every muscle and head the volume model tracks is drawn, and t
 
 test('feat 602 — grip, neck and jaw work colours the forearms, neck and jaw', async ({ page }) => {
   const r = await page.evaluate(() => {
-    const fam = id => FAMILIES.find(f => f.id === id), v = id => fam(id).variations[0].uuid;
+    const fam = id => FAMILIES.find(f => f.id === id), v = (id, vid) => (vid ? fam(id).variations.find(x => x.id === vid) : fam(id).variations[0]).uuid;
     const day = new Date().toISOString();
-    state.sessions = [{ id: 'g', date: day, exercises: [['grip-training', 4], ['wrist-curl', 3], ['neck-training', 3], ['jaw-training', 2]].map(([f, n]) => ({ varUuid: v(f), sets: Array.from({ length: n }, () => ({ w: 20, r: 12 })) })) }];
+    // feat 903 — neck flexion and extension now credit their own side, so log one of each
+    state.sessions = [{ id: 'g', date: day, exercises: [['grip-training', 4], ['wrist-curl', 3], ['neck-training', 3], ['neck-training', 3, 'neck-ext-weighted'], ['jaw-training', 2]].map(([f, n, vid]) => ({ varUuid: v(f, vid), sets: Array.from({ length: n }, () => ({ w: 20, r: 12 })) })) }];
     const vals = heatRegionValues('muscle', 0), get = t => vals.find(x => x.term === t);
     const svg = anatomyHeatmapSvg(heatRegionValues('head', 0));
     return { fore: get('Forearms').v, neck: get('Neck').v, jaw: get('Jaw').v, wristToBrach: (MUSCLE_CONTRIB['wrist-curl'] || {}).brachialis || 0,

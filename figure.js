@@ -331,6 +331,7 @@ function rsRigFrame(spec, s) {
   J.head = [J.neck[0] + hd[0] * (RS.neck + RS.headR * 0.8), J.neck[1] + hd[1] * (RS.neck + RS.headR * 0.8), shd[2]];
   if (Q.hs) { const a = Q.hs * R, L = RS.neck + RS.headR * 0.8; J.hs = a; J.head = [J.neck[0] + hd[0] * Math.cos(a) * L, J.neck[1] + hd[1] * Math.cos(a) * L, shd[2] + Math.sin(a) * L]; }   // feat 667 — the ear toward a shoulder
   if (Q.hy) J.hy = Q.hy * R;   // feat 668 — the head turned to look over a shoulder
+  ['mo', 'lip', 'puff', 'suck', 'tongue', 'tz', 'tup', 'palate', 'breath', 'ribs'].forEach(k => { if (Q[k]) J[k] = Q[k]; });   /* feat 905 — the mouth (open, the lips pursed, the cheeks blown out or drawn in, the tongue out, to a side or up against the palate, the soft palate lifted) and the breath (the belly, the lower ribs) */
   const rotL = (v, on, deg) => { if (!on) return v; const r = ((deg != null ? deg : Q.trunk) - 90) * R, c = Math.cos(r), sn = Math.sin(r); return [v[0] * c - v[1] * sn, v[0] * sn + v[1] * c, v[2]]; };
   const side = (v, i) => (Array.isArray(v) && v.length === 2 && v[0] && typeof v[0] === 'object' && !Array.isArray(v[0])) ? v[i] : v;
   const mz = (v, sd) => [v[0], v[1], (v[2] || 0) * sd];
@@ -357,7 +358,8 @@ function rsRigFrame(spec, s) {
     const offF = Math.abs(ankle[1] - (RS.ankleY + plat)), auto = L.flat == null && L.pf == null && L.fdir == null, flat = L.flat != null ? L.flat : (auto && offF < 2.5);
     const pf = (L.pf || 0) * R, shinF = [(-sh2[1]) * Math.cos(pf) + sh2[0] * Math.sin(pf), sh2[0] * Math.cos(pf) + sh2[1] * Math.sin(pf)], wF = _rsClamp((offF - 1) / 9, 0, 1), eF = wF * wF * (3 - 2 * wF), mixF = [1 + (shinF[0] - 1) * eF, shinF[1] * eF], lF = Math.hypot(mixF[0], mixF[1]);
     const fd = L.fdir != null ? [Math.cos(L.fdir * R), Math.sin(L.fdir * R)] : (auto && lF > 0.2) ? [mixF[0] / lF, mixF[1] / lF] : flat ? [1, 0] : shinF;
-    return { hip: hp, knee, ankle, toeOut: L.toeOut != null ? L.toeOut : 12, fd: (L.back ? [-fd[0], fd[1]] : fd), free: false };
+    const ft = {}; ['toes', 'big', 'small', 'claw', 'splay', 'dome', 'roll', 'bigAb'].forEach(k => { if (L[k] != null) ft[k] = L[k]; });   /* feat 905 — the toes and the foot's own shape ride on the leg */
+    return Object.assign({ hip: hp, knee, ankle, toeOut: L.toeOut != null ? L.toeOut : 12, fd: (L.back ? [-fd[0], fd[1]] : fd), free: false }, ft);
   });
   if (spec.track === 'foot') J.bar = [J.legs[0].ankle[0], J.legs[0].ankle[1]];
   if ((spec.low || spec.rise) && !Q.roll && !Q.tilt) { const dyl = (spec.low ? spec.low.dy : 0) - (spec.rise || 0); J.xf = (q) => [q[0], q[1] - dyl, q[2] || 0]; }
@@ -2008,7 +2010,7 @@ RS_MOTIONS['rear-delt'] = (eq, o) => {
   if (o.ytw) { const ft = { to: [-106, 20, 12], pole: [0, -1, 0.3], fdir: -60 }, dn = [1, 0, 0];   /* the soft elbows bend toward the chest side: the forearm never lies along the line of the shoulders */
     const K = (s, a, pr) => [s, { pelvis: [-30, 60], trunk: 35, curl: 0, look: -10, legs: ft, prot: pr || 0, arms: Object.assign({ local: true }, a) }];
     const hang = { f: 55, a: 4, e: 12, hint: dn }, Y = { f: 180, a: 32, e: 8, hint: dn }, T = { f: 55, a: 90, e: 12, hint: dn }, W = { f: -16, a: 45, e: 88, hint: [-0.12, 0.7, 0.7] };
-    const mY = { traps: 1, delts: 0.7, rhomboids: 0.5 }, mT = { delts: 1, rhomboids: 0.9, traps: 0.8 }, mW = { rotators: 1, rhomboids: 0.9, traps: 0.7, delts: 0.5 }, mL = { delts: 0.6, traps: 0.6, rhomboids: 0.4 };
+    const mY = { traps: 1, delts: 0.7, rhomboids: 0.5 }, mT = { delts: 1, rhomboids: 0.9, traps: 0.8 }, mW = { cuff: 1, rhomboids: 0.9, traps: 0.7, delts: 0.5 }, mL = { delts: 0.6, traps: 0.6, rhomboids: 0.4 };
     return Object.assign({ keys: [K(0, hang), K(1 / 6, Y, -0.6), K(2 / 6, hang), K(3 / 6, T, -1.5), K(4 / 6, hang), K(5 / 6, W, -1.5), K(1, hang)], equip: eq, load: _mLoad(eq, 0, 3), dbAxis: 'hand', hand: 90, supported: true, noPath: true, view0: 'three', cam: { dx: 18 },
       props: [['cap', [-40, 42, 0], [22, 85, 0], 7, 7, 'pad'], ['cap', [-30, 0, 0], [-30, 44, 0], 3, 3, 'machine'], ['cap', [12, 0, 0], [12, 76, 0], 3, 3, 'machine'], ['box', -60, 26, 0, 3, -22, 22, 'machine']] },
       _mSeq([['Raise a Y', 1.1, 0, 1 / 6, mY, 'Raise the straight arms up past the head into a Y, thumbs up.'], ['Y', 0.6, 1 / 6, 1 / 6, mY, 'Arms in line with the body; the shoulder blades down and back.'], ['Lower', 1.2, 1 / 6, 2 / 6, mL, 'Lower the dumbbells back to a hang.'],
@@ -2031,7 +2033,7 @@ RS_MOTIONS['rear-delt'] = (eq, o) => {
   if (o.w) { const st = _mStand({ zs: 12 }), E = [-2, -RS.upArm, 4], at = (deg, pr) => { const q = deg * Math.PI / 180, H = [E[0] + RS_FORE * Math.cos(q), E[1], E[2] + RS_FORE * Math.sin(q)], pv = E.map((v, i) => v - H[i] / 2), n = Math.hypot(...pv);
       return Object.assign({}, st, { prot: pr, arms: { to: H, rel: true, pole: pv.map(v => v / n) } }); };   /* the forearm swings round the elbow, pinned under the shoulder */
     return _mSpec({ keys: [[0, at(0, 0)], [0.5, at(35, -0.7)], [1, at(70, -1.4)]], equip: eq, load: _mLoad(eq, 0, 3), dbAxis: 'y' },
-      { start: 'bottom', t: [1.8, 0.3, 1.2, 0.8], m: { rotators: 1, traps: 0.7, rhomboids: 0.8, delts: 0.4 }, lab: ['Return', 'Forward', 'Turn out', 'W'],
+      { start: 'bottom', t: [1.8, 0.3, 1.2, 0.8], m: { cuff: 1, traps: 0.7, rhomboids: 0.8, delts: 0.4 }, lab: ['Return', 'Forward', 'Turn out', 'W'],
         cue: ['Let the forearms come back to point forward.', 'Stand tall, the elbows bent at the sides, the hands in front.', 'Turn the forearms out and pinch the shoulder blades back and down.', 'A W: the elbows by the ribs, the hands out wide.'] }); }
   /* feat 848 — cable: the reverse cable fly stood between the two towers of a crossover, the pulleys at chest height a step
      in front, a slight forward lean. Each hand holds the opposite cable, so the cables cross in front of the chest at the
@@ -2246,6 +2248,14 @@ RS_MOTIONS['fly'] = (eq, o) => {
      down to the lower chest, the high-pulley path). uni: the one arm sweeps across the body past the middle, to in front of
      the other hip, and the words are for one arm. band: anchored to a post behind at chest height, each strand running past
      the armpit to its handle, the hands sweeping level at chest height (it hung from the top corners of a cable station). */
+  if (o.hug) {   /* feat 905 — THE DYNAMIC HUG: the band fly's set-up (anchored behind at chest height, a handle in each hand, the feet staggered),
+       the elbows soft and fixed; the arms sweep forward on a wide arc until the hands nearly meet, then the shoulder blades spread
+       round the ribs for a few centimetres more reach (the serratus), and back slowly. */
+    const A = a => Object.assign({}, body, { arms: { f: 82, a, e: 20 } }), pit = J => [J.shd[0] - 6, J.shd[1] - 12, RS.shHalf + 14];
+    return Object.assign({ zs: 12, keys: [[0, A(72)], [0.75, A(-6)], [1, Object.assign(A(-6), { prot: 4 })]], equip: eq === 'band' ? 'band' : 'cable', load: 18, lineSplit: true, lineFrom: pit, cam: { k: 0.8 }, noPath: true,
+      props: J => { const w = pit(J); return [['cap', [-48, 0, 0], [-48, 150, 0], 3, 3, 'machine'], ['cap', [-48, 136, -3], [-48, 136, 3], 4, 4, 'iron']].concat([1, -1].map(sd => ['cap', [-46, 136, sd * 2], [w[0], w[1], sd * w[2]], 1.1, 1.1, 'band'])); } },
+      _mSeq([['Hug', 1.2, 0, 0.75, { serratus: 0.7, pecs: 0.8, delts: 0.4 }, 'Sweep both arms forward on a wide arc, the elbows fixed, until the hands nearly meet.'], ['Reach', 0.6, 0.75, 1, { serratus: 1, pecs: 0.5, delts: 0.3 }, 'Reach the hands a few centimetres further by spreading the shoulder blades round the ribs.'],
+        ['Hold', 0.5, 1, 1, { serratus: 0.8, pecs: 0.4 }, 'Hold the reach; ribs down, no shrug.'], ['Return', 2.2, 1, 0, { serratus: 0.4, pecs: 0.5, delts: 0.3 }, 'Return slowly, keeping the elbow bend, the band drawing the arms open.'], ['Wide', 0.3, 0, 0, { pecs: 0.3 }, 'Arms out to the sides, the band anchored behind at chest height.']], [0, 1])); }
   const one = !!o.uni, band = eq === 'band', up = o.plane === 'up' && !band, fb = band ? 82 : f;
   const A0 = up ? { f: 22, a: 43, e: 22 } : { f: fb, a: 72, e: 22 }, A1 = up ? { f: 96, a: -18, e: 14 } : { f: fb, a: one ? -36 : f === 58 && !band ? -14 : -16, e: 14 };
   const keys = [[0, Object.assign({}, body, { arms: A0 })]].concat(up ? [[0.5, Object.assign({}, body, { arms: { f: 73, a: 17, e: 18 } })]] : [], [[1, Object.assign({}, body, { arms: A1 })]]);
@@ -2554,6 +2564,15 @@ RS_MOTIONS['grip'] = (eq, o) => {
      the claw gripper, the palm over a dome, all five plungers pressed together; 'clawOne' one plunger at a time. The
      camera closes in on the hand (CU), for these and the gripper: each tool is only a few centimetres across. */
   const CU = { k: 2.6, dx: -115, dy: 378, fx: 24 }, GA = [[0, Object.assign({}, body, { arms: [{ f: 20, a: 6, e: 84 }, _mHang] })], [1, Object.assign({}, body, { arms: [{ f: 22, a: 6, e: 88 }, _mHang] })]];
+  if (o.tool === 'thumb') {   /* feat 905 — THUMB ABDUCTION AGAINST A BAND: sat at a table, the forearm and the hand resting on it on the little-finger side, the
+       fingers straight and still; a rubber band round the thumb and the base of the fingers. The thumb swings up and away from
+       the index finger, holds five seconds, and comes back slowly. */
+    const sat = { pelvis: [0, 56], trunk: 92, look: 26, legs: { to: [40, RS.ankleY, 14], pole: [0.3, 1, 0.2] }, arms: [{ to: [24, 63, 15], pole: [-0.2, -1, 0.6] }, { f: 14, a: 10, e: 76 }] };   // the right hand works, so its palm and the ball of the thumb face the side camera
+    const fingers = (J, i) => i ? { open: 0.92, spread: 0, roll: 88, thumb: J.s, band: true } : null;
+    const props = J => { const g = J.arms[1].grip, e = J.arms[1].el, y0 = Math.min(g[1], e[1]) - 3.9; return [['box', e[0] - 16, g[0] + 22, y0 - 3, y0, g[2] - 14, g[2] + 24, 'wood'], ['cap', [e[0] - 6, 0, g[2] + 6], [e[0] - 6, y0 - 3, g[2] + 6], 2.2, 2.2, 'wood'], ['cap', [g[0] + 18, 0, g[2] + 6], [g[0] + 18, y0 - 3, g[2] + 6], 2.2, 2.2, 'wood']]; };
+    return _mSpec({ keys: [[0, sat], [1, sat]], equip: 'none', noPath: true, seated: true, props, fingers, cam: { k: 2.9, dx: -76, dy: 294, fx: -70 }, view0: 'side' },
+      { start: 'bottom', t: [1.5, 0.6, 1.0, 5.0], m: { hand: 1, forearms: 0.3 }, lab: ['Return', 'Set', 'Swing out', 'Hold'],
+        cue: ['Let the thumb come back to the index finger slowly.', 'The hand on a table on its little-finger side, a rubber band round the thumb and the base of the fingers, the wrist straight.', 'Move the thumb away from the index finger against the band; the fingers stay still.', 'Hold five seconds.'] }); }
   if (o.tool) { const T = o.tool, loop = (c, ry, rz, n, r, mat) => Array.from({ length: n }, (_, i) => { const a0 = i / n * 2 * Math.PI, a1 = (i + 1) / n * 2 * Math.PI; return ['cap', [c[0], c[1] + ry * Math.cos(a0), c[2] + rz * Math.sin(a0)], [c[0], c[1] + ry * Math.cos(a1), c[2] + rz * Math.sin(a1)], r, r, mat]; }),
       bump = (s, i, n) => Math.max(0, 1 - Math.abs(s * n - i - 0.5) * 2),   /* finger i of n pressed in its own slice of the movement */
       keys = (g, press, n) => Array.from({ length: n }, (_, i) => { const y = i === 4 ? g[1] - 6 : g[1] + 4.5 - 3 * i, L = 0.6 + 2 * (1 - press(i)); return ['cap', [g[0], y, g[2] - 1.2], [g[0], y, g[2] - 1.2 - L], 1.3, 1.3, 'steel']; }),   /* key 4 is the thumb's */
@@ -2567,7 +2586,7 @@ RS_MOTIONS['grip'] = (eq, o) => {
       trainer: [[2.4, 0.3, 2.4, 0.3], ['Back', 'Set', 'One at a time', 'Little finger'], ['Back the other way, one key at a time.', 'The trainer in the palm, a fingertip on each key.', 'Press one key at a time to the bottom: index, middle, ring, little finger.', 'The little finger\'s key: the one a whole-hand crush lets slack.']],
       claw: [[1.5, 0.3, 1.0, 2.0], ['Open', 'Set', 'Press', 'Hold'], ['Let the plungers back up slowly.', 'The palm over the dome, a fingertip on each plunger.', 'Press all five plungers down together.', 'All five at the bottom; keep pressing.']],
       clawOne: [[2.8, 0.3, 2.8, 0.3], ['Back', 'Set', 'One at a time', 'Little finger'], ['And back the other way, one plunger at a time.', 'The palm over the dome, a fingertip on each plunger.', 'One plunger at a time to the bottom, the rest of the hand resting: thumb, index, middle, ring.', 'The little finger last: the weak link shows.']] }[T] || [[1.5, 0.3, 1.0, 2.0], ['Open', 'Set', 'Crush', 'Hold'], ['Open the hand.', 'Set the tool in the hand.', 'Crush it.', 'Hold.']];
-    return _mSpec({ keys: GA, equip: 'none', noPath: true, props, cam: CU }, { start: 'bottom', t: L[0], m: { forearms: 1 }, lab: L[1], cue: L[2] }); }
+    return _mSpec({ keys: GA, equip: 'none', noPath: true, props, cam: CU, fingers: T === 'fband' ? ((J, i) => i ? null : { open: 0.35 + 0.65 * J.s, spread: J.s, thumb: 0.25 + 0.45 * J.s }) : undefined }, { start: 'bottom', t: L[0], m: T === 'fband' ? { hand: 1, forearms: 0.6 } : { forearms: 1 }, lab: L[1], cue: L[2] }); }   /* feat 905 — fband: the fingers straighten and fan against the band, the hand's own muscles glow */
   return _mSpec({ keys: GA, equip: 'none', noPath: true, cam: CU,
     props: (J) => { const g = J.arms[0].grip, k = 1 - J.s; return [['cap', [g[0] + 1, g[1] + 6, g[2] - 2 - 3 * k], [g[0] + 1, g[1] - 5, g[2] - 2 - 3 * k], 1, 1, 'steel', 0.7], ['cap', [g[0] + 1, g[1] + 6, g[2] + 2 + 3 * k], [g[0] + 1, g[1] - 5, g[2] + 2 + 3 * k], 1, 1, 'steel', 0.7]]; } },
     { start: 'bottom', t: [1.5, 0.3, 1.0, 2.0], m: { forearms: 1 }, lab: ['Open', 'Set', 'Crush', 'Hold'],
@@ -2605,7 +2624,74 @@ RS_MOTIONS['neck'] = (eq, o) => {
       seg(sL, j, 0.7, 'iron'); seg(sR, j, 0.7, 'iron'); out.push(['ball', x(j), 1.6, 'steel']); seg(j, [pc[0], pc[1] + 10, 0], 0.7, 'iron');
       out.push(['disc', x(pc), 11, 'z', 'p10', 2.8]); }
     return out; };
-  let base, A = null, B = null, lab, cue, t = iso ? [1.0, 1.0, 1.0, 5.0] : [2.4, 0.8, 2.0, 1.0], props, track = 'head';
+  let base, A = null, B = null, lab, cue, t = iso ? [1.0, 1.0, 1.0, 5.0] : [2.4, 0.8, 2.0, 1.0], props, track = 'head', cam, noPath, m = { traps: 0.7 }, view0;
+  const FACE = { k: 3.0, dx: 8, dy: 559, fx: 0 }, SAT = { k: 3.0, dx: 8, dy: 396, fx: 0 }, MOUTH = { k: 4.2, dx: -8, dy: 619, fx: 0 };   /* feat 905 — the face close-up (the head and shoulders fill the frame), stood and sat; closer still for work inside the mouth */
+  /* feat 905 — THE MOUTH AT WORK, sat, close on the face (seen from the front unless the work shows better side on). The fields
+     are the rig's own (mo, lip, puff, suck, tongue, tz, tup, palate) and blend key to key. jaw 'tongue': the tongue pressed up
+     flat against the roof of the mouth behind closed lips, nothing outside moving (the floor of the mouth under the chin
+     works); 'spoon': the tongue pushed out into the bowl of a spoon held at the lips, then into it at each corner of the mouth;
+     'slide': the mouth a little open, the tongue tip sliding back along the palate, the whole tongue sucked up flat, then the
+     tip down at the lower teeth and the back of the tongue pressed down; 'ah': the mouth wide open, the soft palate and the
+     uvula lifting on each short "ah", then held up on a long one; 'lips': an oral screen behind the lips, its handle drawn
+     straight out by the hand while the lips hold it in; 'suck': the cheeks drawn in between the teeth and held. pos 'ctar':
+     a soft ball between the chin and the top of the breastbone, squashed by a chin tuck and held. pos 'didge': a didgeridoo
+     from the lips to the floor in both hands, the cheeks puffed and pulsing with the drone, then a breath in through the nose
+     while the cheeks push the air out (circular breathing). */
+  if ((pos === 'jaw' && /^(tongue|spoon|slide|ah|lips|suck)$/.test(o.jaw || '')) || pos === 'ctar' || pos === 'didge') {
+    const j = pos === 'jaw' ? o.jaw : pos, sit = { pelvis: [0, 56], trunk: 90, look: 0, legs: { to: [40, RS.ankleY, 14], pole: [0.3, 1, 0.2] } }, lap = { to: [24, 63, 15], pole: [-0.2, -1, 0.6] };
+    const at = (b, f, u, z) => headAt(b)(f, u, z), K = (s, q, arms) => { const b = Object.assign({}, sit, q); b.arms = arms ? arms(b) : lap; return [s, b]; }, row = (l, sec, a, b, mm, c) => [l, sec, a, b, mm || {}, c];
+    let keys, rows, pr = rsProp.seat(-14, 18, 50), cm = /^(tongue|slide|ah|suck)$/.test(j) ? MOUTH : SAT, v0 = 'front', main = [1, 2];
+    if (j === 'tongue') { keys = [K(0, {}), K(1, {})]; v0 = 'side';   // nothing moves outside: the under-chin glow reads from the side
+      rows = [row('Rest', 1.2, 0, 0, {}, 'Sit tall, lips closed, teeth just apart, the tip of the tongue just behind the top front teeth.'), row('Press', 0.5, 0, 1, { underChin: 1 }, 'Press the front of the tongue up hard against the roof of the mouth.'),
+        row('Hold', 2.5, 1, 1, { underChin: 1 }, 'Hold two to three seconds; the lips and the jaw stay still.'), row('Relax', 1.0, 1, 0, { underChin: 0.2 }, 'Relax fully. Ten presses, then a set with the back of the tongue, as if starting to swallow.')]; }
+    else if (j === 'spoon') {   // the bowl at the lips (tz 0) or at a corner of the mouth (tz ±1); the hand holds the handle below and out
+      const hand = b => [{ to: at(b, 19 - 4 * Math.abs(b.tz || 0), -18, 3.5 + 7 * (b.tz || 0)), pole: [0.2, -1, 0.6] }, lap], S = (s, tz, tg) => K(s, { mo: 0.25 + 0.15 * tg, tz, tongue: tg }, hand);
+      keys = [S(0, 0, 0), S(0.125, 0, 1), S(0.25, 0, 0), S(0.375, 1, 0), S(0.5, 1, 1), S(0.625, 1, 0), S(0.75, -1, 0), S(0.875, -1, 1), S(0.94, -1, 0), S(1, 0, 0)];
+      pr = J => { const hf = headOf(J), tz = _rsClamp(J.tz || 0, -1, 1), a = Math.abs(tz), bowl = hf(12.7 - 3.3 * a, -5.6 + 0.2 * a, 4.3 * tz), ax = _rv.norm(_rv.add(_rv.mul(sub(hf(1, 0, 0), hf(0, 0, 0)), 1 - a), _rv.mul(sub(hf(0, 0, tz < 0 ? -1 : 1), hf(0, 0, 0)), a))), g = J.arms[0].grip;
+        return rsProp.seat(-14, 18, 50).concat([['disc', bowl, 1.7, ax, 'steel', 0.4], ['cap', _rv.add(bowl, _rv.mul(_rv.norm(sub(g, bowl)), 1.6)), g, 0.4, 0.5, 'steel']]); };
+      const pm = { underChin: 1, lips: 0.3 };
+      rows = [row('Push', 0.8, 0, 0.125, pm, 'A clean spoon held at the lips, the bowl facing you: push the tip of the tongue straight out into it.'), row('Hold', 3, 0.125, 0.125, pm, 'Hold three to five seconds; the spoon does not give.'), row('Relax', 0.7, 0.125, 0.25, {}, 'Draw the tongue back in and relax.'),
+        row('Corner', 0.8, 0.25, 0.375, {}, 'Move the spoon to the corner of the mouth.'), row('Push', 0.8, 0.375, 0.5, pm, 'Push the side of the tongue into it.'), row('Hold', 3, 0.5, 0.5, pm, 'Hold, the head still.'), row('Relax', 0.7, 0.5, 0.625, {}, 'Relax.'),
+        row('Other side', 1.0, 0.625, 0.75, {}, 'Now the other corner.'), row('Push', 0.8, 0.75, 0.875, pm, 'Push the side of the tongue into the spoon.'), row('Hold', 3, 0.875, 0.875, pm, 'Hold, then relax between presses.'), row('Relax', 0.7, 0.875, 0.94, {}, 'Relax.'),
+        row('Front', 0.8, 0.94, 1, {}, 'Back to the front for the next round.')]; main = [0, 1]; }
+    else if (j === 'slide') {   // a little open: the tongue low (s 0), its tip on the ridge behind the top teeth (1/3), slid back (2/3), the whole tongue sucked up flat (1)
+      const S = (s, tup, mo) => K(s, { mo: mo || 0.4, tup });
+      keys = [S(0, 0, 0.42), S(1 / 3, 0.72), S(2 / 3, 0.9), S(1, 1)]; const mS = { underChin: 0.8 }, mU = { underChin: 1 };
+      rows = [row('Slide back', 0.9, 1 / 3, 2 / 3, mS, 'Mouth a little open, the tongue tip on the ridge behind the top front teeth: slide it back along the palate as far as it goes.'), row('Forward', 0.6, 2 / 3, 1 / 3, mS, 'Back to the ridge; twenty slides.'),
+        row('Slide back', 0.9, 1 / 3, 2 / 3, mS, 'And back again.'), row('Forward', 0.6, 2 / 3, 1 / 3, mS, 'To the ridge.'), row('Suck up', 0.7, 1 / 3, 1, mU, 'Now suck the whole tongue up flat against the palate.'), row('Hold', 2.0, 1, 1, mU, 'Hold a few seconds; twenty times.'),
+        row('Tip down', 0.8, 1, 0, { underChin: 0.5 }, 'Let it down; the tip touches the bottom front teeth.'), row('Press down', 1.6, 0, 0, { underChin: 0.8 }, 'Press the back of the tongue down; twenty times.'), row('Tip up', 0.7, 0, 1 / 3, { underChin: 0.4 }, 'Tip back up to the ridge to begin again.')]; main = [0, 0]; }
+    else if (j === 'ah') {   // wide open, the tongue resting low; the soft palate lifts on each "ah"
+      keys = [K(0, { mo: 0.8, palate: 0 }), K(1, { mo: 0.86, palate: 1 })]; const mA = { palate: 1, underChin: 0.3 }, mD = { palate: 0.2, underChin: 0.3 };
+      rows = [row('Ah', 0.25, 0, 1, mA, 'Mouth wide open, the tongue low: a short, sharp "ah"; the uvula lifts.'), row('Drop', 0.3, 1, 0, mD, 'Let it drop.'), row('Ah', 0.25, 0, 1, mA, 'Again: twenty short bursts.'), row('Drop', 0.3, 1, 0, mD, 'Drop.'),
+        row('Ah', 0.25, 0, 1, mA, 'And again.'), row('Drop', 0.3, 1, 0, mD, 'Drop.'), row('Aaah', 0.4, 0, 1, mA, 'Now one long "aaah".'), row('Hold', 3.0, 1, 1, mA, 'Keep the palate up for a few seconds.'), row('Relax', 1.0, 1, 0, {}, 'Relax and repeat.')]; main = [6, 7]; }
+    else if (j === 'lips') {   // the oral screen's handle out of the sealed lips, pinched by the near hand and drawn straight forward
+      const hand = b => [{ to: at(b, 16.2 + (b.pull || 0), -6.4, 2.0), pole: [0.1, -1, 0.4] }, lap];
+      keys = [K(0, { lip: 0.6, pull: 0 }, hand), K(1, { lip: 1, pull: 1.4 }, hand)];
+      pr = J => { const hf = headOf(J), p = 1.4 * J.s, a = hf(8.4, -5.05, 0), b = hf(13.4 + p, -5.05, 0); return rsProp.seat(-14, 18, 50).concat([['cap', a, b, 0.42, 0.42, 'p5'], ['disc', hf(14.2 + p, -5.05, 0), 1.3, sub(hf(0, 1, 0), hf(0, 0, 0)), 'p5', 0.5]]); };
+      rows = [row('Seal', 0.8, 0, 0, { lips: 0.6 }, 'An oral screen behind the lips, in front of the teeth: the lips closed firmly over it, the teeth apart.'), row('Pull', 1.5, 0, 1, { lips: 1 }, 'Pull the handle straight forward, building up slowly.'),
+        row('Hold', 6, 1, 1, { lips: 1 }, 'Resist with the lips for five to ten seconds; it does not slip.'), row('Relax', 1.2, 1, 0, { lips: 0.3 }, 'Ease off and relax, then pull again.')]; v0 = 'side'; }
+    else if (j === 'suck') { keys = [K(0, {}), K(1, { suck: 1 })];   // the lips stay soft: the work is in the cheeks
+      rows = [row('Rest', 1.0, 0, 0, {}, 'Sit tall, the lips together, the teeth slightly apart.'), row('Suck in', 0.6, 0, 1, { lips: 1 }, 'Suck the cheeks in hard between the teeth, both sides evenly.'),
+        row('Hold', 5, 1, 1, { lips: 1 }, 'Hold five seconds.'), row('Release', 0.8, 1, 0, { lips: 0.3 }, 'Relax completely; ten times. To progress, press each cheek in against a clean finger held inside it.')]; }
+    else if (j === 'ctar') {   // the ball centred between the chin and the top of the breastbone, as tall as the gap between them
+      keys = [K(0, { look: 0 }), K(1, { look: 24 })]; v0 = 'side';
+      pr = J => { const hf = headOf(J), u = _rv.norm([J.shd[0] - J.hip[0], J.shd[1] - J.hip[1], 0]), cf = [u[1], -u[0], 0], chin = hf(4.6, -10.6, 0), chest = [J.shd[0] + cf[0] * 10 - u[0] * 2, J.shd[1] + cf[1] * 10 - u[1] * 2, 0];
+        const ry = _rsClamp(_rv.len(sub(chin, chest)) / 2, 3.4, 6), c = [(chin[0] + chest[0]) / 2 + cf[0] * 2, (chin[1] + chest[1]) / 2 + cf[1] * 2, 0];
+        return rsProp.seat(-14, 18, 50, { h: 62, lean: 3 }).concat([['ball', c, 6 * Math.sqrt(6 / ry), 'swiss', 0.3, ry]]); };
+      const mT = { underChin: 1, neck: 0.6 };
+      rows = [row('Sit tall', 1.5, 0, 0, {}, 'Sit tall, back supported, a soft ball about 12 cm across under the chin, on the top of the breastbone.'), row('Tuck', 1.5, 0, 1, mT, 'Tuck the chin down and squash the ball.'),
+        row('Hold', 8, 1, 1, mT, 'Hold thirty to sixty seconds, three times; then thirty slow squeeze-and-release reps.'), row('Release', 1.5, 1, 0, { underChin: 0.3 }, 'Let the ball back up slowly; the shoulders stay down.')]; }
+    else {   // didge: a 150 cm tube from the lips to the floor in front of the feet; the hands on it below the chin
+      const T0 = b => at(b, 9.4, -5.1, 0), T1 = b => { const q = T0(b); return [q[0] + 94, 5, 0]; }, on = (b, f, z) => { const a = T0(b), e = T1(b); return [a[0] + (e[0] - a[0]) * f, a[1] + (e[1] - a[1]) * f, z]; };
+      const hand = b => [{ to: on(b, 0.27, 3), pole: [-0.2, -1, 0.7] }, { to: on(b, 0.42, 3), pole: [-0.2, -1, 0.7] }], D = (s, pf, br) => K(s, { look: 8, lip: 0.7, puff: pf, breath: br || 0 }, hand);
+      keys = [D(0, 0.6), D(0.25, 0.92), D(0.5, 0.6), D(0.75, 0.22, 0.7), D(1, 0.6)];
+      pr = J => { const hf = headOf(J), a = hf(9.6, -5.1, 0), e = [a[0] + 94, 5, 0]; return rsProp.seat(-14, 18, 50).concat([['cap', a, e, 1.9, 4.8, 'wood'], ['disc', e, 4.8, _rv.norm(sub(e, a)), 'wood', 0.6]]); };
+      const mD = { lips: 1, diaphragm: 0.4, abs: 0.3 }, mC = { lips: 1, diaphragm: 0.8 };
+      rows = [row('Drone', 0.3, 0, 0.25, mD, 'Lips loose and moist in the mouthpiece: buzz them into a steady drone, the cheeks puffed.'), row('Drone', 0.3, 0.25, 0.5, mD, 'Keep the drone going; the cheeks pulse with it.'),
+        row('Drone', 0.3, 0.5, 0.25, mD, 'Steady.'), row('Drone', 0.3, 0.25, 0.5, mD, 'Twenty to twenty-five minutes a day.'), row('Drone', 0.3, 0.5, 0.25, mD, 'Keep it even.'), row('Drone', 0.3, 0.25, 0.5, mD, 'Steady.'),
+        row('Breathe in', 0.7, 0.5, 0.75, mC, 'Circular breathing: sniff in through the nose while the cheeks squeeze the air out.'), row('Drone on', 0.6, 0.75, 1, mD, 'The drone never stops.')];
+      cm = { k: 1.4, dx: -74, dy: 18, fx: -14 }; v0 = 'side'; main = [6, 7]; }
+    return Object.assign({ zs: 12, keys, equip: 'none', noPath: true, track: 'head', seated: true, cam: cm, view0: v0, props: pr }, _mSeq(rows, main)); }
   if (pos === 'stretch') {   // feat 855 — the side neck stretch: the ear tilts toward one shoulder, that side's hand over the head adding a gentle pull
     base = _mStand(); A = { hs: 0 }; B = { hs: 36 };
     const at = b => headAt(b)(1.5, (HR + 1.6) * 0.72, -(HR + 1.6) * 0.72);
@@ -2682,7 +2768,8 @@ RS_MOTIONS['neck'] = (eq, o) => {
   } else if (pos === 'jaw') {   // feat 674 — the jaw: a fist under the chin, a palm on the side of the jaw, or just the clench
     /* feat 855 — fist: the isometric with the knuckles under the chin, the jaw pressing open and held still; bite: the bite
        trainer on the molars, bitten closed and released for reps (it was chewing gum) */
-    const j = o.jaw || 'clench', under = j === 'open' || j === 'fist'; base = _mStand(); A = { look: under ? -2 : 0 }; B = { look: j === 'open' ? -6 : j === 'fist' ? -3 : 0 };
+    const j = o.jaw || 'clench', under = j === 'open' || j === 'fist'; base = _mStand(); A = { look: under ? -2 : 0, mo: j === 'open' ? 0.05 : j === 'fist' ? 0.2 : j === 'bite' ? 0.3 : 0 }; B = { look: j === 'open' ? -6 : j === 'fist' ? -3 : 0, mo: j === 'open' ? 0.6 : j === 'fist' ? 0.2 : 0 };
+    cam = FACE; noPath = true; m = under ? { underChin: 1 } : { jaw: 1 }; if (under) view0 = 'side';   /* feat 905 — close on the face; the jaw opens for real (mo); the masseters glow, or the jaw openers under the chin */
     if (under || j === 'side') { const at = b => under ? headAt(b)(HR * 0.5, -(HR + 2.2), 0) : headAt(b)(HR * 0.45, -HR * 0.5, HR + 2.4);
       base.arms = b => [{ to: at(b), pole: under ? [0.4, -1, 0.5] : [-0.2, -0.5, 1] }, { f: 0, a: 6, e: 8 }]; }
     t = j === 'clench' || j === 'fist' ? [1.0, 1.0, 1.0, 5.0] : j === 'bite' ? [0.8, 0.6, 0.8, 1.5] : [2.0, 0.6, 2.0, 2.0];
@@ -2699,10 +2786,10 @@ RS_MOTIONS['neck'] = (eq, o) => {
     lab = ['Release', 'Set', 'Push', 'Hold'];
     cue = ['Release the push slowly.', 'Palm on the forehead, the neck neutral.', 'Push the head into the hand while the hand pushes back: nothing moves.', 'Hold and breathe. Then the back of the head and both sides.'];
   }
-  const pose = s => { const b = Object.assign({}, base, { arms: undefined }); ['look', 'hs', 'hy'].forEach(k => { if (A[k] != null) b[k] = A[k] + (B[k] - A[k]) * s; }); if (b.fix) { b.fix(b); delete b.fix; }
+  const pose = s => { const b = Object.assign({}, base, { arms: undefined }); ['look', 'hs', 'hy', 'mo'].forEach(k => { if (A[k] != null) b[k] = A[k] + (B[k] - A[k]) * s; }); if (b.fix) { b.fix(b); delete b.fix; }
     const arms = typeof base.arms === 'function' ? base.arms(b) : b.arms || base.arms; if (arms) b.arms = arms; else delete b.arms; return b; };
-  return _mSpec({ keys: (iso ? [0, 1] : [0, 0.5, 1]).map(k => [k, pose(k)]), equip: 'none', track, props, gearKind: imp || pos },
-    { start: 'bottom', t, m: { traps: 0.7 }, lab, cue });
+  return _mSpec({ keys: (iso ? [0, 1] : [0, 0.5, 1]).map(k => [k, pose(k)]), equip: 'none', track, props, gearKind: imp || pos, cam, noPath, ...(view0 ? { view0 } : {}) },
+    { start: 'bottom', t, m, lab, cue });
 };
 
 // ================= batch 3: legs, hips, lower-body machines =================
@@ -2868,6 +2955,17 @@ RS_MOTIONS['calf-raise'] = (eq, o) => {
      slowly on one. tibBar: seated, a tib bar hooked over the feet, the toes pulled up. heelWalk: walking on the heels,
      the toes up. */
   const cm7 = { calves: 1 }, step = [['box', 6, 42, 0, P8, -30, 30, 'wood']], lo = P8 + 4, hi = P8 + 18.6;
+  if (o.towelToes) {   /* feat 905 — barefoot, a rolled towel under the toes so they start bent up: the heel rises about the ball of the foot
+       (which stays put), bending the toes further back over the towel (the windlass), and lowers slowly. leg1: on one foot on a step, the
+       free foot hooked behind the ankle, a hand on the wall. pack: a loaded backpack. */
+    const ft = { big: 0, small: 0, claw: 0, splay: 0, dome: 0, roll: 0, bigAb: 0 }, one = !!o.leg1, st8 = one ? 8 : 0;
+    const KT = (x, ay, fd, toes) => ({ pelvis: [x - 1, ay + st8 + RS.shank + RS.thigh - 0.6], trunk: 89, legs: Object.assign({ to: [x, ay + st8, 11], pole: [1, 0, 0.3], fdir: fd, toeOut: 6, toes }, ft), arms: { f: 0, a: 8, e: 5 } });
+    const K1 = (x, ay, fd, toes) => { const k = KT(x, ay, fd, toes); return one ? Object.assign({}, k, { legs: [k.legs, { to: [x - 9, ay + st8 + 9, -7], pole: [1, -0.2, 0.4], fdir: -24, toeOut: 0 }], arms: [{ to: [56, 142, 24], pole: [-0.3, -1, 0.6] }, { f: 0, a: 8, e: 5 }] }) : k; };
+    const towel = ['cap', [17.6, 1.9 + st8, one ? 2 : -17], [17.6, 1.9 + st8, 19], 1.9, 1.9, 'canvas'], pack = J => o.pack ? [['box', J.shd[0] - 27, J.shd[0] - 11, J.shd[1] - 36, J.shd[1] + 1, -15, 15, 'pad']] : [];
+    return _mSpec({ keys: [[0, K1(0, RS.ankleY, 0, 22)], [0.5, K1(2.3, 10.2, -15, 37)], [1, K1(4.4, 13.0, -30, 52)]], equip: 'none', track: 'hip', barefoot: true, cam: { k: 0.92 }, props: J => [towel].concat(one ? [['box', -14, 26, 0, 8, -4, 26, 'wood']].concat(rsProp.wall(58)) : [], pack(J)) },
+      { start: 'bottom', t: one ? [3.0, 0.5, 3.0, 2.0] : [2.4, 0.4, 1.0, 1.0], m: { calves: 1, toeFlex: 0.6, feet: 0.6 }, lab: ['Lower', 'Bottom', 'Rise', 'Hold'],
+        cue: [one ? 'Lower in three seconds; the toes stay bent back over the towel.' : 'Lower the heels slowly; the toes stay on the towel.', one ? 'On one bare foot on a step, a rolled towel under the toes, a hand on the wall' + (o.pack ? ', a loaded backpack on.' : '.') : 'Barefoot, a rolled towel under the toes, the balls of the feet on the floor.',
+          one ? 'Rise onto the ball of the foot in three seconds; the toes bend further back over the towel.' : 'Rise high onto the balls of the feet; the toes bend further back over the towel.', one ? 'Hold the top for two seconds; feel the arch tighten.' : 'Hold the top a second; feel the arch tighten.'] }); }
   if (o.hack) { const ln = 18 * Math.PI / 180, L = RS.shank + RS.thigh - 0.6, K = (ay, fd) => ({ pelvis: [-1 - Math.sin(ln) * L, ay + Math.cos(ln) * L], trunk: 108, legs: { to: [0, ay, 11], pole: [1, 0, 0.3], fdir: fd, toeOut: 6 }, arms: { to: [12, 4, 4], rel: true, pole: [0, -1, 0.5] }, look: -6 });
     const sled = J => { const h = J.hip, sh = J.shd, u = [Math.cos(108 * Math.PI / 180), Math.sin(108 * Math.PI / 180)], b = [-u[1], u[0]], off = (p, k, j) => [p[0] + b[0] * k + u[0] * j, p[1] + b[1] * k + u[1] * j];
       const p0 = off(h, 13, -6), p1 = off(sh, 13, 8); /* feat 865 — b points behind the back: the pad was 12 cm in front of the chest */ return [['cap', [p0[0], p0[1], 0], [p1[0], p1[1], 0], 7, 7, 'pad']].concat([1, -1].map(sd => { const a = off(sh, -4, 7), c = off(sh, 9, 7); return ['cap', [a[0], a[1], sd * 16], [c[0], c[1], sd * 16], 4, 4, 'pad']; }),
@@ -2909,6 +3007,148 @@ RS_MOTIONS['calf-raise'] = (eq, o) => {
     { start: 'bottom', t: [2.2, 0.8, 1.0, 1.0], m: { calves: 1 }, lab: ['Lower', 'Stretch', 'Rise', 'Squeeze'],
       cue: sit ? cueS : hold && !o.rackIso ? cueH : wallH ? ['Lower the heel slowly below the edge.', 'On one foot, the ball of the foot on the step edge, a hand on the wall; full stretch, no bounce out of the bottom.', 'Rise straight up onto the big-toe side of the foot. The knee stays straight.', 'As high as the ankle goes. Hold a full second.']   /* feat 886 — one foot and a hand on the wall: its own words */
         : ['Lower the heels slowly below the edge.', 'Full stretch; pause so there is no bounce out of the bottom.', 'Rise straight up onto the big-toe side of the foot. Knees stay straight.', 'As high as the ankles go. Hold a full second.'] });
+};
+
+/* feat 905 — THE FOOT'S OWN SHAPE. The foot used to be one rigid shoe from heel to toe tip. A foot that names its toes is
+   built here from the leg's solved ankle and foot direction: U along the foot, N down out of the sole, W outward. The
+   ball of the foot is a slanting line of five knuckles about 13.5 cm in front of the ankle; each toe is two pieces.
+     toes  deg  all five lifted at the ball (+) or curled under (−);  big / small: added to the big toe / the four small ones
+     claw  0–1  the knuckles buckle up and the tips grip down (a towel scrunch, a marble)
+     splay 0–1  the toes fan apart          dome 0–1  the arch drawn up, the ball sliding back toward the heel (short foot)
+     roll  deg  the sole turned out (+, eversion) or in (−, inversion) about the foot's long axis
+     bigAb deg  the big toe alone swung away from the second toe (+, abduction)
+   A toe on a floor stays on it. Props use this too (a marble in the toes, a band round them). */
+const RS_TOES = [   // [u, w, n] of the knuckle (cm from the ankle: along the foot, outward, down), lengths of the two pieces, radii
+  [13.8, -2.6, 5.7, 3.2, 2.6, 1.35, 1.2], [14.4, -0.7, 6.1, 2.3, 1.9, 0.85, 0.75], [13.9, 0.8, 6.15, 2.1, 1.7, 0.8, 0.72], [13.1, 2.2, 6.2, 1.9, 1.5, 0.76, 0.68], [12.0, 3.5, 6.25, 1.5, 1.3, 0.72, 0.64]];
+function rsFootGeo(l, sd, plat) {
+  const R = Math.PI / 180, to = (l.toeOut || 0) * R * sd, fd = l.fd || [1, 0], cz = Math.cos(to), sz = Math.sin(to), a = l.ankle;
+  let U = [fd[0] * cz, fd[1], fd[0] * sz], N = [fd[1] * cz, -fd[0], fd[1] * sz], W = [-sz * sd, 0, cz * sd];
+  const ro = (l.roll || 0) * R; if (ro) { const c = Math.cos(ro), s = Math.sin(ro), N2 = _rv.add(_rv.mul(N, c), _rv.mul(W, s)); W = _rv.sub(_rv.mul(W, c), _rv.mul(N, s)); N = N2; }
+  const P = (u, w, n) => [a[0] + U[0] * u + W[0] * w + N[0] * n, a[1] + U[1] * u + W[1] * w + N[1] * n, a[2] + U[2] * u + W[2] * w + N[2] * n];
+  const dome = _rsClamp(l.dome || 0, 0, 1), claw = _rsClamp(l.claw || 0, 0, 1), spl = _rsClamp(l.splay || 0, 0, 1), back = 0.8 * dome, floor = (plat || 0);
+  const toes = RS_TOES.map((q, k) => { const th = ((l.toes || 0) + (k ? (l.small || 0) : (l.big || 0)) + 14 * claw) * R, al = (spl * [-13, -5, 1, 7, 13][k] - (k ? 0 : (l.bigAb || 0))) * R, ph = (k ? 78 : 55) * claw * R;
+    const u1 = _rv.add(_rv.mul(U, Math.cos(al)), _rv.mul(W, Math.sin(al))), d1 = _rv.sub(_rv.mul(u1, Math.cos(th)), _rv.mul(N, Math.sin(th))), n1 = _rv.add(_rv.mul(N, Math.cos(th)), _rv.mul(u1, Math.sin(th)));
+    const d2 = _rv.add(_rv.mul(d1, Math.cos(ph)), _rv.mul(n1, Math.sin(ph))), m = P(q[0] - back, q[1], q[2]), kn = _rv.add(m, _rv.mul(d1, q[3])), t = _rv.add(kn, _rv.mul(d2, q[4]));
+    if (kn[1] < floor + q[6]) kn[1] = floor + q[6]; if (t[1] < floor + q[6] * 0.8) t[1] = floor + q[6] * 0.8;   // a toe on the floor stays on it
+    return { m, k: kn, t, r: [q[5], q[6]] }; });
+  return { U, W, N, heel: P(-4.8, 0, 3.7), med: [P(-3.5, -1.4, 4.4), P(5.5, -2.5, 4.0 - 1.6 * dome), P(13.6 - back, -2.5, 5.2)], lat: [P(-3.5, 1.6, 4.6), P(6, 3.0, 5.1), P(11.8 - back, 3.6, 5.6)],
+    top: [P(1.0, 0, 1.2), P(11.5 - back, 0.5, 3.9)], toes, ball: P(13.4 - back, 0.4, 5.2), tip: toes[1].t, bigTip: toes[0].t, pinch: _rv.mul(_rv.add(toes[0].t, toes[1].t), 0.5) };
+}
+/* feat 905 — THE FOOT: barefoot drills for the muscles inside the foot, the toes and the ankle (sat on the floor, so the camera
+   can come close and still keep the head in the picture; the adduction is done on a chair). The near (left) foot works; the
+   other rests flat. drill:
+     scrunch   a towel under the foot, gathered toward the heel by gripping and curling the toes: three pulls, then pushed
+               back out flat (load: a weight on its far end, the weighted towel pull)
+     marble    a marble gripped in the toes, carried over a bowl beside the foot (the heel stays down: the forefoot lifts and
+               turns out on it) and dropped in
+     grip      the toes clamp a towel whose front end the near hand pulls up: a hold
+     press     the heels on books, the big toe alone pressing down on a bathroom scale; its needle shows the press
+     lift      both feet: all the toes lift at the balls of the feet and hold
+     yoga      the big toe lifts while the four small ones press down, then the other way round
+     dome      the short foot: the arch drawn up, the ball of the foot sliding back toward the heel, the toes long
+     splay     the toes lift, fan apart and are set down one side at a time, apart
+     bigAb     a small loop round the big toe and the second toe: the big toe moves in, away from the second, against it
+     bandExt   a band over the front foot's toes, pinned under the back foot: the toes lift against it
+     bandFlex  the leg long, the ankle pointed, a band round the toes held in both hands: the toes curl against it
+     evert / invert   the legs long, the heels down: the sole turns out against a loop round both forefeet / in against a band
+               from a post outside
+     adduct    sat on a chair, the foot flat on a towel, a band from a post outside round the forefoot: the forefoot sweeps
+               in round the planted heel */
+RS_MOTIONS['foot'] = (eq, o) => {
+  const d = o.drill || 'scrunch', long = /^(bandFlex|evert|invert)$/.test(d), R = Math.PI / 180;
+  const F = x => Object.assign({ to: [44, RS.ankleY, 11], pole: [0.3, 1, 0.2], fdir: 0, toeOut: 8, toes: 0, big: 0, small: 0, claw: 0, splay: 0, dome: 0, roll: 0, bigAb: 0 }, x);   // every key names every field of the foot, so each one blends
+  const SIT = { pelvis: [-6, 13], trunk: 74, look: 34, arms: { to: [30, 31, 17], pole: [0, -1, 0.6] } }, CAM = { k: 1.9, dx: -90, dy: 5, fx: 0 };   // sat on the floor, hands round the shins, eyes on the feet
+  const LS = { pelvis: [0, 12], trunk: 62, look: 30, arms: d === 'bandFlex' ? [{ to: [56, 24, 17], pole: [0, -1, 0.5] }, { to: [56, 24, 4], pole: [0, -1, 0.5] }] : { to: [40, 26.5, 13], pole: [0, -1, 0.5] } }, LCAM = { k: 1.75, dx: -135, dy: -33, fx: -14 };   // sat with the legs long, leaning over them
+  const L0 = x => F(Object.assign({ to: [86, RS.ankleY + 1.9, 11], pole: [0, 1, 0.2], fdir: 78, toeOut: 4 }, x));
+  const K = (s, w, body, w2) => [s, Object.assign({}, body || SIT, { legs: [w, w2 || (long ? L0({}) : F({}))] })];
+  // the ankle that puts the heel's centre at h with the foot pitched fd and turned yaw degrees (the left foot): a foot pivoting on its heel
+  const onHeel = (h, fd, yaw) => { const cf = Math.cos(fd * R), sf = Math.sin(fd * R), ct = Math.cos(yaw * R), st = Math.sin(yaw * R); return [h[0] + (4.8 * cf - 3.7 * sf) * ct, h[1] + 4.8 * sf + 3.7 * cf, h[2] + (4.8 * cf - 3.7 * sf) * st]; };
+  const geo = J => rsFootGeo(J.legs[0], 1, 0), band = (a, b, r) => ['cap', a, b, r || 0.9, r || 0.9, 'band'], mat = rsProp.mat(-60, 40);
+  const base = { equip: 'none', noPath: true, seated: true, barefoot: true, cam: long ? LCAM : CAM };
+  const mF = { toeFlex: 1, feet: 0.8 }, mR = { toeExt: 0.5, feet: 0.4 };
+  if (d === 'scrunch') {   // three pulls gather the towel 3.5 cm each; then the toes push it back out flat
+    const reach = F({ toes: 22 }), grip = F({ toes: -2, claw: 0.55 }), pull = F({ toes: -6, claw: 1 }), keys = [];
+    [0, 0.25, 0.5].forEach(s0 => keys.push(K(s0, reach), K(s0 + 0.08, grip), K(s0 + 0.2, pull)));
+    keys.push(K(0.75, reach), K(0.86, F({ toes: -4, splay: 0.6 })), K(1, reach));
+    const gathered = s => s >= 0.75 ? 10.5 * (1 - _rsClamp((s - 0.75) / 0.11, 0, 1)) : 3.5 * (Math.floor(s / 0.25) + _rsClamp((s % 0.25 - 0.08) / 0.12, 0, 1));
+    const props = J => { const g = gathered(J.s), x1 = 106 - g, out = [['box', 34, x1, 0, 0.5, 3, 19, 'canvas', 'floor'], ['cap', [59.5, 0.5, 5], [59.5, 0.5, 17], 0.4 + 0.08 * g, 0.4 + 0.08 * g, 'canvas']];   // the towel, and its bunched fold under the arched toes
+      if (o.load) out.push(['disc', [x1 - 8.5, 1.05, 11], 7.5, 'y', 'p10', 1.1], ['disc', [x1 - 8.5, 2.05, 11], 7.5, 'y', 'p10', 1.1]); return mat.concat(out); };   // load: a small plate lying on the far end, dragged in
+    const rows = []; ['Heel planted, toes long: grip the towel with all five toes.', 'Another bite of towel: grip it again.', o.load ? 'The weight slides closer with every pull.' : 'Keep going until the towel is bunched under the foot.'].forEach((c, i) => { const s0 = i * 0.25;
+      rows.push(['Grip', 0.5, s0, s0 + 0.08, mF, c], [o.load ? 'Drag' : 'Curl', 0.8, s0 + 0.08, s0 + 0.2, mF, o.load ? 'Curl the toes under and drag the weight in; only the toes move.' : 'Curl the toes under and drag the towel in toward the heel.'], ['Reach', 0.5, s0 + 0.2, s0 + 0.25, mR, 'Let go and reach the toes forward again.']); });
+    rows.push(['Smooth out', 1.6, 0.75, 1, { toeExt: 0.8, feet: 0.4 }, o.load ? 'When the weight reaches the foot, push the towel back out flat and start again.' : 'When the towel is bunched, push it back out flat and start again.']);
+    return Object.assign({}, base, { keys, props }, _mSeq(rows, [1, 1])); }
+  if (d === 'marble') {   // the heel stays down: the toes grip a marble, the forefoot lifts and turns out over a bowl on its heel, and lets go
+    const H = [44 - 4.8 * Math.cos(8 * R), 3.3, 11 - 4.8 * Math.sin(8 * R)], at = (fd, yaw, x) => F(Object.assign({ to: onHeel(H, fd, yaw), fdir: fd, toeOut: yaw }, x));
+    const open = at(0, 8, { toes: 14, splay: 0.3 }), shut = at(0, 8, { toes: -4, claw: 0.9 }), up = at(16, 22, { toes: -4, claw: 0.9 }), over = at(16, 36, { toes: -4, claw: 0.9 }), drop = at(16, 36, { toes: 16, splay: 0.4 }), back = at(8, 20, { toes: 10, splay: 0.3 });
+    const keys = [0, 0.15, 0.25, 0.35, 0.5, 0.75, 1].map((s, i) => [s, Object.assign({}, SIT, { arms: [{ to: [-3, 3, 31], pole: [-0.3, -0.2, 1] }, SIT.arms], legs: [[open, shut, up, over, drop, back, open][i], F({})] })]);   // the near hand on the floor, so the leg is free to turn
+    const pin = s => rsFootGeo(rsRigFrame({ keys }, s).legs[0], 1, 0).pinch, p0 = pin(0.15), p1 = pin(0.42), pick = [p0[0], 0.9, p0[2]], bowlAt = [p1[0], 2, p1[2]];   // the marble where the toes close on it; the bowl under where they let go
+    const props = J => { const s = J.s, u = _rsClamp((s - 0.42) / 0.08, 0, 1), m = s < 0.15 ? pick : s < 0.42 ? (q => [q[0], q[1] - 0.4, q[2]])(geo(J).pinch) : s < 0.5 ? [p1[0], _rsLerp(p1[1] - 0.4, 1.4, u * u), p1[2]] : [bowlAt[0], 1.4, bowlAt[2]];   // it falls into the bowl and stays there
+      return mat.concat([[0.7, 4.1], [1.9, 4.6], [3.1, 5.1], [4.1, 5.4]].map(q => ['disc', [bowlAt[0], q[0], bowlAt[2]], q[1], 'y', 'steel', 1.3]), [['ball', m, 0.9, 'p20'], ['ball', [pick[0] + 4, 0.9, pick[2] - 5], 0.9, 'p25'], ['ball', [pick[0] + 7, 0.9, pick[2] + 1], 0.9, 'p15'], ['ball', [pick[0] + 9, 0.9, pick[2] - 3], 0.9, 'p20']]); };   // a low steel bowl, flaring to its rim; more marbles waiting
+    return Object.assign({}, base, { keys, props }, _mSeq([['Grip', 0.8, 0, 0.15, mF, 'Curl the toes round one marble and grip it; the heel stays down.'], ['Lift', 0.6, 0.15, 0.25, Object.assign({ shins: 0.4 }, mF), 'Lift the front of the foot, the heel still on the floor.'],
+      ['Carry', 0.6, 0.25, 0.35, Object.assign({ shins: 0.4, glutes: 0.2 }, mF), 'Turn the foot out over the bowl, pivoting on the heel.'], ['Drop', 0.6, 0.35, 0.5, { toeExt: 0.6, shins: 0.3 }, 'Open the toes and let the marble drop in.'],
+      ['Back', 1.0, 0.5, 1, {}, 'Back for the next one: all twenty, then the other foot.']], [0, 1])); }
+  if (d === 'grip') {   // the towel held taut by the near hand while the toes clamp it: a hold
+    const pull = h => [{ to: [54 - 2 * h, 22 + 12 * h, 13], pole: [0, -1, 0.6] }, SIT.arms], A = Object.assign({}, SIT, { arms: pull(0) }), B = Object.assign({}, SIT, { arms: pull(1) });
+    const props = J => { const tips = geo(J).tip, g2 = J.arms[0].grip; return mat.concat([['box', 34, tips[0] + 1, 0, 0.5, 3, 19, 'canvas', 'floor']], [-3, 0, 3].map(dz => ['cap', [tips[0] + 1, 0.6, tips[2] + dz], [g2[0], g2[1] - 2, g2[2] + dz * 0.6], 0.5, 0.5, 'canvas'])); };
+    return Object.assign({}, base, { keys: [K(0, F({ toes: 4, splay: 0.3 }), A), K(1, F({ toes: -8, claw: 0.6 }), B)], props }, rsPhases({ start: 'bottom', t: [1.0, 1.0, 1.0, 8.0], m: { toeFlex: 1, feet: 0.8, forearms: 0.2 },
+      lab: ['Release', 'Set', 'Grip', 'Hold'], cue: ['Release, rest and go again.', 'A bare foot flat on a towel, the knee over the ankle, the near hand holding its front end.', 'Grip the towel hard with all five toes while the hand pulls its end up and toward you.', 'Hold five to ten seconds: the hand pulls, the toes do not let it slide.'] })); }
+  if (d === 'press') {   // the heels on books, the big toe alone on a bathroom scale (its edge between the big toe and the second); the needle shows the press
+    const up = RS.ankleY + 4, A = F({ to: [44, up, 11], toeOut: 0, splay: 0.3, small: -18 }), B = F({ to: [44, up, 11], toeOut: 0, splay: 0.3, small: -18, big: -6 }), other = F({ to: [44, up, 11] });
+    const ax = _rv.norm([-0.55, 0.8, 0.25]), e1 = _rv.norm(_rv.cross(ax, [0, 0, 1])), e2 = _rv.cross(ax, e1), c = [71, 6.4, 3.2];   // the scale's dial, tilted up toward the viewer at its far end
+    const props = J => { const n = (-60 + 120 * _rsClamp(J.s, 0, 1)) * R, tip = _rv.add(_rv.add(c, _rv.mul(ax, 0.4)), _rv.add(_rv.mul(e1, 2.6 * Math.sin(n)), _rv.mul(e2, 2.6 * Math.cos(n))));
+      return mat.concat([['box', 33, 47, 0, 4, 4, 18, 'wood'], ['box', 33, 47, 0, 4, -18, -4, 'wood'], ['box', 56, 74, 0, 4, -3, 9.6, 'p5'], ['disc', c, 3.4, ax, 'steel', 0.8], ['cap', _rv.add(c, _rv.mul(ax, 0.4)), tip, 0.3, 0.3, 'p25']]); };
+    return Object.assign({}, base, { keys: [K(0, A, null, other), K(1, B, null, other)], props }, rsPhases({ start: 'bottom', t: [1.0, 2.0, 2.0, 4.0], m: { feet: 1, toeFlex: 0.7 },
+      lab: ['Release', 'Zero', 'Press', 'Hold'], cue: ['Let go: the needle drops back to zero. Rest ten seconds between presses.', 'Heels on low books, only the big toe on the scale, the small toes off its edge; zero it.', 'Press the big toe straight down, building over two seconds; it stays long, no curl at the tip.', 'Hold the highest steady reading for three to five seconds.'] })); }
+  if (d === 'lift') {   // all the toes lift at the balls of the feet, heels and balls down
+    const T0 = F({}), T1 = F({ toes: 44, dome: 0.3 });
+    return Object.assign({}, base, { keys: [K(0, T0, null, T0), K(1, T1, null, T1)], props: mat }, rsPhases({ start: 'bottom', t: [1.4, 0.5, 1.0, 2.5], m: { toeExt: 1, feet: 0.4, shins: 0.2 },
+      lab: ['Lower', 'Flat', 'Lift', 'Hold'], cue: ['Lower the toes slowly and press them flat.', 'Barefoot, feet hip-width: heels and the balls of the feet pressed down, shins still.', 'Lift all the toes as high as they go; the balls of the feet stay down.', 'Hold two or three seconds at the top.'] })); }
+  if (d === 'yoga') { const mY = { toeExt: 0.8, toeFlex: 0.6, feet: 0.5 };
+    return Object.assign({}, base, { keys: [K(0, F({})), K(0.25, F({ big: 38, small: -3 })), K(0.5, F({})), K(0.75, F({ big: -3, small: 30 })), K(1, F({}))], props: mat, view0: 'front' },
+      _mSeq([['Big toe up', 0.8, 0, 0.25, mY, 'Press the four small toes into the floor and lift only the big toe.'], ['Hold', 3.0, 0.25, 0.25, mY, 'Hold it up; the small toes stay pressed down.'], ['Down', 0.6, 0.25, 0.5, {}, 'Set it down.'],
+        ['Small toes up', 0.8, 0.5, 0.75, mY, 'Now press the big toe down and lift the four small toes.'], ['Hold', 3.0, 0.75, 0.75, mY, 'Hold; the big toe stays pressed down.'], ['Down', 0.6, 0.75, 1, {}, 'Set them down: one of each is a rep. Hold the others down with a hand at first.']], [0, 1])); }
+  if (d === 'dome') return Object.assign({}, base, { keys: [K(0, F({})), K(1, F({ dome: 1 }))], props: mat }, rsPhases({ start: 'bottom', t: [1.2, 0.6, 1.5, 5.0], m: { feet: 1 }, lab: ['Relax', 'Flat', 'Dome', 'Hold'],
+    cue: ['Relax the foot fully.', 'Foot flat, the knee over the ankle: heel, big-toe ball and little-toe ball all down, the toes long.', 'Slide the ball of the big toe toward the heel so the arch lifts; the toes stay flat and long, nothing curls.', 'Hold five seconds.'] }));
+  if (d === 'splay') return Object.assign({}, base, { keys: [K(0, F({})), K(0.2, F({ toes: 28 })), K(0.4, F({ toes: 28, splay: 1 })), K(0.55, F({ toes: 28, small: -28, splay: 1 })), K(0.7, F({ splay: 1 })), K(1, F({}))], props: mat, view0: 'front' },
+    _mSeq([['Lift', 0.8, 0, 0.2, { toeExt: 0.8 }, 'Lift all the toes off the floor.'], ['Spread', 0.8, 0.2, 0.4, { feet: 1, toeExt: 0.6 }, 'Spread them as wide as they go.'], ['Little toe down', 0.7, 0.4, 0.55, { feet: 1, toeExt: 0.4 }, 'Set the little toe down, out to the side.'],
+      ['Big toe down', 0.7, 0.55, 0.7, { feet: 1 }, 'Set the big toe down, in toward the middle.'], ['Hold', 5.0, 0.7, 0.7, { feet: 1 }, 'Hold the gaps between all five toes for five seconds.'], ['Relax', 1.0, 0.7, 1, {}, 'Relax. Expect a few sessions before the toes obey.']], [0, 4]));
+  if (d === 'bigAb') {   // one foot: the big toe moves away from the second toe against a small loop round the two
+    const A = F({ toeOut: 4 }), B = F({ toeOut: 4, bigAb: 14 });
+    const props = J => { const t = geo(J).toes, at = q => _rv.add(q.m, _rv.mul(_rv.sub(q.t, q.m), 0.62)); return mat.concat([['cap', at(t[0]), at(t[1]), 0.45, 0.45, 'loop']]); };
+    return Object.assign({}, base, { keys: [K(0, A), K(1, B)], props, view0: 'front' }, rsPhases({ start: 'bottom', t: [1.6, 0.6, 1.0, 3.5], m: { feet: 1 },
+      lab: ['Return', 'Set', 'Move in', 'Hold'], cue: ['Let the big toe come back slowly.', 'Bare foot flat, a small loop band round the big toe and the second toe.', 'Move the big toe in, away from the second toe, against the band; the rest of the foot stays still.', 'Hold three to five seconds.'] })); }
+  if (d === 'bandExt') {   // seated, the front foot flat: a band over its toes, pinned under the back foot's ball
+    const back = F({ to: [30, RS.ankleY, 11] }), A = F({ to: [50, RS.ankleY, 11] }), B = F({ to: [50, RS.ankleY, 11], toes: 36 });
+    const props = J => { const g = geo(J), top = _rv.add(g.toes[2].k, _rv.mul(g.N, -1.6)), f2 = rsFootGeo(J.legs[1], -1, 0).ball, under = [f2[0], 0.4, f2[2]];   // pinned under the back foot's ball
+      return mat.concat([band(_rv.add(top, _rv.mul(g.W, -3.5)), under), band(_rv.add(top, _rv.mul(g.W, 3.5)), under), band(_rv.add(top, _rv.mul(g.W, -3.5)), _rv.add(top, _rv.mul(g.W, 3.5)), 1.1)]); };
+    return Object.assign({}, base, { keys: [K(0, A, null, back), K(1, B, null, back)], props }, rsPhases({ start: 'bottom', t: [1.8, 0.4, 1.0, 1.4], m: { toeExt: 1, shins: 0.2 }, lab: ['Lower', 'Flat', 'Lift', 'Hold'],
+      cue: ['Lower the toes slowly against the band.', 'Both feet flat, one a little ahead: a light band over its toes, the other end pinned under the back foot.', 'Lift the toes up into the band; the heel and the ball of the foot stay down.', 'Hold a second or two at the top.'] })); }
+  if (d === 'bandFlex') {   // the leg long, the ankle pointed (fdir 42, about 48 degrees from neutral) and held there; a band round the toes to both hands
+    const A = L0({ toes: 28, fdir: 42, to: [86, RS.ankleY + 2.6, 11] }), B = L0({ toes: -34, fdir: 42, to: [86, RS.ankleY + 2.6, 11] });
+    const props = J => { const g = geo(J), pad = _rv.add(g.pinch, _rv.mul(g.U, 1.6)), wrap = [_rv.add(pad, _rv.mul(g.W, -4)), _rv.add(pad, _rv.mul(g.W, 4))];
+      return rsProp.mat(-50, 130).concat(J.arms.map((a, i) => band(wrap[1 - i], a.grip, 1.0)), [band(wrap[0], wrap[1], 1.2)]); };   // the outer end to the near hand, the inner end to the other
+    return Object.assign({}, base, { keys: [K(0, A, LS), K(1, B, LS)], props }, rsPhases({ start: 'bottom', t: [2.5, 0.4, 1.0, 1.0], m: { toeFlex: 1, feet: 0.7 },
+      lab: ['Let back', 'Pulled back', 'Curl', 'Hold'],
+      cue: ['Let the band draw the toes back straight over two or three seconds.', 'Sat with the leg long, the ankle pointed and kept there, a band round the toes and both ends in the hands.', 'Curl all five toes down into the band; the ankle does not move.', 'Pause a second fully curled.'] })); }
+  if (d === 'adduct') {   // sat on a chair, the heel planted on a towel: the forefoot sweeps in round it against a band from a post outside
+    const H = [36, 3.3, 11], ft = (yaw, x) => F(Object.assign({ to: onHeel(H, 0, yaw), toeOut: yaw, pole: [0.3, 1, 0.15] }, x));
+    const body = { pelvis: [0, 56], trunk: 90, look: 26, arms: { to: [24, 63, 15], pole: [-0.2, -1, 0.6] } }, other = F({ to: [40, RS.ankleY, 14], toeOut: 10 });
+    const post = [50, 0, 52], props = J => { const g = geo(J), lat = _rv.add(g.ball, _rv.mul(g.W, 3.4)), med = _rv.add(g.ball, _rv.mul(g.W, -3.4)), up = _rv.mul(g.N, -2.2), lo = _rv.mul(g.N, 0.6);
+      return rsProp.seat(-14, 18, 50).concat([['box', 24, 70, 0, 0.5, -4, 30, 'canvas', 'floor'], ['cap', post, [post[0], 26, post[2]], 2.4, 2.4, 'machine'], band([post[0], 3.5, post[2]], _rv.add(lat, up), 0.8), band([post[0], 2.5, post[2]], _rv.add(lat, lo), 0.8),
+        band(_rv.add(lat, up), _rv.add(med, up), 0.8), band(_rv.add(med, up), _rv.add(med, lo), 0.8)]); };
+    return Object.assign({}, base, { keys: [[0, Object.assign({}, body, { legs: [ft(14), other] })], [1, Object.assign({}, body, { legs: [ft(-18), other] })]], props, cam: { k: 1.25, dx: -40, dy: 8, fx: 0 }, view0: 'front' },
+      rsPhases({ start: 'bottom', t: [2.4, 0.6, 1.2, 0.8], m: { tibPost: 1, shins: 0.6 }, lab: ['Back out', 'Set', 'Sweep in', 'Hold'],
+        cue: ['Slide back out slowly against the band.', 'Sat on a chair, the foot flat on a towel, the knee bent to about ninety degrees; a band round the forefoot to the side.', 'Sweep the forefoot in, pivoting on the heel; the knee keeps pointing forward.', 'Hold a moment: only the foot moved.'] })); }
+  // evert / invert: the legs long, the heels down
+  const ev = d === 'evert', A = L0({ fdir: ev ? 74 : 62 }), B = L0({ fdir: ev ? 74 : 62, roll: ev ? 24 : -28, toeOut: ev ? 12 : -6 });
+  const ring = g => { const c = _rv.add(g.ball, _rv.mul(g.N, -1.2)); return { lt: _rv.add(_rv.add(c, _rv.mul(g.W, 3.6)), _rv.mul(g.N, -1.4)), lb: _rv.add(_rv.add(c, _rv.mul(g.W, 3.6)), _rv.mul(g.N, 2.6)), mt: _rv.add(_rv.add(c, _rv.mul(g.W, -3.2)), _rv.mul(g.N, -1.4)), mb: _rv.add(_rv.add(c, _rv.mul(g.W, -3.2)), _rv.mul(g.N, 2.6)) }; };
+  const props = J => { const a = ring(geo(J)), mt = rsProp.mat(-50, 130);
+    if (ev) { const b = ring(rsFootGeo(J.legs[1], -1, 0)); return mt.concat([band(a.lt, a.mt), band(b.lt, b.mt), band(a.lt, a.lb), band(b.lt, b.lb), band(a.mt, b.mt), band(a.mb, b.mb)]); }   // one loop round both forefeet, round the outside of each
+    const post = [a.lt[0] + 6, 0, 62]; return mt.concat([band(a.lt, a.mt), band(a.mt, a.mb), band(a.mb, a.lb), band(a.lt, [post[0], a.lt[1], post[2]]), band(a.lb, [post[0], a.lb[1], post[2]]), ['cap', post, [post[0], 30, post[2]], 2.4, 2.4, 'machine']]); };   // round the inside of the forefoot, both strands out to a post
+  return Object.assign({}, base, { keys: [K(0, A, LS), K(1, B, LS)], props, view0: 'front' }, rsPhases({ start: 'bottom', t: [ev ? 2.4 : 3.0, 0.4, 1.0, 1.0], m: ev ? { peroneals: 1, calves: 0.2 } : { tibPost: 1, shins: 0.5, calves: 0.2 },
+    lab: ev ? ['Back', 'Set', 'Turn out', 'Pause'] : ['Back', 'Set', 'Turn in', 'Hold'],
+    cue: ev ? ['Return slowly over two or three seconds.', 'Sat with the legs long, the heels down, toes up: a loop band round the outside of both forefeet.', 'Turn the sole of one foot out, little-toe side leading, against the band; the knee stays still.', 'Pause at the end of the range; the outside of the shin works.']
+      : ['Let the band take the foot back slowly: the lowering counts.', 'Sat with the leg long, the heel down, the toes pointing a little down: a band round the inside of the forefoot to a post out to the side.', 'Turn the sole in, big-toe side leading, against the band; the knee stays still.', 'Hold a second at the end; the inside of the shin works.'] }));
 };
 
 RS_MOTIONS['hip-thrust'] = (eq, o) => {
@@ -3010,7 +3250,7 @@ RS_MOTIONS['bridge'] = (eq, o) => {
         cue: o.frog ? ['Lower a little.', 'Soles together, knees open, heels near the glutes.', 'Pump the hips up hard.', 'Squeeze at the top; short, quick reps.'] : o.raised ? ['Lower the hips to the floor.', 'Heels up on the bench.', 'Drive through the heels on the bench and lift the hips high.', 'A straight line from knees to shoulders.'] : ['Lower the hips.', 'Feet far out, the legs nearly straight.', 'Lift through the heels; the hamstrings do more here.', 'Hold, hips level.'] }); }
   if (o.wrestler) { const pl = { to: [72, RS.ankleY, 18], pole: [0, 1, 0.3] }, cross = { f: 30, a: -14, e: 150, local: true };
     return _mSpec({ keys: [[0, { pelvis: [28, 53], trunk: 222, legs: pl, arms: cross, look: 20 }], [1, { pelvis: [32, 65], trunk: 238, legs: pl, arms: cross, look: 30 }]] /* feat 825 — 13 and 3 cm higher: the head sank into the floor */, equip: 'none', track: 'hip', cam: { dx: -6 }, props: rsProp.mat(-60, 100) },
-      { start: 'bottom', t: [2.0, 0.5, 2.0, 10], m: { neck: 1, glutes: 0.8, erectors: 0.8, hams: 0.4 }, lab: ['Lower', 'Set', 'Bridge', 'Hold'],
+      { start: 'bottom', t: [2.0, 0.5, 2.0, 10], m: { neckBack: 1, glutes: 0.8, erectors: 0.8, hams: 0.4 }, lab: ['Lower', 'Set', 'Bridge', 'Hold'],
         cue: ['Ease the hips down, the head still on the mat.', 'Feet planted wide, the top of the head on the mat.', 'Drive the hips up and roll onto the top of the head.', 'Hold the arch, the neck strong; breathe.'] }); }
   if (o.single && !o.anchor) return _mSpec({ keys: [[0, { pelvis: [21.5, 11], trunk: 177, legs: [free(21.5, 11), legs], arms, look: 0 }], [1, { pelvis: [17, 32], trunk: 205, legs: [free(17, 32), legs], arms, look: 42 }]], equip: 'none', track: 'hip', cam: { dx: -6 }, props: rsProp.mat(-60, 80) },
     { start: 'bottom', t: [1.8, 0.3, 1.1, 1.2], m: { glutes: 1, hams: 0.75, abs: 0.4 }, lab: ['Lower', 'Floor', 'Bridge', 'Hold'],
@@ -3597,7 +3837,7 @@ RS_MOTIONS['balance'] = (eq, o) => {
     return _mSpec({ keys: [[0, set], [0.5, mid], [1, open]], equip: 'none', noPath: true, cam: { k: 0.76 }, props: [['box', bx - 8, bx + 8, 0, 15, -22, -4, 'pad']] },
       { start: 'bottom', t: [1.6, 1.0, 2.0, 8.0], m: { glutes: 0.9, obliques: 0.6, hams: 0.5, abs: 0.5, adductors: 0.3, delts: 0.3 }, lab: ['Close', 'Hinge', 'Open', 'Half moon'],
         cue: ['Turn the hips and chest back to face the floor.', 'Hinge on one leg, the bottom hand on a block under the shoulder, the free leg back at hip height.', 'Open the hips and chest to the side, the top hip stacking over the bottom one; the top arm reaches up.', 'One line from hand to hand and from the head to the lifted heel; the chest open, breathing.'] }); }
-  if (o.airplane) { const P = (th, f) => RL(th, 10, { pelvis: [-2, 0], trunk: 14, look: -10, legs: [{ f, a: 2, k: 8, hint: [0, 1, 0], fdir: -80 }], arms: { f: 0, a: 76, e: 10 } }), m1 = { glutes: 1, adductors: 0.5, obliques: 0.5, hams: 0.4, abs: 0.4 }, m2 = { glutes: 0.7, hams: 0.4, abs: 0.4 };
+  if (o.airplane) { const P = (th, f) => RL(th, 10, { pelvis: [-2, 0], trunk: 14, look: -10, legs: [{ f, a: 2, k: 8, hint: [0, 1, 0], fdir: -80 }], arms: { f: 0, a: 76, e: 10 } }), m1 = { glutes: 1, abductors: 0.6, adductors: 0.5, obliques: 0.5, hams: 0.4, abs: 0.4 } /* feat 905 — the standing hip's side holds the pelvis */, m2 = { glutes: 0.7, hams: 0.4, abs: 0.4 };
     return Object.assign({ zs: 9, keys: [[0, P(26, -74)], [0.5, P(0, -76)], [1, P(-50, -78)]], equip: 'none', noPath: true, view0: 'three', cam: { k: 0.8 } },
       _mSeq([['Open', 1.6, 0.5, 1, m1, 'Rotate the pelvis open over the standing hip: the free hip turns up toward the ceiling and the chest follows.'], ['Hold', 0.6, 1, 1, m2, 'Pause open; the standing knee keeps pointing straight ahead.'],
         ['Close', 2.2, 1, 0, m1, 'Rotate it closed again, past square, the free hip turning down toward the floor.'], ['Hold', 0.6, 0, 0, m2, 'Pause closed, balanced over the standing foot.'], ['Square', 1.2, 0, 0.5, m2, 'Back to square: hinged on one leg, the free leg long behind.']], [0, 2])); }   
@@ -3606,6 +3846,33 @@ RS_MOTIONS['balance'] = (eq, o) => {
      the arms reach long, in line with the trunk or along the straps (they bent 36 to 49 degrees); and the pelvis sits over the
      standing foot (pz), as the tree's does (it balanced 10 cm inside it). The hands are placed from the shoulders so they shift
      with them. */
+  if (o.bare) {   /* feat 905 — the short-foot balance, barefoot on one foot: the arch held up (a short foot), the toes long, the other knee up;
+       the standing foot keeps the balance with small corrections of the toes and rolls of the ankle through the hold */
+    const st0 = Object.assign({}, st, { fdir: 0, toeOut: 8, toes: 0, big: 0, small: 0, claw: 0, splay: 0.3, dome: 0, roll: 0, bigAb: 0 }), two = { f: 4, a: 3, k: 8 }, up = { f: 84, a: 3, k: 92 };
+    const K = (s, free, x, pz, a) => [s, { pelvis: [-1, RS_HIP - 0.6], pz: -pz, trunk: 89, legs: [free, Object.assign({}, st0, x)], arms: { f: 4, a, e: 8 } }], mB = { feet: 0.9, tibPost: 0.5, peroneals: 0.5, calves: 0.5, abductors: 0.6, abs: 0.3 };
+    return Object.assign({ zs: 9, keys: [K(0, two, {}, 0, 14), K(0.15, up, { dome: 0.8 }, 5, 16), K(0.3, up, { dome: 0.8, claw: 0.05, roll: 2 }, 6, 22), K(0.45, up, { dome: 0.8, roll: -2 }, 6, 18), K(0.6, up, { dome: 0.8, claw: 0.05, roll: 1 }, 6, 21), K(0.75, up, { dome: 0.8, roll: -1 }, 5.5, 17), K(0.9, up, { dome: 0.8 }, 5, 16), K(1, two, {}, 0, 14)],
+      equip: 'none', noPath: true, barefoot: true },
+      _mSeq([['Lift', 1.2, 0, 0.15, { feet: 0.8, calves: 0.4, abductors: 0.4 }, 'Barefoot, a short foot set: heel, big-toe ball and little-toe ball down, the arch domed. Lift the other foot.'], ['Balance', 5, 0.15, 0.3, mB, 'Hold the arch as you balance; the standing knee soft.'],
+        ['Balance', 5, 0.3, 0.45, mB, 'Small corrections at the toes and the ankle; the toes stay long and relaxed.'], ['Balance', 5, 0.45, 0.6, mB, 'Eyes on one point; breathe.'], ['Balance', 5, 0.6, 0.75, mB, 'Thirty seconds, near a wall in case.'], ['Balance', 1.5, 0.75, 0.9, mB, 'Keep the arch up to the end.'],
+        ['Down', 1.0, 0.9, 1, {}, 'Set the foot down; swap legs and match the time.']], [0, 5])); }
+  if (o.seat && (o.kneeUp || o.hipRot)) {   /* feat 905 — sat tall on the front of a bench, the knees bent to 90 degrees. kneeUp: one knee lifts
+       straight up until the thigh clears the bench (the hip flexed past 90), holds and lowers, then the other. hipRot 'er' / 'ir': a band
+       round the ankle from a low post, the knee kept still on a rolled towel, a hand on the thigh; the shin swings in (the thigh turning out:
+       external rotation) or out (internal rotation) like a pendulum about the thigh, along an arc of keys so the knee stays put */
+    const S = (legs, arms) => ({ pelvis: [0, 56], trunk: 90, look: o.kneeUp ? 0 : 16, legs, arms }), bench = rsProp.bench(-80, 32, 48), feet = { to: [40, RS.ankleY, 13], pole: [0.3, 1, 0.2] };
+    if (o.kneeUp) { const tips = { to: [2, 52, 24], pole: [-1, 0, 0.4] }, lift = { to: [34.8, 38.6, 12], pole: [1, 0.6, 0.1] }, K = (s, l) => [s, S(l, tips)], mK = { hipFlexors: 1, abs: 0.4, quads: 0.3 }, mL = { hipFlexors: 0.6, quads: 0.2 };
+      return Object.assign({ zs: 13, keys: [K(0, feet), K(0.25, [lift, feet]), K(0.5, feet), K(0.75, [feet, lift]), K(1, feet)], equip: 'none', noPath: true, seated: true, props: bench },
+        _mSeq([['Lift', 1.0, 0, 0.25, mK, 'Sit tall on the front of the bench: lift one knee straight up until the thigh clears the bench.'], ['Hold', 2.0, 0.25, 0.25, mK, 'Hold two seconds; the trunk stays tall, the fingertips only resting.'],
+          ['Lower', 1.6, 0.25, 0.5, mL, 'Lower it slowly.'], ['Lift', 1.0, 0.5, 0.75, mK, 'Now the other knee.'], ['Hold', 2.0, 0.75, 0.75, mK, 'Hold; do not lean back to get it higher.'], ['Lower', 1.6, 0.75, 1, mL, 'Lower slowly. Add an ankle weight once this is easy.']], [0, 2])); }
+    const er = o.hipRot !== 'ir', D = Math.PI / 180, hip = [0, 56, RS.hipHalf], knee = _rv.add(hip, _rv.mul(_rv.norm([1, 0.04, 0.03]), RS.thigh)), ax = _rv.norm(_rv.sub(knee, hip)), sh = [0, -RS.shank, 0];   // the thigh level on a towel roll, the shin hanging
+    const turn = a => { const c = Math.cos(a), s = Math.sin(a), d = _rv.dot(ax, sh), cr = _rv.cross(ax, sh); return _rv.add(knee, [sh[0] * c + cr[0] * s + ax[0] * d * (1 - c), sh[1] * c + cr[1] * s + ax[1] * d * (1 - c), sh[2] * c + cr[2] * s + ax[2] * d * (1 - c)]); };   // + swings the foot in
+    const leg = deg => { const an = turn(deg * D), pl = _rv.sub(knee, _rv.mul(_rv.add(hip, an), 0.5)); return { to: an, pole: pl, fdir: -14, toeOut: 4 }; }, other = { to: [26, RS.ankleY, 14], pole: [1, 0.3, 0.1] }, end = er ? 34 : -30;
+    const arms = [{ to: [30, 64, 13], pole: [-0.2, -1, 0.6] }, { to: [26, 63, 15], pole: [-0.2, -1, 0.6] }], post = [46, 0, er ? 58 : -50];
+    const props = J => { const a = J.legs[0].ankle; return bench.concat([['cap', [29, 49, 3], [29, 49, 17], 2.2, 2.2, 'canvas'], ['cap', post, [post[0], 22, post[2]], 2.4, 2.4, 'machine'], ['cap', [post[0], 10, post[2]], [a[0] + 2.5, a[1] + 1, a[2]], 0.8, 0.8, 'band'], ['cap', [post[0], 10, post[2]], [a[0] - 2.5, a[1] + 1, a[2]], 0.8, 0.8, 'band']]); };
+    return Object.assign({ zs: 13, keys: [0, 0.25, 0.5, 0.75, 1].map(s => [s, S([leg(end * s), other], arms)]), equip: 'none', noPath: true, seated: true, view0: 'three', props },
+      rsPhases({ start: 'bottom', t: [2.4, 0.6, 1.2, 0.8], m: er ? { glutes: 1, abductors: 0.3 } : { abductors: 1, glutes: 0.4, adductors: 0.3 }, lab: ['Return', 'Set', er ? 'Swing in' : 'Swing out', 'Hold'],
+        cue: ['Let the foot swing back slowly.', er ? 'Sat tall, the knee bent to ninety degrees on a rolled towel, a band round the ankle from a low post outside; a hand on the thigh.' : 'Sat tall, the knee bent to ninety degrees on a rolled towel, a band round the ankle from a low post on the inside; a hand on the thigh.',
+          er ? 'Swing the foot in, toward and past the other leg; the knee stays where it is: the thigh turns, it does not slide.' : 'Swing the foot out, away from the other leg; the knee stays where it is.', 'Hold a moment, then return slowly.'] })); }
   if (o.w3) return _mSpec({ keys: [[0, { pelvis: [-1, RS_HIP - 0.6], pz: -6, trunk: 88, legs: [{ f: 4, a: 3, k: 20, hint: [-1, -0.2, 0] }, st], arms: o.straps === 'hands' ? { to: [63.2, -16.4, -1.5], rel: true, pole: [0, -1, 0.3] } : { to: [3.2, -54.4, 2.5], rel: true, pole: [0, -1, 0.3] } }], [1, { pelvis: [-4, RS_HIP - 3], pz: -6, trunk: 4, look: -4, legs: [{ f: -86, a: 2, k: 4, hint: [0, 1, 0] }, st], arms: o.straps === 'hands' ? { to: [57.5, 35.4, -1.5], rel: true, pole: [0, -1, 0.3] } : { to: [67.3, 4.7, -1.5], rel: true, pole: [0, -1, 0.3] } }]], equip: 'none', noPath: true, cam: { k: 0.8 } },   /* feat 857 — straps: the handles held out in front, the anchor beyond the reach (the post stood in the hinge, the hands passed the anchor) */   // feat 702 — warrior III: trunk and back leg level, one line
     { start: 'bottom', t: [1.8, 0.5, 1.8, 6.0], m: { glutes: 0.9, hams: 0.8, erectors: 0.6, abs: 0.5 }, lab: ['Rise', 'Stand', 'Tip', 'Balance'],
       cue: ['Come back up to standing, the leg lowering with the trunk.', o.straps === 'hands' ? 'Stand on one leg facing the anchor, a strap handle in each hand, arms long.' : 'Stand on one leg, the knee soft.', 'Tip forward from the hip while the free leg lifts behind, one straight line.', 'Hold level: arms long, hips square to the floor.'] });
@@ -3946,6 +4213,16 @@ RS_MOTIONS['situp'] = (eq, o) => {
 };
 
 RS_MOTIONS['leg-raise'] = (eq, o) => {
+  if (o.psoas) {   /* feat 905 — the banded psoas march: on the back, a mini band round the middle of both feet, both hips and knees at 90
+       degrees (tabletop). One leg pushes out long until its heel hovers just off the floor while the other knee stays drawn in toward the
+       chest against the band; back to tabletop, and the other leg. */
+    const b = { pelvis: [8, 11], trunk: 178, look: 0, arms: { to: [18, 3, 24], pole: [0, 1, 0.2] } }, tt = { f: 180, a: 3, k: 90, hint: [1, 0, 0] }, lg = { f: 92, a: 3, k: 3, hint: [1, 0, 0] }, tuck = { f: 192, a: 3, k: 96, hint: [1, 0, 0] };
+    const K = (s, l) => [s, Object.assign({}, b, { legs: l })], mP = { hipFlexors: 1, abs: 0.7, obliques: 0.3, quads: 0.3 }, mB = { hipFlexors: 0.6, abs: 0.5 };
+    const mid = (l, n) => { const f = l.fd || [1, 0]; return [l.ankle[0] + f[0] * 7.5 + f[1] * n, l.ankle[1] + f[1] * 7.5 - f[0] * n, l.ankle[2]]; };   // round the middle of the foot, over its top (n 0.5) and under its sole (n 4.6)
+    const props = J => rsProp.mat(-90, 110).concat([0.5, 4.6].map(n => ['cap', mid(J.legs[0], n), mid(J.legs[1], n), 0.8, 0.8, 'loop']));
+    return Object.assign({ zs: 12, keys: [K(0, [tt, tt]), K(0.25, [lg, tuck]), K(0.5, [tt, tt]), K(0.75, [tuck, lg]), K(1, [tt, tt])], equip: 'none', noPath: true, props },
+      _mSeq([['Push out', 1.5, 0, 0.25, mP, 'On the back, both knees at ninety degrees: push one leg out long until the heel hovers just off the floor.'], ['Hold', 1.0, 0.25, 0.25, mP, 'The other knee stays drawn in toward the chest against the band; the low back stays down.'],
+        ['Back', 1.5, 0.25, 0.5, mB, 'Bring it back to ninety degrees.'], ['Push out', 1.5, 0.5, 0.75, mP, 'Now the other leg, slow and even.'], ['Hold', 1.0, 0.75, 0.75, mP, 'Hold; the pelvis does not rock.'], ['Back', 1.5, 0.75, 1, mB, 'And back.']], [0, 1])); }
   if (!o.hang && !o.bar) {   /* feat 678 — lying leg raises, hollow holds, V-ups and flutter kicks are on the back on the floor, not on a bar */
     const hold = o.tempo === 'hold', fold = !!o.fold, base = { pelvis: [8, 11], trunk: 178, look: 0, arms: hold || fold ? { to: [-84, 14, 20], pole: [0, 1, 0.3] } : { to: [18, 3, 24], pole: [0, 1, 0.2] } };
     const sbL = !!o.ball && !fold, uh = !fold && !sbL && !o.knee ? { arms: { to: [10, 2.5, 9], pole: [0.3, -0.2, 1] } } : {};   /* feat 853 — sbL: the ball leg raise, the ball squeezed between the ankles, the legs apart to hold it (a ball was added under the back); uh: the lying leg raise's hands tucked under the hips */
@@ -4807,7 +5084,7 @@ RS_MOTIONS['side-lying'] = (eq, o) => {
     if (r === 'er') { const Sh = [-41.8 + RS.trunk * (1 - Math.cos(6 * Math.PI / 180)), 21.8, -19.5 - RS.trunk * Math.sin(6 * Math.PI / 180)] /* feat 832 — the top shoulder after base's 6-degree lean (feat 827): the old point let the elbow drift */, la = RS.upArm, lb = RS_FORE, toB = w => [w[0], w[2] + 20, 20 - w[1]], E0 = toB([-8, 37, 0]), d = Math.hypot(...E0.map((v, i) => v - Sh[i])), Eb = E0.map((v, i) => Sh[i] + (v - Sh[i]) / d * la), EW = [Eb[0], 20 - Eb[2], Eb[1] - 20];
       /* the hand on an arc round the pinned elbow (a straight blend between two ends cuts inside it and moves the elbow) */
       const at = ph => { const q = ph * Math.PI / 180, H = toB([EW[0], EW[1] + lb * Math.sin(q), EW[2] + lb * Math.cos(q)]) /* feat 863 — + : the forearm turns on the belly side */, mid = H.map((v, i) => (v + Sh[i]) / 2), pv = Eb.map((v, i) => v - mid[i]), n = Math.hypot(...pv); return top([H[0], H[1], -H[2]], [pv[0] / n, pv[1] / n, -pv[2] / n]); };
-      A = [-45, -10, 25, 60].map((ph, i) => [i / 3, K(base.arms[0], at(ph))]); m = { rotators: 1, delts: 0.4 };
+      A = [-45, -10, 25, 60].map((ph, i) => [i / 3, K(base.arms[0], at(ph))]); m = { cuff: 1, delts: 0.4 };
       props = J => { const g = (J.xf || (q => q))(J.arms[1].grip); return rsProp.mat(-90, 110).concat([['cap', [g[0] - 7, g[1], g[2]], [g[0] + 7, g[1], g[2]], 1.4, 1.4, 'iron'], ['ball', [g[0] - 7, g[1], g[2]], 3.4, 'iron'], ['ball', [g[0] + 7, g[1], g[2]], 3.4, 'iron']]); };
       lab = ['Lower', 'Across the belly', 'Turn up', 'Top']; cue = ['Let the forearm come back down across the belly, slowly.', 'On the side, the top elbow tucked against the waist, a rolled towel under it if you like.', 'Turn the forearm up toward the ceiling; the elbow stays pinned to the side.', 'As far as it turns without the body rolling back.']; }
     else if (r === 'sleeper') { /* feat 863 — the arm on the belly side, where the chest faces (world +z): the bottom elbow on the floor
@@ -4818,11 +5095,11 @@ RS_MOTIONS['side-lying'] = (eq, o) => {
       const key = th => { const q = th * Math.PI / 180, u = [Math.sin(q), Math.cos(q), 0], H = E.map((v, i) => v + u[i] * RS_FORE), mid = H.map((v, i) => (v + Sb[i]) / 2), pv = dB(E.map((v, i) => v - mid[i])), n = Math.hypot(...pv),
           w = tB([E[0] + u[0] * RS_FORE * 0.84 - u[1] * 3, E[1] + u[1] * RS_FORE * 0.84 + u[0] * 3, E[2] + 4]);
         return K({ to: tB(H), pole: pv.map(v => v / n) }, top([w[0], w[1], -w[2]], [0.2, 0.3, 0.9])); };
-      A = [0, 30, 58].map((th, i) => [i / 2, key(th)]); m = { rotators: 0.8, delts: 0.4 }; t = [1.8, 0.8, 1.8, 20];
+      A = [0, 30, 58].map((th, i) => [i / 2, key(th)]); m = { cuff: 0.8, delts: 0.4 }; t = [1.8, 0.8, 1.8, 20];
       lab = ['Ease off', 'Goalpost', 'Press down', 'Hold']; cue = ['Let the forearm come back up.', 'On the bottom shoulder, the arm straight out in front, the elbow bent with the hand up.', 'With the top hand, press the wrist down toward the floor by the feet.', 'Hold a gentle stretch in the back of the shoulder; no pinching at the front.']; }
     else { /* feat 863 — the bottom hand tucked behind the back (world -z, the back's side), on the low back, the elbow bent behind the
          body; rolling back onto it turns the chest up toward the ceiling (roll 90 to 82). It was in front of the belly, and the roll went forward. */
-      const bk = { to: [-6, 5, 6], pole: [-0.1, -1, -0.16] }; A = K(bk, base.arms[1], { roll: 90 }); B = K(bk, base.arms[1], { roll: 82, legs: [bent(4.5), bent(TOP - 3.5)] }) /* the knees stay near the floor as the trunk rolls */; m = { rotators: 0.7, delts: 0.3 }; t = [1.6, 0.6, 1.6, 15];
+      const bk = { to: [-6, 5, 6], pole: [-0.1, -1, -0.16] }; A = K(bk, base.arms[1], { roll: 90 }); B = K(bk, base.arms[1], { roll: 82, legs: [bent(4.5), bent(TOP - 3.5)] }) /* the knees stay near the floor as the trunk rolls */; m = { cuff: 0.7, delts: 0.3 }; t = [1.6, 0.6, 1.6, 15];
       lab = ['Roll forward', 'Hand behind', 'Roll back', 'Hold']; cue = ['Roll forward off the arm a little.', 'On the side, the bottom hand tucked behind the back.', 'Roll back onto the arm, letting the weight turn the shoulder.', 'Hold and breathe; ease off if it pinches.']; }
     return _mSpec({ keys: B ? [[0, A], [1, B]] : A, equip: 'none', noPath: true, view0: 'three', props }, { start: 'bottom', t, m, lab, cue }); }
   /* feat 863 — incline: on the side along an incline bench (the pad at 35 degrees, the head at the high end), the bottom arm a
@@ -4835,17 +5112,17 @@ RS_MOTIONS['side-lying'] = (eq, o) => {
     const bench = J => { const X = J.xf || (q => q), lo = X([12, C, 34]), hi = X([-52, C, 34]); return [-9, 0, 9].map(dz => ['cap', X([16, C + dz, 24]), X([-80, C + dz, 24]), 5, 5, 'pad'])
       .concat([['cap', [lo[0], 0, 0], lo, 3, 3, 'machine'], ['cap', [hi[0], 0, 0], hi, 3, 3, 'machine'], ['cap', [lo[0] + 12, 2, 0], [hi[0] - 12, 2, 0], 3, 3, 'machine']]); };
     return _mSpec({ keys: [-60, -20, 25, 65, 95].map((ph, i) => [i / 4, Object.assign({}, base, inc, { legs: [bent(2), bent(TOP)], arms: [pillow, arm(ph)] })]), equip: 'dumbbell', load: 4, uni: false, noPath: true, props: bench },
-      { start: 'bottom', t: [2.0, 0.3, 1.3, 0.6], m: { delts: 1, traps: 0.4, rotators: 0.6 }, lab: ['Lower', 'Down', 'Raise', 'Top'],
+      { start: 'bottom', t: [2.0, 0.3, 1.3, 0.6], m: { delts: 1, traps: 0.4, cuff: 0.6 }, lab: ['Lower', 'Down', 'Raise', 'Top'],
         cue: ['Lower the arm slowly back down in front of the bench.', 'Lie on your side on an incline bench, the head at the top, the top arm hanging straight down.', 'Raise the top arm up and back to vertical with the back of the shoulder.', 'Pause at the top; the body does not roll back.'] }); }
   if (o.arm) return _mSpec({ keys: [[0, Object.assign({}, base, { legs: [bent(2), bent(TOP)], arms: [Object.assign({}, base.arms[0], { free: true }), { f: 70, a: 6, e: 6, local: true }] })], [1, Object.assign({}, base, { legs: [bent(2), bent(TOP)], arms: [Object.assign({}, base.arms[0], { free: true }), { f: 70, a: 92, e: 6, local: true }] })]], equip: 'dumbbell', load: 4, uni: false, noPath: true, props: rsProp.mat(-90, 110) },   // feat 704 — on the side, the legs still: the top arm lifts toward the ceiling
-    { start: 'bottom', t: [2.0, 0.3, 1.2, 0.6], m: { delts: 1, traps: 0.4, rotators: 0.6 }, lab: ['Lower', 'Down', 'Raise', 'Top'],
+    { start: 'bottom', t: [2.0, 0.3, 1.2, 0.6], m: { delts: 1, traps: 0.4, cuff: 0.6 }, lab: ['Lower', 'Down', 'Raise', 'Top'],
       cue: ['Lower the arm slowly, under control.', 'Lie on the side, head on the bottom arm, hips stacked.', 'Raise the top arm toward the ceiling with the back of the shoulder.', 'Pause at the top; the body does not roll back.'] });
   const band = J => J.legs.map(l => (J.xf || (q => q))(_rv.add(l.knee, _rv.mul(_rv.sub(l.hip, l.knee), 0.12))));   // feat 709 — clam: a mini band round the thighs just above the knees
   /* feat 863 — the clam opens about the line from the hip to the feet: the top ankle stays on the bottom ankle (a target)
      and only the knee lifts, about 27 cm (the whole bent leg used to lift sideways, the top foot rising 40 cm off the other) */
   const clam = pl => ({ to: [72.5, 19.9, -1.9], pole: pl });
   return _mSpec({ keys: [[0, Object.assign({}, base, { legs: [bent(2), clam([0, 1, -0.05])] })], [1, Object.assign({}, base, { legs: [bent(2), clam([0, 0.5, 0.87])] })]], equip: 'none', noPath: true, props: o.clam ? J => { const b = band(J); return rsProp.mat(-90, 110).concat([['cap', b[0], b[1], 1.1, 1.1, 'band', 0.2]]); } : rsProp.mat(-90, 110) },
-    { start: 'bottom', t: [2.0, 0.2, 1.2, 1.0], m: { glutes: 1, obliques: 0.3 }, lab: ['Lower', 'Closed', 'Open', 'Hold'],
+    { start: 'bottom', t: [2.0, 0.2, 1.2, 1.0], m: { glutes: 1, abductors: 0.7, obliques: 0.3 } /* feat 905 — the side of the hip (glute med) */, lab: ['Lower', 'Closed', 'Open', 'Hold'],
       cue: ['Close slowly; do not let the knee drop.', 'On the side, hips stacked, knees bent, heels together.', 'Lift the top knee like a clamshell. Feet stay touching, pelvis does not roll back.', 'Hold at the top; feel it in the side of the hip.'] });
 };
 
@@ -7438,6 +7715,53 @@ function rsImplementFor(title, spec) {
   RS_ROUTE['sots-press'] = ['sots', 'barbell', {}]; RS_ROUTE['kb-sots-press'] = ['sots', 'kettlebell', {}]; RS_ROUTE['crucifix-curl'] = ['crucifix', 'cable', {}]; RS_ROUTE['bodyweight-triceps-extension'] = ['bw-tri', 'none', {}];   // feat 690
   RS_ROUTE['z-press'] = ['vertical-press', 'barbell', { floor: 1 }]; RS_ROUTE['mace-z-press'] = ['vertical-press', 'dumbbell', { floor: 1 }]; RS_ROUTE['sbag-z-press'] = ['vertical-press', 'dumbbell', { floor: 1 }];
   RS_ROUTE['massage-gun'] = ['release', 'none', { at: 'gun' }];   // feat 691
+  /* feat 905 — the neglected muscles' drills: the bare foot (motion 'foot'), the seated hip rotations and knee lift, the
+     90/90 lift-off, the psoas march, the mouth and throat drills on the face close-up, the breathing trainers, the pelvic floor,
+     the cuff diagonals, the dynamic hug, the forearms-on-wall slide and the thumb */
+  Object.entries({
+    'towel-curl': ['foot', 'none', { drill: 'scrunch' }],
+    'weighted-towel-pull': ['foot', 'none', { drill: 'scrunch', load: 1 }],
+    'banded-toe-curl': ['foot', 'none', { drill: 'bandFlex' }],
+    'marble-pickup': ['foot', 'none', { drill: 'marble' }],
+    'toe-grip-hold': ['foot', 'none', { drill: 'grip' }],
+    'big-toe-press': ['foot', 'none', { drill: 'press' }],
+    'toe-lift': ['foot', 'none', { drill: 'lift' }],
+    'banded-toe-extension': ['foot', 'none', { drill: 'bandExt' }],
+    'toe-yoga': ['foot', 'none', { drill: 'yoga' }],
+    'short-foot': ['foot', 'none', { drill: 'dome' }],
+    'toe-spread-out': ['foot', 'none', { drill: 'splay' }],
+    'banded-big-toe-abduction': ['foot', 'none', { drill: 'bigAb' }],
+    'single-leg-short-foot': ['balance', 'none', { bare: 1 }],
+    'rathleff-heel-raise': ['calf-raise', 'none', { towelToes: 1, leg1: 1 }],
+    'banded-ankle-eversion': ['foot', 'none', { drill: 'evert' }],
+    'banded-ankle-inversion': ['foot', 'none', { drill: 'invert' }],
+    'banded-foot-adduction': ['foot', 'none', { drill: 'adduct' }],
+    'banded-psoas-march': ['leg-raise', 'none', { psoas: 1 }],
+    'seated-knee-lift': ['balance', 'none', { seat: 1, kneeUp: 1 }],
+    'seated-banded-hip-er': ['balance', 'none', { seat: 1, hipRot: 'er' }],
+    'seated-banded-hip-ir': ['balance', 'none', { seat: 1, hipRot: 'ir' }],
+    '90-90-lift-off': ['floor-pose', 'none', { kind: '9090', lift: 1 }],
+    'tongue-press-palate': ['neck', 'none', { pos: 'jaw', jaw: 'tongue' }],
+    'tongue-spoon-push': ['neck', 'none', { pos: 'jaw', jaw: 'spoon' }],
+    'tongue-palate-slide': ['neck', 'none', { pos: 'jaw', jaw: 'slide' }],
+    'soft-palate-lift': ['neck', 'none', { pos: 'jaw', jaw: 'ah' }],
+    'lip-seal-pull': ['neck', 'none', { pos: 'jaw', jaw: 'lips' }],
+    'cheek-suction-hold': ['neck', 'none', { pos: 'jaw', jaw: 'suck' }],
+    'chin-tuck-against-resistance': ['neck', 'none', { pos: 'ctar' }],
+    'didgeridoo-practice': ['neck', 'none', { pos: 'didge' }],
+    'inspiratory-muscle-training': ['rest', 'none', { br: 'imt' }],
+    'high-resistance-imt': ['rest', 'none', { br: 'imt', hi: 1 }],
+    'expiratory-muscle-training': ['rest', 'none', { br: 'emst' }],
+    'balloon-breathing-90-90': ['rest', 'none', { br: 'balloon' }],
+    'pelvic-floor-quick-flicks': ['rest', 'none', { br: 'flick' }],
+    'pelvic-floor-knack': ['rest', 'none', { br: 'knack' }],
+    'thumb-abduction-band': ['grip', 'none', { tool: 'thumb' }],
+    'band-90-90-internal-rotation': ['shoulder-rot', 'band', { lfly: 1, internal: 1 }],
+    'band-d2-pull-down': ['shoulder-rot', 'band', { d2: 'down' }],
+    'band-sword-draw': ['shoulder-rot', 'band', { d2: 'up' }],
+    'dynamic-hug': ['fly', 'band', { hug: 1 }],
+    'serratus-wall-slide': ['wall-stretch', 'none', { kind: 'serr' }],
+  }).forEach(([id, r]) => { RS_ROUTE[id] = r; });
   Object.entries({ 'hangboard-half-crimp': ['pull-up', 'none', { tempo: 'hold', dead: 1 }], 'hangboard-open-hand': ['pull-up', 'none', { tempo: 'hold', dead: 1 }], 'hangboard-repeater': ['pull-up', 'none', { tempo: 'hold', dead: 1 }], 'towel-hang': ['pull-up', 'none', { tempo: 'hold', dead: 1 }],
     'dead-hang': ['pull-up', 'none', { tempo: 'hold', dead: 1 }], 'one-arm-dead-hang': ['pull-up', 'none', { tempo: 'hold', dead: 1, uni: 1 }], 'support-bar-hang': ['pull-up', 'none', { tempo: 'hold', dead: 1 }],
     'tricep-kickback': ['kickback', 'dumbbell', {}], 'ez-bar-overhead-extension': ['overhead-ext', 'barbell', {}], 'fixed-chest-supported-row': ['machine-row', 'machine', {}], 'tate-press': ['skull', 'dumbbell', {}],
@@ -7824,15 +8148,15 @@ RS_MOTIONS['rest'] = (eq, o) => {
      wooden bench, leaning back on the wall). With no br, box breathing. The stomach vacuum and the water bottle are done
      standing: their rows say seat 0, or the shared seated version would set the standing pose down on a stool. */
   const br = o.br, row = (l, sec, a, b, m, c) => [l, sec, a, b, m || {}, c];
-  if (br === 'sigh' || br === '478' || br === 'res') { const K = [[0, Object.assign({}, body, { arms: arm(0) })], [br === 'sigh' ? 0.7 : 0.5, Object.assign({}, body, { arms: arm(br === 'sigh' ? 0.75 : 0.5) })], [1, Object.assign({}, body, { arms: arm(1) })]];
+  if (br === 'sigh' || br === '478' || br === 'res') { const K = [[0, Object.assign({}, body, { arms: arm(0), breath: 0 })], [br === 'sigh' ? 0.7 : 0.5, Object.assign({}, body, { arms: arm(br === 'sigh' ? 0.75 : 0.5), breath: br === 'sigh' ? 0.75 : 0.5 })], [1, Object.assign({}, body, { arms: arm(1), breath: 1 })]];   /* feat 905 — the belly swells into the hands */
     const rows = br === 'sigh' ? [row('Breathe in', 2, 0, 0.7, { abs: 0.2 }, 'In through the nose, most of the way.'), row('Top up', 1, 0.7, 1, { abs: 0.2 }, 'A second short sniff on top to fill right up.'), row('Long breath out', 6, 1, 0, { abs: 0.5 }, 'Out through the mouth, long and slow, all the way.'), row('Pause', 1, 0, 0, {}, o.long ? 'Pause, then again: five minutes of it.' : 'Let it settle; once or twice is enough to calm down.')]
       : br === '478' ? [row('Breathe in', 4, 0, 1, { abs: 0.2 }, 'In quietly through the nose for four.'), row('Hold', 7, 1, 1, {}, 'Hold for seven.'), row('Breathe out', 8, 1, 0, { abs: 0.6 }, 'Out through the mouth for eight, with a soft whoosh.'), row('Pause', 0.5, 0, 0, {}, 'Straight into the next breath.')]
       : [row('Breathe in', 5, 0, 1, { abs: 0.2 }, 'In for five, smooth and even, no pause at the top.'), row('Turn', 0.3, 1, 1, {}, 'Turn the breath round gently.'), row('Breathe out', 5, 1, 0, { abs: 0.4 }, 'Out for five: about six breaths a minute.'), row('Turn', 0.3, 0, 0, {}, 'And round again.')];
     return Object.assign({ zs: 12, keys: K, equip: 'none', noPath: true, seated: up === 'sit', onBall: up === 'kneel', props: up === 'kneel' ? (o.ball ? rsProp.swiss([-14, R0, 0], R0) : rsProp.mat(-70, 40)) : up === 'sit' ? (o.ball ? null : rsProp.seat(-14, 18, 50)) : rsProp.mat(-90, 110) }, _mSeq(rows, [0, 2])); }
   if (br) { const st = _mStand(), seat = { pelvis: [0, 56], trunk: 90, legs: { to: [40, RS.ankleY, 14], pole: [0.3, 1, 0.2] }, look: 0 }, lieB = { pelvis: [20, 11], trunk: 180, look: 0, legs: { to: [108, 8, 12], pole: [0, 1, 0.2] }, arms: { to: [30, 4, 27], pole: [0, -0.2, 1] } /* feat 856 — the arms lie long by the sides (the elbows stuck up 25 cm) */ };
     let A, B, M, props = null, rows, extra = {}, main = [0, 1];
-    if (br === 'vac') { const b = { pelvis: [-10, RS_HIP - 8], trunk: 45, look: 14, legs: { to: [4, RS.ankleY, 14], pole: [1, 0.2, 0.3] }, arms: { to: [14, 64, 15], pole: [-0.2, -0.3, 1] } /* feat 856 — the palms on the thighs above the knees (they hung in front of them) */ }; A = Object.assign({}, b, { curl: 0 }); B = Object.assign({}, b, { curl: 0.2 });
-      rows = [row('Breathe out', 4, 0, 1, { abs: 0.6 }, 'Bent over, hands on the thighs: blow every bit of air out.'), row('Vacuum', 15, 1, 1, { abs: 1 }, 'Draw the belly button hard in toward the spine and hold it there, not breathing in.'), row('Release', 2, 1, 0.5, { abs: 0.3 }, 'Let the belly go.'), row('Breathe in', 3, 0.5, 0, {}, 'Breathe in and reset.')]; extra = { holdAt: 'p1' }; }
+    if (br === 'vac') { const b = { pelvis: [-10, RS_HIP - 8], trunk: 45, look: 14, legs: { to: [4, RS.ankleY, 14], pole: [1, 0.2, 0.3] }, arms: { to: [14, 64, 15], pole: [-0.2, -0.3, 1] } /* feat 856 — the palms on the thighs above the knees (they hung in front of them) */ }; A = Object.assign({}, b, { curl: 0 }); B = Object.assign({}, b, { curl: 0.2, breath: -1 });   /* feat 905 — the belly drawn in under the ribs */
+      rows = [row('Breathe out', 4, 0, 1, { abs: 0.6 }, 'Bent over, hands on the thighs: blow every bit of air out.'), row('Vacuum', 15, 1, 1, { deepCore: 1, abs: 0.3 }, 'Draw the belly button hard in toward the spine and hold it there, not breathing in.'), row('Release', 2, 1, 0.5, { abs: 0.3 }, 'Let the belly go.'), row('Breathe in', 3, 0.5, 0, {}, 'Breathe in and reset.')]; extra = { holdAt: 'p1' }; }
     else if (br === 'sleep') { A = Object.assign({}, lieB, { curl: 0 }); B = Object.assign({}, lieB, { curl: 0.04 }); props = rsProp.mat(-90, 120);
       rows = [row('Breathe in', 5, 0, 1, {}, o.nap ? 'Lie down for twenty to thirty minutes, or ninety: in between leaves you groggy.' : 'Seven to nine hours: a cool, dark room, the same time every night.'), row('Pause', 0.5, 1, 1, {}, 'Slow, easy breaths.'), row('Breathe out', 7, 1, 0, {}, o.nap ? 'Set an alarm; no screens.' : 'No screens for the last hour.'), row('Pause', 1.5, 0, 0, {}, 'Let the next breath come on its own.')]; }
     else if (br === 'roll') { const L = rl => Object.assign({}, lieB, { roll: rl, rollC: 11 + 10 * Math.abs(Math.sin(rl * Math.PI / 180)) /* feat 827 — on a side the shoulder lifts the body */, arms: { to: [-10, 22, 4], pole: [0, 1, 0] } /* feat 827 — rolled onto a side, the elbow went 7 cm into the floor */ }); A = L(-70); M = L(0); B = L(70); props = rsProp.mat(-90, 120); extra = { view0: 'front' };
@@ -7845,7 +8169,7 @@ RS_MOTIONS['rest'] = (eq, o) => {
       props = [['box', -32, 92, 0, 56, -36, 36, 'steel'], ['box', -30, 90, 50, 51.5, -34, 34, 'swiss']]; extra = { view0: 'three' };
       rows = [row('Breathe in', 4, 0, 1, {}, 'Sat in the ice bath to the chest: breathe in slowly through the nose and resist the gasp.'), row('Pause', 1, 1, 1, {}, 'Stay calm.'), row('Breathe out', 6, 1, 0, {}, 'A long, slow breath out; let the shoulders drop into the cold.'), row('Pause', 1, 0, 0, {}, 'One to three minutes in a cold shower, or five to ten in a bath. Not straight after lifting.')]; }
     else if (br === 'kegel') { const b = Object.assign({}, body, { arms: arm(0) }); A = b; B = b; props = rsProp.mat(-90, 110); extra = { holdAt: 'p1' }; main = [0, 2];   /* feat 856 — the pelvic floor (Kegel) hold: lying still, knees bent, the hands resting on a soft belly; nothing outside moves, so the steps carry it (it played box breathing) */
-      rows = [row('Squeeze', 2, 0, 1, {}, 'Draw the pelvic floor up and in, as if stopping the flow of urine; glutes, thighs and belly stay soft.'), row('Hold', 8, 1, 1, {}, 'Hold it and keep breathing normally.'), row('Release', 2, 1, 0, {}, 'Let it go completely.'), row('Rest', 8, 0, 0, {}, 'Rest as long as you held: full relaxation matters as much as the squeeze.')]; }
+      rows = [row('Squeeze', 2, 0, 1, { pelvicFloor: 1 }, 'Draw the pelvic floor up and in, as if stopping the flow of urine; glutes, thighs and belly stay soft.'), row('Hold', 8, 1, 1, { pelvicFloor: 0.9 }, 'Hold it and keep breathing normally.'), row('Release', 2, 1, 0, {}, 'Let it go completely.'), row('Rest', 8, 0, 0, {}, 'Rest as long as you held: full relaxation matters as much as the squeeze.')]; }
     else if (br === 'smarch' || br === 'bounce' || br === 'sitbal') { const R = 28, feet = { to: [40, RS.ankleY, 14], pole: [0.3, 1, 0.2] }, hips = y => ({ to: [3, y + 14, 18], pole: [-0.5, -0.3, 1] }), S = (py, legs, arms) => ({ pelvis: [0, py], trunk: 90, look: 0, legs, arms });
       /* feat 856 — sat on the ball, each drill its own way (all three played box breathing, the arms swinging): smarch lifts one foot at a time, the trunk still; bounce sinks and
          rises a few centimetres, the ball giving under the hips; sitbal sits tall and still, the hands on the thighs, with only small corrections. */
@@ -7862,11 +8186,55 @@ RS_MOTIONS['rest'] = (eq, o) => {
       rows = [row('Balance', 2, 0, 0, {}, tall ? 'Get on with the hands on the ball, one knee then the other; knees hip-width, push the hips forward to kneel tall, arms out.' : 'Get on with the hands on the ball, one knee then the other; knees hip-width, sit back toward the heels, arms out.'),
         row('Correct', 2.5, 0, 1, { abs: 0.5, glutes: tall ? 0.5 : 0.3, adductors: 0.3 }, 'Small, constant corrections from the hips and trunk; eyes fixed ahead.'), row('Correct', 2.5, 1, 0, { abs: 0.5, glutes: tall ? 0.5 : 0.3, adductors: 0.3 }, 'Back over the middle of the ball; breathe and stay soft.'),
         row('Hold', 3, 0, 0, { abs: 0.3 }, tall ? 'Hold while it stays quiet. Earn this after the low version.' : 'Hold while it stays quiet; step off forward, and clear the space around you.')]; }
+    else if (br === 'imt' || br === 'emst') {   /* feat 905 — THE BREATHING TRAINERS, sat tall on a stool, a clip on the nose, the trainer's mouthpiece sealed in the lips and held
+         there by one hand. imt: breathe out fully and slowly, then in hard and fast through the valve: the belly and the lower ribs
+         widen, the shoulders rise a little against a heavy setting. hi: rounds of six heavy breaths, then a rest with the trainer
+         lowered to the lap. emst: a deep breath in, then a short, hard blow out through the valve, the belly drawn in, and the
+         trainer away from the mouth between breaths. */
+      const sat = { pelvis: [0, 56], trunk: 90, look: 0, legs: { to: [40, RS.ankleY, 14], pole: [0.3, 1, 0.2] } }, lap = { to: [24, 63, 15], pole: [-0.2, -1, 0.6] }, MO = [8.6, 121.9];   // the lips, sat upright, the head level
+      const hold = (dx, dy) => [lap, { to: [MO[0] + 7.5 + dx, MO[1] - 2.2 + dy, 3], pole: [0, -1, 0.4] }], low = [lap, { to: [24, 66, 8], pole: [-0.2, -1, 0.5] }];   // the far hand holds the trainer, so the chest and the belly show side on
+      const K = (q, arms) => Object.assign({}, sat, { arms }, q), ex = br === 'emst', hi = !!o.hi && !ex;
+      const away = J => _rsClamp(ex ? 1 - J.s * 2 : hi ? (J.s - 0.4) / 0.6 : 0, 0, 1);   // 0: at the lips; 1: away (EMST: lowered from the lips between breaths; hi: down in the lap)
+      props = J => { const g = J.arms[1].grip, k = away(J), m0 = [MO[0], MO[1], 0], ax = k > 0 ? _rv.norm(_rv.add(_rv.mul([1, -0.06, 0], 1 - k), _rv.mul(hi ? [0.3, 0.2, 1] : [0.9, -0.4, 0], k))) : [1, -0.06, 0];
+        const a = k > 0 ? _rv.add(_rv.mul(m0, 1 - k), _rv.mul(_rv.add(g, _rv.mul(ax, -7.4)), k)) : m0, b = _rv.add(a, _rv.mul(ax, 2.6)), c = _rv.add(a, _rv.mul(ax, ex ? 13 : 11.5));
+        return rsProp.seat(-14, 18, 50).concat([['cap', a, b, 1.0, 1.0, 'iron'], ['cap', b, c, ex ? 1.7 : 2.0, ex ? 1.7 : 2.0, ex ? 'p25' : 'machine'], ['ball', [MO[0] + 1.3, MO[1] + 3.6, 1.0], 0.55, 'steel'], ['ball', [MO[0] + 1.3, MO[1] + 3.6, -1.0], 0.55, 'steel']]); };
+      extra = { cam: { k: 1.8, dx: 6, dy: 125, fx: 0 }, seated: true, view0: ex ? 'side' : 'front' };   // the diaphragm glow shows from the front
+      if (ex) { extra.keys = [[0, K({ breath: 0 }, hold(5, -6))], [0.5, K({ lip: 1, breath: 0.9, ribs: 0.8 }, hold(0, 0))], [1, K({ lip: 1, breath: -0.7, curl: 0.05 }, hold(0, 0))]]; const mB = { abs: 1, obliques: 0.8, deepCore: 0.8 };
+        rows = [row('Breathe in', 1.8, 0, 0.5, { diaphragm: 0.6 }, 'Nose clip on, sat tall: breathe in deeply as the mouthpiece comes to the lips.'), row('Blow', 0.5, 0.5, 1, mB, 'Seal the lips round it and blow out hard and fast until the valve opens.'),
+          row('Keep blowing', 1.2, 1, 1, Object.assign({}, mB, { abs: 0.8 }), 'Keep blowing for a second or two; the belly draws in hard.'), row('Away', 1.5, 1, 0, {}, 'Take the trainer away and breathe normally. Five, then a rest; five rounds a day.')]; main = [1, 2]; }
+      else if (hi) { extra.keys = [[0, K({ lip: 1, breath: 0.75, ribs: 1, shrug: 1.4 }, hold(0, 0))], [0.4, K({ lip: 1, breath: -0.3 }, hold(0, 0))], [1, K({ breath: 0.2 }, low)]]; const mI = { diaphragm: 1, neck: 0.6, serratus: 0.3 };
+        rows = [0, 1, 2, 3, 4, 5].reduce((r, i) => r.concat([row('Breathe in hard', 0.9, 0.4, 0, mI, i ? 'And again: as hard as you can.' : 'Sat upright, feet flat: breathe in through the trainer as hard as you can.'), row('Breathe out', 2.2, 0, 0.4, {}, i === 5 ? 'Out fully: that is six.' : 'Breathe out fully.')]), [])
+          .concat([row('Lower', 1.2, 0.4, 1, {}, 'Lower the trainer to the lap.'), row('Rest', 5, 1, 1, {}, 'Rest up to a minute between rounds: five rounds of six, thirty breaths in about five minutes.'), row('Lift', 1.2, 1, 0.4, {}, 'Seal the lips on the mouthpiece again.')]); main = [0, 0]; }
+      else { A = K({ lip: 1, breath: -0.3 }, hold(0, 0)); B = K({ lip: 1, breath: 0.7, ribs: 1 }, hold(0, 0));   // shoulders relaxed, as the text asks
+        rows = [row('Breathe in hard', 0.9, 0, 1, { diaphragm: 1, neck: 0.4 }, 'Lips sealed round the mouthpiece, nose clipped: breathe in hard and fast until the lungs are full.'), row('Full', 0.3, 1, 1, { diaphragm: 0.5 }, 'The belly and the lower ribs wide.'),
+          row('Breathe out', 2.6, 1, 0, {}, 'Breathe out fully and slowly. Thirty breaths; raise the load when thirty get easy.')]; main = [0, 0]; } }
+    else if (br === 'balloon') {   /* feat 905 — 90/90 BALLOON BREATHING: on the back, the feet flat on a wall with the hips and knees at right angles, a soft ball
+         between the knees, a balloon at the lips held by one hand. Each long breath out goes into the balloon and the ribs sink; each
+         breath in comes through the nose with the tongue on the palate, the balloon kept at the lips; after four, it is let down. */
+      const L = { to: [64.3, 55, 12], pole: [-0.7, 1, 0.15], fdir: 90 }, lie = { pelvis: [20, 11], trunk: 180, look: 0, legs: L }, mouth = [20 - RS.trunk - 2 - (RS.neck + RS.headR * 0.8) + 5.05, 11 + 8.6, 0];
+      const arms = [{ to: [-8, 3, 28], pole: [0, 1, 0.3] }, { to: [mouth[0] - 1, mouth[1] + 5.5, 4], pole: [0, 0.3, 1] }], K = (s, br2, rb) => [s, Object.assign({}, lie, { arms, breath: br2, ribs: rb || 0 })];
+      const S = [0, 0.1, 0.25, 0.35, 0.5, 0.6, 0.75, 0.85, 1], RB = [2, 5.2, 5.2, 7.3, 7.3, 8.9, 8.9, 10.2, 2];   // the balloon's radius at each key: it grows on each breath out
+      extra = { keys: S.map((s, i) => K(s, i % 2 ? -0.6 : 0.8, i % 2 ? 0 : 0.6)), cam: { k: 1.35, dx: 2, dy: -55, fx: 0 }, view0: 'side' };
+      props = J => { let r = RB[0]; for (let i = 1; i < S.length; i++) if (J.s <= S[i]) { r = RB[i - 1] + (RB[i] - RB[i - 1]) * (J.s - S[i - 1]) / (S[i] - S[i - 1]); break; }
+        const kn = J.legs.map(l => l.knee), mid = [(kn[0][0] + kn[1][0]) / 2, (kn[0][1] + kn[1][1]) / 2, 0];
+        return rsProp.mat(-90, 70).concat(rsProp.wall(72.5), [['ball', mid, 8.5, 'swiss'], ['cap', mouth, [mouth[0], mouth[1] + 1.6, 0], 0.5, 0.8, 'p25'], ['ball', [mouth[0], mouth[1] + 1.4 + r, 0], r, 'p25']]); };
+      const mO = { abs: 0.8, obliques: 0.9, deepCore: 0.8, hams: 0.4, adductors: 0.3 }, mI = { diaphragm: 0.7, hams: 0.4, adductors: 0.3 };
+      rows = [row('Breathe out', 4, 0, 0.1, mO, 'Heels pressed lightly down the wall, the ball squeezed: breathe out slowly and fully into the balloon, the ribs sinking.'), row('Breathe in', 2.5, 0.1, 0.25, mI, 'Tongue on the roof of the mouth: breathe in through the nose, the balloon kept at the lips.'),
+        row('Breathe out', 4, 0.25, 0.35, mO, 'Out into the balloon again, all the way.'), row('Breathe in', 2.5, 0.35, 0.5, mI, 'In through the nose; do not let the balloon go.'), row('Breathe out', 4, 0.5, 0.6, mO, 'Out again; the ribs come down.'), row('Breathe in', 2.5, 0.6, 0.75, mI, 'In through the nose.'),
+        row('Breathe out', 4, 0.75, 0.85, mO, 'The fourth breath out.'), row('Let it down', 2.5, 0.85, 1, {}, 'Let the balloon down and rest. Four or five rounds of four breaths.')]; }
+    else if (br === 'flick' || br === 'knack') {   /* feat 905 — THE PELVIC FLOOR, QUICK. flick: lying with the knees bent, ten short, hard squeeze-and-lift pulses, the
+         rest of the body still. knack: stood tall, the pelvic floor squeezed a beat before a cough and held through it (the cough
+         curls the trunk a little, opens the mouth and draws the belly in), then let go. */
+      if (br === 'flick') { const b = Object.assign({}, body, { arms: arm(0) }); A = b; B = b; props = rsProp.mat(-90, 110);
+        rows = [row('Squeeze', 0.35, 0, 1, { pelvicFloor: 1 }, 'Squeeze and lift as hard and fast as you can.'), row('Hold', 1.0, 1, 1, { pelvicFloor: 1 }, 'Hold for one second.'), row('Let go', 0.35, 1, 0, { pelvicFloor: 0.1 }, 'Let go completely.'), row('Rest', 1.0, 0, 0, {}, 'Rest a second; ten in a row, after each round of holds.')]; }
+      else { const s0 = Object.assign({}, st, { look: 0 }); extra = { keys: [[0, Object.assign({}, s0, { breath: 0 })], [0.5, Object.assign({}, s0, { breath: 0.5 })], [1, Object.assign({}, s0, { breath: -0.5, curl: 0.07, look: 8, mo: 0.45, shrug: -0.6 })]], cam: { k: 1.5, dx: 12, dy: 134, fx: 0 }, view0: 'front' };
+        rows = [row('Breathe in', 0.8, 0, 0.5, {}, 'Stand tall; a small breath in.'), row('Squeeze', 0.5, 0.5, 0.5, { pelvicFloor: 1 }, 'Squeeze and lift the pelvic floor first.'), row('Cough', 0.25, 0.5, 1, { pelvicFloor: 1, abs: 1, obliques: 0.7, deepCore: 0.8 }, 'Cough, keeping the squeeze.'),
+          row('Hold', 0.6, 1, 0.5, { pelvicFloor: 1, abs: 0.3 }, 'Hold on until the cough is over.'), row('Let go', 0.8, 0.5, 0, { pelvicFloor: 0.2 }, 'Then let go. Gentle coughs first, then strong ones.'), row('Rest', 1.0, 0, 0, {}, 'Rest and repeat; then before every heavy lift and jump.')]; main = [1, 2]; } }
     else { const b = { pelvis: [-6, 56], trunk: 102, look: -4, legs: { to: [36, RS.ankleY, 14], pole: [0.3, 1, 0.2] }, arms: { to: [26, 64, 16], pole: [0, -1, 0.3] } }; A = Object.assign({}, b, { curl: 0 }); B = Object.assign({}, b, { curl: 0.05 });
       props = [['box', -30, 24, 0, 48, -40, 40, 'wood'], ['box', -40, -32, 0, 160, -40, 40, 'wood']]; extra = { view0: 'side' };
       rows = [row('Breathe in', 4, 0, 1, {}, 'On the sauna bench, leaning back on the wall: breathe in slowly.'), row('Pause', 1, 1, 1, {}, 'Easy.'), row('Breathe out', 6, 1, 0, {}, 'Breathe out slowly and let the heat in.'), row('Pause', 1, 0, 0, {}, 'Fifteen to thirty minutes, two to four times a week; drink afterwards.')]; }
     return Object.assign({ zs: 12, keys: M ? [[0, A], [0.5, M], [1, B]] : [[0, A], [1, B]], equip: 'none', noPath: true, props }, extra, _mSeq(rows, main)); }
-  return Object.assign({ zs: 12, keys: [[0, Object.assign({}, body, { arms: arm(0) })], [1, Object.assign({}, body, { arms: arm(1) })]], equip: 'none', noPath: true, seated: up === 'sit', onBall: up === 'kneel',
+  return Object.assign({ zs: 12, keys: [[0, Object.assign({}, body, { arms: arm(0), breath: 0 })], [1, Object.assign({}, body, { arms: arm(1), breath: 1, ribs: 0.5 })]], equip: 'none', noPath: true, seated: up === 'sit', onBall: up === 'kneel',
     props: up === 'kneel' ? (o.ball ? rsProp.swiss([-14, R0, 0], R0) : rsProp.mat(-70, 40)) : up === 'sit' ? (o.ball ? null : rsProp.seat(-14, 18, 50)) : rsProp.mat(-90, 110) },
     _mSeq([['Breathe in', 4, 0, 1, { abs: 0.2 }, 'In through the nose for four. The belly rises into the hands first, then the ribs widen.'],
       ['Hold', 4, 1, 1, {}, 'Hold for four. Shoulders and jaw stay soft.'],
@@ -7970,6 +8338,16 @@ RS_MOTIONS['wall-stretch'] = (eq, o) => {
     m = { lats: 0.8, delts: 0.5, traps: 0.3 }; lab = ['Rise', 'Hands set', 'Sink', 'Hold'];
     cue = ['Come up a little to ease off.', trx ? 'Face the anchor, handles overhead, arms straight.' : 'Hands on the wall above head height, arms straight.',
       'Push the hips back and let the chest sink between the arms, back flat.', 'Hold: a long stretch down the lats and the backs of the arms.'];
+  } else if (k === 'serr') {   /* feat 905 — THE SERRATUS WALL SLIDE: facing the wall, leaning in, the forearms on it little-finger side down, the elbows at
+       shoulder height and shoulder width; the forearms slide up into a Y as the shoulder blades wrap round and up, and slide back
+       down. The wall is placed where the forearm meets it; the hands stay on it the whole way. */
+    const b = Object.assign({}, st, { trunk: 86 }), sx = b.pelvis[0] + RS.trunk * Math.cos(86 * Math.PI / 180), sy = b.pelvis[1] + RS.trunk * Math.sin(86 * Math.PI / 180), W = sx + RS.upArm + 5;
+    const H = (y, z, pl) => ({ to: [W - 4.4, sy + y, RS.shHalf + z], pole: pl });
+    A = Object.assign({}, b, { arms: H(33.6, 0, [1, -1, 0]) }); B = Object.assign({}, b, { prot: 2.5, arms: H(45, 10, [1, -0.3, 0.3]) }); props = rsProp.wall(W); t = [2.4, 0.4, 2.4, 1.0];   // the hands only as high as the forearms stay on the wall
+    extra = { keys: [[0, A], [0.5, Object.assign({}, b, { prot: 1.2, arms: H(40, 5, [1, -0.6, 0.15]) })], [1, B]], view0: 'side', cam: { k: 0.86 } };
+    m = { serratus: 1, traps: 0.6, delts: 0.4 }; lab = ['Slide down', 'Set', 'Slide up', 'Wrap'];
+    cue = ['Slide the forearms back down slowly to shoulder height.', 'Facing the wall and leaning in, the forearms on it little-finger side down, the elbows at shoulder height and shoulder width (a foam roller under them makes it smoother).',
+      'Press the forearms gently into the wall and slide them up into a Y.', 'At the top let the shoulder blades wrap round and up; do not shrug.'];
   } else if (k === 'angel') {
     /* feat 851 — the arms on the wall: the hands 4 cm off its face (x -14) and the poles pointing back, so the elbows press back to it too; wrists and
        elbows touch the wall through the whole slide. They moved in the shoulder plane, the forearms 7 and the elbows 10 cm in front of it. */
@@ -8385,6 +8763,21 @@ RS_MOTIONS['floor-pose'] = (eq, o) => {
   } else if (k === '9090') {   // feat 693 — 90/90: sat, the front shin across in front and the back shin out to the side, both knees bent at right angles; then folding forward
     const legs = [{ to: [44, 5, -30], pole: [1, 0.2, 1] }, { to: [-45, 5, 50], pole: [0, -0.25, 1] }];   /* feat 858 — the front shin runs straight across in front, the knee at 90 (the foot was tucked back to the other hip, the knee folded to 43) */   /* feat 827 — the back thigh out to the side, the knee bent to 90 on the floor, the shin back (the pole pointed inward: the thigh ran straight back) */
     A = { pelvis: [-2, 16], trunk: 90, legs, arms: { to: [10, 3, 27], pole: [0, -1, 0.4] } /* feat 824 — closer in: 1.4 cm out of reach */ }; B = { pelvis: [-2, 15], trunk: 46, look: 10, legs, arms: { to: [52, 3, 14], pole: [0, -1, 0.4] } }; t = [3.0, 2.0, 3.0, 4.0];
+    if (o.lift) {   /* feat 905 — the 90/90 lift-off, sat tall with the hands on the floor behind: the back knee and foot lift together a few
+         centimetres (that hip turning in), hold and lower; then the front foot lifts, its knee staying down (that hip turning out). Each
+         leg turns as a solid piece (the back one about a level line through its hip, the front shin about its own thigh), so the bones
+         keep their lengths and the front knee does not move. */
+      const D = Math.PI / 180, rot = (v, ax, a) => { const c = Math.cos(a), s = Math.sin(a), d = _rv.dot(ax, v), cr = _rv.cross(ax, v); return [v[0] * c + cr[0] * s + ax[0] * d * (1 - c), v[1] * c + cr[1] * s + ax[1] * d * (1 - c), v[2] * c + cr[2] * s + ax[2] * d * (1 - c)]; };
+      const solve = (i, sd) => { const q = legs[i], hp = [-2, 16, sd * RS.hipHalf], ik = rsIk3(hp, [q.to[0], q.to[1], sd * q.to[2]], RS.thigh, RS.shank, [q.pole[0], q.pole[1], sd * q.pole[2]]); return { hp, K: ik.j, A: ik.end }; };
+      const leg = (hp, K, A, sd) => { const pl = _rv.sub(K, _rv.mul(_rv.add(hp, A), 0.5)); return { to: [A[0], A[1], sd * A[2]], pole: [pl[0], pl[1], sd * pl[2]] }; };
+      const bk = solve(1, -1), c = _rv.sub(_rv.mul(_rv.add(bk.K, bk.A), 0.5), bk.hp), kx = _rv.norm([c[2], 0, -c[0]]), sb = rot(c, kx, 0.1)[1] > c[1] ? 1 : -1, ab = sb * 8 * D;
+      const back = leg(bk.hp, _rv.add(bk.hp, rot(_rv.sub(bk.K, bk.hp), kx, ab)), _rv.add(bk.hp, rot(_rv.sub(bk.A, bk.hp), kx, ab)), -1);
+      const fr = solve(0, 1), tx = _rv.norm(_rv.sub(fr.K, fr.hp)), sv = _rv.sub(fr.A, fr.K), sf = rot(sv, tx, 0.1)[1] > sv[1] ? 1 : -1, front = leg(fr.hp, fr.K, _rv.add(fr.K, rot(sv, tx, sf * 16 * D)), 1);
+      const arms = { to: [-22, 3, 24], pole: [0, -1, 0.3] }, sit = l => ({ pelvis: [-2, 16], trunk: 96, look: 4, arms, legs: l }), mB = { abductors: 1, glutes: 0.5, hipFlexors: 0.3 }, mF = { glutes: 1, abductors: 0.4 };
+      return Object.assign({ zs: 12, keys: [[0, sit(legs)], [0.25, sit([legs[0], back])], [0.5, sit(legs)], [0.75, sit([front, legs[1]])], [1, sit(legs)]], equip: 'none', noPath: true, props: rsProp.mat(-100, 110) },
+        _mSeq([['Lift back', 1.2, 0, 0.25, mB, 'Lift the back knee and foot a few centimetres off the floor together, turning in at that hip.'], ['Hold', 3.0, 0.25, 0.25, mB, 'Hold three to five seconds, sitting tall; do not lean away.'],
+          ['Lower', 1.2, 0.25, 0.5, { glutes: 0.3 }, 'Lower it with control.'], ['Lift front', 1.2, 0.5, 0.75, mF, 'Now the other way: lift the front foot off the floor, its knee staying down.'],
+          ['Hold', 3.0, 0.75, 0.75, mF, 'Hold, tall, without leaning away.'], ['Lower', 1.2, 0.75, 1, { glutes: 0.3 }, 'Lower with control; then the other side.']], [0, 1])); }
     m = { glutes: 0.6, adductors: 0.4 }; lab = ['Rise', 'Tall', 'Fold', 'Hold'];
     cue = ['Lift the chest back up.', 'Sit tall: front shin across in front, back shin out to the side, both knees at right angles.', 'Fold forward over the front shin with a long spine.', 'Hold and breathe into the hip, then switch sides.'];
   } else {   // the pigeon: the front shin folded across, the back leg long behind, then folding forward
@@ -8405,14 +8798,35 @@ RS_MOTIONS['shoulder-rot'] = (eq, o) => {
      Now the upper arm is out to the side at shoulder height, the elbow bent to a right angle, and the forearm turns from
      pointing forward, level with the floor, up to vertical with the hand by the ear, against a band anchored in front at
      shoulder height. */
+  if (o.lfly && inn) {   /* feat 905 — 90/90 INTERNAL ROTATION: the L-fly's position (the upper arm out to the side at shoulder height, the elbow bent to
+       a right angle) with the band anchored behind at shoulder height: the forearm turns from vertical forward and down to level,
+       the elbow staying up and out. The subscapularis, the cuff's front, does it. */
+    const F = RS_FORE - 0.6, up = d => [{ to: [F * Math.cos(d * R), F * Math.sin(d * R), RS.upArm - 0.6], rel: true, pole: [0, 0.05, 1] }, _mHang], an = [-106, 146, 52];
+    return _mSpec({ keys: [0, 0.25, 0.5, 0.75, 1].map(k => [k, Object.assign({}, st, { arms: up(88 - 86 * k) })]), equip: 'none', noPath: true, zs: 11, cam: { k: 0.8, dx: -20 },
+      props: J => rsProp.tower(an[0], 160, an[2]).concat([['cap', J.arms[0].grip, an, 1.1, 1.1, 'band', 0.3]]) },
+      { start: 'bottom', t: [2.0, 0.3, 1.2, 0.6], m: { subscap: 1, pecs: 0.4, delts: 0.3 }, lab: ['Return', 'Start', 'Rotate down', 'Hold'],
+        cue: ['Let the forearm come back up to vertical slowly; the elbow stays at shoulder height.', 'The band anchored behind at shoulder height; the elbow up and out level with the shoulder, bent to a right angle, the forearm pointing up.', 'Rotate the forearm forward and down until it is level with the floor; the elbow does not move.', 'Pause, the elbow still up and out to the side.'] }); }
+  if (o.d2) {   /* feat 905 — THE D2 DIAGONALS: one soft-elbowed arm on a long arc across the body. down (D2 extension): from up and out above the
+       shoulder, thumb up and back, pulled down and across to the opposite hip, the thumb turning down, against a band anchored high
+       on the working side. up (D2 flexion, the sword draw): the same arc the other way, from the opposite hip up and out to above
+       the working shoulder, the palm turning forward, against a band stood on with the opposite foot. Keys on the arc keep the hand
+       on its sphere round the shoulder, the elbow soft (about 20 degrees). */
+    const dn = o.d2 !== 'up', D1 = _rv.norm([8, 56, 34]), D2 = _rv.norm([11, -55, -31]), MB = [1.4, 0.1, -0.35], arc = k => _rv.mul(_rv.norm(_rv.add(_rv.add(_rv.mul(D1, (1 - k) * (1 - k)), _rv.mul(MB, 2 * k * (1 - k))), _rv.mul(D2, k * k))), 66.5);   // through the front of the chest, crossing the middle at shoulder height
+    const key = k => Object.assign({}, _mStand({ zs: 14 }), { arms: [{ to: arc(dn ? k : 1 - k), rel: true, pole: [-0.3, -1, 0.5] }, _mHang] }), an = dn ? [26, 206, 86] : [10, 1.5, -15];
+    return _mSpec({ keys: [0, 0.25, 0.5, 0.75, 1].map(k => [k, key(k)]), equip: 'none', noPath: true, zs: 14, view0: dn ? 'front' : 'three', cam: { k: 0.86 }, hand: (J, i) => i ? null : dn ? 30 + 170 * J.s : 200 - 170 * J.s,
+      props: J => (dn ? rsProp.tower(an[0], 212, an[2]) : []).concat([['cap', J.arms[0].grip, an, 1.1, 1.1, 'band', 0.3]]) },
+      { start: 'bottom', t: [2.4, 0.4, 1.6, 0.5], m: dn ? { lats: 0.8, pecs: 0.7, subscap: 0.8, triceps: 0.3 } : { delts: 1, cuff: 0.8, serratus: 0.5, traps: 0.4 },
+        lab: dn ? ['Return', 'Up and out', 'Pull across', 'At the hip'] : ['Lower', 'At the hip', 'Draw', 'Up and out'],
+        cue: dn ? ['Return slowly along the same diagonal, up and out, the thumb turning up and back.', 'The band anchored high on the working side; the arm up and out above shoulder height, thumb up and back; feet apart, trunk braced.', 'Pull down and across the body toward the opposite hip; the thumb turns down as the hand passes the chest.', 'The hand at the opposite hip, thumb down; the trunk has not turned.']
+          : ['Lower slowly back across the body to the opposite hip.', 'The band under the opposite foot (or anchored low on that side); the hand by the opposite hip, the palm toward the body; stand tall, ribs down.', 'Draw the sword: the arm up and out across the body to above the working shoulder, the palm turning forward and the thumb back.', 'The arm high and out in a Y above the shoulder, thumb back.'] }); }
   if (o.lfly) { const F = RS_FORE - 0.6, up = d => [{ to: [F * Math.cos(d * R), F * Math.sin(d * R), RS.upArm - 0.6], rel: true, pole: [0, 0.05, 1] }, _mHang], an = [112, 146, 52];
     return _mSpec({ keys: [0, 0.25, 0.5, 0.75, 1].map(k => [k, Object.assign({}, st, { arms: up(2 + 86 * k) })]),   /* keys on the arc: blended between two the hand cut the chord and the elbow sank */ equip: 'none', noPath: true, zs: 11, cam: { k: 0.8, dx: -20 },
       props: J => rsProp.tower(an[0], 160, an[2]).concat([['cap', J.arms[0].grip, an, 1.1, 1.1, 'band', 0.3]]) },
-      { start: 'bottom', t: [2.0, 0.3, 1.2, 0.6], m: { delts: 0.8, traps: 0.4 }, lab: ['Return', 'Start', 'Rotate up', 'Hold'],
+      { start: 'bottom', t: [2.0, 0.3, 1.2, 0.6], m: { cuff: 1, delts: 0.4, traps: 0.3 }, lab: ['Return', 'Start', 'Rotate up', 'Hold'],
         cue: ['Let the forearm come back down to level slowly; the elbow stays at shoulder height.', 'Facing the anchor, the band at shoulder height, the elbow up and out level with the shoulder, bent to a right angle, the forearm pointing forward.', 'Rotate the hand up until the forearm is vertical; the elbow does not drop.', 'Pause with the hand by the ear, the shoulder down.'] }); }
   return _mSpec({ keys: [[0, Object.assign({}, st, { arms: arm(a0) })], [1, Object.assign({}, st, { arms: arm(a1) })]], equip: 'none', noPath: true, zs: 11,
     props: J => rsProp.tower(4, 150, pz).concat([['cap', J.arms[0].grip, [4, 114, pz], eq === 'band' ? 1.1 : 0.5, eq === 'band' ? 1.1 : 0.5, eq === 'band' ? 'band' : 'cable', 0.3]]) },
-    { start: 'bottom', t: [2.0, 0.3, 1.2, 0.6], m: { delts: 0.8, traps: 0.3 }, lab: ['Return', 'Start', inn ? 'Rotate in' : 'Rotate out', 'Hold'],
+    { start: 'bottom', t: [2.0, 0.3, 1.2, 0.6], m: inn ? { subscap: 1, pecs: 0.4, delts: 0.2 } : { cuff: 1, delts: 0.3 }, lab: ['Return', 'Start', inn ? 'Rotate in' : 'Rotate out', 'Hold'],
       cue: ['Let the forearm come back slowly; the elbow never leaves the side.', 'Side-on to the pulley, elbow at the side bent to a right angle, a towel between the elbow and the ribs.',
         inn ? 'Turn the forearm in across the belly, like closing a door.' : 'Turn the forearm out away from the belly, like opening a door.', 'Pause at the end of the turn; the wrist stays straight.'] });
 };
@@ -9119,15 +9533,16 @@ function rsScene(spec, J, view, phase, fig, look) {
       defs.push(`<radialGradient id="${id}" cx=".5" cy=".5" r=".5" fx="${fx}" fy="${fy}">` + (hot
         ? '<stop offset="0" stop-color="#ffe0b0" stop-opacity=".95"/><stop offset=".28" stop-color="#ff6a45" stop-opacity=".9"/><stop offset=".68" stop-color="#e3261a" stop-opacity=".6"/><stop offset="1" stop-color="#a80f08" stop-opacity="0"/>'
         : '<stop offset="0" stop-color="#fff0dc" stop-opacity=".36"/><stop offset=".4" stop-color="#fff0dc" stop-opacity=".06"/><stop offset=".6" stop-color="#4a2414" stop-opacity="0"/><stop offset=".86" stop-color="#4a2414" stop-opacity=".2"/><stop offset="1" stop-color="#4a2414" stop-opacity="0"/>') + '</radialGradient>'); } return id; };
-  const muscle = (name, a, b, u, len, wF, fF, zc, limb, r) => { r *= SC; zc = (zc || 0) * SC;
+  const muscle = (name, a, b, u, len, wF, fF, zc, limb, r, hot1) => { r *= SC; zc = (zc || 0) * SC;
     const dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy) || 1e-3;
     const n = limb ? [-dy / d, dx / d] : [dy / d, -dx / d];                       // the body's front for a limb / for the trunk
     const c = [_rsLerp(a[0], b[0], u) + n[0] * fF * r, _rsLerp(a[1], b[1], u) + n[1] * fF * r, _rsLerp(a[2] || 0, b[2] || 0, u) + (zc || 0)];
     const C = P(c), A = P(a), B = P(b), rad = Math.atan2(B[1] - A[1], B[0] - A[0]), ang = rad * 180 / Math.PI, pl = Math.hypot(B[0] - A[0], B[1] - A[1]);
     const act = lv(name), hot = act > 0.01, q = ((Math.round((Math.atan2(LY, LX) - rad) / (Math.PI / 12)) % 24) + 24) % 24, bz = 0.6 + (wF + Math.abs(fF)) * 0.05;
     const el = (h, op) => `<ellipse class="rs-muscle${h ? ' on' : ''}" data-m="${name}" cx="${f(C[0])}" cy="${f(C[1])}" rx="${f(Math.max(2, pl * len / 2))}" ry="${f(wF * r * C[3])}" transform="rotate(${f(ang)} ${f(C[0])} ${f(C[1])})" fill="url(#${mgrad(h, q)})"${op < 1 ? ` opacity="${op.toFixed(2)}"` : ''}/>`;
-    add(C[2] + bz, (act < 0.25 ? el(false, 1) : '') + (hot ? el(true, act < 0.25 ? act * 2.2 : 0.4 + 0.6 * act) : ''), c, bz, len * Math.hypot(b[0] - a[0], b[1] - a[1], (b[2] || 0) - (a[2] || 0)) / 2, G ? G.axis.findIndex((q, i) => q === a && G.axis[i + 1] === b) : -1);   // the glow comes up from nothing: no switch-on
+    add(C[2] + bz, (act < 0.25 && !hot1 ? el(false, 1) : '') + (hot ? el(true, act < 0.25 ? act * 2.2 : 0.4 + 0.6 * act) : ''), c, bz, len * Math.hypot(b[0] - a[0], b[1] - a[1], (b[2] || 0) - (a[2] || 0)) / 2, G ? G.axis.findIndex((q, i) => q === a && G.axis[i + 1] === b) : -1);   // the glow comes up from nothing: no switch-on
   };
+  const glow = (name, a, b, u, len, wF, fF, zc, limb, r) => { if (lv(name) > 0.004) muscle(name, a, b, u, len, wF, fF, zc, limb, r, true); };   /* feat 905 */
   const poly = (pts, mat, cls, depthBias, fillOverride) => { const Q = pts.map(P), depth = Q.reduce((a, q) => a + q[2], 0) / Q.length;
     const xs = Q.map(q => q[0]), ys = Q.map(q => q[1]), g = fillOverride || `url(#${grad(mat, Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys))})`;
     add(depth + (depthBias || 0), `<path class="rs-${cls}"${cls === 'wall' ? ' fill-opacity=".3"' : ''} fill="${g}" d="M${Q.map(q => f(q[0]) + ' ' + f(q[1])).join(' L')} Z"/>`); };
@@ -9169,9 +9584,9 @@ function rsScene(spec, J, view, phase, fig, look) {
 
   // ---- props (feat 623): the scenery a movement declares ----
   { const pr = typeof spec.props === 'function' ? spec.props(J) : spec.props, M = k => RS_MAT[k] || RS_MAT.machine;
-    (pr || []).forEach(q => { if (q[0] === 'box') box(q[1], q[2], q[3], q[4], q[5], q[6], M(q[7]), q[7] === 'pad' ? 'pad' : q[7] === 'wall' ? 'wall' : 'machine', q[7] === 'mat' ? -700 : 0);   // a wall is a pane you can see through: from behind it would hide the lifter
+    (pr || []).forEach(q => { if (q[0] === 'box') box(q[1], q[2], q[3], q[4], q[5], q[6], M(q[7]), q[7] === 'pad' ? 'pad' : q[7] === 'wall' ? 'wall' : 'machine', q[7] === 'mat' || q[8] === 'floor' ? -700 : 0);   // a wall is a pane you can see through: from behind it would hide the lifter
       else if (q[0] === 'cap') capsule(q[1], q[2], q[3], q[4], M(q[5]), q[5] === 'pad' ? 'pad' : q[5] === 'steel' ? 'bar' : 'machine', q[6] || 0);
-      else if (q[0] === 'ball') ball(q[1], q[2], M(q[3]), 'machine', q[4] || 0);
+      else if (q[0] === 'ball') ball(q[1], q[2], M(q[3]), 'machine', q[4] || 0, q[5]);   /* feat 905 — q[5]: a squashed ball's height */
       else if (q[0] === 'disc') disc(q[1], q[2], q[3], M(q[4]), 'plate', q[5]); }); }
   XF = J.xf || null;   // feat 623 — from here on the body's own frame
   // ---- the lifter ----
@@ -9194,6 +9609,17 @@ function rsScene(spec, J, view, phase, fig, look) {
   /* the side a limb's muscles sit on is square to the limb as seen from the side. A limb pointing at the viewer has no such side, so a fixed one stands in; the two are blended as the limb shortens (they used to switch at one length, and the muscles jumped) */
   const sideOf = (px, py, len, lo, fx) => { const k = _rsClamp((len - lo * 0.5) / lo, 0, 1), e = k * k * (3 - 2 * k), x = fx + (px - fx) * e, y = py * e, h = Math.hypot(x, y); return h > 0.15 ? [x / h, y / h] : [fx, 0]; };
   SC = FEM ? 0.97 : 1;
+  /* feat 905 — THE BARE FOOT: heel, the two borders of the sole (the inner one is the arch), the instep, and five toes in two
+     pieces each from a slanting line of knuckles; the shape comes from rsFootGeo, so a prop can find a toe tip too. Its glows sit
+     where a camera can see them: the foot's own muscles along both borders (and under the sole), the short toe flexors low on the
+     front half of both borders and under the toes, the short toe extensor on the instep, tibialis posterior's end under the arch */
+  const bareFoot = (l, sd) => { const F = rsFootGeo(l, sd, spec.plat || 0), sk = skin(sd), sks = soft(sd);
+    ball(F.heel, 3.3, sk, 'man', 0.1); capsule(F.med[0], F.med[1], 2.9, 2.4, sk, 'man', 0.1); capsule(F.med[1], F.med[2], 2.4, 2.0, sk, 'man', 0.11);
+    capsule(F.lat[0], F.lat[1], 2.6, 2.1, sks, 'man', 0.1); capsule(F.lat[1], F.lat[2], 2.1, 1.5, sks, 'man', 0.11); capsule(F.top[0], F.top[1], 3.4, 2.5, sk, 'man', 0.12);
+    F.toes.forEach((q, k) => { capsule(q.m, q.k, q.r[0], q.r[1], k ? sks : sk, 'man', 0.13); capsule(q.k, q.t, q.r[1], q.r[1] * 0.9, k ? sks : sk, 'man', 0.14); });
+    glow('feet', F.med[0], F.med[2], 0.5, 0.8, 0.6, -0.1, -sd * 2.4, true, 2.6); glow('feet', F.lat[0], F.lat[2], 0.5, 0.8, 0.55, -0.1, sd * 2.0, true, 2.2); glow('feet', F.heel, F.ball, 0.55, 0.7, 0.5, -0.6, 0, true, 3.0); glow('feet', F.top[0], F.top[1], 0.82, 0.36, 0.5, 0.5, 0, true, 2.8);   // abductor hallucis along the arch, abductor digiti minimi along the outer border, the short muscles of the sole, the interossei between the forefoot bones
+    glow('toeFlex', F.med[1], F.med[2], 0.6, 0.8, 0.5, -0.3, -sd * 2.0, true, 2.2); glow('toeFlex', F.lat[1], F.lat[2], 0.6, 0.8, 0.5, -0.3, sd * 1.7, true, 2.0); glow('toeFlex', F.ball, F.tip, 0.4, 0.8, 0.6, -0.5, 0, true, 1.6);   // the short toe flexors low on the front of both borders, and under the toes
+    glow('toeExt', F.top[0], F.top[1], 0.45, 0.6, 0.45, 0.5, 0, true, 3.0); glow('tibPost', F.med[0], F.med[1], 0.75, 0.6, 0.5, 0.15, -sd * 2.2, true, 2.6); };   // the short toe extensor on the instep; tibialis posterior's tendon into the inner arch
   J.legs.forEach((l, i) => { const sd = i ? -1 : 1, sk = skin(sd), sks = soft(sd), to = (l.toeOut || 0) * Math.PI / 180 * sd;
     const tb = [(l.knee[0] - l.hip[0]), (l.knee[1] - l.hip[1])], tl = Math.hypot(tb[0], tb[1]) || 1, back = sideOf(tb[1] / tl, -tb[0] / tl, tl, 8, -1), front = [-back[0], -back[1]];
     const sb = [(l.ankle[0] - l.knee[0]), (l.ankle[1] - l.knee[1])], sl = Math.hypot(sb[0], sb[1]) || 1, cback = sideOf(sb[1] / sl, -sb[0] / sl, sl, 8, -1), cfront = [-cback[0], -cback[1]];
@@ -9224,20 +9650,27 @@ function rsScene(spec, J, view, phase, fig, look) {
       toe[0] = l.ankle[0] + fx * RS.toe * cz + nxf * 4.3; toe[1] = l.ankle[1] + fy * RS.toe + nyf * 4.3; toe[2] = l.ankle[2] + fx * RS.toe * sz; }
     if (l.kickstand) { toe[1] = (spec.plat || 0) + 2.7; heel[1] = l.ankle[1] + 4; heel[0] = l.ankle[0] - 3; toe[0] = l.ankle[0] + 15; }
     if (l.free) { const k = Math.min(1, (l.lift || 1) * 1.6); heel[0] = l.ankle[0] - 3; heel[1] = l.ankle[1] + 1; toe[0] = l.ankle[0] + 18 * (1 - k) + 5 * k; toe[1] = Math.max((spec.plat || 0) + 2.7, l.ankle[1] - 18 * k); }
+    if (spec.barefoot) bareFoot(l, sd); else {   // feat 905 — a bare foot, or the shoe as before
     capsule([heel[0], heel[1] - 3.5, heel[2]], [toe[0], toe[1] - 2.5, toe[2]], 1.2, 1.1, RS_MAT.p5, 'sole', 0.09);
-    capsule(heel, toe, 4.6, 3.3, MT.shoe, 'shoe', 0.1); ball(at3(heel, toe, 0.25), 4.9, MT.shoe, 'shoe', 0.12); ball(at3(heel, toe, 0.92), 3.5, MT.shoe, 'shoe', 0.13, 3.0);
+    capsule(heel, toe, 4.6, 3.3, MT.shoe, 'shoe', 0.1); ball(at3(heel, toe, 0.25), 4.9, MT.shoe, 'shoe', 0.12); ball(at3(heel, toe, 0.92), 3.5, MT.shoe, 'shoe', 0.13, 3.0); }
     GK = 'detail'; muscle('quads', l.hip, l.knee, 0.5, 0.62, 0.3, 0.7, sd * 0.4, true, 10.4); muscle('quads', l.hip, l.knee, 0.56, 0.56, 0.26, 0.42, sd * 5.2, true, 10.4); muscle('quads', l.hip, l.knee, 0.82, 0.24, 0.24, 0.5, -sd * 3.2, true, 10.4);
     muscle('hams', l.hip, l.knee, 0.52, 0.6, 0.26, -0.6, sd * 2.0, true, 10.2); muscle('hams', l.hip, l.knee, 0.52, 0.56, 0.24, -0.58, -sd * 2.2, true, 10.2);
     muscle('adductors', l.hip, l.knee, 0.36, 0.5, 0.3, -0.02, -sd * 5.4, true, 10.4);
     muscle('calves', l.knee, l.ankle, 0.25, 0.36, 0.44, -0.66, sd * 2.0, true, 6.6); muscle('calves', l.knee, l.ankle, 0.28, 0.38, 0.42, -0.66, -sd * 2.0, true, 6.6); muscle('calves', l.knee, l.ankle, 0.56, 0.3, 0.34, -0.5, 0, true, 6.0);
     muscle('shins', l.knee, l.ankle, 0.36, 0.5, 0.22, 0.62, sd * 1.4, true, 5.2);
+    glow('peroneals', l.knee, l.ankle, 0.42, 0.52, 0.24, 0.1, sd * 4.2, true, 5.4); glow('tibPost', l.knee, l.ankle, 0.68, 0.42, 0.24, 0.05, -sd * 3.8, true, 5.0);   // feat 905 — the outside of the shin; the inside low down, where tibialis posterior runs behind the shinbone
+    glow('toeExt', l.knee, l.ankle, 0.5, 0.5, 0.2, 0.55, sd * 2.8, true, 5.2); glow('toeFlex', l.knee, l.ankle, 0.68, 0.36, 0.26, -0.5, -sd * 1.4, true, 5.0);   // the long toe extensors beside the shin muscle; the long toe flexors low on the back of the calf
+    GK = 'top'; glow('hipFlexors', l.hip, l.knee, 0.2, 0.32, 0.34, 0.6, 0, true, 10.4); glow('abductors', l.hip, l.knee, 0.08, 0.28, 0.32, 0.15, sd * 7.5, true, 10.4); GK = 'detail';   // the front of the hip; the side of the hip: drawn over the shorts, as the glutes are
     GK = 'top'; muscle('glutes', [l.hip[0] + back[0] * 2.4 - tb[0] / tl * 8, l.hip[1] + back[1] * 2.4 - tb[1] / tl * 8, l.hip[2]], [l.hip[0] + back[0] * 2.4 + tb[0] / tl * 9, l.hip[1] + back[1] * 2.4 + tb[1] / tl * 9, l.hip[2]], 0.5, 0.9, 0.5, -0.36, sd * 2, true, 10.8); flush();
   });
   // the trunk on the spine (straight, or rolled for the Jefferson curl): a small waist under a big ribcage
   const sp = J.spine ? J.spine.map(p => [p[0], p[1], p[2] || 0]) : [0, 1 / 3, 2 / 3, 1].map(t => [_rsLerp(J.hip[0], J.shd[0], t), _rsLerp(J.hip[1], J.shd[1], t), 0]);
   const tz = FEM ? [8.6, 4.9, 7.4, 8.2] : [6.6, 5.4, 8.6, 9.6], tr = FEM ? [12.8, 9.4, 12.8, 10.6] : [10.6, 9.4, 13.6, 11.6], SHN = FEM ? 3.6 : 1; SC = FEM ? 0.84 : 1;
+  const BR = _rsClamp(J.breath || 0, -1, 1), RB = _rsClamp(J.ribs || 0, 0, 1);   /* feat 905 — a breath: the belly forward (+) or drawn in under the ribs (−), the lower ribs out to the sides */
+  if (BR || RB) { tr[0] += 0.5 * BR; tr[1] += 1.3 * BR; tr[2] += 0.5 * RB; tz[1] += 0.4 * RB; tz[2] += 0.8 * RB; }
+  const bellyF = t => 1.3 * BR * Math.max(0, 1 - Math.abs(t - 1) / 0.8);
   const su = [sp[3][0] - sp[2][0], sp[3][1] - sp[2][1]], sul = Math.hypot(su[0], su[1]) || 1, up = [su[0] / sul, su[1] / sul], chestF = [up[1], -up[0]], backF = [-up[1], up[0]];
-  const T = (t, dir, d, z) => { const i = Math.min(2, Math.max(0, Math.floor(t))), q = at3(sp[i], sp[i + 1], t - i); return [q[0] + dir[0] * d * SC, q[1] + dir[1] * d * SC, (q[2] || 0) + (z || 0) * SC]; };
+  const T = (t, dir, d, z) => { const i = Math.min(2, Math.max(0, Math.floor(t))), q = at3(sp[i], sp[i + 1], t - i); d += dir === chestF ? bellyF(t) : 0; return [q[0] + dir[0] * d * SC, q[1] + dir[1] * d * SC, (q[2] || 0) + (z || 0) * SC]; };
   [1, -1].forEach(sd => { const sk = skin(sd), sks = soft(sd);
     open(sp.map((q, i) => [q[0], q[1], q[2] + sd * tz[i]])); GK = 'base'; for (let i = 0; i < 3; i++) capsule([sp[i][0], sp[i][1], sp[i][2] + sd * tz[i]], [sp[i + 1][0], sp[i + 1][1], sp[i + 1][2] + sd * tz[i + 1]], tr[i], tr[i + 1], sk, 'man'); GK = 'detail';
     capsule(off(sp[3], backF, 2.5, sd * 17.5), off(sp[1], backF, 1.5, sd * 9.5), 7.2, 3.6, sks, 'man', 0.05);                                        // the lat: armpit to waist, the V
@@ -9264,6 +9697,13 @@ function rsScene(spec, J, view, phase, fig, look) {
     muscle('traps', sp[2], sp[3], 0.86, 0.7, 0.24, -0.68, sd * 6.5, false, 12.4); muscle('traps', sp[2], sp[3], 0.3, 0.7, 0.2, -0.74, sd * 4.0, false, 12.4);
     [0.52, 0.98, 1.44].forEach(t => muscle('abs', T(t - 0.2, chestF, 0), T(t + 0.2, chestF, 0), 0.5, 0.9, 0.22, 0.8, sd * 2.9, false, 10.2));
     muscle('obliques', sp[0], sp[2], 0.5, 0.56, 0.26, 0.4, sd * 11.6, false, 10.4);
+    [1.92, 1.64, 1.36].forEach(t => glow('serratus', T(t, chestF, 0), T(t - 0.14, chestF, 0), 0.5, 1.4, 0.16, 0.5, sd * 10.4, false, 11));   /* feat 905 — the serratus over its ribs */
+    glow('cuff', T(2.25, backF, 0), T(2.7, backF, 0), 0.5, 0.9, 0.26, -0.8, sd * 10, false, 12); glow('rhomboids', T(2.2, backF, 0), T(2.75, backF, 0), 0.5, 0.8, 0.14, -0.86, sd * 4.2, false, 12);   // the rotator cuff on the shoulder blade (infraspinatus, teres minor); between the blades
+    glow('subscap', T(2.3, backF, 0), T(2.75, backF, 0), 0.5, 0.8, 0.2, -0.3, sd * 13.6, false, 12);   // the subscapularis: the cuff's front, between the blade and the ribs, seen only at the back of the armpit
+    glow('deepCore', sp[0], sp[1], 0.55, 0.8, 0.3, 0.78, sd * 6.2, false, 9.8); glow('diaphragm', T(1.5, chestF, 0), T(1.9, chestF, 0), 0.5, 1.0, 0.28, 0.8, sd * 6.5, false, 12);   // the deep belly wall low on the side; under the front of the ribs
+    glow('hipFlexors', sp[0], sp[1], 0.3, 0.5, 0.2, 0.72, sd * 4.6, false, 9.8);   // the psoas line beside the lower abs
+    if (sd === 1 && lv('pelvicFloor') > 0.004) { const d0 = P([0, 0, 0])[2], vw = [P([1, 0, 0])[2] - d0, P([0, 1, 0])[2] - d0, P([0, 0, 1])[2] - d0], c = T(-0.28, chestF, 1.2), q = (f, z) => [c[0] + chestF[0] * f + vw[0] * 24, c[1] + chestF[1] * f + vw[1] * 24, c[2] + z + vw[2] * 24];
+      GK = 'free'; glow('pelvicFloor', q(-5.5, 0), q(5.5, 0), 0.5, 1.0, 0.6, 0, 0, true, 9); glow('pelvicFloor', q(0, -5.5), q(0, 5.5), 0.5, 1.0, 0.6, 0, 0, true, 9); GK = 'detail'; }   // the floor of the pelvis: deep between the hips, so its glow is drawn as if seen through the body (moved toward the camera, which keeps its place on the screen)
     muscle('pecs', sp[2], sp[3], 0.66, 0.4, 0.3, 0.98, sd * 8.2, false, 13.4); muscle('pecs', sp[2], sp[3], 0.3, 0.42, 0.32, 1.0, sd * 9.0, false, 13.4); flush();
   });
   capsule([J.shd[0], J.shd[1], (J.zc || 0) + RS.shHalf - SHN], [J.shd[0], J.shd[1], (J.zc || 0) - RS.shHalf + SHN], FEM ? 6.6 : 8.2, FEM ? 6.6 : 8.2, LK.top === 'tee' ? MT.top : MT.skin, LK.top === 'tee' ? 'shorts' : 'man', -0.2);
@@ -9283,13 +9723,16 @@ function rsScene(spec, J, view, phase, fig, look) {
       : (fo, uo, z) => [J.head[0] + fw[0] * fo + hu[0] * uo, J.head[1] + fw[1] * fo + hu[1] * uo, (J.head[2] || 0) + (z || 0)];   // feat 667 — a tilted head carries its face with it; feat 732 — and so does one shifted in z
     [1, -1].forEach(sd => { capsule(hp(-1.5, -6.5, sd * 5.6), off(off(sp[3], chestF, 8.4, sd * 1.8), up, 4), 1.8, 1.6, soft(sd), 'man', 0.2);       // the cord from ear to collarbone
       capsule(off(off(sp[3], chestF, 9.2, sd * 1.6), up, 2.6), [J.shd[0] + chestF[0] * 4, J.shd[1] + chestF[1] * 4 + 3, (J.zc || 0) + sd * (RS.shHalf - 3)], 1.3, 1.2, soft(sd), 'man', 0.34); });   // the collarbone (feat 732 — from the shoulders' own z)
+    [1, -1].forEach(sd => { glow('neck', hp(-1.5, -6.5, sd * 5.6), off(off(sp[3], chestF, 8.4, sd * 1.8), up, 4), 0.5, 0.8, 0.5, 0, 0, true, 1.8); glow('neckBack', hp(-6.5, -4.0, sd * 3.2), off(off(sp[3], backF, 5.5, sd * 3.5), up, 4), 0.5, 0.8, 0.5, 0, 0, true, 2.6); });   /* feat 905 */
     SC = FEM ? 0.95 : 1; open([J.head]); GK = 'base'; ball(J.head, 9.4, MT.skin, 'man head', 0, 11.2);
     /* feat 665 — THE FACE. Every part is in the head's own frame and each option is a different set of the same few
        shapes; 'normal' (and 'neutral') is exactly the face as it was. */
     const FJ = { normal: [3.6, -7.2, 6.6, 5.2, 6.4, -9.0, 2.6], square: [3.4, -7.4, 7.4, 5.0, 6.8, -9.2, 3.2], roundface: [3.6, -6.9, 7.0, 6.0, 6.6, -9.0, 2.2], narrow: [4.2, -7.6, 5.6, 5.4, 7.0, -9.6, 2.2], long: [3.8, -8.6, 6.4, 6.0, 6.6, -10.6, 2.6] }[LK.faceShape];
-    ball(hp(FJ[0], FJ[1]), FJ[2], MT.skin, 'man jaw', 0.02, FJ[3]); GK = 'detail'; bump(hp(FJ[4], FJ[5]), FJ[6], MT.skin, 'man chin', 0.04);
+    const MOJ = _rsClamp(J.mo || 0, 0, 1); ball(hp(FJ[0], FJ[1] - 1.6 * MOJ), FJ[2], MT.skin, 'man jaw', 0.02, FJ[3]); GK = 'detail'; bump(hp(FJ[4], FJ[5] - 2.2 * MOJ), FJ[6], MT.skin, 'man chin', 0.04);   /* feat 905 — the jaw drops as the mouth opens */
     const IR = MT.iris || MT.eye, BC = MT.eye[2], ER = { normal: [2.2, 3], small: [1.6, 2.2], large: [2.9, 3.8], elf: [2.2, 3] }[LK.ears];
-    [1, -1].forEach(sd => { bump(hp(5.6, -1.6, sd * 5.4), 2.8, skin(sd), 'man cheek', 0.03); ball(hp(-0.6, -0.4, sd * 9.0), ER[0], skin(sd), 'man ear', 0.02, ER[1]);
+    const PF = sd => { const p = J.puff || 0; return _rsClamp(Array.isArray(p) ? p[sd > 0 ? 0 : 1] : p, 0, 1); }, SK = _rsClamp(J.suck || 0, 0, 1);   /* feat 905 — a cheek blown out (puff: one value, or [left, right]) or drawn in between the teeth (suck) */
+    [1, -1].forEach(sd => { const pf = PF(sd); bump(hp(5.6 + 0.8 * pf - 0.4 * SK, -1.6 - 0.6 * pf - 0.5 * SK, sd * (5.4 + 1.3 * pf - 0.9 * SK)), 2.8 + 1.5 * pf - 0.8 * SK, skin(sd), 'man cheek', 0.03);
+      if (SK > 0.05) crease(hp(5.6, -2.4, sd * 5.9), hp(6.3, -5.4, sd * 5.0), 1.4 + 1.0 * SK, 0.55 * SK, 0.035, MT.skin[2]);   /* the hollow under the cheekbone */ ball(hp(-0.6, -0.4, sd * 9.0), ER[0], skin(sd), 'man ear', 0.02, ER[1]);
       if (LK.ears === 'elf') capsule(hp(-1.0, 1.6, sd * 9.3), hp(-2.8, 6.6, sd * 10.2), 1.5, 0.4, skin(sd), 'man ear', 0.02);
       if (LK.faceShape === 'square') bump(hp(1.6, -7.6, sd * 5.6), 2.6, skin(sd), 'man jaw', 0.03);
       const ES = LK.eyeShape, ep = hp(7.4, 1.5, sd * 3.5);
@@ -9305,7 +9748,23 @@ function rsScene(spec, J, view, phase, fig, look) {
     if (LK.marks === 'scar') crease(hp(8.1, 3.9, 2.2), hp(6.6, -2.6, 5.2), 0.55, 0.85, 0.08, rsMix(MT.skin[0], '#ffffff', 0.5));
     const NO = { normal: [[8.4, 0.4, 1.5, 2.6], [9.4, -1.7, 2.0]], small: [[8.3, 0.3, 1.2, 2.0], [9.1, -1.5, 1.6]], large: [[8.6, 0.4, 1.8, 3.2], [9.9, -2.0, 2.6]], button: [[8.3, 0.4, 1.1, 1.6], [9.4, -1.4, 2.3]], roman: [[8.8, 0.8, 1.6, 3.2], [9.6, 1.3, 1.3], [10.1, -2.1, 2.0]] }[LK.nose];
     NO.forEach((q, k) => ball(hp(q[0], q[1]), q[2], MT.skin, 'man nose', k ? 0.06 : 0.05, q[3]));
-    const MO = LK.mouth, mc = MT.mouth;
+    const MO = LK.mouth, mc = MT.mouth, LIP = _rsClamp(J.lip || 0, 0, 1), TG = _rsClamp(J.tongue || 0, 0, 1), TZ = _rsClamp(J.tz || 0, -1, 1), TUP = _rsClamp(J.tup || 0, 0, 1), PAL = _rsClamp(J.palate || 0, 0, 1);   /* feat 905 — A MOUTH AT WORK replaces the face's own mouth */
+    const BUSY = LIP > 0.05 || MOJ > 0.15 || TG > 0.02 || SK > 0.05 || Math.max(PF(1), PF(-1)) > 0.1;
+    if (BUSY) { const lipM = [rsMix(MT.skin[0], mc, 0.3), rsMix(MT.skin[1], mc, 0.45), rsMix(MT.skin[2], mc, 0.5)], tgM = [rsMix('#ffb0b0', mc, 0.2), rsMix('#d9646e', mc, 0.3), rsMix('#7a2a2e', mc, 0.3)];
+      if (MOJ > 0.15) { const uc = -5.2 - 0.9 * MOJ, rx = 1.3 + 0.3 * MOJ, ry = 0.8 + 1.6 * MOJ, pk = uc + ry * (0.42 + 0.3 * PAL);   // open: the dark of the mouth, the top teeth, the tongue on its floor (or up against the palate); wide open, the soft palate's arch and the uvula at the back
+        ball(hp(8.5, uc), rx, MT.mouthM, 'eye', 0.07, ry);
+        if (MOJ > 0.4) { [1, -1].forEach(s => crease(hp(8.58, uc + ry * (0.05 + 0.3 * PAL), s * rx * 0.62), hp(8.58, pk, 0), 0.42, 0.85, 0.25, tgM[1])); ball(hp(8.6, pk - 0.42), 0.3, tgM, 'eye', 0.26, 0.48); glow('palate', hp(8.6, pk - 0.1, -rx * 0.5), hp(8.6, pk - 0.1, rx * 0.5), 0.5, 1.0, 0.7, 0, 0, true, 0.9); }
+        if (TG < 0.3) ball(hp(8.55, uc - ry * (0.52 - 1.0 * TUP)), rx * 0.8, tgM, 'eye', 0.3, ry * (0.42 - 0.1 * TUP));
+        crease(hp(8.62, uc + ry * 0.8, -rx * 0.62), hp(8.62, uc + ry * 0.8, rx * 0.62), 0.55, 0.9, 0.35, '#f4f1ea'); }
+      if (LIP > 0.05) { GK = 'free'; const f0 = 8.4 + 1.3 * LIP, w = 1.9 - 0.6 * LIP, r = 0.5 + 0.45 * LIP;   // the lips pressed together and pushed forward
+        capsule(hp(f0, -4.6, -w), hp(f0, -4.6, w), r, r, lipM, 'man lip', 0.08); capsule(hp(f0 - 0.15, -5.55, -w * 0.9), hp(f0 - 0.15, -5.55, w * 0.9), r * 1.1, r * 1.1, lipM, 'man lip', 0.08);
+        crease(hp(f0 + r * 0.7, -5.05, -w * 0.85), hp(f0 + r * 0.7, -5.05, w * 0.85), 0.3, 0.8, 0.09, mc); GK = 'detail'; }
+      else if (MOJ <= 0.15 && TG <= 0.02) crease(hp(8.5, -5.0, -1.4), hp(8.5, -5.0, 1.4), 0.9, 0.8, 0.07, mc);   // sealed (the cheeks full of air, or drawn in)
+      if (TG > 0.02) { GK = 'free'; const L = 3.2 * TG; capsule(hp(7.4, -5.4 - 0.9 * MOJ, 0), hp(8.3 + L * (1 - 0.7 * Math.abs(TZ)), -5.5 - 0.9 * MOJ, TZ * (0.6 + 0.85 * L)), 1.25, 1.0, tgM, 'man tongue', 0.08); GK = 'detail'; } }   // the tongue pushed out (to a side with tz)
+    glow('jaw', hp(2.4, -1.6, 6.4), hp(4.2, -7.4, 5.6), 0.5, 0.8, 0.9, 0, 0, true, 2.4); glow('jaw', hp(2.4, -1.6, -6.4), hp(4.2, -7.4, -5.6), 0.5, 0.8, 0.9, 0, 0, true, 2.4);   // the masseters
+    glow('underChin', hp(6.0, -8.4, 0), hp(1.8, -8.8, 0), 0.5, 0.9, 1.0, 0, 0, true, 2.2);   // under the chin: the floor of the mouth, the root of the tongue
+    glow('lips', hp(8.8, -5.0, -2.6), hp(8.8, -5.0, 2.6), 0.5, 1.0, 0.9, 0, 0, true, 1.6); [1, -1].forEach(sd => glow('lips', hp(5.8, -2.6, sd * 5.4), hp(6.6, -4.8, sd * 4.8), 0.5, 0.9, 0.9, 0, 0, true, 2.0));   // the lips and the cheeks (buccinators)
+    if (BUSY) { } else   // the face's own mouth when it is not at work
     if (MO === 'neutral') crease(hp(8.3, -5.0, -2.4), hp(8.3, -5.0, 2.4), 0.7, 0.6, 0.07, mc);
     else if (MO === 'smile') [1, -1].forEach(sd => crease(hp(8.6, -5.7, 0), hp(8.0, -4.1, sd * 2.9), 0.85, 0.85, 0.07, mc));
     else if (MO === 'grin') { crease(hp(8.6, -5.0, -2.1), hp(8.6, -5.0, 2.1), 1.4, 0.95, 0.07, '#f4f1ea'); [1, -1].forEach(sd => crease(hp(8.5, -5.8, 0), hp(8.0, -4.5, sd * 3.0), 0.7, 0.8, 0.08, mc)); }
@@ -9373,10 +9832,23 @@ function rsScene(spec, J, view, phase, fig, look) {
     bump(at3(el, a.grip, 0.93), 3.3, sk, 'man', 0.36);                                                                                                // the wrist
     HB = -1; GK = 'free'; ball(a.grip, 3.8, sk, 'man hand', 0.5);
     const hf = spec.hand != null && !spec.tips ? rsHandFrame(spec, J, a, i, el) : null, hp = (k, c, t) => [0, 1, 2].map(n => a.grip[n] + hf.K[n] * k + hf.C[n] * c + hf.T[n] * t);   /* feat 793 — the turned hand */
-    if (spec.tips) [-3.2, -1.1, 1.1, 3.2].forEach(dz => capsule([a.grip[0] + 1.4, a.grip[1] - 1.4, a.grip[2] + dz], [a.grip[0] + 3.6, 0.9, a.grip[2] + dz * 1.6], 1.15, 0.95, sk, 'man hand', 0.66));   /* feat 747 — on the fingertips: the fingers spread down to the floor */
+    const fo = spec.fingers && !hf ? spec.fingers(J, i) : null;   /* feat 905 — AN OPEN HAND. U runs along the fingers, Wt across the knuckles toward the thumb, N out of the palm; roll turns
+       the hand from palm down (0) onto its little-finger side (90). open straightens the fingers (they curl toward the palm when
+       closed), spread fans them apart, thumb swings the thumb from beside the index finger out and away from it (0-1). The hand's
+       own muscles glow on the ball of the thumb and across the palm. */
+    if (fo) { const U = _rv.norm(_rv.sub(a.grip, el)), Y = _rv.perp(U, [0, 1, 0]), S0 = _rv.norm([-U[2], 0, U[0]]), th = sd * (fo.roll || 0) * Math.PI / 180, ct = Math.cos(th), st = Math.sin(th);
+      const rot = v => _rv.add(_rv.add(_rv.mul(v, ct), _rv.mul(_rv.cross(U, v), st)), _rv.mul(U, _rv.dot(U, v) * (1 - ct))), N = rot(_rv.mul(Y, -1)), Wt = rot(_rv.mul(S0, -sd)), op = _rsClamp(fo.open || 0, 0, 1), spr = _rsClamp(fo.spread || 0, 0, 1);
+      const at = (u, w, n) => _rv.add(_rv.add(_rv.add(a.grip, _rv.mul(U, u)), _rv.mul(Wt, w)), _rv.mul(N, n)), cu = (1 - op) * 1.15;
+      [-2.8, -0.95, 0.95, 2.8].forEach((w, k) => { const b0 = at(2.2, w * (1 + 0.3 * spr), 0), d = _rv.norm(_rv.add(_rv.add(_rv.mul(U, Math.cos(cu)), _rv.mul(N, Math.sin(cu))), _rv.mul(Wt, w * 0.05 * spr)));
+        capsule(b0, _rv.add(b0, _rv.mul(d, 3.4 + 2.8 * op - (k ? 0 : 0.6))), 1.15, 0.92, sk, 'man hand', 0.66); });
+      if (fo.thumb != null) { const tb = _rsClamp(fo.thumb, 0, 1), c0 = at(-1.0, 3.3, 1.0), dT = _rv.norm(_rv.add(_rv.add(_rv.mul(U, 0.85 - 0.45 * tb), _rv.mul(Wt, 0.2 + 0.75 * tb)), _rv.mul(N, 0.45 - 0.2 * tb))), k1 = _rv.add(c0, _rv.mul(dT, 3.2));
+        capsule(c0, k1, 1.5, 1.3, sk, 'man hand', 0.6); capsule(k1, _rv.add(k1, _rv.mul(_rv.norm(_rv.add(dT, _rv.mul(U, 0.25))), 2.8)), 1.3, 1.1, sk, 'man hand', 0.62);
+        if (fo.band) { const tp = _rv.add(k1, _rv.mul(dT, 1.3)); [1, -1].forEach(s => capsule(_rv.add(tp, _rv.mul(N, s * 1.1)), at(2.4, 2.3, s * 1.3), 0.42, 0.42, RS_MAT.loop, 'band', 0.7)); } }   // a rubber band round the thumb and the base of the index finger, a strand each side of the hand
+      glow('hand', at(-1.2, 2.2, 1.2), at(1.4, 3.0, 1.0), 0.5, 1.0, 0.8, 0, 0, true, 2.4); glow('hand', at(-0.6, -1.2, 1.0), at(1.6, 1.6, 0.9), 0.5, 1.0, 0.6, 0, 0, true, 2.0); }
+    else if (spec.tips) [-3.2, -1.1, 1.1, 3.2].forEach(dz => capsule([a.grip[0] + 1.4, a.grip[1] - 1.4, a.grip[2] + dz], [a.grip[0] + 3.6, 0.9, a.grip[2] + dz * 1.6], 1.15, 0.95, sk, 'man hand', 0.66));   /* feat 747 — on the fingertips: the fingers spread down to the floor */
     else if (hf) [-2.8, -0.95, 0.95, 2.8].forEach(dz => capsule(hp(2.4, -1.3, dz), hp(2.7, 2.3, dz), 1.2, 1.05, sk, 'man hand', 0.66));
     else [-2.8, -0.95, 0.95, 2.8].forEach(dz => capsule([a.grip[0] + 2.4, a.grip[1] + 1.3, a.grip[2] + dz], [a.grip[0] + 2.7, a.grip[1] - 2.3, a.grip[2] + dz], 1.2, 1.05, sk, 'man hand', 0.66));   // fingers round the bar
-    if (hf) capsule(hp(-0.6, -1.6, 3.4), hp(2.4, -0.2, 4.0), 1.35, 1.15, sk, 'man hand', 0.6); else capsule([a.grip[0] - 0.6, a.grip[1] + 1.6, a.grip[2] - sd * 3.4], [a.grip[0] + 2.4, a.grip[1] + 0.2, a.grip[2] - sd * 4.0], 1.35, 1.15, sk, 'man hand', 0.6);                          // the thumb
+    if (fo && fo.thumb != null) { } else if (hf) capsule(hp(-0.6, -1.6, 3.4), hp(2.4, -0.2, 4.0), 1.35, 1.15, sk, 'man hand', 0.6); else capsule([a.grip[0] - 0.6, a.grip[1] + 1.6, a.grip[2] - sd * 3.4], [a.grip[0] + 2.4, a.grip[1] + 0.2, a.grip[2] - sd * 4.0], 1.35, 1.15, sk, 'man hand', 0.6);                          // the thumb
     GK = 'detail'; muscle('delts', [a.sh[0], a.sh[1] + 6, a.sh[2]], [a.sh[0], a.sh[1] - 9, a.sh[2]], 0.5, 0.8, 0.34, 0.42, sd * 2.0, true, 8.6); muscle('delts', [a.sh[0], a.sh[1] + 6, a.sh[2]], [a.sh[0], a.sh[1] - 9, a.sh[2]], 0.5, 0.8, 0.34, -0.42, sd * 2.0, true, 8.6);
     muscle('delts', [a.sh[0], a.sh[1] + 6, a.sh[2]], [a.sh[0], a.sh[1] - 9, a.sh[2]], 0.52, 0.84, 0.36, 0, sd * 5.0, true, 8.6);
     muscle('biceps', a.sh, el, 0.54, 0.5, 0.3, 0.66, sd * 1.5, true, 7.2); muscle('biceps', a.sh, el, 0.56, 0.48, 0.28, 0.64, -sd * 1.7, true, 7.2);
@@ -9548,7 +10020,8 @@ const _rsReelC = new WeakMap();
 function rsReelFocus(J, w) {   // where the work is, in the body's own space: the working muscles' places, the hardest-working counting most
   const m3 = q => [q[0], q[1], q[2] || 0], mid = (a, b, k) => [0, 1, 2].map(i => (a[i] || 0) + ((b[i] || 0) - (a[i] || 0)) * k), both = (list, f) => { const q = (list || []).map(f).filter(Boolean); return q.length ? [0, 1, 2].map(i => q.reduce((a, v) => a + (v[i] || 0), 0) / q.length) : null; };
   const hip = m3(J.hip), shd = m3(J.shd), tr = k => mid(hip, shd, k), thigh = k => both(J.legs, l => l.hip && l.knee && mid(l.hip, l.knee, k)), shank = both(J.legs, l => l.knee && l.ankle && mid(l.knee, l.ankle, 0.5)), upper = both(J.arms, a => a.sh && a.el && mid(a.sh, a.el, 0.5)), fore = both(J.arms, a => a.el && a.grip && mid(a.el, a.grip, 0.5));
-  const at = { quads: thigh(0.55), hams: thigh(0.5), adductors: thigh(0.3), glutes: hip, calves: shank, shins: shank, abs: tr(0.4), obliques: tr(0.4), erectors: tr(0.5), lats: tr(0.7), pecs: tr(0.88), traps: tr(1), delts: both(J.arms, a => a.sh), biceps: upper, triceps: upper, forearms: fore };
+  const ft = both(J.legs, l => l.ankle && [l.ankle[0] + 8 * (l.fd ? l.fd[0] : 1), l.ankle[1] - 3 * (l.fd ? Math.abs(l.fd[0]) : 1), l.ankle[2]]), hd = J.head && [J.head[0], J.head[1], J.head[2] || 0];   /* feat 905 */
+  const at = { feet: ft, toeFlex: ft, toeExt: ft, peroneals: shank, tibPost: shank, hipFlexors: thigh(0.12), abductors: hip, serratus: tr(0.72), cuff: tr(0.85), rhomboids: tr(0.85), deepCore: tr(0.2), diaphragm: tr(0.6), pelvicFloor: tr(0), jaw: hd, underChin: hd, lips: hd, palate: hd, subscap: tr(0.85), neck: J.neck, neckBack: J.neck, quads: thigh(0.55), hams: thigh(0.5), adductors: thigh(0.3), glutes: hip, calves: shank, shins: shank, abs: tr(0.4), obliques: tr(0.4), erectors: tr(0.5), lats: tr(0.7), pecs: tr(0.88), traps: tr(1), delts: both(J.arms, a => a.sh), biceps: upper, triceps: upper, forearms: fore };
   let sum = 0; const f = [0, 0, 0]; Object.keys(w).forEach(m => { const q = at[m], k = w[m] * w[m]; if (!q || !(k > 0)) return; sum += k; for (let i = 0; i < 3; i++) f[i] += q[i] * k; });
   return sum ? f.map(v => v / sum) : tr(0.5); }
 function rsReelPlan(spec) { let pl = _rsReelC.get(spec); if (pl) return pl;
