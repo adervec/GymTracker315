@@ -459,6 +459,7 @@
  "Disconnect": "قطع الاتصال",
  "Distance / week": "المسافة / أسبوع",
  "Distance": "المسافة",
+ "Do the finishers": "أداء التمارين الختامية",
  "Done": "تم",
  "Download": "تنزيل",
  "Drag to pan · scroll or pinch to zoom · pick a category to zoom in · tap a star for details": "اسحب للتحريك · مرّر أو قرّب بإصبعين للتكبير · اختر فئة للتكبير عليها · انقر على نجمة للتفاصيل",
@@ -526,6 +527,7 @@
  "Estimated from your heart rate so far this workout": "مقدَّر من معدل نبضك حتى الآن في هذا التمرين",
  "Every archetype is a <b>combination of focus areas</b>. Here's the mix of the six dimensions ({p1}) that embodies each one — your archetype on the <b>Fitness Focus</b> page is whichever your training most resembles.{p2}": "كل نمط هو <b>مزيج من مجالات التركيز</b>. هذا مزيج الأبعاد الستة ({p1}) الذي يجسّد كل واحد منها — ونمطك في صفحة <b>تركيز اللياقة</b> هو الأقرب شبهًا بتدريبك.{p2}",
  "Every clip, and the words and sound you chose for each coach line, as one file. Use it to copy them to another device.": "كل المقاطع، والكلمات والصوت الذي اخترته لكل عبارة من عبارات المدرب، في ملف واحد. استخدمه لنسخها إلى جهاز آخر.",
+ "Every muscle head the plan meant to train got its share.": "حصل كل رأس عضلي أراد الخطة تمرينه على نصيبه.",
  "Every set at {from} becomes {to} {unit}. All time.": "كل مجموعة بوزن {from} تصبح {to} {unit}. في كل السجل.",
  "Every set heavier than {input} {unit} becomes that weight. All time.": "كل مجموعة أثقل من {input} {unit} تصبح بذلك الوزن. في كل السجل.",
  "Every time": "كل مرة",
@@ -578,6 +580,7 @@
  "Find the nearest saved gym by GPS": "إيجاد أقرب صالة رياضية محفوظة عبر GPS",
  "Finish by (clock time)": "الانتهاء عند (الساعة)",
  "Finish the open set first — enter its reps": "أنهِ المجموعة المفتوحة أولًا — أدخل تكراراتها",
+ "Finisher: {head} came up short of what the plan meant for it. Optional.": "تمرين ختامي: لم يحصل {head} على ما أرادته الخطة. اختياري.",
  "First step": "الخطوة الأولى",
  "First time with this plan": "أول مرة مع هذه الخطة",
  "First workout": "أول تمرين",
@@ -1865,6 +1868,7 @@
  "equipment": "المعدات",
  "exact phrase": "عبارة مطابقة",
  "fewer": "أقل",
+ "finisher · optional": "ختامي · اختياري",
  "first time": "أول مرة",
  "fix one weight": "إصلاح وزن واحد",
  "from profile": "من الملف الشخصي",
@@ -2121,6 +2125,14 @@
   "few": "{n} ملفات",
   "many": "{n} ملفًا",
   "other": "{n} ملف"
+ },
+ "{n} finisher left|{n} finishers left": {
+  "zero": "{n} تمرين ختامي متبقٍ",
+  "one": "{n} تمرين ختامي متبقٍ",
+  "two": "{n} تمرينان ختاميان متبقيان",
+  "few": "{n} تمارين ختامية متبقية",
+  "many": "{n} تمرينًا ختاميًا متبقيًا",
+  "other": "{n} تمرين ختامي متبقٍ"
  },
  "{n} for a new best max": "{n} لأقصى جديد",
  "{n} frame each|{n} frames each": {
@@ -2602,6 +2614,9 @@
  "💓 Make me pair HR": "💓 ألزمني باقتران HR",
  "💤 suggested rest ~{minSec}–{maxSec}": "💤 الراحة المقترحة ~{minSec}–{maxSec}",
  "💪 Current exercise": "💪 التمرين الحالي",
+ "💪 Finisher added: {heads}": "💪 أُضيف تمرين ختامي: {heads}",
+ "💪 Finishers done!": "💪 انتهت التمارين الختامية!",
+ "💪 Optional finishers for what came up short: {heads}": "💪 تمارين ختامية اختيارية لما نقص: {heads}",
  "💪 Shake to open the current exercise": "💪 هزّ لفتح التمرين الحالي",
  "💪 {sessions} session · {sets} sets · {p3} {U}|💪 {sessions} sessions · {sets} sets · {p3} {U}": {
   "zero": "💪 {sessions} جلسة · {sets} مجموعات · {p3} {U}",

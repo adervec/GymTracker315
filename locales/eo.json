@@ -451,6 +451,7 @@
  "Disconnect": "Malkonekti",
  "Distance / week": "Distanco / semajno",
  "Distance": "Distanco",
+ "Do the finishers": "Fari la finajn ekzercojn",
  "Done": "Farite",
  "Download": "Elŝuti",
  "Drag to pan · scroll or pinch to zoom · pick a category to zoom in · tap a star for details": "Trenu por movi · rulumu aŭ pinĉu por zomi · elektu kategorion por zomi enen · tuŝu stelon por detaloj",
@@ -514,6 +515,7 @@
  "Estimated from your heart rate so far this workout": "Taksita laŭ via korfrekvenco ĝis nun en ĉi tiu trejnado",
  "Every archetype is a <b>combination of focus areas</b>. Here's the mix of the six dimensions ({p1}) that embodies each one — your archetype on the <b>Fitness Focus</b> page is whichever your training most resembles.{p2}": "Ĉiu arketipo estas <b>kombino de fokusaj kampoj</b>. Jen la miksaĵo de la ses dimensioj ({p1}), kiu enkorpigas ĉiun el ili — via arketipo en la paĝo <b>Trejnada fokuso</b> estas tiu, al kiu via trejnado plej similas.{p2}",
  "Every clip, and the words and sound you chose for each coach line, as one file. Use it to copy them to another device.": "Ĉiuj klipoj, kaj la vortoj kaj sono, kiujn vi elektis por ĉiu frazo de la trejnisto, en unu dosiero. Uzu ĝin por kopii ilin al alia aparato.",
+ "Every muscle head the plan meant to train got its share.": "Ĉiu muskola kapo, kiun la plano celis, ricevis sian parton.",
  "Every set at {from} becomes {to} {unit}. All time.": "Ĉiu serio je {from} iĝas {to} {unit}. La tuta historio.",
  "Every set heavier than {input} {unit} becomes that weight. All time.": "Ĉiu serio pli peza ol {input} {unit} ricevas tiun pezon. La tuta historio.",
  "Every time": "Ĉiufoje",
@@ -566,6 +568,7 @@
  "Find the nearest saved gym by GPS": "Trovi la plej proksiman konservitan trejnejon per GPS",
  "Finish by (clock time)": "Fini ĝis (horloĝa tempo)",
  "Finish the open set first — enter its reps": "Unue finu la malfermitan serion — enigu ĝiajn ripetojn",
+ "Finisher: {head} came up short of what the plan meant for it. Optional.": "Fina ekzerco: {head} ricevis malpli ol la plano celis. Nedeviga.",
  "First step": "Unua paŝo",
  "First time with this plan": "Unua fojo kun ĉi tiu plano",
  "First workout": "Unua trejnado",
@@ -1817,6 +1820,7 @@
  "equipment": "ekipaĵo",
  "exact phrase": "preciza frazo",
  "fewer": "malpli",
+ "finisher · optional": "fina · nedeviga",
  "first time": "unuafoje",
  "fix one weight": "korekti unu pezon",
  "from profile": "el profilo",
@@ -1989,6 +1993,10 @@
  "{n} file|{n} files": {
   "one": "{n} dosiero",
   "other": "{n} dosieroj"
+ },
+ "{n} finisher left|{n} finishers left": {
+  "one": "Restas {n} fina ekzerco",
+  "other": "Restas {n} finaj ekzercoj"
  },
  "{n} for a new best max": "{n} por nova plej bona maks.",
  "{n} frame each|{n} frames each": {
@@ -2358,6 +2366,9 @@
  "💓 Make me pair HR": "💓 Devigi min parigi HR",
  "💤 suggested rest ~{minSec}–{maxSec}": "💤 sugestita ripozo ~{minSec}–{maxSec}",
  "💪 Current exercise": "💪 Nuna ekzerco",
+ "💪 Finisher added: {heads}": "💪 Aldonita fina ekzerco: {heads}",
+ "💪 Finishers done!": "💪 Finaj ekzercoj faritaj!",
+ "💪 Optional finishers for what came up short: {heads}": "💪 Nedevigaj finaj ekzercoj por kio mankis: {heads}",
  "💪 Shake to open the current exercise": "💪 Skuu por malfermi la nunan ekzercon",
  "💪 {sessions} session · {sets} sets · {p3} {U}|💪 {sessions} sessions · {sets} sets · {p3} {U}": {
   "one": "💪 {sessions} seanco · {sets} serioj · {p3} {U}",

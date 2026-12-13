@@ -451,6 +451,7 @@
  "Disconnect": "Tenganisha",
  "Distance / week": "Umbali / wiki",
  "Distance": "Umbali",
+ "Do the finishers": "Fanya mazoezi ya kumalizia",
  "Done": "Imekamilika",
  "Download": "Pakua",
  "Drag to pan · scroll or pinch to zoom · pick a category to zoom in · tap a star for details": "Buruta kusogeza · sogeza au bana kukuza · chagua kategoria ili kukuza · gusa nyota kwa maelezo",
@@ -514,6 +515,7 @@
  "Estimated from your heart rate so far this workout": "Imekadiriwa kutokana na mapigo yako ya moyo hadi sasa kwenye mazoezi haya",
  "Every archetype is a <b>combination of focus areas</b>. Here's the mix of the six dimensions ({p1}) that embodies each one — your archetype on the <b>Fitness Focus</b> page is whichever your training most resembles.{p2}": "Kila aina kuu ni <b>mchanganyiko wa maeneo ya mkazo</b>. Huu ndio mchanganyiko wa vipimo sita ({p1}) unaowakilisha kila moja — aina yako kuu kwenye ukurasa wa <b>Lengo la siha</b> ni ile inayofanana zaidi na mazoezi yako.{p2}",
  "Every clip, and the words and sound you chose for each coach line, as one file. Use it to copy them to another device.": "Kila klipu, pamoja na maneno na mlio uliochagua kwa kila sentensi ya kocha, katika faili moja. Kitumie kuvinakili kwenye kifaa kingine.",
+ "Every muscle head the plan meant to train got its share.": "Kila kichwa cha msuli ambacho mpango ulikusudia kufanyia kazi kimepata sehemu yake.",
  "Every set at {from} becomes {to} {unit}. All time.": "Kila seti ya {from} inakuwa {to} {unit}. Wakati wote.",
  "Every set heavier than {input} {unit} becomes that weight. All time.": "Kila seti nzito kuliko {input} {unit} inakuwa uzito huo. Wakati wote.",
  "Every time": "Kila mara",
@@ -566,6 +568,7 @@
  "Find the nearest saved gym by GPS": "Tafuta ukumbi wa mazoezi uliohifadhiwa ulio karibu zaidi kwa GPS",
  "Finish by (clock time)": "Maliza kufikia (saa)",
  "Finish the open set first — enter its reps": "Maliza kwanza seti iliyo wazi — weka marudio yake",
+ "Finisher: {head} came up short of what the plan meant for it. Optional.": "Zoezi la kumalizia: {head} halikufikia kile mpango ulichokusudia. Si lazima.",
  "First step": "Hatua ya kwanza",
  "First time with this plan": "Mara ya kwanza na mpango huu",
  "First workout": "Zoezi la kwanza",
@@ -1817,6 +1820,7 @@
  "equipment": "vifaa",
  "exact phrase": "kifungu kamili",
  "fewer": "pungufu",
+ "finisher · optional": "kumalizia · si lazima",
  "first time": "mara ya kwanza",
  "fix one weight": "rekebisha uzito mmoja",
  "from profile": "kutoka wasifu",
@@ -1989,6 +1993,10 @@
  "{n} file|{n} files": {
   "one": "Faili {n}",
   "other": "Faili {n}"
+ },
+ "{n} finisher left|{n} finishers left": {
+  "one": "Limebaki zoezi {n} la kumalizia",
+  "other": "Yamebaki mazoezi {n} ya kumalizia"
  },
  "{n} for a new best max": "{n} kwa kiwango kipya cha juu",
  "{n} frame each|{n} frames each": {
@@ -2358,6 +2366,9 @@
  "💓 Make me pair HR": "💓 Nilazimishe kuoanisha HR",
  "💤 suggested rest ~{minSec}–{maxSec}": "💤 pumziko linalopendekezwa ~{minSec}–{maxSec}",
  "💪 Current exercise": "💪 Zoezi la sasa",
+ "💪 Finisher added: {heads}": "💪 Zoezi la kumalizia limeongezwa: {heads}",
+ "💪 Finishers done!": "💪 Mazoezi ya kumalizia yamekamilika!",
+ "💪 Optional finishers for what came up short: {heads}": "💪 Mazoezi ya kumalizia ya hiari kwa yaliyopungua: {heads}",
  "💪 Shake to open the current exercise": "💪 Tikisa ili kufungua zoezi la sasa",
  "💪 {sessions} session · {sets} sets · {p3} {U}|💪 {sessions} sessions · {sets} sets · {p3} {U}": {
   "one": "💪 Kipindi {sessions} · seti {sets} · {p3} {U}",

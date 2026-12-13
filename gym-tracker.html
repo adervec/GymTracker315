@@ -9114,7 +9114,7 @@ const MUSCLE_CONTRIB = {
   'chest-fly':          { 'mid-lower-chest':0.6, 'upper-chest':0.4 },
   'chest-pullover':     { 'mid-lower-chest':0.5, 'lats':0.5 },
   'shoulder-press':     { 'front-delt':0.6, 'side-delt':0.15, 'tri-long':0.1, 'tri-lateral':0.1, 'tri-medial':0.05 },
-  'anterior-delt':      { 'front-delt':1 },
+  'front-raise':        { 'front-delt':1 },  // feat 902 — was keyed 'anterior-delt', a family id that no longer exists, so front raises fell back to an even delt split
   'lateral-raise':      { 'side-delt':1 },
   'rear-delt':          { 'rear-delt':0.7, 'rhomboids':0.15, 'traps-lower':0.15 }, // feat 388 — face pulls / Y-raises also train the lower traps (the only head no movement reached before)
   'tricep-extension':   { 'tri-long':0.45, 'tri-lateral':0.35, 'tri-medial':0.2 },
@@ -9201,19 +9201,20 @@ function muscleLeafIds(id, level) {
 }
 // Does a variation train the given muscle target? `sec` = also count it when the muscle is only a SECONDARY target
 // (otherwise it must be the variation's PRIMARY — dominant — target).
-function varHitsMuscle(varUuid, muscleId, level, sec) {
+function varHitsMuscle(varUuid, muscleId, level, sec, min) {
   let contrib = muscleContribForVar(varUuid); if (!contrib) return false;
   contrib = toHeadContrib(contrib);
   const leaves = muscleLeafIds(muscleId, level);
   let sum = 0, dom = null, max = -1;
   for (const id in contrib) { if (leaves.has(id)) sum += contrib[id]; if (contrib[id] > max) { max = contrib[id]; dom = id; } }
   if (sum <= 0) return false;
+  if (min) return sum >= min; // feat 902 — finisher steps: the head must get a real share of the set
   return sec ? true : (dom != null && leaves.has(dom));
 }
 // A label for a muscle target ('group' | 'muscle' | 'head' id).
 function muscleTargetLabel(muscleId, level) {
   if (level === 'group') { const g = MUSCLE_GROUPS_MODEL.find(x => x.group === muscleId); return g ? g.label : muscleId; }
-  const mu = MUSCLE_INDEX[muscleId]; return mu ? mu.label : muscleId;
+  const mu = MUSCLE_INDEX[muscleId], p = mu && mu.parent && MUSCLE_INDEX[mu.parent]; return p ? `${p.label} (${mu.label})` : (mu ? mu.label : muscleId); // feat 902 — 'Long Head' alone is ambiguous
 }
 // feat 393 — constrain a step to an EQUIPMENT category. A variation matches if its name names that equipment, or — when
 // the name gives no equipment hint at all — its family is capable of it. Lets a movement/muscle step say "DB only" etc.
@@ -30744,7 +30745,62 @@ function getActivePlan() {
   if (!s || !s.planId) return null;
   let plan = getPlan(s.planId); if (!plan) return null;
   plan = _scalePlan(plan, s.planScale); // feat 398 — this run's volume scale (½ / 1 / 2)
-  return (s.bookends) ? _withBookends(plan, s.bookends) : plan; // feat 311 — augment with this session's warm-up/cool-down
+  if (s.bookends) plan = _withBookends(plan, s.bookends); // feat 311 — augment with this session's warm-up/cool-down
+  if (s.finishers && s.finishers.length) { // feat 902 — finisher steps go after the main steps, before any cool-down
+    const steps = plan.steps.slice(), at = steps.findIndex(x => x.bookend === 'cooldown');
+    steps.splice(at < 0 ? steps.length : at, 0, ..._finisherSteps(s));
+    plan = { ...plan, steps };
+  }
+  return plan;
+}
+/* feat 902 — FINISHERS. Once the plan proper is done, a muscle head the plan meant to train (at least one set's worth,
+   through each main step's first option) that will still end under 80% of it, even counting the main steps' sets not
+   logged yet, gets an optional extra step aimed at it. Re-checked after every save while the plan is complete, so a swap
+   made after the "plan complete" prompt still shows up; a finisher, once added, stays until its sets are done. At most 6,
+   biggest gap first; tagged bookend so they never gate completion. ponytail: projects each step through its first option. */
+const FIN_SHARE = 0.8, FIN_MIN = 0.12;
+function _finisherSteps(s) {
+  return s.finishers.map(f => ({ id: 'fin-' + f.head, options: [{ type: 'muscle', muscleId: f.head, level: 'head', sec: true, min: FIN_MIN }],
+    sets: f.sets, at: f.at, load: 'moderate', bookend: 'finisher', desc: t('Finisher: {head} came up short of what the plan meant for it. Optional.', { head: muscleTargetLabel(f.head, 'head') }) }));
+}
+function _planHeadAcc(plan, setsOf) {
+  const acc = {};
+  plan.steps.forEach(st => {
+    const o = (st.options || [])[0], n = (st.bookend || !o) ? 0 : setsOf(st); if (!n) return;
+    let c = null;
+    if (o.type === 'muscle') { const l = [...muscleLeafIds(o.muscleId, o.level)]; c = {}; l.forEach(id => c[id] = 1 / l.length); }
+    else {
+      const f = o.type === 'movement' ? FAMILIES.find(x => x.id === resolveFamilyId(o.familyId)) : null;
+      const u = o.type === 'variation' ? o.uuid : (f && f.variations[0] && f.variations[0].uuid);
+      c = u && muscleContribForVar(u); c = c && toHeadContrib(c);
+    }
+    if (c) for (const id in c) acc[id] = (acc[id] || 0) + c[id] * n;
+  });
+  return acc;
+}
+function updateFinishers() {   // returns the heads it added
+  const s = getActiveSession(), plan = getActivePlan();
+  if (!s || !plan || !planExecutionSummary(s, plan).complete) return [];
+  const have = s.finishers || [], got = liveWorkoutMuscleAcc('head');
+  const want = _planHeadAcc(plan, st => st.sets || 0), left = _planHeadAcc(plan, st => Math.max(0, (st.sets || 0) - stepStatus(s, st, plan).logged));
+  const gap = h => want[h] - (got[h] || 0) - (left[h] || 0);
+  const add = Object.keys(want).filter(h => want[h] >= 1 && gap(h) > want[h] * (1 - FIN_SHARE) && !have.some(f => f.head === h))
+    .sort((a, b) => gap(b) - gap(a)).slice(0, Math.max(0, 6 - have.length));
+  if (!add.length) return [];
+  const at = new Date().toISOString();
+  s.finishers = have.concat(add.map(h => ({ head: h, sets: Math.min(4, Math.max(2, Math.ceil(gap(h)))), at })));
+  touchSession(s); saveState();
+  return add;
+}
+function showFinishersDoneDialog() {
+  choiceDialog({
+    title: t('💪 Finishers done!'),
+    message: t('Every muscle head the plan meant to train got its share.'),
+    choices: [
+      { label: t('🏁 End workout'), value: 'end', style: 'primary' },
+      { label: t('Keep training'), value: 'continue' },
+    ],
+  }).then(c => { if (c === 'end') endWorkout(true); });
 }
 function planTotalSets(p) { return (p.steps || []).reduce((n, s) => n + (s.sets || 0), 0); }
 // feat 277 — plan "siblings": plans whose steps hold the SAME exercises in the SAME order (ignoring set
@@ -30912,7 +30968,7 @@ function optionLabel(o) {
   if (o.type === 'variation') { const i = VAR_INDEX.get(o.uuid); return i ? i.variation.title : 'Variation'; } // equipment is intrinsic to a specific variation
   const eq = o.equip ? ` · ${EQUIP_SHORT[o.equip] || o.equip}` : ''; // feat 393
   if (o.type === 'movement') { const f = FAMILIES.find(x => x.id === o.familyId); return (f ? f.title : 'Movement') + eq; }
-  if (o.type === 'muscle') return `💪 ${muscleTargetLabel(o.muscleId, o.level)}${o.level === 'group' ? ' (group)' : o.level === 'head' ? ' (head)' : ''}${o.sec ? ' +2°' : ''}${eq}`; // feat 387/393
+  if (o.type === 'muscle') return o.min ? `💪 ${muscleTargetLabel(o.muscleId, o.level)}` : `💪 ${muscleTargetLabel(o.muscleId, o.level)}${o.level === 'group' ? ' (group)' : o.level === 'head' ? ' (head)' : ''}${o.sec ? ' +2°' : ''}${eq}`; // feat 387/393 (feat 902: a finisher's option, marked by min, reads plainly)
   if (o.type === 'regex') return `🔤 /${o.pattern}/${o.flags || ''}${eq}`; // feat 387
   return '?';
 }
@@ -30924,7 +30980,7 @@ function optionMatchesVar(o, varUuid) {
     const i = VAR_INDEX.get(varUuid);
     if (i) { const fam = resolveFamilyId(o.familyId); typeOk = i.family.id === fam || secondaryParentsOf(varUuid).includes(fam); } // feat 166/167
   }
-  else if (o.type === 'muscle') typeOk = varHitsMuscle(varUuid, o.muscleId, o.level, o.sec); // feat 387
+  else if (o.type === 'muscle') typeOk = varHitsMuscle(varUuid, o.muscleId, o.level, o.sec, o.min); // feat 387
   else if (o.type === 'regex') { const re = _safeRegex(o.pattern, o.flags); const i = VAR_INDEX.get(varUuid); typeOk = !!(re && i && (re.test(i.variation.title) || re.test(i.family.title))); } // feat 387
   return typeOk && (!o.equip || varMatchesEquip(varUuid, o.equip)); // feat 393 — equipment constraint
 }
@@ -30938,7 +30994,7 @@ function planDuplicateSteps(plan) {
   const pools = steps.map(() => new Set());
   for (const [u] of VAR_INDEX) {
     for (let i = 0; i < steps.length; i++) {
-      if ((steps[i].options || []).some(o => optionMatchesVar(o, u))) pools[i].add(u);
+      if (steps[i].bookend !== 'finisher' && (steps[i].options || []).some(o => optionMatchesVar(o, u))) pools[i].add(u); // feat 902 — finishers overlap by design
     }
   }
   const out = {};
@@ -31069,6 +31125,20 @@ function _allocSetsToSteps(steps, units) {
   assigned.by = by;   // feat 583 — which unit fed which step, for the plan view
   return assigned;
 }
+/* feat 902 — finisher steps stay out of the main steps' allocation, which runs exactly as it would without them. Each
+   finisher takes, in order, sets finished AFTER it was added on an exercise that works its head, a set counting toward one
+   finisher only: redoing a main exercise as a finisher counts for both, and a set from before never fills one. */
+function _allocSplit(steps, units, done) {
+  const mi = [], fi = []; steps.forEach((st, i) => (st.bookend === 'finisher' ? fi : mi).push(i));
+  if (!fi.length) return _allocSetsToSteps(steps, units);
+  const a = _allocSetsToSteps(mi.map(i => steps[i]), units), out = new Array(steps.length).fill(0), by = steps.map(() => ({}));
+  mi.forEach((i, j) => { out[i] = a[j]; if (a.by) by[i] = a.by[j]; });
+  const taken = new Set();
+  fi.forEach(i => { const st = steps[i];
+    done.forEach((x, k) => { if (out[i] < st.sets && !taken.has(k) && x.ts > st.at && optionMatchesVar(st.options[0], x.u)) { taken.add(k); out[i]++; } }); });
+  out.by = by;
+  return out;
+}
 let _allocMemo = null; // single-entry cache — callers hit allocation N× per render/summary for one session+plan
 function planStepAllocation(session, plan) {
   const steps = (plan && plan.steps) || [];
@@ -31079,17 +31149,20 @@ function planStepAllocation(session, plan) {
   (session.exercises || []).forEach(ex => { if (ex.varUuid) { savedUnits.push({ varUuid: ex.varUuid, count: (ex.sets || []).length }); savedEx.push(ex); } });
   // Logged units = saved + the live pending exercise's COMPLETED sets (active session, not editing; feat 137/211,
   // suppressed for the save-time saved-only snapshot via _planIgnorePending).
-  let pendVar = '', pendCount = 0;
+  let pendVar = '', pendCount = 0, pendDone = [];
   if (!_planIgnorePending && pending && pending.varUuid && session === getActiveSession()
       && !(typeof modalState !== 'undefined' && modalState.isEditing)) {
     pendVar = pending.varUuid;
-    pendCount = (pending.sets || []).filter(s => s && s.w !== '' && s.w != null && !isNaN(parseFloat(s.w)) && s.r !== '' && s.r != null && parseFloat(s.r) > 0).length;
+    pendDone = (pending.sets || []).filter(s => s && s.w !== '' && s.w != null && !isNaN(parseFloat(s.w)) && s.r !== '' && s.r != null && parseFloat(s.r) > 0);
+    pendCount = pendDone.length;
   }
   const key = (plan.id || '') + '@' + (plan._atRev != null ? plan._atRev : (plan.rev != null ? plan.rev : '')) + '#' + N
     + '|' + (session.id || session.date || '') + '|' + JSON.stringify(savedUnits) + '|' + pendVar + ':' + pendCount;
   if (_allocMemo && _allocMemo.key === key) return _allocMemo;
-  const saved = _allocSetsToSteps(steps, savedUnits);
-  const logged = pendCount > 0 ? _allocSetsToSteps(steps, savedUnits.concat([{ varUuid: pendVar, count: pendCount }])) : saved.slice();
+  const done = []; // feat 902 — every finished set and when, for the finisher steps
+  savedEx.forEach(ex => (ex.sets || []).forEach(st => { if (st && st.ts) done.push({ u: ex.varUuid, ts: st.ts }); }));
+  const saved = _allocSplit(steps, savedUnits, done), now = new Date().toISOString();
+  const logged = pendCount > 0 ? _allocSplit(steps, savedUnits.concat([{ varUuid: pendVar, count: pendCount }]), done.concat(pendDone.map(st => ({ u: pendVar, ts: st.ts || now })))) : saved.slice();
   _allocMemo = { key, saved, logged, savedBy: saved.by || null, savedEx };
   return _allocMemo;
 }
@@ -31184,15 +31257,17 @@ function planExecutionSummary(session, plan) {
      are also weighed by how hard their step is: heavy 3, moderate 2, light 1 (the same ranks the plan editor sorts by),
      and a set past its step's target adds nothing. workPct is the share of that weighted total done so far. */
   const rank = l => l === 'heavy' ? 3 : (l === 'light' ? 1 : 2);
-  let mainTotal = 0, mainDone = 0; // feat 311 — warm-up/cool-down bookend steps don't gate completion
+  let mainTotal = 0, mainDone = 0, finTotal = 0, finDone = 0; // feat 311 — warm-up/cool-down bookend steps don't gate completion
   (plan.steps || []).forEach(st => {
-    const ss = stepStatus(session, st, plan); if (ss.satisfied) stepsDone++; if (ss.done) stepsFull++;
+    const ss = stepStatus(session, st, plan);
+    if (st.bookend === 'finisher') { finTotal++; if (ss.satisfied) finDone++; return; } // feat 902 — optional extras stay out of the plan's own tally
+    if (ss.satisfied) stepsDone++; if (ss.done) stepsFull++;
     setsDone += ss.logged; setsTarget += (st.sets || 0); workTotal += (st.sets || 0) * rank(st.load); workDone += Math.min(ss.logged, st.sets || 0) * rank(st.load);
     const ef = stepEffort(session, st); if (ef.applicable) { effortApplicable++; if (ef.hit) effortHits++; }
     if (!st.bookend) { mainTotal++; if (ss.satisfied) mainDone++; }
   });
-  const total = (plan.steps || []).length;
-  return { stepsDone, stepsFull, stepsTotal: total, setsDone, setsTarget, effortHits, effortApplicable, workDone, workTotal, workPct: workTotal > 0 ? Math.round(workDone / workTotal * 100) : 0, complete: mainDone >= mainTotal && mainTotal > 0 };
+  const total = (plan.steps || []).filter(st => st.bookend !== 'finisher').length; // feat 902
+  return { stepsDone, stepsFull, stepsTotal: total, setsDone, setsTarget, effortHits, effortApplicable, workDone, workTotal, workPct: workTotal > 0 ? Math.round(workDone / workTotal * 100) : 0, complete: mainDone >= mainTotal && mainTotal > 0, finishersDone: finTotal > 0 && finDone >= finTotal, finLeft: finTotal - finDone };
 }
 function _execSets(s) { return (s.exercises || []).reduce((c, e) => c + (e.sets || []).length, 0); }
 function _execScore(s) { return (s.finalScore && typeof s.finalScore.points === 'number') ? s.finalScore.points : -1; }
@@ -31313,6 +31388,7 @@ function planStepIndicatorHtml() {
 }
 // feat 113 — celebratory summary when the plan is finished; offer to end the workout or keep going.
 function showPlanCompleteDialog() {
+  updateFinishers(); // feat 902
   const session = getActiveSession(), plan = getActivePlan();
   if (!session || !plan) return;
   const sum = planExecutionSummary(session, plan);
@@ -31321,12 +31397,13 @@ function showPlanCompleteDialog() {
   let cmp = '';
   if (exec.best) cmp = `\n\nBest before: ${_execSets(exec.best)} sets${exec.best.finalScore && exec.best.finalScore.grade ? ' · ' + exec.best.finalScore.grade : ''} (${fmtDate(exec.best.date)})`;
   const msg = `📋 ${plan.name}\n\n✅ ${sum.stepsDone}/${sum.stepsTotal} steps · ${sum.setsDone} sets logged${sum.effortApplicable ? `\n💪 Effort on target: ${sum.effortHits}/${sum.effortApplicable}` : ''}\n⏱ ${stats.elapsedDisplay}${cmp}`;
+  const fin = (session.finishers || []).map(f => muscleTargetLabel(f.head, 'head'));
   choiceDialog({
     title: t('🎉 Plan complete!'),
-    message: msg,
+    message: msg + (fin.length ? '\n\n' + t('💪 Optional finishers for what came up short: {heads}', { heads: fin.join(', ') }) : ''),
     choices: [
       { label: t('🏁 End workout'), value: 'end', style: 'primary' },
-      { label: t('Keep training'), value: 'continue' },
+      { label: fin.length ? t('Do the finishers') : t('Keep training'), value: 'continue' },
     ],
   }).then(c => { if (c === 'end') endWorkout(true); });
 }
@@ -32528,6 +32605,7 @@ async function planUseForWorkout(id) {
   if (!s) return;
   s.planId = id; const _pl = getPlan(id); s.planRev = _pl ? (ensurePlanRevisioned(_pl), _pl.rev || 1) : 1; // feat 162 — record which revision this execution ran
   s.bookends = (choice.warmup || choice.cooldown) ? { warmup: choice.warmup, cooldown: choice.cooldown } : undefined; // feat 311
+  s.finishers = undefined; // feat 902 — finishers belong to the plan they were measured against
   s.planScale = (choice.scale && choice.scale !== 1) ? choice.scale : undefined; // feat 398 — ½ / 2× volume for this run
   saveState(); navTo('workout');
   const extras = [choice.warmup && 'warm-up', choice.cooldown && 'cool-down', s.planScale && (s.planScale + '× volume')].filter(Boolean); // feat 426 — any scale, not just ½/2
@@ -33164,7 +33242,7 @@ function renderPlanStrip(session) {
   if (!plan) return renderPlanGuide(session);
   const sum = planExecutionSummary(session, plan);
   const eta = computePlanETA(session, plan);
-  const etc = sum.complete ? 'complete 🎉' : (eta.remainingMin > 0 ? `ETC ~${eta.remainingMin}m` : 'almost done');
+  const etc = (sum.complete && sum.finLeft) ? t.n('{n} finisher left', '{n} finishers left', sum.finLeft, { n: sum.finLeft }) : sum.complete ? 'complete 🎉' : (eta.remainingMin > 0 ? `ETC ~${eta.remainingMin}m` : 'almost done');
   return `<div class="plan-strip${sum.complete ? ' complete' : ''}" id="plan-strip" role="button" tabindex="0" title="${escapeAttr(t('Open the full plan detail'))}">
     <span class="ps-name">📋 ${escapeHtml(plan.name)}</span>
     <span class="ps-prog">${t('<b>{setsDone}/{setsTarget}</b> sets · {p3} · {etc}', { setsDone: (sum.setsDone), setsTarget: (sum.setsTarget), p3: (stepsFracHtml(sum.stepsDone, sum.stepsTotal)) + (sum.workTotal ? t(' · <b>{pct}%</b> effort', { pct: sum.workPct }) : ''), etc: (etc) })}</span>
@@ -33206,7 +33284,7 @@ function renderPlanGuide(session) {
     const skipped = stepIsSkipped(session, st); // feat 214 — skipped = sent to the back of the queue, not removed
     const skipBtn = (!s.done && st.id) ? `<button class="plan-step-skip" data-plan-skip="${i}" title="${skipped ? 'Un-skip — restore this step to its place in the queue' : 'Skip for now — sends this step to the back of the next-exercise queue (station busy / unwanted), it is NOT removed'}">${skipped ? '↩' : '⏭'}</button>` : '';
     return `<div class="plan-step ${cls}${skipped ? ' skipped' : ''}" data-plan-step-idx="${i}">
-      <div class="plan-step-top"><span class="plan-step-num">${cls === 'done' ? '✓' : (i+1)}</span>${setsBadge}${loadBadge}${effortBadge}${dupBadge}${skipped ? '<span class="plan-step-skiptag">skipped → back of queue</span>' : ''}${skipBtn}${impossible ? `<span class="plan-step-warn" title="${escapeAttr(t('No option is available in the current gym'))}">⚠ gym</span>` : ''}</div>
+      <div class="plan-step-top"><span class="plan-step-num">${cls === 'done' ? '✓' : (i+1)}</span>${st.bookend === 'finisher' ? `<span class="plan-step-skiptag">${t('finisher · optional')}</span>` : ''}${setsBadge}${loadBadge}${effortBadge}${dupBadge}${skipped ? '<span class="plan-step-skiptag">skipped → back of queue</span>' : ''}${skipBtn}${impossible ? `<span class="plan-step-warn" title="${escapeAttr(t('No option is available in the current gym'))}">⚠ gym</span>` : ''}</div>
       <div class="plan-step-opts">${opts || '<span style="color:var(--text3);font-size:11px;">(no exercises)</span>'}</div>
       ${st.desc ? `<div class="plan-step-desc">${escapeHtml(st.desc)}</div>` : ''}
     </div>`;
@@ -33600,7 +33678,7 @@ function bindPlanGuide(main) {
   main.querySelector('#plan-watch-btn')?.addEventListener('click', () => { const p = getActivePlan(); if (p) openPlanMedia(p.id); });
   main.querySelector('#plan-exec-btn')?.addEventListener('click', () => { const p = getActivePlan(); if (p) openPlanExecution(p.id); }); // feat 145 — detailed execution view
   main.querySelector('#plan-change-btn')?.addEventListener('click', openPlanPicker);
-  main.querySelector('#plan-abandon-btn')?.addEventListener('click', () => { const s = getActiveSession(); if (s) { s.planId = undefined; saveState(); toast(t('Plan abandoned')); render(); } });
+  main.querySelector('#plan-abandon-btn')?.addEventListener('click', () => { const s = getActiveSession(); if (s) { s.planId = undefined; s.finishers = undefined; saveState(); toast(t('Plan abandoned')); render(); } });
   main.querySelectorAll('.plan-opt[data-plan-step]').forEach(el => el.addEventListener('click', (e) => { e.stopPropagation(); const plan = getActivePlan(); if (!plan) return; const st = plan.steps[+el.dataset.planStep]; if (st && st.options[+el.dataset.planOpt]) startExerciseFromPlanOption(st.options[+el.dataset.planOpt], st.load); }));
   // feat 214 — ⏭ skip / ↩ un-skip a step for this session (back of the next-exercise queue, not removed)
   main.querySelectorAll('.plan-step-skip[data-plan-skip]').forEach(el => el.addEventListener('click', (e) => {
@@ -43343,7 +43421,7 @@ function _optionBaseUuids(o) {
     secondaryVarsForFamily(fid).forEach(({ uuid }) => out.push(uuid)); // feat 167
     return out;
   }
-  if (o.type === 'muscle') { const out = []; for (const [uuid] of VAR_INDEX) if (varHitsMuscle(uuid, o.muscleId, o.level, o.sec)) out.push(uuid); return out; }
+  if (o.type === 'muscle') { const out = []; for (const [uuid] of VAR_INDEX) if (varHitsMuscle(uuid, o.muscleId, o.level, o.sec, o.min)) out.push(uuid); return out; }
   if (o.type === 'regex') { const re = _safeRegex(o.pattern, o.flags), out = []; if (re) for (const [uuid, info] of VAR_INDEX) if (re.test(info.variation.title) || re.test(info.family.title)) out.push(uuid); return out; }
   return [];
 }
@@ -47299,7 +47377,8 @@ function saveSets(endingWorkout) {
     // feat 114 — capture whether the active plan was already complete BEFORE this save
     const planBefore = !editing ? getActivePlan() : null;
     _planIgnorePending = true; // feat 137 — the "before this save" snapshot must count only SAVED sets, not the pending ones being committed
-    const wasComplete = planBefore ? !!planExecutionSummary(getActiveSession(), planBefore).complete : false;
+    const sumBefore = planBefore ? planExecutionSummary(getActiveSession(), planBefore) : null;
+    const wasComplete = !!(sumBefore && sumBefore.complete), wasFinDone = !!(sumBefore && sumBefore.finishersDone); // feat 902
     _planIgnorePending = false;
     if (modalState.isEditing) {
       const session = state.sessions.find(s => s.date === modalState.editingSessionDate);
@@ -47336,11 +47415,14 @@ function saveSets(endingWorkout) {
     // old behavior (close + back to the dashboard). Otherwise show the exercise PICKER instead of the
     // dashboard — blank/unfiltered with no plan, or pre-filtered to the earliest incomplete step with a plan.
     if (editing || endingWorkout) { closeLogModal(); if (!endingWorkout) render(); return true; }
+    const finAdded = updateFinishers(); // feat 902 — a swap can leave a head short after the plan is complete
     const plan = getActivePlan(), session = getActiveSession();
-    const nowComplete = plan ? !!planExecutionSummary(session, plan).complete : false;
+    const sumNow = plan ? planExecutionSummary(session, plan) : null, nowComplete = !!(sumNow && sumNow.complete);
     if (plan && nowComplete && !wasComplete) { // EXCEPTION: the plan was just finished -> dashboard + complete popup
       closeLogModal(); render(); showPlanCompleteDialog(); return true;
     }
+    if (plan && sumNow.finishersDone && !wasFinDone) { closeLogModal(); render(); showFinishersDoneDialog(); return true; } // feat 902 — ask again
+    if (finAdded.length) toast(t('💪 Finisher added: {heads}', { heads: finAdded.map(h => muscleTargetLabel(h, 'head')).join(', ') }));
     render(); // refresh the dashboard behind the still-open modal
     modalState.showPicker = true; modalState.isEditing = false; modalState.exNoteEditing = false;
     const idx = (plan && session) ? currentPlanStepIndex(session, plan) : null;
@@ -47673,7 +47755,7 @@ document.addEventListener('keydown', e => {
 document.addEventListener('click', uiTapFeedback, true);
 
 // feat 53 — single source of truth for the build stamp; auto-rewritten by the .githooks pre-commit hook.
-const APP_BUILD = 'build 622 · 2026-12-12 00:59';
+const APP_BUILD = 'build 623 · 2026-12-13 09:06';
 
 /* ============================================================
    REST TIMER RUNTIME (feat 51) — global bar + 1s tick.

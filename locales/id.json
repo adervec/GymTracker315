@@ -449,6 +449,7 @@
  "Disconnect": "Putuskan",
  "Distance / week": "Jarak / minggu",
  "Distance": "Jarak",
+ "Do the finishers": "Lakukan finisher",
  "Done": "Selesai",
  "Download": "Unduh",
  "Drag to pan · scroll or pinch to zoom · pick a category to zoom in · tap a star for details": "Seret untuk menggeser · gulir atau cubit untuk zoom · pilih kategori untuk memperbesar · ketuk bintang untuk detail",
@@ -511,6 +512,7 @@
  "Estimated from your heart rate so far this workout": "Diperkirakan dari detak jantung Anda sejauh ini dalam latihan ini",
  "Every archetype is a <b>combination of focus areas</b>. Here's the mix of the six dimensions ({p1}) that embodies each one — your archetype on the <b>Fitness Focus</b> page is whichever your training most resembles.{p2}": "Setiap arketipe adalah <b>kombinasi area fokus</b>. Inilah campuran enam dimensi ({p1}) yang mewujudkan masing-masing — arketipe Anda di halaman <b>Fokus Kebugaran</b> adalah yang paling mirip dengan latihan Anda.{p2}",
  "Every clip, and the words and sound you chose for each coach line, as one file. Use it to copy them to another device.": "Semua klip, serta kata-kata dan bunyi yang Anda pilih untuk setiap kalimat pelatih, dalam satu file. Gunakan untuk menyalinnya ke perangkat lain.",
+ "Every muscle head the plan meant to train got its share.": "Setiap kepala otot yang ditargetkan rencana sudah mendapat bagiannya.",
  "Every set at {from} becomes {to} {unit}. All time.": "Setiap set {from} menjadi {to} {unit}. Sepanjang waktu.",
  "Every set heavier than {input} {unit} becomes that weight. All time.": "Setiap set yang lebih berat dari {input} {unit} menjadi beban itu. Sepanjang waktu.",
  "Every time": "Setiap kali",
@@ -563,6 +565,7 @@
  "Find the nearest saved gym by GPS": "Cari gym tersimpan terdekat dengan GPS",
  "Finish by (clock time)": "Selesai paling lambat (waktu jam)",
  "Finish the open set first — enter its reps": "Selesaikan dulu set yang terbuka — masukkan repetisinya",
+ "Finisher: {head} came up short of what the plan meant for it. Optional.": "Finisher: {head} kurang dari yang direncanakan. Opsional.",
  "First step": "Langkah pertama",
  "First time with this plan": "Pertama kali dengan rencana ini",
  "First workout": "Latihan pertama",
@@ -1805,6 +1808,7 @@
  "equipment": "peralatan",
  "exact phrase": "frasa persis",
  "fewer": "lebih sedikit",
+ "finisher · optional": "finisher · opsional",
  "first time": "pertama kali",
  "fix one weight": "perbaiki satu beban",
  "from profile": "dari profil",
@@ -1956,6 +1960,9 @@
  },
  "{n} file|{n} files": {
   "other": "{n} file"
+ },
+ "{n} finisher left|{n} finishers left": {
+  "other": "{n} finisher tersisa"
  },
  "{n} for a new best max": "{n} untuk maks terbaik baru",
  "{n} frame each|{n} frames each": {
@@ -2297,6 +2304,9 @@
  "💓 Make me pair HR": "💓 Wajibkan saya memasangkan HR",
  "💤 suggested rest ~{minSec}–{maxSec}": "💤 saran istirahat ~{minSec}–{maxSec}",
  "💪 Current exercise": "💪 Gerakan saat ini",
+ "💪 Finisher added: {heads}": "💪 Finisher ditambahkan: {heads}",
+ "💪 Finishers done!": "💪 Finisher selesai!",
+ "💪 Optional finishers for what came up short: {heads}": "💪 Finisher opsional untuk yang masih kurang: {heads}",
  "💪 Shake to open the current exercise": "💪 Goyang untuk membuka gerakan saat ini",
  "💪 {sessions} session · {sets} sets · {p3} {U}|💪 {sessions} sessions · {sets} sets · {p3} {U}": {
   "other": "💪 {sessions} sesi · {sets} set · {p3} {U}"

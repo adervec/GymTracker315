@@ -162,3 +162,61 @@ test('feat 426 — quarter-step volume scales (¾× / 1¼× / 1¾×) in the dial
   expect(r.x175).toEqual([7, 5]);   // round(7)=7, round(5.25)=5
   expect(r.scale175).toBe(1.75);    // stored on the session like ½/2 always were
 });
+
+// feat 902 — once the plan proper is done, heads it meant to train that will still come up short get optional finisher steps
+test('finisher steps cover the heads the plan meant to hit, and finish on their own', async ({ page }) => {
+  const r = await page.evaluate(() => {
+    const today = new Date().toISOString(), past = new Date(Date.now() - 600e3).toISOString(), later = new Date(Date.now() + 60e3).toISOString();
+    const findVar = (fam) => { for (const [u, i] of VAR_INDEX) if (i.family.id === fam) return u; return null; };
+    state.plans = [{ id: 'p9', name: 'Delts', intensity: 3, steps: [
+      { sets: 3, options: [{ type: 'movement', familyId: 'shoulder-press' }, { type: 'movement', familyId: 'lateral-raise' }], load: 'moderate' } ] }];
+    const set = ts => ({ w: 10, r: 12, ts });
+    const s = { id: 's9', date: today, planId: 'p9', exercises: [{ varUuid: findVar('lateral-raise'), subUuid: null, sets: [set(past), set(past), set(past)] }] };
+    state.sessions = [s];
+    const before = planExecutionSummary(s, getActivePlan());
+    const added = updateFinishers();
+    const plan = getActivePlan(), fin = plan.steps.filter(x => x.bookend === 'finisher');
+    const mid = planExecutionSummary(s, plan);
+    const card = renderPlanGuide(s);
+    s.exercises.push({ varUuid: findVar('front-raise'), subUuid: null, sets: [set(later), set(later)] });
+    const after = planExecutionSummary(s, getActivePlan());
+    return { complete: before.complete, added, sets: fin.map(f => f.sets), midComplete: mid.complete, midSteps: mid.stepsTotal,
+      midFin: mid.finishersDone, tagged: card.includes('finisher · optional'), finDone: after.finishersDone, again: updateFinishers() };
+  });
+  expect(r.complete).toBe(true);
+  expect(r.added).toEqual(['front-delt']);   // the press meant front delts; laterals only hit the side delts
+  expect(r.sets).toEqual([2]);
+  expect(r.midComplete).toBe(true);           // finishers never un-complete the plan
+  expect(r.midSteps).toBe(1);                 // nor join its step count
+  expect(r.midFin).toBe(false);
+  expect(r.tagged).toBe(true);
+  expect(r.finDone).toBe(true);               // two front raises finish it
+  expect(r.again).toEqual([]);                // one finisher per head
+});
+
+test('finishers wait for the plan own sets, catch a later swap, and count only sets done after they appear', async ({ page }) => {
+  const r = await page.evaluate(() => {
+    const today = new Date().toISOString(), t0 = new Date(Date.now() - 600e3).toISOString(), t1 = new Date(Date.now() - 300e3).toISOString(), later = new Date(Date.now() + 60e3).toISOString();
+    const findVar = (fam) => { for (const [u, i] of VAR_INDEX) if (i.family.id === fam) return u; return null; };
+    state.planDefaults = { ...(state.planDefaults || {}), minPct: 1 };   // one set satisfies a step, so the plan completes early
+    state.plans = [{ id: 'p8', name: 'Delts', intensity: 3, steps: [
+      { sets: 3, options: [{ type: 'movement', familyId: 'shoulder-press' }, { type: 'movement', familyId: 'lateral-raise' }], load: 'moderate' } ] }];
+    const set = ts => ({ w: 20, r: 8, ts }), press = findVar('shoulder-press');
+    const s = { id: 's8', date: today, planId: 'p8', exercises: [{ varUuid: press, subUuid: null, sets: [set(t0)] }] };
+    state.sessions = [s];
+    const early = { complete: planExecutionSummary(s, getActivePlan()).complete, added: updateFinishers() };
+    s.exercises.push({ varUuid: findVar('lateral-raise'), subUuid: null, sets: [set(t1), set(t1)] });   // the other two sets, swapped
+    const added = updateFinishers();
+    const fin = () => { const p = getActivePlan(); return stepStatus(s, p.steps.find(x => x.bookend === 'finisher'), p); };
+    const before = fin().logged;
+    s.exercises[0].sets.push(set(later), set(later));   // the press again, added to the same entry
+    const p = getActivePlan();
+    return { early, added, before, after: fin().logged, mainSat: stepStatus(s, p.steps[0], p).satisfied, done: planExecutionSummary(s, p).finishersDone };
+  });
+  expect(r.early).toEqual({ complete: true, added: [] });   // the two unlogged press sets would close the gap
+  expect(r.added).toEqual(['front-delt']);                  // doing them as laterals leaves the front delts short
+  expect(r.before).toBe(0);                                 // sets from before the finisher never fill it
+  expect(r.after).toBe(2);                                  // redoing the main exercise counts
+  expect(r.mainSat).toBe(true);
+  expect(r.done).toBe(true);
+});

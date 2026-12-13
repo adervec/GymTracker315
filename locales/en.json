@@ -443,6 +443,7 @@
  "Disconnect": "Disconnect",
  "Distance": "Distance",
  "Distance / week": "Distance / week",
+ "Do the finishers": "Do the finishers",
  "Done": "Done",
  "Download": "Download",
  "Drag to pan · scroll or pinch to zoom · pick a category to zoom in · tap a star for details": "Drag to pan · scroll or pinch to zoom · pick a category to zoom in · tap a star for details",
@@ -502,6 +503,7 @@
  "Estimated from your heart rate so far this workout": "Estimated from your heart rate so far this workout",
  "Every archetype is a <b>combination of focus areas</b>. Here's the mix of the six dimensions ({p1}) that embodies each one — your archetype on the <b>Fitness Focus</b> page is whichever your training most resembles.{p2}": "Every archetype is a <b>combination of focus areas</b>. Here's the mix of the six dimensions ({p1}) that embodies each one — your archetype on the <b>Fitness Focus</b> page is whichever your training most resembles.{p2}",
  "Every clip, and the words and sound you chose for each coach line, as one file. Use it to copy them to another device.": "Every clip, and the words and sound you chose for each coach line, as one file. Use it to copy them to another device.",
+ "Every muscle head the plan meant to train got its share.": "Every muscle head the plan meant to train got its share.",
  "Every set at {from} becomes {to} {unit}. All time.": "Every set at {from} becomes {to} {unit}. All time.",
  "Every set heavier than {input} {unit} becomes that weight. All time.": "Every set heavier than {input} {unit} becomes that weight. All time.",
  "Every time": "Every time",
@@ -554,6 +556,7 @@
  "Find the nearest saved gym by GPS": "Find the nearest saved gym by GPS",
  "Finish by (clock time)": "Finish by (clock time)",
  "Finish the open set first — enter its reps": "Finish the open set first — enter its reps",
+ "Finisher: {head} came up short of what the plan meant for it. Optional.": "Finisher: {head} came up short of what the plan meant for it. Optional.",
  "First step": "First step",
  "First time with this plan": "First time with this plan",
  "First workout": "First workout",
@@ -1769,6 +1772,7 @@
  "equipment": "equipment",
  "exact phrase": "exact phrase",
  "fewer": "fewer",
+ "finisher · optional": "finisher · optional",
  "first time": "first time",
  "fix one weight": "fix one weight",
  "from": "from",
@@ -2114,6 +2118,9 @@
  "💓 Make me pair HR": "💓 Make me pair HR",
  "💤 suggested rest ~{minSec}–{maxSec}": "💤 suggested rest ~{minSec}–{maxSec}",
  "💪 Current exercise": "💪 Current exercise",
+ "💪 Finisher added: {heads}": "💪 Finisher added: {heads}",
+ "💪 Finishers done!": "💪 Finishers done!",
+ "💪 Optional finishers for what came up short: {heads}": "💪 Optional finishers for what came up short: {heads}",
  "💪 Shake to open the current exercise": "💪 Shake to open the current exercise",
  "💾 No backup in a while — tap to export your data": "💾 No backup in a while — tap to export your data",
  "💾 Save": "💾 Save",
@@ -2438,6 +2445,10 @@
  "{n} file|{n} files": {
   "one": "{n} file",
   "other": "{n} files"
+ },
+ "{n} finisher left|{n} finishers left": {
+  "one": "{n} finisher left",
+  "other": "{n} finishers left"
  },
  "{n} frame each|{n} frames each": {
   "one": "{n} frame each",

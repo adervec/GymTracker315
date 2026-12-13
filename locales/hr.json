@@ -453,6 +453,7 @@
  "Disconnect": "Prekini vezu",
  "Distance / week": "Udaljenost / tjedan",
  "Distance": "Udaljenost",
+ "Do the finishers": "Odradi završnice",
  "Done": "Gotovo",
  "Download": "Preuzmi",
  "Drag to pan · scroll or pinch to zoom · pick a category to zoom in · tap a star for details": "Povuci za pomicanje · pomakni kotačić ili štipni za zumiranje · odaberi kategoriju za približavanje · dodirni zvijezdu za detalje",
@@ -517,6 +518,7 @@
  "Estimated from your heart rate so far this workout": "Procijenjeno iz tvog dosadašnjeg pulsa u ovom treningu",
  "Every archetype is a <b>combination of focus areas</b>. Here's the mix of the six dimensions ({p1}) that embodies each one — your archetype on the <b>Fitness Focus</b> page is whichever your training most resembles.{p2}": "Svaki arhetip je <b>kombinacija područja fokusa</b>. Ovo je omjer šest dimenzija ({p1}) koji utjelovljuje svaki od njih — tvoj arhetip na stranici <b>Fitness fokus</b> onaj je kojem tvoj trening najviše nalikuje.{p2}",
  "Every clip, and the words and sound you chose for each coach line, as one file. Use it to copy them to another device.": "Svi isječci te riječi i zvuk koje si odabrao za svaku rečenicu trenera, u jednoj datoteci. Njome ih možeš kopirati na drugi uređaj.",
+ "Every muscle head the plan meant to train got its share.": "Svaka glava mišića koju je plan htio trenirati dobila je svoje.",
  "Every set at {from} becomes {to} {unit}. All time.": "Svaka serija s {from} postaje {to} {unit}. Cijela povijest.",
  "Every set heavier than {input} {unit} becomes that weight. All time.": "Svaka serija teža od {input} {unit} dobiva tu težinu. Cijela povijest.",
  "Every time": "Svaki put",
@@ -569,6 +571,7 @@
  "Find the nearest saved gym by GPS": "Pronađi najbližu spremljenu teretanu putem GPS-a",
  "Finish by (clock time)": "Završi do (vrijeme na satu)",
  "Finish the open set first — enter its reps": "Prvo dovrši otvorenu seriju — unesi njezina ponavljanja",
+ "Finisher: {head} came up short of what the plan meant for it. Optional.": "Završnica: {head} je dobio manje nego što je plan predvidio. Neobavezno.",
  "First step": "Prvi korak",
  "First time with this plan": "Prvi put s ovim planom",
  "First workout": "Prvi trening",
@@ -1829,6 +1832,7 @@
  "equipment": "oprema",
  "exact phrase": "točan izraz",
  "fewer": "manje",
+ "finisher · optional": "završnica · neobavezno",
  "first time": "prvi put",
  "fix one weight": "ispravi jednu težinu",
  "from profile": "iz profila",
@@ -2022,6 +2026,11 @@
   "one": "{n} datoteka",
   "few": "{n} datoteke",
   "other": "{n} datoteka"
+ },
+ "{n} finisher left|{n} finishers left": {
+  "one": "Preostala {n} završnica",
+  "few": "Preostale {n} završnice",
+  "other": "Preostalo {n} završnica"
  },
  "{n} for a new best max": "{n} za novi najbolji maks",
  "{n} frame each|{n} frames each": {
@@ -2419,6 +2428,9 @@
  "💓 Make me pair HR": "💓 Traži od mene uparivanje HR-a",
  "💤 suggested rest ~{minSec}–{maxSec}": "💤 preporučeni odmor ~{minSec}–{maxSec}",
  "💪 Current exercise": "💪 Trenutna vježba",
+ "💪 Finisher added: {heads}": "💪 Dodana završnica: {heads}",
+ "💪 Finishers done!": "💪 Završnice gotove!",
+ "💪 Optional finishers for what came up short: {heads}": "💪 Neobavezne završnice za ono što je podbacilo: {heads}",
  "💪 Shake to open the current exercise": "💪 Protresi da otvoriš trenutnu vježbu",
  "💪 {sessions} session · {sets} sets · {p3} {U}|💪 {sessions} sessions · {sets} sets · {p3} {U}": {
   "one": "💪 {sessions} sesija · serija: {sets} · {p3} {U}",

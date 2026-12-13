@@ -451,6 +451,7 @@
  "Disconnect": "منقطع کریں",
  "Distance / week": "فاصلہ / ہفتہ",
  "Distance": "فاصلہ",
+ "Do the finishers": "فنشر کریں",
  "Done": "ہو گیا",
  "Download": "ڈاؤن لوڈ",
  "Drag to pan · scroll or pinch to zoom · pick a category to zoom in · tap a star for details": "گھمانے کے لیے گھسیٹیں · زوم کے لیے اسکرول یا پنچ کریں · زوم اِن کے لیے زمرہ چنیں · تفصیل کے لیے ستارے پر ٹیپ کریں",
@@ -514,6 +515,7 @@
  "Estimated from your heart rate so far this workout": "اس ورک آؤٹ میں اب تک آپ کی دل کی دھڑکن سے تخمینہ",
  "Every archetype is a <b>combination of focus areas</b>. Here's the mix of the six dimensions ({p1}) that embodies each one — your archetype on the <b>Fitness Focus</b> page is whichever your training most resembles.{p2}": "ہر آرکی ٹائپ <b>فوکس ایریاز کا مجموعہ</b> ہے۔ یہ چھ جہتوں ({p1}) کا وہ امتزاج ہے جو ہر ایک کی نمائندگی کرتا ہے — <b>فٹنس فوکس</b> صفحے پر آپ کا آرکی ٹائپ وہ ہے جس سے آپ کی ٹریننگ سب سے زیادہ ملتی ہے۔{p2}",
  "Every clip, and the words and sound you chose for each coach line, as one file. Use it to copy them to another device.": "ہر کلپ، اور کوچ کے ہر جملے کے لیے آپ کے چنے ہوئے الفاظ اور آواز، ایک ہی فائل میں۔ انہیں کسی دوسرے آلے پر کاپی کرنے کے لیے اسے استعمال کریں۔",
+ "Every muscle head the plan meant to train got its share.": "پلان نے جن پٹھوں کے سروں کو نشانہ بنایا تھا، سب کو ان کا حصہ مل گیا۔",
  "Every set at {from} becomes {to} {unit}. All time.": "{from} والا ہر سیٹ {to} {unit} ہو جائے گا۔ پوری تاریخ میں۔",
  "Every set heavier than {input} {unit} becomes that weight. All time.": "{input} {unit} سے بھاری ہر سیٹ اسی وزن کا ہو جائے گا۔ پوری تاریخ میں۔",
  "Every time": "ہر بار",
@@ -566,6 +568,7 @@
  "Find the nearest saved gym by GPS": "GPS سے قریب ترین محفوظ شدہ جم تلاش کریں",
  "Finish by (clock time)": "اس وقت تک ختم کریں (گھڑی کا وقت)",
  "Finish the open set first — enter its reps": "پہلے کھلا سیٹ مکمل کریں — اس کے ریپس درج کریں",
+ "Finisher: {head} came up short of what the plan meant for it. Optional.": "فنشر: {head} کو پلان سے کم کام ملا۔ اختیاری۔",
  "First step": "پہلا مرحلہ",
  "First time with this plan": "اس پلان کے ساتھ پہلی بار",
  "First workout": "پہلی ورزش",
@@ -1817,6 +1820,7 @@
  "equipment": "سامان",
  "exact phrase": "بالکل یہی جملہ",
  "fewer": "کم",
+ "finisher · optional": "فنشر · اختیاری",
  "first time": "پہلی بار",
  "fix one weight": "ایک وزن درست کریں",
  "from profile": "پروفائل سے",
@@ -1989,6 +1993,10 @@
  "{n} file|{n} files": {
   "one": "{n} فائل",
   "other": "{n} فائلیں"
+ },
+ "{n} finisher left|{n} finishers left": {
+  "one": "{n} فنشر باقی",
+  "other": "{n} فنشر باقی"
  },
  "{n} for a new best max": "نئے بہترین زیادہ سے زیادہ کے لیے {n}",
  "{n} frame each|{n} frames each": {
@@ -2358,6 +2366,9 @@
  "💓 Make me pair HR": "💓 مجھے HR جوڑنے پر مجبور کریں",
  "💤 suggested rest ~{minSec}–{maxSec}": "💤 تجویز کردہ آرام ~{minSec}–{maxSec}",
  "💪 Current exercise": "💪 موجودہ ورزش",
+ "💪 Finisher added: {heads}": "💪 فنشر شامل کیا گیا: {heads}",
+ "💪 Finishers done!": "💪 فنشر مکمل!",
+ "💪 Optional finishers for what came up short: {heads}": "💪 جو کم رہ گیا اس کے لیے اختیاری فنشر: {heads}",
  "💪 Shake to open the current exercise": "💪 موجودہ ورزش کھولنے کے لیے ہلائیں",
  "💪 {sessions} session · {sets} sets · {p3} {U}|💪 {sessions} sessions · {sets} sets · {p3} {U}": {
   "one": "💪 {sessions} سیشن · {sets} سیٹ · {p3} {U}",

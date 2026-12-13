@@ -81,3 +81,33 @@ test('ending a workout: save closes the modal without rerouting to the picker', 
   expect(r.open).toBe(false);       // modal closed
   expect(r.showPicker).toBe(false); // no picker reroute
 });
+
+// feat 902 — the plan-complete prompt offers finishers for heads that came up short; finishing them asks again
+test('finishers: the plan-complete prompt offers them, and finishing them prompts to end again', async ({ page }) => {
+  await setup(page);
+  const r = await page.evaluate(async () => {
+    const find = fam => { for (const [u, i] of VAR_INDEX) if (i.family.id === fam && exMode(u).mode === 'standard') return u; return null; };
+    const lat = find('lateral-raise'), front = find('front-raise');
+    const texts = () => [...document.querySelectorAll('div')].map(d => d.textContent);
+    state.plans = [{ id: 'P', name: 'P', steps: [{ id: 's0', sets: 2, options: [{ type: 'movement', familyId: 'shoulder-press' }, { type: 'variation', uuid: lat }] }] }];
+    state.sessions = [{ id: 'today', date: new Date().toISOString(), planId: 'P', exercises: [] }];
+    pending = { varUuid: lat, subUuid: null, sets: [{ w: 10, r: 12 }, { w: 10, r: 12 }] };   // the plan done with laterals only
+    modalState.open = true; modalState.isEditing = false; modalState.showPicker = false;
+    await saveSets();
+    await new Promise(res => setTimeout(res, 30));
+    const first = { done: texts().includes('🎉 Plan complete!'), offer: texts().some(x => /Optional finishers for what came up short: Front Delt/.test(x)),
+      btn: [...document.querySelectorAll('button')].some(b => b.textContent.trim() === 'Do the finishers') };
+    [...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'Do the finishers').click();
+    await new Promise(res => setTimeout(res, 30));
+    await new Promise(res => setTimeout(res, 5));
+    const later = () => new Date(Date.now() + 1000).toISOString();
+    pending = { varUuid: front, subUuid: null, sets: [{ w: 8, r: 12, ts: later() }, { w: 8, r: 12, ts: later() }] };
+    modalState.open = true; modalState.isEditing = false; modalState.showPicker = false;
+    await saveSets();
+    await new Promise(res => setTimeout(res, 30));
+    return { first, second: texts().includes('💪 Finishers done!'), open: modalState.open };
+  });
+  expect(r.first).toEqual({ done: true, offer: true, btn: true });
+  expect(r.second).toBe(true);    // the second prompt to end
+  expect(r.open).toBe(false);     // closed to the dashboard for it
+});

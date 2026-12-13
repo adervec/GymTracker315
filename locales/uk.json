@@ -455,6 +455,7 @@
  "Disconnect": "Від'єднати",
  "Distance / week": "Відстань / тиждень",
  "Distance": "Відстань",
+ "Do the finishers": "Зробити фінішери",
  "Done": "Готово",
  "Download": "Завантажити",
  "Drag to pan · scroll or pinch to zoom · pick a category to zoom in · tap a star for details": "Перетягуйте для переміщення · прокручуйте або зводьте пальці для масштабу · виберіть категорію, щоб наблизити · торкніться зірки для подробиць",
@@ -520,6 +521,7 @@
  "Estimated from your heart rate so far this workout": "Оцінено за вашим пульсом протягом цього тренування",
  "Every archetype is a <b>combination of focus areas</b>. Here's the mix of the six dimensions ({p1}) that embodies each one — your archetype on the <b>Fitness Focus</b> page is whichever your training most resembles.{p2}": "Кожен архетип — це <b>поєднання напрямів фокуса</b>. Ось суміш шести вимірів ({p1}), що втілює кожен із них — ваш архетип на сторінці <b>Фокус тренувань</b> — той, на який ваші тренування схожі найбільше.{p2}",
  "Every clip, and the words and sound you chose for each coach line, as one file. Use it to copy them to another device.": "Усі кліпи, а також слова і звук, які ви вибрали для кожної фрази тренера, в одному файлі. Скористайтеся ним, щоб скопіювати їх на інший пристрій.",
+ "Every muscle head the plan meant to train got its share.": "Кожна голівка м’яза, яку план мав навантажити, отримала своє.",
  "Every set at {from} becomes {to} {unit}. All time.": "Кожен підхід із {from} стає {to} {unit}. За весь час.",
  "Every set heavier than {input} {unit} becomes that weight. All time.": "Кожен підхід, важчий за {input} {unit}, отримує цю вагу. За весь час.",
  "Every time": "Щоразу",
@@ -572,6 +574,7 @@
  "Find the nearest saved gym by GPS": "Знайти найближчий збережений зал за GPS",
  "Finish by (clock time)": "Закінчити до (час на годиннику)",
  "Finish the open set first — enter its reps": "Спершу завершіть відкритий підхід — введіть його повторення",
+ "Finisher: {head} came up short of what the plan meant for it. Optional.": "Фінішер: {head} отримав менше, ніж передбачав план. Необов’язково.",
  "First step": "Перший крок",
  "First time with this plan": "Уперше з цим планом",
  "First workout": "Перше тренування",
@@ -1841,6 +1844,7 @@
  "equipment": "обладнання",
  "exact phrase": "точна фраза",
  "fewer": "менше",
+ "finisher · optional": "фінішер · необов’язково",
  "first time": "уперше",
  "fix one weight": "виправити одну вагу",
  "from profile": "з профілю",
@@ -2055,6 +2059,12 @@
   "few": "{n} файли",
   "many": "{n} файлів",
   "other": "{n} файлу"
+ },
+ "{n} finisher left|{n} finishers left": {
+  "one": "Залишився {n} фінішер",
+  "few": "Залишилося {n} фінішери",
+  "many": "Залишилося {n} фінішерів",
+  "other": "Залишилося {n} фінішера"
  },
  "{n} for a new best max": "{n} до нового максимуму",
  "{n} frame each|{n} frames each": {
@@ -2480,6 +2490,9 @@
  "💓 Make me pair HR": "💓 Вимагати з'єднання HR",
  "💤 suggested rest ~{minSec}–{maxSec}": "💤 рекомендований відпочинок ~{minSec}–{maxSec}",
  "💪 Current exercise": "💪 Поточна вправа",
+ "💪 Finisher added: {heads}": "💪 Додано фінішер: {heads}",
+ "💪 Finishers done!": "💪 Фінішери виконано!",
+ "💪 Optional finishers for what came up short: {heads}": "💪 Необов’язкові фінішери для того, чого забракло: {heads}",
  "💪 Shake to open the current exercise": "💪 Струсніть, щоб відкрити поточну вправу",
  "💪 {sessions} session · {sets} sets · {p3} {U}|💪 {sessions} sessions · {sets} sets · {p3} {U}": {
   "one": "💪 {sessions} сесія · підходів: {sets} · {p3} {U}",

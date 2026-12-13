@@ -451,6 +451,7 @@
  "Disconnect": "Trennen",
  "Distance / week": "Distanz / Woche",
  "Distance": "Distanz",
+ "Do the finishers": "Finisher machen",
  "Done": "Fertig",
  "Download": "Herunterladen",
  "Drag to pan · scroll or pinch to zoom · pick a category to zoom in · tap a star for details": "Ziehen zum Verschieben · scrollen oder mit zwei Fingern zoomen · Kategorie wählen zum Heranzoomen · Stern antippen für Details",
@@ -514,6 +515,7 @@
  "Estimated from your heart rate so far this workout": "Geschätzt aus deiner bisherigen Herzfrequenz in diesem Training",
  "Every archetype is a <b>combination of focus areas</b>. Here's the mix of the six dimensions ({p1}) that embodies each one — your archetype on the <b>Fitness Focus</b> page is whichever your training most resembles.{p2}": "Jeder Archetyp ist eine <b>Kombination von Schwerpunkten</b>. Hier ist die Mischung der sechs Dimensionen ({p1}), die jeden einzelnen verkörpert — dein Archetyp auf der Seite <b>Fitness-Fokus</b> ist derjenige, dem dein Training am meisten ähnelt.{p2}",
  "Every clip, and the words and sound you chose for each coach line, as one file. Use it to copy them to another device.": "Alle Clips sowie die Worte und der Ton, die du für jede Coach-Ansage gewählt hast, in einer Datei. Damit kopierst du sie auf ein anderes Gerät.",
+ "Every muscle head the plan meant to train got its share.": "Jeder Muskelkopf, den der Plan treffen wollte, hat seinen Anteil bekommen.",
  "Every set at {from} becomes {to} {unit}. All time.": "Jeder Satz mit {from} wird zu {to} {unit}. Gesamter Zeitraum.",
  "Every set heavier than {input} {unit} becomes that weight. All time.": "Jeder Satz über {input} {unit} wird auf dieses Gewicht gesetzt. Gesamter Zeitraum.",
  "Every time": "Jedes Mal",
@@ -566,6 +568,7 @@
  "Find the nearest saved gym by GPS": "Nächstes gespeichertes Studio per GPS finden",
  "Finish by (clock time)": "Fertig bis (Uhrzeit)",
  "Finish the open set first — enter its reps": "Schließe zuerst den offenen Satz ab — gib seine Wiederholungen ein",
+ "Finisher: {head} came up short of what the plan meant for it. Optional.": "Finisher: {head} kam zu kurz gegenüber dem, was der Plan vorsah. Optional.",
  "First step": "Erster Schritt",
  "First time with this plan": "Zum ersten Mal mit diesem Plan",
  "First workout": "Erstes Training",
@@ -1817,6 +1820,7 @@
  "equipment": "Ausrüstung",
  "exact phrase": "exakte Wortfolge",
  "fewer": "weniger",
+ "finisher · optional": "Finisher · optional",
  "first time": "erstes Mal",
  "fix one weight": "ein Gewicht korrigieren",
  "from profile": "aus dem Profil",
@@ -1989,6 +1993,10 @@
  "{n} file|{n} files": {
   "one": "{n} Datei",
   "other": "{n} Dateien"
+ },
+ "{n} finisher left|{n} finishers left": {
+  "one": "Noch {n} Finisher",
+  "other": "Noch {n} Finisher"
  },
  "{n} for a new best max": "{n} für ein neues Max",
  "{n} frame each|{n} frames each": {
@@ -2358,6 +2366,9 @@
  "💓 Make me pair HR": "💓 Zum Koppeln der HF auffordern",
  "💤 suggested rest ~{minSec}–{maxSec}": "💤 empfohlene Pause ~{minSec}–{maxSec}",
  "💪 Current exercise": "💪 Aktuelle Übung",
+ "💪 Finisher added: {heads}": "💪 Finisher hinzugefügt: {heads}",
+ "💪 Finishers done!": "💪 Finisher erledigt!",
+ "💪 Optional finishers for what came up short: {heads}": "💪 Optionale Finisher für das, was zu kurz kam: {heads}",
  "💪 Shake to open the current exercise": "💪 Schütteln, um die aktuelle Übung zu öffnen",
  "💪 {sessions} session · {sets} sets · {p3} {U}|💪 {sessions} sessions · {sets} sets · {p3} {U}": {
   "one": "💪 {sessions} Session · {sets} Sätze · {p3} {U}",

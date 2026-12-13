@@ -1,5 +1,12 @@
 [
   {
+    "date": "2026-12-13",
+    "items": [
+      "Finisher steps: once you finish a plan, any muscle head it meant to train that came up short (say you swapped presses for lateral raises and your front delts missed out) gets an optional extra step. They show until you have done them, and the app asks again whether to end the workout once they are done.",
+      "Front raises now count fully toward the front delts in the heatmaps and volume (they were being split across all three delt heads)."
+    ]
+  },
+  {
     "date": "2026-12-11",
     "items": [
       "Ending a workout works on the first tap again. The end-of-workout summary was taller than a phone screen and could not scroll, so its End button sat out of reach; long popups now fit the screen, scroll, and keep their buttons in view.",

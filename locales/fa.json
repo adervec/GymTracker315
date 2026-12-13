@@ -451,6 +451,7 @@
  "Disconnect": "قطع اتصال",
  "Distance / week": "مسافت / هفته",
  "Distance": "مسافت",
+ "Do the finishers": "انجام حرکات پایانی",
  "Done": "تمام",
  "Download": "دانلود",
  "Drag to pan · scroll or pinch to zoom · pick a category to zoom in · tap a star for details": "برای جابه‌جایی بکشید · برای بزرگ‌نمایی اسکرول یا دوانگشتی کنید · برای بزرگ‌نمایی یک دسته انتخاب کنید · برای جزئیات روی یک ستاره بزنید",
@@ -514,6 +515,7 @@
  "Estimated from your heart rate so far this workout": "برآوردشده از ضربان قلب شما تا این لحظهٔ تمرین",
  "Every archetype is a <b>combination of focus areas</b>. Here's the mix of the six dimensions ({p1}) that embodies each one — your archetype on the <b>Fitness Focus</b> page is whichever your training most resembles.{p2}": "هر کهن‌الگو <b>ترکیبی از حوزه‌های تمرکز</b> است. این ترکیب شش بُعد ({p1}) است که هر کدام را می‌سازد — کهن‌الگوی شما در صفحهٔ <b>تمرکز تناسب اندام</b> همانی است که تمرین شما بیشترین شباهت را به آن دارد.{p2}",
  "Every clip, and the words and sound you chose for each coach line, as one file. Use it to copy them to another device.": "همه کلیپ‌ها، و متن و صدایی که برای هر جمله مربی انتخاب کرده‌اید، در یک فایل. با آن می‌توانید آن‌ها را به دستگاه دیگری کپی کنید.",
+ "Every muscle head the plan meant to train got its share.": "هر سرِ عضله‌ای که برنامه می‌خواست تمرین دهد سهمش را گرفت.",
  "Every set at {from} becomes {to} {unit}. All time.": "هر ست {from} به {to} {unit} تبدیل می‌شود. در کل سابقه.",
  "Every set heavier than {input} {unit} becomes that weight. All time.": "هر ست سنگین‌تر از {input} {unit} به همان وزنه تبدیل می‌شود. در کل سابقه.",
  "Every time": "هر بار",
@@ -566,6 +568,7 @@
  "Find the nearest saved gym by GPS": "یافتن نزدیک‌ترین باشگاه ذخیره‌شده با GPS",
  "Finish by (clock time)": "پایان تا (ساعت)",
  "Finish the open set first — enter its reps": "ابتدا ست باز را تمام کنید — تکرارهایش را وارد کنید",
+ "Finisher: {head} came up short of what the plan meant for it. Optional.": "حرکت پایانی: {head} کمتر از آنچه برنامه می‌خواست کار شد. اختیاری.",
  "First step": "مرحلهٔ اول",
  "First time with this plan": "نخستین بار با این برنامه",
  "First workout": "نخستین تمرین",
@@ -1817,6 +1820,7 @@
  "equipment": "تجهیزات",
  "exact phrase": "عبارت دقیق",
  "fewer": "کمتر",
+ "finisher · optional": "پایانی · اختیاری",
  "first time": "بار اول",
  "fix one weight": "اصلاح یک وزنه",
  "from profile": "از نمایه",
@@ -1989,6 +1993,10 @@
  "{n} file|{n} files": {
   "one": "{n} فایل",
   "other": "{n} فایل"
+ },
+ "{n} finisher left|{n} finishers left": {
+  "one": "{n} حرکت پایانی مانده",
+  "other": "{n} حرکت پایانی مانده"
  },
  "{n} for a new best max": "{n} برای بهترین حداکثر جدید",
  "{n} frame each|{n} frames each": {
@@ -2358,6 +2366,9 @@
  "💓 Make me pair HR": "💓 مرا به جفت کردن HR وادار کن",
  "💤 suggested rest ~{minSec}–{maxSec}": "💤 استراحت پیشنهادی ~{minSec}–{maxSec}",
  "💪 Current exercise": "💪 حرکت فعلی",
+ "💪 Finisher added: {heads}": "💪 حرکت پایانی اضافه شد: {heads}",
+ "💪 Finishers done!": "💪 حرکات پایانی تمام شد!",
+ "💪 Optional finishers for what came up short: {heads}": "💪 حرکات پایانی اختیاری برای آنچه کم ماند: {heads}",
  "💪 Shake to open the current exercise": "💪 تکان برای باز کردن حرکت فعلی",
  "💪 {sessions} session · {sets} sets · {p3} {U}|💪 {sessions} sessions · {sets} sets · {p3} {U}": {
   "one": "💪 {sessions} جلسه · {sets} ست · {p3} {U}",
