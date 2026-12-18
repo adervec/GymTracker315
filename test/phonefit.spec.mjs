@@ -107,7 +107,7 @@ test('feat 908 — the keyboard closes with its box, however the box goes away, 
   test.skip(!isMobile, 'touch only');
   const open = () => page.evaluate(() => [!!document.querySelector('#osk-kb.open'), document.body.classList.contains('osk-picker')]);
   await openSearch(page); await page.evaluate(() => { document.getElementById('trk-picker-input').remove(); }); await page.waitForTimeout(150); expect(await open(), 'the box was removed').toEqual([false, false]);
-  await page.evaluate(() => closeLogModal()); await openSearch(page); await page.locator('#trk-picker-results-wrap .picker-var').first().tap(); await page.waitForTimeout(400); expect(await open(), 'an exercise was picked').toEqual([false, false]);
+  await page.evaluate(() => closeLogModal()); await openSearch(page); await page.locator('#trk-picker-results-wrap .picker-var').first().tap(); await page.waitForTimeout(400); expect(await open(), 'an exercise was picked').toEqual([false, false]); expect(await page.evaluate(() => new Promise(res => requestAnimationFrame(() => requestAnimationFrame(() => res(getSelection().rangeCount))))), 'feat 911 — and the search box did not leave its caret behind').toBe(0);
   await page.evaluate(() => { closeLogModal(); pending.varUuid = null; }); await openSearch(page);
   await page.evaluate(() => { for (const [k] of VAR_INDEX) if (exMode(k).mode === 'standard') { pending = { varUuid: k, subUuid: null, sets: [{ w: '', r: '' }] }; break; } openNumpad(0, 'w'); });
   expect(await open(), 'the number pad opened').toEqual([false, false]); expect(await page.evaluate(() => document.getElementById('trk-numpad').classList.contains('open'))).toBe(true);

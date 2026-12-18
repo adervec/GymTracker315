@@ -3828,6 +3828,7 @@ body.workout-active.on-workout-page .topbar-shortcut-row { display: flex; } /* f
   .set-sub-lbl { font-size: 9.5px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.3px; white-space: nowrap; }
   .set-sub-select { flex: 1; min-width: 0; background: var(--input-bg); border: 1px solid var(--border2); color: var(--text); border-radius: 7px; padding: 5px 8px; font-size: 12px; font-family: inherit; }
   .set-header > div { text-align: center; }
+  .dist-unit-btn { font: inherit; font-weight: 700; text-transform: inherit; letter-spacing: inherit; color: var(--accent); background: none; border: 1px solid var(--accent-border, var(--accent)); border-radius: 999px; padding: 3px 10px; min-height: 26px; margin: -5px 0 -3px; cursor: pointer; white-space: nowrap; }   /* feat 911 — the unit a distance is counted in */
 
   .quick-buttons { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 6px; }
   .quick-btn { padding: 4px 8px; background: #1f1f1f; border: 1px solid #2a2a2a; border-radius: 5px; color: #aaa; font-size: 10.5px; cursor: pointer; font-weight: 600; }
@@ -4757,7 +4758,8 @@ body.workout-active.on-workout-page .topbar-shortcut-row { display: flex; } /* f
 
   /* Toast */
   .toast { position: fixed; bottom: 90px; left: 14px; right: 14px; background: #1a1a1a; border: 1px solid #2a2a2a; border-left: 3px solid #b48aff; padding: 10px 14px; border-radius: 7px; z-index: 10095; /* feat 910 — was 300: behind the exercise sheet (10041), so nothing said while logging was ever seen */ transform: translateY(calc(100% + 120px)); opacity: 0; transition: transform 0.25s ease-out, opacity 0.25s ease-out; font-size: 13px; color: #fff; pointer-events: none; }
-  .toast.show { transform: translateY(0); opacity: 1; pointer-events: auto; }
+  .toast.show { transform: translateY(0); opacity: 1; }
+  .toast.show.toast-action { pointer-events: auto; }   /* feat 911 — only a message that DOES something takes the tap. A plain one lets it through: now that messages show over the exercise page (feat 910), "Saved 3 sets" must not swallow the tap on the next exercise */
   /* feat 465 — a toast that DOES something on tap looks tappable; a plain one still just dismisses. */
   .toast.toast-action { cursor: pointer; font-weight: 600; border-left-width: 4px; }
 
@@ -9907,7 +9909,7 @@ const SETTINGS_KEYS = ['pickerSearchScope','coworkReview','unit','tipsExpanded',
   'profile','dashboard','longPressConfirm','bodyComp','bodyCompUnit','muscleWeights','muscleWeightPreset',
   'hiddenVars','hiddenMovements','customVariations','gyms','activeGymId','gymMemberships','glossaryHighlight','glossaryAsPage','settingsCollapse','lang',
   'readonly','warnStaleBodyweight','warnOtherBiometrics','biometricStaleDays','calcMode','ttsTips','ttsVoice','coachPersona','coachVoices','coachAuto','reflectPills','metronome','annunciation','plans','seededPlanIds','hrDevice',
-  'hiddenCategories','cardioGoals','bioAutoLoad','sound','exerciseMedia','refView','stravaActivities','exerciseSetup','pinProfiles','stravaAutoLoad','uiFeedback','trackerPress','restCues','audioHeadphonesOnly','anatomyChart','planDefaults','trendExclude','hideBranding','favoritePlans','favoriteVars','avatar','planPickMinutes','splitPlan','program','meso','mediaWatched','brandMark','aiExport','glossaryRead','studyRead','studyPod','studyNudge','spUI','holdCue','cowork','podOptions','profileSavedAt','timelapse','planQueue','restCuePins','targetSort','fuzzySearch','rsAvatar','rsFigure','rsAvatars','rsFilter'];
+  'hiddenCategories','cardioGoals','bioAutoLoad','sound','exerciseMedia','refView','stravaActivities','exerciseSetup','pinProfiles','stravaAutoLoad','uiFeedback','trackerPress','restCues','audioHeadphonesOnly','anatomyChart','planDefaults','trendExclude','hideBranding','favoritePlans','favoriteVars','avatar','planPickMinutes','splitPlan','program','meso','mediaWatched','brandMark','aiExport','glossaryRead','studyRead','studyPod','studyNudge','spUI','holdCue','cowork','podOptions','profileSavedAt','timelapse','planQueue','restCuePins','targetSort','fuzzySearch','rsAvatar','rsFigure','rsAvatars','rsFilter','stepLen','distUnit'];
 
 /* ---- feat 328 — cross-device sync policy ---------------------------------------------------------
    SETTINGS_KEYS (above) is the "persisted + full-backup" allowlist. Cloud SYNC is narrower: it carries the
@@ -9928,7 +9930,7 @@ const DEVICE_LOCAL_KEYS = new Set(['theme','themeChosen','sound','metronome','an
 // User-data collections merged per-record below (so the coarse savedAt race can't block them).
 const SYNC_COLLECTION_KEYS = new Set(['plans','bodyComp','stravaActivities','customVariations','gyms','seededPlanIds',
   'exerciseMedia','exerciseSetup','cardioGoals','favoritePlans','favoriteVars','hiddenVars','hiddenMovements',
-  'hiddenCategories','mediaWatched','glossaryRead','studyRead','studyPod','logReview','periodReviews','sleepReviews']); // feat 513 — logReview syncs per entry · feat 545 periodReviews per period
+  'hiddenCategories','mediaWatched','glossaryRead','studyRead','studyPod','logReview','periodReviews','sleepReviews','stepLen']); // feat 513 — logReview syncs per entry · feat 545 periodReviews per period
 // Beyond DEVICE_LOCAL_KEYS, these top-level slices are connection/identity that must never be pushed to the cloud.
 const NEVER_SYNC_EXTRA = ['cloudSync','coworkLocal','deviceId','lastSettingAnchor','aiApi','backupLocal']; // feat 459 — the Anthropic key stays on the device that entered it; feat 465 — "when did I last export" is per-device
 // The object actually written to the cloud file: everything EXCEPT device-local + connection/identity state.
@@ -10023,7 +10025,7 @@ function applyImport(data, mode) {
   if ('savedSupersets' in data) state.savedSupersets = mergeKeyedArray(state.savedSupersets, data.savedSupersets, r => r && r.id, (inc, cur) => ((inc && inc.updatedAt) || '') >= ((cur && cur.updatedAt) || '')); // feat 594 (removals are tombstones)
   if ('seededPlanIds' in data) state.seededPlanIds = mergeIdSet(state.seededPlanIds, data.seededPlanIds);
   ['exerciseMedia','exerciseSetup','cardioGoals','favoritePlans','favoriteVars','hiddenVars','hiddenMovements',
-   'hiddenCategories','mediaWatched','glossaryRead','studyRead','studyPod','logReview','periodReviews','sleepReviews'].forEach(k => { if (k in data) state[k] = mergeMap(state[k], data[k]); });
+   'hiddenCategories','mediaWatched','glossaryRead','studyRead','studyPod','logReview','periodReviews','sleepReviews','stepLen'].forEach(k => { if (k in data) state[k] = mergeMap(state[k], data[k]); });
   applyKeyedTombstones(state, 'plans', 'deletedPlans', data, p => p && p.id, planEditTs);
   applyKeyedTombstones(state, 'bodyComp', 'deletedBody', data, bodyDayKey, b => (b && b.updatedAt) || '');
   state.archetypeHistory = mergeKeyedArray(state.archetypeHistory, data.archetypeHistory, h => h && h.at, () => true) // feat 338 — union by timestamp
@@ -12201,7 +12203,7 @@ function reviewSessionDigest(s) {
   const ptsByKey = {}; ((score && score.breakdown) || []).forEach(b => { ptsByKey[b.varUuid + '|' + (b.subUuid || '')] = b; });
   const exercises = (s.exercises || []).map(ex => {
     if (ex.cardio) return { name: displayName(ex.varUuid, ex.subUuid), cardio: safe(() => cardioSummary(ex.cardio), '') };
-    const sets = (ex.sets || []).map(x => x.w + '×' + x.r + (x.rpe ? ' @' + x.rpe : ''));
+    const sets = (ex.sets || []).map(x => x.w + '×' + x.r + (x.u ? (x.u === 'st' ? ' steps' : ' ' + x.u) : '') + (x.rpe ? ' @' + x.rpe : ''));
     const prior = safe(() => getHistoryByKey(ex.varUuid, ex.subUuid).filter(h => new Date(h.date).getTime() < sd), []);
     const b = ptsByKey[ex.varUuid + '|' + (ex.subUuid || '')];
     return { name: displayName(ex.varUuid, ex.subUuid), sets, grade: b ? gradeFor(b.points) : null, verdict: b ? b.label : null,
@@ -16696,6 +16698,7 @@ function getNeighborBaselines(varUuid, subUuid, currentWeightNum) {
 function bwInUnit() { const kg = getCurrentBodyweightKg(); return kg ? (state.unit === 'kg' ? kg : kgToLb(kg)) : 0; }
 function setScorer(varUuid) {
   const M = exMode(varUuid), m = M.mode;
+  if (m === 'distance') return (w, r) => (parseFloat(w) > 0 ? parseFloat(w) : 1) * (parseFloat(r) || 0);   // feat 911 — load × distance; the distance alone with nothing carried (it was Epley over metres). ponytail: a set with no load and one with a little do not compare
   if (m === 'time' || M.load === 'none') return (w, r) => parseFloat(r) || 0; // feat 519 — a crunch is better by reps
   if (m === 'bodyweight') {
     const base = bwInUnit(); // ponytail: today's bodyweight scores past sets too — a per-set bodyweight snapshot if that ever matters
@@ -16704,11 +16707,79 @@ function setScorer(varUuid) {
   return (w, r) => estimated1RM(w, r);
 }
 // A set in the movement's own words: "1:30" / "25×1:30" for a hold, "BW×8" / "+25×6" / "−20×8" for a bodyweight lift.
-function fmtSetFor(varUuid, w, r) {
+function fmtSetFor(varUuid, w, r, u) {
   const m = exMode(varUuid).mode, n = parseFloat(w) || 0;
   if (m === 'time') return (n > 0 ? n + '×' : '') + formatSecondsClock(r);
+  if (m === 'distance') return (n > 0 ? n + '×' : '') + distTxt(r, u || distUnitFor(varUuid));   // feat 911 — "100×20 steps", "40 m"
   if (m === 'bodyweight') return (n > 0 ? '+' + n : n < 0 ? '−' + (-n) : 'BW') + '×' + r;
   return w + '×' + r;
+}
+/* feat 911 — DISTANCE WITHOUT A TAPE MEASURE. A carry, a crawl, a walking lunge or a sled push is logged in STEPS (count them) or in a
+   measured unit, kept on each set (`u`: st | m | yd | ft; a set from before this has none and means exMode().du). Steps become metres
+   through a step length: height × a factor for the kind of movement, unless you measured yours for that exercise (state.stepLen,
+   metres). Where the factors come from: walking 0.41 of height (the pedometer rule of thumb, 0.413-0.415); a heavy two-hand carry
+   0.30 (strongmen's farmer's-walk strides measured at 1.04 m against 1.43 m unloaded, Winwood 2014); a walking lunge 0.50 (lab
+   lunges are set at 60% of height and people choose about a tenth less, Riemann 2013); a crawl 0.20 (four-point crawling measured at
+   0.35 m a step, NIOSH). The others are estimates nobody has measured, and the sheet says "about".
+   Everything that compares sets reads them through getHistoryByKey, which hands them over in the unit the exercise is shown in
+   NOW (distUnitFor), so 20 steps today lines up against 15 m last month.
+   ponytail: converted when read, never stored: change your height or your step length and the old sets move with it. */
+const DIST_M = { m: 1, yd: 0.9144, ft: 0.3048 };
+const STEP_FACTORS = [[/duck walk/, 0.17], [/handstand/, 0.14], [/crawl|crab walk/, 0.20], [/monster walk|band(ed)? walk/, 0.16], [/heel walk|toe walk/, 0.30],
+  [/lunge/, 0.50], [/broad jump/, 0.85], [/bound/, 1.10], [/sprint/, 1.00], [/skip|butt kick|carioca/, 0.40], [/yoke/, 0.27], [/drag|sled pull|backward/, 0.28],
+  [/sled|prowler/, 0.33], [/farmer|suitcase|trap bar|frame carry|rickshaw/, 0.30], [/ruck/, 0.41]];   // step ÷ height, first match; anything else that travels: 0.35
+function stepLen(varUuid) {   // metres
+  const own = state.stepLen && state.stepLen[varUuid]; if (own > 0) return own;
+  const i = VAR_INDEX.get(varUuid), name = i ? (i.variation.title || '').toLowerCase() : '', f = STEP_FACTORS.find(x => x[0].test(name));
+  return Math.round((state.profile && state.profile.heightCm > 0 ? state.profile.heightCm : 170) * (f ? f[1] : 0.35)) / 100;
+}
+function stepLenTxt(len) { return appFont.units() === 'imperial' ? appFont.fmt.unit(len * 39.3701, 'inch', 0) : appFont.fmt.unit(len * 100, 'centimeter', 0); }
+function distUnitName(u) { return u === 'st' ? t('Steps') : u === 'yd' ? t('Yards') : u === 'ft' ? t('Feet') : t('Metres'); }
+function distTxt(r, u) { return u === 'st' ? t.n('{n} step', '{n} steps', parseFloat(r) || 0, { n: r }) : r + ' ' + (DIST_M[u] ? u : 'm'); }
+function toMetres(r, u, len) { return (parseFloat(r) || 0) * (u === 'st' ? len : DIST_M[u] || 1); }
+function distEst(varUuid, r, u) { return u === 'st' && parseFloat(r) > 0 ? '≈ ' + appFont.fmt.distance(toMetres(r, u, stepLen(varUuid))) : ''; }   // what a count of steps comes to
+function rLabelOf(M, varUuid) { return M.mode === 'distance' ? distUnitName(distUnitFor(varUuid)) : M.rLabel; }
+// The unit an exercise's distances are shown and compared in: the open sheet's, else the one it was last logged in, else your usual one.
+function distUnitFor(varUuid) {
+  if (pending && pending.varUuid === varUuid) { const p = (pending.sets || []).find(x => x.u); if (p) return p.u; }
+  const du = exMode(varUuid).du; let u = null, at = -1;
+  (state.sessions || []).forEach(se => (se.exercises || []).forEach(ex => { if (ex.varUuid !== varUuid || ex.cardio || !(ex.sets || []).length) return;
+    const when = new Date(se.date).getTime(); if (when >= at) { at = when; u = ex.sets[ex.sets.length - 1].u || du; } }));
+  return u || (du === 'st' ? du : state.distUnit) || du || 'm';   // a lunge or a crawl starts in steps; a carry starts in whatever you last chose
+}
+// null unless the exercise is logged by distance; else: a stored set → the same set in the unit in force
+function distConverter(varUuid) {
+  const M = exMode(varUuid); if (M.mode !== 'distance') return null;
+  const to = distUnitFor(varUuid), len = stepLen(varUuid);
+  return st => { const u = st.u || M.du; if (u === to) return st.u ? st : { ...st, u }; const m = toMetres(st.r, u, len);
+    return { ...st, u: to, r: to === 'st' ? Math.round(m / len) : Math.round(m / DIST_M[to] * 10) / 10 }; };
+}
+function openDistUnitSheet() {
+  const v = pending.varUuid, cur = distUnitFor(v), own = !!(state.stepLen && state.stepLen[v] > 0);
+  choiceDialog({ title: t('Measure this in'), list: true,
+    message: t('Steps need no tape measure: count every foot strike (every hand, in a crawl). The app works out the distance from your height and the kind of movement, so sets in steps and sets in metres still compare.'),
+    choices: ['st', 'm', 'yd', 'ft'].map(u => ({ label: distUnitName(u), value: u, style: u === cur ? 'primary' : '' }))
+      .concat([{ label: t('📏 Set my step length'), value: 'len' }], own ? [{ label: t('↺ Use the estimate again'), value: 'auto' }] : []) }).then(u => {
+    if (!u) return;
+    if (u === 'len') { askStepLen(v); return; }
+    if (u === 'auto') { delete state.stepLen[v]; saveState(); toast(t('Back to the estimate: a step here is about {len}', { len: stepLenTxt(stepLen(v)) }), 4000); renderModal(); return; }
+    (pending.sets || []).forEach(st => { st.u = u; }); state.distUnit = u; saveState(); savePending(); renderModal(); updateSaveBtn();
+  });
+}
+function askStepLen(v) {
+  promptDialog({ title: t('Your step length here'), okLabel: t('Save'), placeholder: t('e.g. 15 22'),
+    message: t('Walk a distance you know and count the steps. Type the distance in metres, then the steps, like 15 22. Or type one number: the length of a step in centimetres.') }).then(txt => {
+    if (!txt) return;
+    const n = (String(txt).replace(/,/g, '.').match(/\d+(\.\d+)?/g) || []).map(Number), len = n.length > 1 ? n[0] / n[1] : n.length ? n[0] / 100 : 0;
+    if (!(len >= 0.05 && len <= 3)) { toast(t('A step is between 5 cm and 3 m. Type the distance in metres, then the steps, like 15 22.'), 5000); return; }
+    (state.stepLen = state.stepLen || {})[v] = Math.round(len * 1000) / 1000; saveState(); toast(t('A step here now counts as {len}', { len: stepLenTxt(len) }), 4000); renderModal();
+  });
+}
+function distHintHtml(varUuid) {
+  const len = stepLenTxt(stepLen(varUuid)), own = !!(state.stepLen && state.stepLen[varUuid] > 0), tall = !!(state.profile && state.profile.heightCm > 0);
+  return t('Distance: count your <b>steps</b>, or enter a measured distance. Tap the unit above the sets to switch.') + ' '
+    + (own ? t('A step here is <b>{len}</b>, as you set it.', { len }) : tall ? t('A step here is about <b>{len}</b> for your height.', { len })
+      : t('A step here is about <b>{len}</b> at a typical height: add yours in Settings for a better estimate.', { len }));
 }
 // feat 532 — per sub-variation training record for one exercise: {subUuid: {n: sessions, last: date}}.
 // A set can carry its own subUuid (mixed-sub sets), so each set counts toward the sub it was done with.
@@ -16731,16 +16802,18 @@ function getHistoryByKey(varUuid, subUuid) {
   const key = trackingKey(varUuid, subUuid);
   const history = [];
   const score = setScorer(varUuid); // feat 517
+  const conv = distConverter(varUuid);   // feat 911 — distances arrive in the unit this exercise is shown in
   state.sessions.forEach(s => {
     s.exercises.forEach(ex => {
       if (ex.cardio || !ex.sets || ex.sets.length === 0) return; // strength-only — cardio has no top set (feat 6)
       const exKey = trackingKey(ex.varUuid, ex.subUuid);
       if (exKey === key) {
-        const topSet = ex.sets.reduce((top, set) => {
+        const sets = conv ? ex.sets.map(conv) : ex.sets;
+        const topSet = sets.reduce((top, set) => {
           const oneRM = score(set.w, set.r);
           return (!top || oneRM > top.oneRM) ? { ...set, oneRM } : top;
         }, null);
-        history.push({ date: s.date, sets: ex.sets, topSet, volume: exerciseVolume(ex) });
+        history.push({ date: s.date, sets, topSet, volume: exerciseVolume(ex) });
       }
     });
   });
@@ -17631,8 +17704,8 @@ function getProgressionSuggestion(varUuid, subUuid) {
   const history = getHistoryByKey(varUuid, subUuid);
   if (history.length === 0) return null;
   // feat 517 — a hold is measured in seconds, a bodyweight lift on bodyweight + added: say it that way
-  const tm = exMode(varUuid).mode === 'time', F = t => fmtSetFor(varUuid, t.w, t.r);
-  const metric = tm ? 'longest hold' : exMode(varUuid).load === 'none' ? 'reps' : 'est. 1RM', addOne = tm ? 'add a few seconds' : 'add a rep'; // feat 519
+  const tm = exMode(varUuid).mode === 'time', dm = exMode(varUuid).mode === 'distance', F = t => fmtSetFor(varUuid, t.w, t.r, t.u);
+  const metric = dm ? 'load × distance' : tm ? 'longest hold' : exMode(varUuid).load === 'none' ? 'reps' : 'est. 1RM', addOne = dm ? 'go a little farther' : tm ? 'add a few seconds' : 'add a rep'; // feat 519
   if (history.length === 1) {
     const recent = history[0];
     return {
@@ -17910,6 +17983,7 @@ function _varDimWeights(varUuid, avgReps, mode) {
   if (info.bp === 'breath' || info.bp === 'mouth') return null;   // feat 903 — breathing, pelvic floor and mouth drills are not a training style
   const fam = info.family || {}, mega = fam.mega || 'other';
   const hay = ((fam.id || '') + ' ' + (fam.keywords || '') + ' ' + ((info.variation && info.variation.title) || '')).toLowerCase();
+  if (fam.id === 'plyometrics' || fam.id === 'plyo-advanced') return { power: 1 };   // feat 911 — logged in sets now: a box jump is power, not endurance
   if (_ENDURANCE_MEGAS.has(mega)) return { endurance: 1 };
   if (mega === 'mobility' || mega === 'recovery' || _FLEX_RE.test(hay)) return { mobility: 1 };
   if (_POWER_FAMILIES.has(fam.id) || _POWER_RE.test(hay)) return { power: 1 };
@@ -18201,10 +18275,41 @@ const BW_IMPLEMENT_RE = /dumbbell|\bdb\b|kettlebell|\bkb\b|barbell|\bbb\b|\bplat
 const BW_NONE_RE = /crunch|sit-?ups?\b|leg raise|knee raise|v-?ups?\b|burpee|mountain climber|superman|bird ?dog|dead ?bug|bear crawl|crab walk|inchworm|flutter|scissor kick|jackknife|bicycle|heel tap|windshield|russian twist|hollow rock|jumping jack|\bjump\b|jumps\b|\bbound\b|ab wheel|rollout|fallout|knee tuck|tuck to pike|clamshell|frog pump|donkey kick|fire hydrant|copenhagen|side bend|\bpike\b(?! push)|shoulder tap|glute bridge march|toes?[- ]to[- ]bar|dragon flag|high knees|a-skip|butt kicks|hip dips?\b|up-?downs?\b|wall walk|jumping jacks?|squat thrusts?|sit-?outs?|bronco|snow angels?|heel touch(es)?|leg lifts?|chin tucks?|leg tucks?|ice cream maker|elephant walk|hip airplane|terminal knee|banded abduction|shuttle run|hill sprint|\bhops?\b|hop-overs|snap down|depth drop|skin the cat|towel curl|marble pick|\btoe lifts\b|toe yoga|short foot|toe spread|tongue|soft palate|cheek suction|quick flicks|the knack|psoas march|hip lift-off|balloon breathing|lip seal|serratus wall slide/;
 // load CAN go up — a vest, a plate on the hips, a backpack — but blank is the normal case
 const BW_VEST_RE = /push-?ups?\b|inverted row|ring row|pistol|nordic|lunges?\b|step-?ups?\b|split squat|bodyweight squat|air squat|prisoner squat|sissy squat|cossack|skater squat|sprinter|back extension|hyperextension|glute bridge|handstand|hanging (leg|knee)|front lever|back lever|planche|human flag|archer|shrimp|slant board|ring fly|step[- ]?down|reverse nordic|knee lift|rathleff/;
+/* feat 911 — HOW AN EXERCISE IS LOGGED, WHERE ITS NAME DOES NOT SAY. exMode reads the title ("hold", "carry", "push-up"). Read against
+   each exercise's own prescription ("3 × 15-20 m", "60-90 s per side") that got about 300 of 1,989 wrong: a foam roll and every
+   mobility drill wanted a weight and reps, leg swings could not be saved without a weight, a waiter's CURL was a carry, a "plank
+   drag" was a hold, a duck walk was weight × reps. The answer lives here, in three steps: the exercise (LOG_AS, by id), then the
+   name rules below, then its family's usual way (LOG_FAMILY) when the name gives no rule and names no implement.
+   time: a hold, load optional · time0: timed, nothing to load · dist: a distance, load optional · dist0: nothing to load ·
+   steps / steps0: the same, where sets logged before this were counts of steps · reps: weight × reps · b0: reps only ·
+   bv: bodyweight, a vest or a plate can add. `load: 'none'` now means "no weight to enter" in any mode. */
+const LOG_KINDS = {
+  time:  { mode:'time', wLabel:'Weight', rLabel:'Time' },                   time0:  { mode:'time', load:'none', wLabel:'BW', rLabel:'Time' },
+  dist:  { mode:'distance', du:'m', wLabel:'Weight', rLabel:'Distance' },   dist0:  { mode:'distance', du:'m', load:'none', wLabel:'BW', rLabel:'Distance' },
+  steps: { mode:'distance', du:'st', wLabel:'Weight', rLabel:'Distance' },  steps0: { mode:'distance', du:'st', load:'none', wLabel:'BW', rLabel:'Distance' },
+  reps:  { mode:'standard', wLabel:'Weight', rLabel:'Reps' },
+  b0:    { mode:'bodyweight', load:'none', wLabel:'BW', rLabel:'Reps' },    bv:     { mode:'bodyweight', load:'vest', wLabel:'Added (+)', rLabel:'Reps' } };
+const LOG_AS = (() => { const m = {}; Object.entries({
+  time0: 'front-neck-bridge sleep-protocol cold-exposure sauna active-recovery nap-protocol fran helen murph karen filthy-fifty taichi-cloud-hands taichi-golden-rooster systema-slow-rolling systema-fluid-flow thoracic-extension-roller sb-seated-balance sb-seated-single-leg sb-seated-bounce sb-kneeling-balance sb-tall-kneeling-balance sb-standing-balance sb-thoracic-extension sb-spinal-decompression sb-chest-opener trx-hamstring-runner trx-deep-squat trx-shoulder-opener rice-bucket rice-grab-crush rice-finger-spread rice-circuit battle-ropes hill-sprint high-knees reverse-treadmill bfr-walking hyrox-ski-erg hyrox-row',
+  time: 'kb-prying-goblet club-side-flag wr-ladder indian-club-circle',
+  dist: 'kb-rack-walk kb-walking-swing sbag-drag sbag-bear-crawl-drag conans-wheel hyrox-sandbag-lunge duck-walk',
+  dist0: 'bounds a-skip butt-kicks flat-sprints carioca hyrox-burpee-broad slider-bear-crawl',
+  steps: 'walking-lunge walking-lunges-warm plate-overhead-lunge plate-lunge-twist sbag-shouldered-lunge toe-walk',
+  steps0: 'bear-crawl lateral-crawl crab-walk handstand-walk monster-walk banded-monster-walk banded-walk-lateral',
+  reps: 'waiter-curl farmers-calf-raise trap-bar-everything yb-plank-drag kb-plank-drag kb-figure-8-hold cable-rope-climb',
+  b0: 'side-plank-reach inchworm-flow sb-plank-roll-in physio-sigh 478-breathing cindy death-by protein-target hydration cat-cow mcgill-big-3 wall-angel sb-ball-pass sb-supine-squeeze sb-seated-rotation sb-walkout sb-single-leg-curl sb-curl-to-bridge sb-prone-cobra sb-prone-ytw sb-hip-extension sb-reverse-hyper sb-overhead-squat sb-held-squat sb-standing-squeeze sb-seated-march sb-pelvic-tilt sb-seated-heel-raise neck-flexion-bw neck-extension-bw neck-lateral rice-twist rice-dig double-under mcgill-curl-up stir-the-pot cocoon sliding-leg-curl swiss-ball-curl single-leg-ball-curl tibialis-raise tibialis-raise-wall ball-squeeze wall-slide yb-mountain-climber ghd-sit-up band-assisted-dip band-assisted-pull-up banded-pull-up',
+  bv: 'scorpion-push-up bodyweight-triceps-extension hindu-squat frog-hip-thrust single-leg-hip-bridge-bench single-leg-hip-thrust glute-ham-raise spanish-squat sissy-squat-bench roman-reverse-hyper roman-hip-thrust roman-oblique-side-bend single-leg-calf deficit-calf-raise bent-knee-wall-calf-raise eccentric-heel-drop side-lying-adduction glute-med-side-leg-raise bosu-squat box-step-overs smith-inverted-row sb-bridge sb-reverse-bridge sb-marching-bridge sb-single-leg-bridge sb-wall-squat sb-single-leg-wall-squat',
+}).forEach(([k, ids]) => ids.split(' ').forEach(id => { m[id] = k; })); return m; })();
+const LOG_FAMILY = { 'mobility-system': 'time0', 'foam-rolling': 'time0', breathing: 'time0', 'trx-work': 'b0', 'pilates-mat': 'b0', 'tai-chi': 'b0', systema: 'b0',
+  'mobility-warmup': 'b0', 'static-stretch': 'b0', plyometrics: 'b0', 'plyo-advanced': 'b0' };
+const LOG_FAMILY_ALWAYS = new Set(['mobility-system', 'foam-rolling']);   // whatever the name says ("stretch", "hold", "squat"): two minutes a side, nothing to load
+function wFree(M) { return M.mode === 'bodyweight' || M.mode === 'distance' || M.load === 'none'; }   // the weight can be left empty
 function exMode(varUuid) {
   const info = VAR_INDEX.get(varUuid);
   const t = info ? (info.variation.title || '').toLowerCase() : '';
   const fid = info ? info.family.id : '';
+  const as = info ? (LOG_AS[info.variation.id] || (LOG_FAMILY_ALWAYS.has(fid) ? LOG_FAMILY[fid] : null)) : null;   // feat 911
+  if (as) return { ...LOG_KINDS[as] };
   // feat 548 — a held-pose / static-stretch family is timed whatever the name; so are stretches, yoga poses, splits,
   // V-sits and the plain plate pinch — 30 of them were logging reps. An L-sit PULL-UP is a rep, not a hold.
   if ((fid === 'iso-poses' || fid === 'static-stretch' || /^plate pinch$|wrestler'?s bridge|olympic wall squat|couch mobilization|didgeridoo/.test(t)
@@ -18212,7 +18317,7 @@ function exMode(varUuid) {
       && !/shoulder taps?|up-?downs?|hip dips?|leg lifts?|\bhang (power )?(clean|snatch)|\bhang snatch|l-?sit pull-?up|world'?s greatest stretch|single-leg stretch|cat-?cow|thread the needle/.test(t)) // flows done for reps // feat 522 — a plank you move in, or a lift from the hang, is reps
     return { mode:'time', wLabel:'Weight', rLabel:'Time' }; // feat 288 — "Time" (stored as seconds; entered as raw seconds or hh:mm:ss)
   if (fid === 'carries' || /\b(carry|carries|farmer|yoke|suitcase carry|waiter|sled (push|drag|pull))\b/.test(t))
-    return { mode:'distance', wLabel:'Weight', rLabel:'Distance' };
+    return { mode:'distance', du:'m', wLabel:'Weight', rLabel:'Distance' };
   // feat 519 — bodyweight is more than the pull-up/dip/push-up trio, and "± bodyweight" only makes sense where load
   // can REALLY change. Three load styles: 'assist' — a belt adds, a band or counterweight subtracts (±);
   // 'vest' — only a vest or a held plate could add (≥ 0, usually blank); 'none' — reps are the whole story (no field).
@@ -18226,6 +18331,7 @@ function exMode(varUuid) {
     if (BW_NONE_RE.test(t)) return { mode:'bodyweight', load:'none', wLabel:'BW', rLabel:'Reps' };
     if (BW_VEST_RE.test(t)) return { mode:'bodyweight', load:'vest', wLabel:'Added (+)', rLabel:'Reps' };
   }
+  if (LOG_FAMILY[fid] && !BW_IMPLEMENT_RE.test(t)) return { ...LOG_KINDS[LOG_FAMILY[fid]] };   // feat 911 — a dumbbell jump squat is still a loaded lift
   return { mode:'standard', wLabel:'Weight', rLabel:'Reps' };
 }
 // feat 288 — time-mode (holds/planks) sets store SECONDS in the reps field, but may be ENTERED as raw seconds
@@ -18363,6 +18469,29 @@ function choiceDialog(opts) {
    button sits under the finger and dismisses the sheet before you ever see it: "I have to hit End Workout twice".
    Every sheet is stamped as it is added, and a REAL (isTrusted) click inside one younger than 400 ms is swallowed.
    Scripted clicks are never touched, and no human taps a button that has existed for under half a second. */
+/* feat 911 — THE LOST CARET. The browser keeps one invisible caret for the page. When it is left somewhere a caret cannot be (the
+   search box is removed as you pick an exercise; a prompt goes as you press OK; a tap lands on a set field, which is read-only
+   and never takes the focus), the browser does not let go of it: on every frame that follows a change it works out where that
+   caret "really" is by walking the page for a place one could sit, and this page holds 450,000 elements (the whole Reference,
+   hidden). Measured on a desktop: 50-130 ms on EVERY frame while typing on the number pad after picking an exercise, 400 ms a
+   frame after a prompt. This was "the keyboard stops responding once the exercise is picked".
+   So, once per frame in which the page changed: unless a text box that is on screen has the focus, the selection is cleared
+   (text the reader selected on purpose, a 'Range', is left alone). Asking the selection anything costs that same walk while it
+   is lost, so it is asked ONE thing, once; and when the box that held the caret has simply gone, nothing is asked at all. */
+let _caretBox = null, _caretRaf = 0;
+function dropLostCaret() {
+  _caretRaf = 0;
+  try {
+    const a = document.activeElement, sel = getSelection();
+    if (a && (/^(INPUT|TEXTAREA)$/.test(a.tagName) || a.isContentEditable) && a.isConnected && a.getClientRects().length) return;   // a caret where a caret belongs
+    if (_caretBox && !(_caretBox.isConnected && _caretBox.getClientRects().length)) { _caretBox = null; sel.removeAllRanges(); return; }
+    if (sel.type !== 'Range') sel.removeAllRanges();
+  } catch (_) {}
+}
+if (typeof MutationObserver !== 'undefined' && typeof document !== 'undefined' && document.body && typeof requestAnimationFrame === 'function') {
+  document.addEventListener('focusin', e => { const el = e.target; _caretBox = el && (/^(INPUT|TEXTAREA)$/.test(el.tagName) || el.isContentEditable) ? el : null; }, true);
+  new MutationObserver(() => { if (!_caretRaf) _caretRaf = requestAnimationFrame(dropLostCaret); }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style', 'hidden'] });
+}
 const GHOST_CLICK_MS = 400;
 if (typeof MutationObserver !== 'undefined' && typeof document !== 'undefined' && document.body) {
   new MutationObserver(muts => muts.forEach(m => m.addedNodes.forEach(n => {
@@ -29000,9 +29129,13 @@ function rsPaint(el) {
     el.querySelectorAll('.rs-ph').forEach((b, i) => b.classList.toggle('active', i === at.i));
     el.querySelector('[data-rs-cue]').innerHTML = `<b>${escapeHtml(at.phase.label)}</b>${escapeHtml(at.phase.cue)}`; }
 }
-let _rsRaf = null, _rsLast = 0;
+let _rsRaf = null, _rsLast = 0, _rsEls = [], _rsScanAt = -1e9;
 function _rsLoop(ts) {
-  const els = document.querySelectorAll('.rs');
+  /* feat 911 — this looked the figures up with document.querySelectorAll on EVERY frame, for ever (the Reference always holds a few),
+     across a page of 450,000 elements: 6-10 ms of each 16 ms frame on a desktop, for as long as the app was open. They are looked
+     up twice a second now, and at once when a figure is added (rsEnsureLoop). */
+  if (ts - _rsScanAt > 500 || ts < _rsScanAt) { _rsScanAt = ts; _rsEls = Array.from(document.querySelectorAll('.rs')); }
+  const els = _rsEls.filter(el => el.isConnected);
   if (!els.length) { _rsRaf = null; return; }
   const dt = Math.min(0.1, (ts - (_rsLast || ts)) / 1000); _rsLast = ts;
   els.forEach(el => { if (!el.offsetParent) return; if (el._rsT != null) { const rc = el.getBoundingClientRect(); if (rc.bottom < 0 || rc.top > innerHeight) return; }
@@ -29010,7 +29143,7 @@ function _rsLoop(ts) {
     if (el.dataset.playing === '1') { el._rsT += dt * (+el.dataset.speed || 1); el._rsAcc = (el._rsAcc || 0) + dt; if (el._rsAcc >= 0.03) { el._rsAcc = 0; rsPaint(el); } } });
   _rsRaf = requestAnimationFrame(_rsLoop);
 }
-function rsEnsureLoop() { if (!_rsRaf && typeof requestAnimationFrame === 'function' && document.querySelector('.rs')) { _rsLast = 0; _rsRaf = requestAnimationFrame(_rsLoop); } }
+function rsEnsureLoop() { _rsScanAt = -1e9; if (!_rsRaf && typeof requestAnimationFrame === 'function' && document.querySelector('.rs')) { _rsLast = 0; _rsRaf = requestAnimationFrame(_rsLoop); } }
 function rsSetPlaying(el, on) { el.dataset.playing = on ? '1' : '0'; const b = el.querySelector('[data-rs-play]'); b.textContent = on ? '⏸' : '▶'; b.setAttribute('aria-label', on ? t('Pause') : t('Play')); }
 function rsBind(root) {
   (root || document).querySelectorAll('.rs').forEach(el => {
@@ -29968,7 +30101,19 @@ async function importMediaFromClipboard() {
 
 // Category helpers (feat 6/8). Cardio entries are time/metric based, not progressive overload.
 function megaOf(varUuid) { const i = VAR_INDEX.get(varUuid); return i ? i.family.mega : null; }
-function isCardioVar(varUuid) { return megaOf(varUuid) === 'cardio'; }
+/* feat 911 — a cardio BOUT is logged once, as time and metrics, on the cardio form. Not everything filed under Cardio is one: jumps,
+   throws, sled work, burpees and hangboard hangs are done in SETS, and were being asked for "elapsed minutes". Machines, runs,
+   rides, skipping, bag work and climbing sessions stay bouts. An old bout of an exercise that is now sets stays the bout it is. */
+const CARDIO_BOUTS_IN_CONDITIONING = new Set(['jump-rope', 'other-cardio', 'bronco-test']);
+function isCardioVar(varUuid) {
+  const i = VAR_INDEX.get(varUuid); if (!i || i.family.mega !== 'cardio') return false;
+  const fam = i.family.id;
+  if (fam === 'plyometrics' || fam === 'plyo-advanced') return false;
+  if (fam === 'conditioning') return CARDIO_BOUTS_IN_CONDITIONING.has(i.variation.id);
+  if (fam === 'climbing') return exMode(varUuid).mode !== 'time';   // a hangboard hang is a hold; a session on the wall is a bout
+  return true;
+}
+function cardioSheet() { return !!pending.varUuid && (modalState.isEditing ? !!pending.cardio : isCardioVar(pending.varUuid)); }   // what the open sheet is showing
 // Categories the user can hide entirely (feat 8): cardio, mobility, recovery.
 function categoryHidden(mega) {
   const h = state.hiddenCategories || {};
@@ -30055,7 +30200,7 @@ function updateSaveBtn() {
     return;
   }
   // Cardio entry (feat 6) — enabled once elapsed time is entered
-  if (pending.varUuid && isCardioVar(pending.varUuid)) {
+  if (cardioSheet()) {
     const mins = pending.cardio ? parseFloat(pending.cardio.elapsedMin) : NaN;
     btn.disabled = !(mins > 0);
     btn.title = mins > 0 ? '' : 'Enter elapsed time';
@@ -34609,7 +34754,7 @@ function exHistoryPreviewHtml(varUuid, subUuid) {
   const unit = state.unit || 'lb';
   return hist.map(h => {
     const lbl = appFont.fmt.date(new Date(h.date));
-    const sets = (h.sets || []).map(s => `${s.w}×${s.r}`).join(' · ');
+    const sets = (h.sets || []).map(s => fmtSetFor(varUuid, s.w, s.r, s.u)).join(' · ');
     return `<div class="excar-hist-row"><span class="excar-hist-date">${lbl}</span><span class="excar-hist-sets">${escapeHtml(sets)}</span><span class="excar-hist-vol">${(h.volume || 0).toLocaleString(uiLocale())} ${unit}</span></div>`;
   }).join('');
 }
@@ -36339,7 +36484,7 @@ function renderSession(session, isToday, idx) {
       const cls = score ? score.level : 'baseline';
       const deltaText = score && score.level !== 'baseline' ? `<span class="set-pill-delta">${score.label}</span>` : '';
       const rpeText = (() => { const b = rpeBadge(set); return b ? `<span class="set-pill-rpe">${b}</span>` : ''; })(); // feat 261 — gated by the toggle
-      return `<span class="set-pill ${cls}">${set.w}×${set.r}${rpeText}${deltaText}</span>`;
+      return `<span class="set-pill ${cls}">${escapeHtml(fmtSetFor(ex.varUuid, set.w, set.r, set.u || exMode(ex.varUuid).du))}${rpeText}${deltaText}</span>`;   // feat 911 — in the exercise's own words: 1:30, BW×8, 20 steps
     }).join('');
     // Superset linkage (feat 39) — adjacent exercises sharing a supersetId
     const prevEx = session.exercises[exIdx - 1];
@@ -36762,6 +36907,7 @@ function renderExerciseDetail(main, key) {
   const suggestion = getProgressionSuggestion(key.varUuid, key.subUuid);
   const best1RM = history.reduce((max, h) => Math.max(max, h.topSet.oneRM), 0);
   const dM = exMode(key.varUuid).mode, dT = n => dM === 'time' ? formatSecondsClock(n) : n; // feat 517 — a hold's score is seconds
+  const bestTop = dM === 'distance' ? history.reduce((b, h) => (!b || h.topSet.oneRM > b.oneRM) ? h.topSet : b, null) : null;   // feat 911 — a carry's best is a set, not a number
   const totalSets = history.reduce((s, h) => s + h.sets.length, 0);
   const info = VAR_INDEX.get(key.varUuid);
   const subOpt = key.subUuid && info && info.variation.subvariation
@@ -36778,7 +36924,7 @@ function renderExerciseDetail(main, key) {
   <div style="font-size:11px;color:#888;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:12px;">${escapeHtml(family)}${info ? ` · ${BP_LABELS[info.bp] || info.bp}` : ''}</div>
   ${rangeChip}
   <div class="stats-grid">
-    <div class="stat-tile"><div class="stat-label">${dM === 'time' ? 'Longest hold' : exMode(key.varUuid).load === 'none' ? 'Most reps' : 'Best e1RM'}</div><div class="stat-value">${dT(best1RM)}</div><div class="stat-sub">${dM === 'time' ? 'm:ss' : exMode(key.varUuid).load === 'none' ? 'reps' : state.unit + (dM === 'bodyweight' ? ' incl. bodyweight' : '')}</div></div>
+    <div class="stat-tile"><div class="stat-label">${dM === 'distance' ? t('Best set') : dM === 'time' ? 'Longest hold' : exMode(key.varUuid).load === 'none' ? 'Most reps' : 'Best e1RM'}</div><div class="stat-value">${dM === 'distance' ? (bestTop ? escapeHtml(fmtSetFor(key.varUuid, bestTop.w, bestTop.r, bestTop.u)) : '—') : dT(best1RM)}</div><div class="stat-sub">${dM === 'distance' ? (bestTop ? escapeHtml(distEst(key.varUuid, bestTop.r, bestTop.u)) : '') : dM === 'time' ? 'm:ss' : exMode(key.varUuid).load === 'none' ? 'reps' : state.unit + (dM === 'bodyweight' ? ' incl. bodyweight' : '')}</div></div>
     <div class="stat-tile"><div class="stat-label">${t('Total Sets')}</div><div class="stat-value">${totalSets}</div><div class="stat-sub">${t('{length} sessions', { length: (history.length) })}</div></div>
   </div>
   ${suggestion ? `<div class="suggestion">
@@ -36792,14 +36938,14 @@ function renderExerciseDetail(main, key) {
     let deltaHtml = '<div class="eh-delta same">·</div>';
     if (prev) {
       const diff = h.topSet.oneRM - prev.topSet.oneRM;
-      if (diff > 0) deltaHtml = `<div class="eh-delta up">+${diff}${dM === 'time' ? 's' : ''}</div>`;
-      else if (diff < 0) deltaHtml = `<div class="eh-delta down">${diff}${dM === 'time' ? 's' : ''}</div>`;
+      if (diff > 0) deltaHtml = `<div class="eh-delta up">${dM === 'distance' ? '▲' : '+' + diff + (dM === 'time' ? 's' : '')}</div>`;
+      else if (diff < 0) deltaHtml = `<div class="eh-delta down">${dM === 'distance' ? '▼' : diff + (dM === 'time' ? 's' : '')}</div>`;
       else deltaHtml = `<div class="eh-delta same">—</div>`;
     }
     html += `<div class="eh-row">
       <div class="eh-date">${fmtDate(h.date)}</div>
-      <div class="eh-top-set">${fmtSetFor(key.varUuid, h.topSet.w, h.topSet.r)}</div>
-      <div class="eh-1rm">${dT(h.topSet.oneRM)}</div>
+      <div class="eh-top-set">${fmtSetFor(key.varUuid, h.topSet.w, h.topSet.r, h.topSet.u)}</div>
+      <div class="eh-1rm">${dM === 'distance' ? escapeHtml(distEst(key.varUuid, h.topSet.r, h.topSet.u)) : dT(h.topSet.oneRM)}</div>
       ${deltaHtml}
       <div class="eh-actions">
         <button class="eh-action-btn edit" data-edit-session="${h.date}" data-varuuid="${key.varUuid}" ${key.subUuid ? `data-subuuid="${key.subUuid}"` : ''}>${t('Edit')}</button>
@@ -42743,7 +42889,8 @@ function csvWorkouts() {
       if (ex.cardio) { const c = ex.cardio; rows.push([day, _dTime(s.date), exName, varName, 'cardio', '', '', '', '', c.elapsedMin || '', c.distance || '', c.distanceUnit || '', c.calories || '', c.effort || '', c.notes || '', hr]); }
       (ex.sets || []).forEach(set => {
         const w = parseFloat(set.w) || 0, r = parseInt(set.r) || 0, e1 = (w && r) ? Math.round(estimated1RM(w, r)) : '';
-        rows.push([day, set.ts ? _dTime(set.ts) : _dTime(s.date), exName, varName, 'strength', set.w || '', state.unit, set.r || '', e1, '', '', '', '', '', '', hr]);
+        const far = exMode(ex.varUuid).mode === 'distance' ? Math.round(toMetres(set.r, set.u || exMode(ex.varUuid).du, stepLen(ex.varUuid)) * 10) / 10 : '';   // feat 911 — metres, measured or worked out from steps
+        rows.push([day, set.ts ? _dTime(set.ts) : _dTime(s.date), exName, varName, 'strength', set.w || '', state.unit, set.r || '', e1, '', far, far === '' ? '' : 'm', '', '', '', hr]);
       });
     });
   });
@@ -44192,7 +44339,8 @@ function _editExistingNow(sessionDate, varUuid, subUuid) {
       temp: ex.cardio.temp ?? '', setting: ex.cardio.setting ?? '', weather: ex.cardio.weather ?? '', notes: ex.cardio.notes ?? '' };
   } else {
     pending.cardio = null;
-    pending.sets = ex.sets.map(s => ({ w: s.w, r: s.r, wTs: s.wTs || null, ts: s.ts || null }));
+    const eM = exMode(varUuid);   // feat 911 — the unit comes along (an old set gets the one it meant), and so does the effort rating: editing a set used to drop its RPE
+    pending.sets = ex.sets.map(s => { const o = { w: s.w, r: s.r, wTs: s.wTs || null, ts: s.ts || null }; if (s.rpe != null && s.rpe !== '') o.rpe = s.rpe; if (eM.mode === 'distance') o.u = s.u || eM.du; return o; });
   }
   savePending();
   renderModal();
@@ -44416,15 +44564,17 @@ function renderModal() {
   } else if (modalState.showPicker || !pending.varUuid || (modalState.supersetMode && modalState.supersetPick !== 'done')) {
     body.innerHTML = renderPicker();
     bindPicker();
-  } else if (isCardioVar(pending.varUuid)) {
+  } else if (cardioSheet()) {
     body.innerHTML = renderCardioForm();
     bindCardioForm();
   } else {
+    if (pending.cardio) pending.cardio = null;   // feat 911 — a half-typed bout of an exercise that is logged in sets now
     body.innerHTML = renderSetsForm();
     bindSetsForm();
     renderNeighborHints();
     isSets = true;
   }
+  updateSaveBtn();   // feat 911 — the Save button kept the last sheet's words ("Save Cardio" under a sets form) until the first key
   // feat 593 — the set list stays where you scrolled it across a redraw; a new exercise or a new row shows the newest set.
   // Remembered from the list's own scroll events (the first draw can happen while the sheet is still hidden, where
   // setting a position does nothing), and set again on the next frame, once the sheet is on screen.
@@ -45399,7 +45549,7 @@ function autoSetupKind(varUuid) {
   const bwLoad = mode === 'bodyweight' ? exMode(varUuid).load : null;             // feat 519
   if (bwLoad === 'none' || (bwLoad === 'vest' && i.family.id !== 'lunge')) return null; // lunges are often dumbbells; an inverted row never is
   if (mode === 'bodyweight' && bwLoad !== 'vest') return /weighted/.test(t) ? 'plate' : null; // added-load calisthenics → plate picker; pure BW → none
-  if (mode === 'time' || mode === 'distance') return null;                        // holds / carries — no loading tool by default
+  if (mode === 'time' || (mode === 'distance' && i.family.id !== 'lunge')) return null; // holds / carries — no loading tool by default (feat 911 — a walking lunge travels, and keeps its dumbbells)
   const eq = i.family.equip || [], map = { barbell: 'barbell', dumbbell: 'dumbbell', kettlebell: 'kettlebell', cable: 'pin', machine: 'pin' };
   for (let n = 0; n < eq.length; n++) { if (map[eq[n]]) return map[eq[n]]; }      // silent variation → the family's primary (first-listed) equipment
   return null;
@@ -45588,7 +45738,7 @@ function applySetupWeight(total) {
 /* Inline (sets-form) version — only when the OSK numpad is off (otherwise the OSK provides it). */
 function renderSetupInline() {
   if (state.workoutControls && state.workoutControls.onScreenNumpad) return '';
-  if (isCardioVar(pending.varUuid)) return '';
+  if (cardioSheet()) return '';
   const kind = setupKindFor(pending.varUuid); if (!kind) return '';
   const total = setupTotal(kind);
   if (!modalState.setupOpen) return `<div class="plate-toggle" id="trk-setup-toggle">${setupIconSvg(kind)} ${setupLabel(kind)}${total ? ` · ${total} ${state.unit}` : ''}</div>`;
@@ -45845,7 +45995,7 @@ function renderSetsForm() {
     const rNum = s.r === '' ? null : parseFloat(s.r);
 
     // Color row if both weight and reps specified (feat 517 — 0 / negative added load counts for holds + bodyweight)
-    if ((wNum > 0 || (M.mode !== 'standard' && wNum != null && !isNaN(wNum)) || M.mode === 'bodyweight') && rNum > 0) { // feat 519 — blank = bodyweight
+    if ((wNum > 0 || (M.mode !== 'standard' && wNum != null && !isNaN(wNum)) || wFree(M)) && rNum > 0) { // feat 519 — blank = bodyweight; feat 911 — or nothing carried
       const score = getOverloadScore(setVarOf(s), effSub(s), { w: wNum, r: rNum }, currentSessionDate);   /* feat 887 — and its own version's */ // feat 593 — judged against its own attachment's history
       if (score) {
         rowClass += ` overload-${score.level}`;
@@ -45896,7 +46046,7 @@ function renderSetsForm() {
         <div class="set-num">${i + 1}</div>
         ${M.load === 'none' ? `<div class="set-input set-bw-cell" title="${escapeAttr(t('Bodyweight — just log reps'))}">${t('BW')}</div>` /* feat 519 */
           : `<input class="set-input${npCls}" ${wAttrs} placeholder="${M.wLabel}" value="${s.w}" data-i="${i}" data-field="w" style="${wOver ? 'color:#ff4444;font-weight:700;' : ''}">`}
-        <input class="set-input${npCls}" ${rAttrs} placeholder="${M.rLabel}" value="${rVal}" data-i="${i}" data-field="r" ${(s.w !== '' && s.w != null) || M.mode === 'bodyweight' ? '' : 'disabled title="Enter weight first"'}>
+        <input class="set-input${npCls}" ${rAttrs} placeholder="${escapeAttr(rLabelOf(M, pending.varUuid))}" value="${rVal}" data-i="${i}" data-field="r" ${(s.w !== '' && s.w != null) || wFree(M) ? '' : 'disabled title="Enter weight first"'}>
         ${rpeSelectHtml(s, i)}
         <button class="set-remove" data-remove="${i}">×</button>
         ${overloadTagHtml}
@@ -45948,7 +46098,8 @@ function renderSetsForm() {
         M.mode==='bodyweight' ? (M.load === 'assist' ? `Bodyweight lift — blank = bodyweight; a <b>belt</b> adds load, a <b>band or counterweight</b> is a negative number. Records count bodyweight + added.`
           : M.load === 'vest' ? `Bodyweight lift — leave weight <b>blank</b>; enter added load only if you wear a <b>vest</b> or hold a plate or dumbbells. Records count bodyweight + added.`
           : `Bodyweight — just log <b>reps</b>.`) :
-        M.mode==='distance' ? `Carry — log <b>weight × distance</b> instead of reps (distance in your preferred unit).` :
+        M.mode==='distance' ? distHintHtml(pending.varUuid) :
+        M.load === 'none' ? t('Timed: log how long you did it for.') :
         `Hold — log <b>time</b>; weight is <b>added load</b> (0 or blank = bodyweight).`
       }${M.mode !== 'distance' && M.load !== 'none' ? bodyweightLineHtml() : ''}</div>` : ''}
       ${(() => { const h = weightRecordHint(pending.varUuid); return h ? `<div class="weight-record-hint">${escapeHtml(h)}</div>` : ''; })()}
@@ -45987,7 +46138,7 @@ function renderSetsForm() {
     ${''/* feat 472 — no standalone "Sets" title: the header row's first column says Set instead */}
     <div class="sets-section${rpeEnabled() ? ' rpe-on' : ''}" style="margin-top:10px;">
       <div class="set-header">
-        <div>${t('Set')}</div><div>${escapeHtml(M.wLabel)}</div><div>${escapeHtml(M.rLabel)}</div>${rpeEnabled() ? `<div>${rpeMode() === 'rir' ? 'RIR' : 'RPE'}</div>` : ''}<div></div>
+        <div>${t('Set')}</div><div>${escapeHtml(M.wLabel)}</div><div>${M.mode === 'distance' ? `<button type="button" class="dist-unit-btn" id="trk-dist-unit" title="${escapeAttr(t('Measure this in'))}">${escapeHtml(distUnitName(distUnitFor(pending.varUuid)))} ▾</button>` : escapeHtml(M.rLabel)}</div>${rpeEnabled() ? `<div>${rpeMode() === 'rir' ? 'RIR' : 'RPE'}</div>` : ''}<div></div>
       </div>
       <div id="trk-sets-container" class="sets-scroll${newestSetFirst() ? ' newest-first' : ''}">${setsHtml}</div>
     </div>
@@ -46002,13 +46153,13 @@ function renderSetsForm() {
       // and the e1RM-based tiles go — Epley over seconds is meaningless. +1 s beats a hold like +1 rep beats a set.
       // feat 517 — and a bodyweight lift: 0 added is pure bodyweight and a negative is assistance, both real sets;
       // its Epley tiles go too (they ran on added load, so every pure-bodyweight set "weighed" 0). Carries likewise.
-      const tm = M.mode === 'time', bwm = M.mode === 'bodyweight', noE1 = M.mode !== 'standard';
-      const okW = w => w > 0 || (tm && w === 0) || (bwm && isFinite(w));
+      const tm = M.mode === 'time', bwm = M.mode === 'bodyweight', dm = M.mode === 'distance', noE1 = M.mode !== 'standard';
+      const okW = w => w > 0 || ((tm || dm) && w === 0) || (bwm && isFinite(w));   // feat 911 — a crawl carries nothing
       const beat = t => (t && okW(t.w)) ? { w: t.w, r: (parseFloat(t.r) || 0) + 1 } : null;
       const wInc = state.unit === 'lb' ? 5 : 2.5, wCap = exMaxW(pending.varUuid);
       const heavier = t => (t && okW(t.w) && !(M.load === 'none') && !(M.load === 'vest' && !(t.w > 0))) // feat 519
         ? ((wCap && t.w + wInc > wCap) ? beat(t) : { w: t.w + wInc, r: 1 }) : null; // −20 assist → −15: less help
-      const T = { prevTop: beat(B.prevTop), bestE1: noE1 ? null : beat(B.bestE1), maxW: tm ? beat(B.maxW && B.maxW.w > 0 ? B.maxW : null) : heavier(B.maxW), maxR: beat(B.maxR) }; // a hold beats the heaviest by holding it longer
+      const T = { prevTop: beat(B.prevTop), bestE1: noE1 ? null : beat(B.bestE1), maxW: (tm || dm) ? beat(B.maxW && B.maxW.w > 0 ? B.maxW : null) : heavier(B.maxW), maxR: beat(B.maxR) }; // a hold beats the heaviest by holding it longer
       // feat 600 — hold the 🔁 tile: step 0 is your max-reps set; then the other weights, most reps first, at one more rep
       let repsChoices = 1;
       if (!noE1 && B.maxR) {
@@ -46024,7 +46175,7 @@ function renderSetsForm() {
       // feat 504 — the 5th slot is the axis the tile advances along: Max wt climbs weight, the rest climb reps
       const defs = [['↩', 'Prev top', T.prevTop, null, 'reps'], ['🏆', 'Best e1RM', T.bestE1, null, 'reps'],
         ['🎯', 'Wt PR', P.vuln, P.vuln && P.vuln.odds, 'reps'], ['🚀', 'e1RM PR', P.e1, P.e1 && P.e1.odds, 'reps'],
-        ['🏋️', tm ? 'Heaviest' : 'Max wt', T.maxW, null, tm ? 'reps' : 'weight'], ['🔁', tm ? 'Longest' : 'Max reps', T.maxR, null, 'reps']];
+        ['🏋️', (tm || dm) ? 'Heaviest' : 'Max wt', T.maxW, null, (tm || dm) ? 'reps' : 'weight'], ['🔁', tm ? 'Longest' : dm ? t('Farthest') : 'Max reps', T.maxR, null, 'reps']];
       // feat 516 — one tile per base weight, and it is the HARDEST ask at that weight. First-come used to win,
       // so Prev top (+1 over last time) hid Max reps (+1 over the record) whenever both sat at one weight —
       // always, for a bodyweight hold — and the record ended up above every tile on screen.
@@ -46032,7 +46183,7 @@ function renderSetsForm() {
       defs.forEach(d => { const t = d[2]; if (t && okW(t.w) && !(hardest.has(t.w) && hardest.get(t.w)[2].r >= t.r)) hardest.set(t.w, d); });
       const seen = new Set(), btns = [];
       let hits = 0, prs = 0;
-      const sortKeys = noE1 ? [['order', 'order'], ['w', 'weight'], ['r', tm ? 'time' : 'reps']]
+      const sortKeys = noE1 ? [['order', 'order'], ['w', 'weight'], ['r', tm ? 'time' : dm ? 'distance' : 'reps']]
         : [['order', 'order'], ['w', 'weight'], ['r', 'reps'], ['e1', 'e1RM'], ['vuln', '🎯 odds']]; // feat 517
       const tgtSort = sortKeys.some(([k]) => k === state.targetSort) ? state.targetSort : 'order';
       const holdHint = t('Hold for another weight close to a PR'), holdHintE1 = t('Hold for another weight close to a new best e1RM'), holdHintR = t('Hold for another weight to beat your reps at');   // feat 591 / 599 — here, where t is still the translator
@@ -46104,7 +46255,7 @@ function exBestSets(varUuid, subUuid, beforeDate) {
   const cutoff = beforeDate ? new Date(beforeDate).getTime() : Infinity;
   let prevTop = null, bestE1 = null, maxW = null, maxR = null;
   const asst = exMode(varUuid).mode === 'bodyweight';
-  const w0 = exMode(varUuid).mode === 'time' || asst; // feat 516 — a plank at weight 0 is still a set; skipping it hid every record (feat 517: a pull-up at 0 / −assist too)
+  const w0 = exMode(varUuid).mode === 'time' || exMode(varUuid).mode === 'distance' || asst; // feat 516 — a plank at weight 0 is still a set; skipping it hid every record (feat 517: a pull-up at 0 / −assist too)
   hist.forEach(h => {
     (h.sets || []).forEach(s => {
       const w = parseFloat(s.w) || 0, r = parseFloat(s.r) || 0;
@@ -46344,7 +46495,7 @@ function sortTargetDefs(defs, key) {
 }
 // The sets logged for THIS exercise today: the pending sheet plus anything already saved this session.
 function exSessionSets(varUuid, subUuid) {
-  const out = [], w0 = exMode(varUuid).mode === 'time' || exMode(varUuid).mode === 'bodyweight'; // feat 516/517
+  const out = [], w0 = exMode(varUuid).mode !== 'standard', conv = distConverter(varUuid); // feat 516/517; feat 911 — a distance too, in the sheet's unit
   const add = st => { const w = parseFloat(st.w) || 0, r = parseFloat(st.r); if ((w > 0 || w0) && r > 0) out.push({ w, r }); };
   (pending.sets || []).forEach(add);
   const today = new Date().toDateString();
@@ -46352,7 +46503,7 @@ function exSessionSets(varUuid, subUuid) {
     if (new Date(ss.date).toDateString() !== today) return;
     (ss.exercises || []).forEach(ex => {
       if (ex.varUuid !== varUuid || (ex.subUuid || null) !== (subUuid || null)) return;
-      (ex.sets || []).forEach(add);
+      (ex.sets || []).forEach(st => add(conv ? conv(st) : st));
     });
   });
   return out;
@@ -46372,7 +46523,7 @@ function exTargetHit(varUuid, subUuid, w, r) {
 function exTargetProgress(varUuid, subUuid, w, r, axis, inc) {
   const need = r > 0 ? r : 1;
   const m = exMode(varUuid).mode;
-  if (!(w > 0) && !(w === 0 && m === 'time') && !(m === 'bodyweight' && isFinite(w))) return { n: 0, w: w, r: need };
+  if (!(w > 0) && !(w === 0 && (m === 'time' || m === 'distance')) && !(m === 'bodyweight' && isFinite(w))) return { n: 0, w: w, r: need };
   const sets = exSessionSets(varUuid, subUuid);
   if (axis === 'weight') {
     const step = inc > 0 ? inc : 1;
@@ -47245,7 +47396,7 @@ function renderNeighborHints() {
     return `<div class="neighbor-hint ${dir}">
       <div class="neighbor-hint-dir">${label}${gapStr}</div>
       <div class="neighbor-hint-weight">${data.w}<span style="font-size:10px;font-weight:400;"> ${state.unit}</span></div>
-      <div class="neighbor-hint-reps">best: ${nM === 'time' ? formatSecondsClock(data.r) : data.r + ' rep' + (data.r === 1 ? '' : 's')}</div>
+      <div class="neighbor-hint-reps">best: ${nM === 'time' ? formatSecondsClock(data.r) : nM === 'distance' ? escapeHtml(distTxt(data.r, data.u || distUnitFor(pending.varUuid))) : data.r + ' rep' + (data.r === 1 ? '' : 's')}</div>
       <div class="neighbor-hint-date">${fmtDate(data.date)}</div>
     </div>`;
   }
@@ -47270,21 +47421,22 @@ function subPickerOpen() { return !!modalState.subOpen; }
 document.addEventListener('click', (e) => {
   const el = e.target && e.target.closest ? e.target : null; if (!el) return;
   if (el.closest('#trk-sub-toggle')) { modalState.subOpen = !modalState.subOpen; renderModal(); return; }
+  if (el.closest('#trk-dist-unit')) { openDistUnitSheet(); return; }   // feat 911
   const chip = el.closest('#trk-sets-container [data-set-open]'); if (chip) { modalState.setOpen = +chip.dataset.setOpen; renderModal(); return; }
   if (el.closest('[data-sub-pick]')) { modalState.subOpen = false; return; }                      // choosing closes it (the chip's own handler then re-renders)
   const more = el.closest('#trk-footer-more'); if (more) { const f = document.getElementById('trk-modal-footer'), on = !f.classList.contains('more'); f.classList.toggle('more', on); more.setAttribute('aria-expanded', on); return; }
   if (el.closest('#trk-copy-last, #trk-modal-clear')) { const f = document.getElementById('trk-modal-footer'); if (f) { f.classList.remove('more'); const m = document.getElementById('trk-footer-more'); if (m) m.setAttribute('aria-expanded', 'false'); } }
 }, true);
 function recordHintText(wNum, rNum) {
-  const tm = exMode(pending.varUuid).mode === 'time';
-  const rTxt = n => tm ? formatSecondsClock(n) : n + ' reps';
+  const hM = exMode(pending.varUuid), dm = hM.mode === 'distance', tm = hM.mode === 'time' || dm;   // feat 911 — a distance reads like a time: in its own words, never "×21"
+  const rTxt = n => dm ? distTxt(n, distUnitFor(pending.varUuid)) : tm ? formatSecondsClock(n) : n + ' reps';
   if (wNum > 0 && (rNum == null || rNum <= 0)) {
     const rec = getBestRepsAtWeight(pending.varUuid, pending.subUuid, wNum);
     if (!rec) return `<span class="hint-action" title="${escapeAttr(wNum + state.unit + ': first time at this weight — set a baseline')}">🆕 ${wNum}${state.unit}</span> <span class="hint-when">${t('first time')}</span>`;
     const exactnessNote = rec.exact ? '' : ` <span style="color:#6f88c0">${t('(at {weight}{unit})', { weight: (rec.weight), unit: (state.unit) })}</span>`;
     /* feat 629 — "BEST REPS AT 85LB: 21 reps on 2026-11-12 — beat 22 for a record" became "🏅 85lb ×21 · 2026-11-12 → 22 🏆":
        the same facts in a third of the space, with the number to beat as the thing that stands out. The full sentence is the tooltip. */
-    const full = t('{p1} at {wNum}{unit}:', { p1: (tm ? t('Longest hold') : t('Best reps')), wNum: (wNum), unit: (state.unit) }) + ' ' + rTxt(rec.reps) + ' on ' + fmtDate(rec.date) + ' — beat ' + (tm ? rTxt(rec.reps + 1) : rec.reps + 1) + ' for a record';
+    const full = t('{p1} at {wNum}{unit}:', { p1: (dm ? t('Farthest') : tm ? t('Longest hold') : t('Best reps')), wNum: (wNum), unit: (state.unit) }) + ' ' + rTxt(rec.reps) + ' on ' + fmtDate(rec.date) + ' — beat ' + (tm ? rTxt(rec.reps + 1) : rec.reps + 1) + ' for a record';
     return `<span class="hint-action" title="${escapeAttr(full)}">🏅 ${wNum}${state.unit}</span> <b>${tm ? rTxt(rec.reps) : '×' + rec.reps}</b> <span class="hint-when">${fmtDate(rec.date)}</span>${exactnessNote} <span class="hint-go">→ <b>${tm ? rTxt(rec.reps + 1) : rec.reps + 1}</b> 🏆</span>`;
   }
   if (rNum > 0 && (wNum == null || wNum <= 0)) {
@@ -47305,7 +47457,7 @@ function updateRowLive(idx) {
   // feat 51 — enforce order: reps stay locked until this row has a weight.
   const repsInput = row.querySelector('[data-field="r"]');
   if (repsInput) {
-    const wFilled = (s.w !== '' && s.w != null) || exMode(pending.varUuid).mode === 'bodyweight'; // feat 519 — blank = bodyweight
+    const wFilled = (s.w !== '' && s.w != null) || wFree(exMode(pending.varUuid)); // feat 519 — blank = bodyweight
     repsInput.disabled = !wFilled;
     repsInput.title = wFilled ? '' : 'Enter weight first';
   }
@@ -47327,7 +47479,7 @@ function updateRowLive(idx) {
   row.querySelectorAll('.set-overload-tag, .set-obj-tag, .record-hint').forEach(el => el.remove());
   paintActiveSet(); // feat 463 — className was just reset, and finishing a set moves the marker to ANOTHER row
 
-  if ((wNum > 0 || (exMode(pending.varUuid).mode !== 'standard' && wNum != null && !isNaN(wNum)) || exMode(pending.varUuid).mode === 'bodyweight') && rNum > 0) { // feat 517/519 — blank = bodyweight
+  if ((wNum > 0 || (exMode(pending.varUuid).mode !== 'standard' && wNum != null && !isNaN(wNum)) || wFree(exMode(pending.varUuid))) && rNum > 0) { // feat 517/519 — blank = bodyweight
     const score = getOverloadScore(setVarOf(s), setSubOf(s), { w: wNum, r: rNum }, currentSessionDate);   /* feat 887 */
     if (score) {
       row.classList.add(`overload-${score.level}`);
@@ -47382,7 +47534,7 @@ function setChipState(i) {
   const mixS = !!sv && !modalState.isEditing && new Set(all.filter(x => setVarOf(x) === pending.varUuid).map(setSubOf)).size > 1;
   const subL = mixS && setVarOf(s) === pending.varUuid ? ((subOptions(info.variation).find(o => o.uuid === setSubOf(s)) || {}).label || '') : '';
   const tag = [mixV ? limbLabel(setVarOf(s)) : '', subL].filter(Boolean).join(' · ');
-  return { done, html: `<i>${i + 1}</i>${r > 0 ? escapeHtml(fmtSetFor(setVarOf(s), isNaN(w) ? 0 : w, s.r)) : ''}${done && tag ? `<span class="set-chip-tag">${escapeHtml(tag)}</span>` : ''}` };
+  return { done, html: `<i>${i + 1}</i>${r > 0 ? escapeHtml(fmtSetFor(setVarOf(s), isNaN(w) ? 0 : w, s.r, s.u)) : ''}${r > 0 && exMode(setVarOf(s)).mode === 'distance' && distEst(setVarOf(s), s.r, s.u || distUnitFor(setVarOf(s))) ? `<span class="set-chip-tag">${escapeHtml(distEst(setVarOf(s), s.r, s.u || distUnitFor(setVarOf(s))))}</span>` : ''}${done && tag ? `<span class="set-chip-tag">${escapeHtml(tag)}</span>` : ''}` };
 }
 /* feat 593 — ATTACHMENTS FOLLOW THE SET. Switching the attachment chip used to re-label every set in the sheet, because
    a set without its own `subUuid` saved under whatever was selected at Save. Now a switch first stamps each set you
@@ -47444,6 +47596,7 @@ function commitSetField(i, f, val) {
     const n = parseFloat(val);
     s[f] = (val === '' || val == null || isNaN(n)) ? '' : n;
   }
+  if (f === 'r' && s.r !== '' && !s.u && exMode(setVarOf(s)).mode === 'distance') s.u = distUnitFor(setVarOf(s));   // feat 911 — a distance keeps the unit it was typed in
   const wFilled = s.w !== '' && s.w != null;
   if (f === 'w') {
     try { refreshNextSet(true); } catch (_) {} // feat 540 — the next-set card re-plans around the weight you typed
@@ -47689,7 +47842,7 @@ function renderNumpad() {
   const sign = isW && M.mode === 'bodyweight';
   const calc = state.calcMode === true;
   // feat 78/202 — the equipment-setup strip renders for any weight field; renderNpSetup derives the tool itself
-  const label = isW ? (M.wLabel + ' (' + state.unit + ')') : M.rLabel;
+  const label = isW ? (M.wLabel + ' (' + state.unit + ')') : rLabelOf(M, pending.varUuid);
   const disp = calc ? formatCalcDisplay(np.buf) : (np.buf === '' ? '0' : np.buf);
   const key = (k, txt, cls) => `<button class="np-key${cls ? ' ' + cls : ''}" data-np="${k}">${txt}</button>`;
   sheet.innerHTML = `
@@ -48268,7 +48421,7 @@ function saveSuperset() {
     const by = {};
     (m.sets || []).filter(x => isSetValid(x, x.varUuid || m.varUuid)).forEach(x => {
       const v = x.varUuid || m.varUuid, sub = (x.varUuid && x.varUuid !== m.varUuid) ? (x.subUuid || null) : (x.subUuid || m.subUuid || null), k = v + '|' + (sub || ''); /* feat 887 — and its limb version */
-      const o = { w: x.w, r: x.r, ts: x.ts || now }; if (x.wTs) o.wTs = x.wTs; if (x.rpe != null && x.rpe !== '') o.rpe = x.rpe;
+      const o = { w: x.w, r: x.r, ts: x.ts || now }; if (x.wTs) o.wTs = x.wTs; if (x.rpe != null && x.rpe !== '') o.rpe = x.rpe; if (exMode(v).mode === 'distance') o.u = x.u || distUnitFor(v);
       (by[k] = by[k] || { varUuid: v, subUuid: sub, sets: [] }).sets.push(o);
     });
     Object.keys(by).forEach(k => groups.push(by[k]));
@@ -48462,13 +48615,13 @@ function saveSets(endingWorkout) {
   // Filter to valid sets, preserving each set's last-edit timestamp (fallback to save time)
   const validSets = pending.sets
     .filter(s => isSetValid(s, setVarOf(s), true)) // feat 364 — keep over-limit sets here; the soft confirm / hard block below decides their fate
-    .map(s => ({ w: s.w, r: s.r, wTs: s.wTs || undefined, ts: s.ts || nowIso, rpe: (s.rpe === '' || s.rpe == null) ? undefined : s.rpe, _sub: setSubOf(s), _var: setVarOf(s) })); /* feat 887 — and the limb version it was done with */ // feat 593 — a set keeps the attachment it was done with
+    .map(s => ({ w: s.w, r: s.r, wTs: s.wTs || undefined, ts: s.ts || nowIso, rpe: (s.rpe === '' || s.rpe == null) ? undefined : s.rpe, _sub: setSubOf(s), _var: setVarOf(s), u: exMode(setVarOf(s)).mode === 'distance' ? (s.u || distUnitFor(setVarOf(s))) : undefined })); /* feat 887 — and the limb version it was done with */ // feat 593 — a set keeps the attachment it was done with
   if (validSets.length === 0) { toast(t('Enter at least one set')); return Promise.resolve(false); }
   // feat 63 — a bodyweight exercise needs a recorded bodyweight to be meaningful; block until one exists.
   if (exMode(pending.varUuid).load === 'assist' && getCurrentBodyweightKg() == null) { // feat 519 — a crunch never needed it
     toast(t('⚖️ Log your bodyweight first (Body tab) to save bodyweight exercises')); return Promise.resolve(false);
   }
-  const clean = s => { const o = { w: s.w, r: s.r, wTs: s.wTs, ts: s.ts }; if (s.rpe != null && s.rpe !== '') o.rpe = s.rpe; return o; }; // drop the temp _sub; keep rpe only when set (feat 261)
+  const clean = s => { const o = { w: s.w, r: s.r, wTs: s.wTs, ts: s.ts }; if (s.rpe != null && s.rpe !== '') o.rpe = s.rpe; if (s.u) o.u = s.u; return o; }; // drop the temp _sub; keep rpe only when set (feat 261)
   const commit = () => {
     const editing = modalState.isEditing;
     // feat 114 — capture whether the active plan was already complete BEFORE this save
@@ -48862,7 +49015,7 @@ document.addEventListener('keydown', e => {
 document.addEventListener('click', uiTapFeedback, true);
 
 // feat 53 — single source of truth for the build stamp; auto-rewritten by the .githooks pre-commit hook.
-const APP_BUILD = 'build 626 · 2026-12-18 09:46';
+const APP_BUILD = 'build 627 · 2026-12-18 10:52';
 
 /* ============================================================
    REST TIMER RUNTIME (feat 51) — global bar + 1s tick.
@@ -49503,6 +49656,7 @@ function coachSay(id, text, opts) {
 function coachSetSpoken(varUuid, w, r) {
   const hold = (typeof exMode === 'function') && exMode(varUuid).mode === 'time', W = parseFloat(w), R = parseFloat(r);
   if (hold) return R + ' seconds' + (W > 0 ? ' at ' + W : '');
+  if ((typeof exMode === 'function') && exMode(varUuid).mode === 'distance') return (W > 0 ? W + ' for ' : '') + R + ' ' + ({ st: 'steps', yd: 'yards', ft: 'feet' }[distUnitFor(varUuid)] || 'metres');   // feat 911
   return (W > 0 ? W + ' for ' : '') + R + (W > 0 ? '' : ' reps');
 }
 // The best set of the last session that has this exercise (not today's) — what there is to beat.

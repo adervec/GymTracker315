@@ -2,6 +2,16 @@
   {
     "date": "2026-12-18",
     "items": [
+      "The app no longer goes sluggish after you pick an exercise. Typing on the number pad straight after a search used to stall on every tap; the cause was a browser quirk the app now heads off. The exercise figures also stopped using power in the background.",
+      "Count distance in steps: carries, sled pushes, crawls, duck walks and walking lunges can be logged in steps instead of metres (tap the unit above the sets). The app works out the distance from your height and the kind of movement, so sets in steps and in metres compare, and you can set your own step length for any exercise.",
+      "About 400 exercises are now logged the way they are done: foam rolling, mobility drills and breathing by time with no weight to enter; leg swings, TRX and Pilates moves by reps alone; a waiter's curl is a curl again, and plank drags count reps.",
+      "Box jumps, burpees, sled pushes, medicine-ball slams, clap push-ups and hangboard hangs are logged in sets, not as a cardio session with minutes. Anything you logged the old way stays as it was.",
+      "Editing a logged set keeps its effort rating, and a message on screen no longer blocks the tap on what is under it."
+    ]
+  },
+  {
+    "date": "2026-12-18",
+    "items": [
       "The calculator on the number pad works again: 27.5 + 3.75 gives 31.25. It had stopped accepting any number at all, even a plain 45. If a sum can't be worked out, it stays on screen and tells you why.",
       "No number is refused without a reason now, and messages show on top of the exercise page (they were hidden behind it). Tapping a greyed-out Save tells you what is missing.",
       "The search keyboard is faster, keeps up with quick typing, gives the list far more of the screen, and no longer stays behind over the number pad.",
