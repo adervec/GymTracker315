@@ -134,3 +134,47 @@ test('feat 179 — picker count reads "X of Y step-compatible" when a step is ac
   });
   expect(txt).toMatch(/\b\d+ of \d+ step-compatible variations? shown\b/);
 });
+
+/* feat 909 — a step with several parts lists them all (the default), and one tap narrows the list to one part. */
+const twoParts = page => page.evaluate(() => {
+  const fams = ['core-anti-movement', 'abs-dynamic', 'gymnastics-core'].filter(id => FAMILIES.some(f => f.id === id));
+  state.readonly = false; state.studyNudge = false; state.plans = [{ id: 'P', name: 'P', steps: [{ id: 's0', sets: 2, options: fams.map(familyId => ({ type: 'movement', familyId })) }, { id: 's1', sets: 1, options: [{ type: 'movement', familyId: FAMILIES[0].id }] }] }];
+  state.sessions = [{ id: 'cur', date: new Date().toISOString(), planId: 'P', exercises: [] }]; saveState(); currentPage = 'workout'; render();
+  const st = state.plans[0].steps[0]; return { n: fams.length, all: stepQualifyingVarSet(st).size, parts: st.options.map(o => ({ label: optionLabel(o), n: stepQualifyingVarSet({ options: [o] }).size })) };
+});
+const listed = page => page.evaluate(() => filterVariations().reduce((a, r) => a + r.variations.length, 0));
+
+test('feat 909 — tapping one part of a step narrows the list to it; tapping again, or All parts, widens it', async ({ page }) => {
+  const s = await twoParts(page); expect(s.n).toBeGreaterThan(1);
+  await page.evaluate(() => openStepPicker(0)); const all = await listed(page);
+  await expect(page.locator('.pstep-part.active')).toHaveText(new RegExp('^All parts ' + s.all));
+  const one = page.locator('.pstep-part', { hasText: s.parts[1].label });
+  await one.click(); const part = await listed(page); expect(part).toBeLessThan(all); expect(part).toBeLessThanOrEqual(s.parts[1].n); expect(part).toBeGreaterThan(0);
+  await expect(one).toHaveAttribute('aria-pressed', 'true');
+  await one.click(); expect(await listed(page)).toBe(all);
+  await one.click(); await page.locator('.pstep-part', { hasText: 'All parts' }).click(); expect(await listed(page)).toBe(all);
+});
+
+test('feat 909 — the part is for this visit only: another step, or closing the sheet, goes back to every part', async ({ page }) => {
+  const s = await twoParts(page); await page.evaluate(() => openStepPicker(0));
+  await page.locator('.pstep-part', { hasText: s.parts[0].label }).click(); expect(await page.evaluate(() => modalState.planStepPart)).toBe(0);
+  await page.locator('#trk-picker-steps-all').click(); await page.locator('[data-picker-step="1"]').click();
+  expect(await page.evaluate(() => [modalState.planStepFilter, modalState.planStepPart])).toEqual([1, null]);
+  await expect(page.locator('.pstep-part'), 'a step with one part has nothing to narrow').toHaveCount(0);
+  await page.evaluate(() => { modalState.planStepFilter = 0; modalState.planStepPart = 1; closeLogModal(); openStepPicker(0); });
+  expect(await page.evaluate(() => modalState.planStepPart)).toBe(null);
+});
+
+test('feat 909 — on a step the other steps fold away, and a part tapped on the Plan page opens the list narrowed to it', async ({ page }) => {
+  const s = await twoParts(page); await page.evaluate(() => openStepPicker(0));
+  await expect(page.locator('[data-picker-step]:not(.clear)')).toHaveCount(1); await expect(page.locator('#trk-picker-steps-all')).toHaveText('1 other step');
+  await page.evaluate(() => { closeLogModal(); openPlanLive(); });
+  await page.locator('.plan-opt[data-plan-step="0"][data-plan-opt="1"]').click(); await page.waitForSelector('#trk-picker-input');
+  const r = await page.evaluate(() => [modalState.planStepFilter, modalState.planStepPart, modalState.pickerSearch]); expect(r).toEqual([0, 1, '']);
+  expect(await listed(page)).toBeLessThanOrEqual(s.parts[1].n);
+});
+
+test('feat 909 — the compatible-exercises list groups them under the part they belong to', async ({ page }) => {
+  const s = await twoParts(page); const r = await page.evaluate(() => { showStepVariationsPopup(0); return { heads: [...document.querySelectorAll('.step-var-head')].map(x => x.textContent), n: document.querySelectorAll('.step-var-item').length }; });
+  expect(r.heads.length).toBe(s.n); expect(r.heads[0]).toContain(s.parts[0].label); expect(r.n).toBe(s.all);
+});

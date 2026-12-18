@@ -1,5 +1,15 @@
 [
   {
+    "date": "2026-12-18",
+    "items": [
+      "The calculator on the number pad works again: 27.5 + 3.75 gives 31.25. It had stopped accepting any number at all, even a plain 45. If a sum can't be worked out, it stays on screen and tells you why.",
+      "No number is refused without a reason now, and messages show on top of the exercise page (they were hidden behind it). Tapping a greyed-out Save tells you what is missing.",
+      "The search keyboard is faster, keeps up with quick typing, gives the list far more of the screen, and no longer stays behind over the number pad.",
+      "When a plan step has several parts (say Core Anti-Movement or Dynamic Ab Work), one tap narrows the list to just one of them. Tapping a part on the Plan page does the same.",
+      "Weight stacks that go up in 7.5 lb steps, and the +3.75 lb knob, can be set up in the number pad's machine tool."
+    ]
+  },
+  {
     "date": "2026-12-13",
     "items": [
       "Four new coaches: the Butler (impeccably polite and quietly impressed), Grandma (proud of you whatever you lift, and she wants you to eat something after), the Narrator (watches your workout like rare wildlife, in a hushed voice) and the Pirate Captain.",

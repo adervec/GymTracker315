@@ -59,6 +59,10 @@ else ok('no native confirm()/alert()/prompt() calls');
 
 if (/\bdebugger\b/.test(noComments)) bad('debugger statement present'); else ok('no debugger statements');
 
+// feat 910 — the Content-Security-Policy forbids building code from text, and a browser test can't catch it: page.evaluate is
+// exempt from the policy. The numpad's calculator was dead in the real app for a month this way.
+if (/(?:^|[^\w.$])(?:Function|eval)\s*\(|\bset(?:Timeout|Interval)\(\s*['"`]/.test(noComments)) bad('code built from text (Function / eval / string timer) -- the page\'s security policy blocks it'); else ok('no code built from text');
+
 if (/<script\b[^>]*\bsrc\s*=/i.test(appHtml)) bad('external <script src=...> present -- keep the app single-file'); else ok('no external <script src> (single-file preserved)');
 
 // ---- 3. Build stamp: APP_BUILD must exist and be well-formed (the pre-commit hook writes it) ----

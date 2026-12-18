@@ -2307,8 +2307,27 @@ body.workout-active.on-workout-page .topbar-shortcut-row { display: flex; } /* f
   .osk-row .np-key { flex: 1 1 0; max-width: 46px; min-height: 44px; padding: 0; font-size: 18px; font-weight: 600; }
   .osk-row .np-key.np-wide { max-width: none; flex: 1.6 1 0; font-size: 15px; }
   .osk-row .np-key.osk-space { flex: 4 1 0; max-width: none; }
-  body.osk-kb-open { --osk-pad: 236px; }
-  body.osk-kb-open #trk-picker-results-wrap { padding-bottom: var(--osk-pad); }
+  .osk-row:first-child .np-key { min-height: 36px; font-size: 16px; }
+  .osk-kb .np-key.down { background: var(--accent-bg); border-color: var(--accent-border); }
+  body.osk-kb-open { --osk-pad: 260px; }   /* oskOpen measures the real height */
+  /* feat 908 — SEARCHING: while the keyboard is up on the exercise picker, the list gets the whole screen above it. The top
+     bar folds away (every offset keys off --topbar-h; the rest and step bars stay), and so do the plan steps, the superset
+     button and the filter rows; active filter chips stay. Hiding the keyboard brings it all back. */
+  body.osk-picker { --topbar-h: env(safe-area-inset-top, 0px) !important; }
+  body.osk-picker #app-topbar { display: none; }
+  body.osk-picker #trk-modal.open { bottom: var(--osk-pad); display: flex; flex-direction: column; overflow: hidden; }
+  body.osk-picker #trk-modal-body { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; padding: 8px 10px 0; }
+  body.osk-picker #trk-modal-body > .picker { position: static; flex: none; padding: 0; padding-inline-start: 54px; min-height: 46px; }
+  body.osk-picker #trk-modal-body > .picker-back-current, body.osk-picker .pstep-list, body.osk-picker .picker-steps:not(.on),
+  body.osk-picker .ss2-start, body.osk-picker .picker-scope, body.osk-picker .picker-search-tips, body.osk-picker #trk-modal-body .picker > .pill-row { display: none; }
+  body.osk-picker #trk-modal > .modal-footer { display: none; }
+  body.osk-picker #trk-modal-body > .picker-steps.on { order: 1; flex: none; display: flex; align-items: center; gap: 6px; min-height: 0; margin: 6px 0 0; padding: 0; background: none; border: 0; }
+  body.osk-picker #trk-modal-body > #trk-picker-results-wrap { order: 2; }
+  body.osk-picker .picker-steps-head { margin: 0; flex: none; }
+  body.osk-picker .picker-steps-label, body.osk-picker .picker-steps-all { display: none; }
+  body.osk-picker .pstep-parts { flex: 1; min-width: 0; margin: 0; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  body.osk-picker #trk-picker-results-wrap { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
+  body.osk-picker .picker-results { flex: 1 1 0; min-height: 0; max-height: none; }
   body.desktop .osk-kb { left: 50%; right: auto; width: min(520px, 96vw); transform: translateX(-50%); }
   .np-rep-hint { font-size: 13px; color: var(--text3); text-align: center; padding: 6px 0 1px; letter-spacing: 0.2px; } /* feat 97; feat 249 — was 11px, too small for the room it has */
   .np-rep-hint b { color: var(--accent); font-weight: 700; }
@@ -2316,6 +2335,8 @@ body.workout-active.on-workout-page .topbar-shortcut-row { display: flex; } /* f
   .np-title { font-size: 16px; font-weight: 800; color: var(--text); } /* feat 249 — the Set N · Weight/Reps label was a tiny 12px in a full-width header */
   .np-was { font-size: 13px; font-weight: 600; color: var(--text3); } /* feat 482 — the value the field opened with, kept visible while you retype */
   .np-display { font-size: 30px; font-weight: 800; text-align: center; color: var(--text); font-variant-numeric: tabular-nums; padding: 4px 0 10px; min-height: 40px; }
+  .np-display.no { color: var(--bad, #e5534b); animation: np-no 0.3s; }   /* feat 910 */
+  @keyframes np-no { 25% { transform: translateX(-7px); } 50% { transform: translateX(6px); } 75% { transform: translateX(-3px); } }
   .np-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
   .np-key { font-size: 20px; font-weight: 700; padding: 14px 0; background: var(--bg3); border: 1px solid var(--border2); border-radius: 10px; color: var(--text); cursor: pointer; font-family: inherit; -webkit-tap-highlight-color: transparent; }
   .np-key:active { background: var(--accent); color: #fff; border-color: var(--accent); }
@@ -3774,6 +3795,8 @@ body.workout-active.on-workout-page .topbar-shortcut-row { display: flex; } /* f
   .modal-back { position: absolute; inset-block-start: calc(16px + env(safe-area-inset-top, 0px)); inset-inline-start: 18px; z-index: 6; width: 38px; height: 38px; border-radius: 19px; border: 1px solid var(--border2); background: var(--bg3); color: var(--text); font-size: 19px; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; }
   [dir="rtl"] .modal-back { transform: scaleX(-1); }
   #trk-modal-body > :first-child { padding-inline-start: 54px; min-height: 46px; }
+  #trk-modal-body > .picker:first-child { padding-inline-start: 0; }   /* feat 908 — only its first row makes room for the back arrow; search and filters get the full width */
+  #trk-modal-body > .picker:first-child > :first-child { margin-inline-start: 54px; min-height: 38px; display: flex; align-items: center; justify-content: center; }
   #trk-modal-body > .selected-exercise .ex-actions { margin-inline-start: -42px; }
   .set-row:not(.set-active) { padding: 3px 0; } .set-row:not(.set-active) .set-input { padding: 5px 8px; font-size: 15px; } /* feat 249 — bump the weight/reps figures (was 15px) for legibility while logging */
   /* feat 149 — brief border flash when a set/reps value changes (box-shadow ring; .set-input border-color is
@@ -4541,7 +4564,7 @@ body.workout-active.on-workout-page .topbar-shortcut-row { display: flex; } /* f
     letter-spacing: 0.2px; transition: background 0.15s;
   }
   .modal-footer .mf-save:hover { background: #9668ff; }
-  .modal-footer .mf-save:disabled { background: #2a2040; color: #554477; cursor: not-allowed; }
+  .modal-footer .mf-save:disabled { background: #2a2040; color: #554477; pointer-events: none; }   /* feat 910 — the tap lands on the footer, which says what is missing */
   .modal-footer .mf-btn {
     background: #1a1a1a; color: #aaa; border: 1px solid #2a2a2a;
     border-radius: 8px; font-size: 12px; font-weight: 600;
@@ -4555,7 +4578,7 @@ body.workout-active.on-workout-page .topbar-shortcut-row { display: flex; } /* f
   .modal-footer .mf-btn .mf-label { font-size: 9px; text-transform: uppercase; letter-spacing: 0.5px; color: #666; }
 
   /* Exercise picker (modal section) */
-  .picker { position: sticky; top: 48px; background: #0a0a0a; padding-bottom: 8px; z-index: 5; }
+  .picker { position: sticky; top: 0; background: #0a0a0a; padding-bottom: 8px; z-index: 5; }
   .picker-search { margin-bottom: 8px; position: relative; }
   .picker-search input { padding-right: 36px; }
   .picker-scope { display: flex; align-items: center; gap: 4px; margin: -2px 0 8px; }   /* feat 604 */
@@ -4675,6 +4698,12 @@ body.workout-active.on-workout-page .topbar-shortcut-row { display: flex; } /* f
   .picker-steps-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
   .picker-steps-label { flex: 1; min-width: 0; font-size: 11px; font-weight: 700; color: var(--accent); }
   .picker-step-chip.clear { flex-shrink: 0; font: inherit; font-size: 11px; font-weight: 600; color: var(--text3); background: none; border: 1px solid var(--border2); border-radius: 999px; padding: 3px 9px; cursor: pointer; }
+  .picker-steps-all { flex-shrink: 0; font: inherit; font-size: 11px; font-weight: 600; color: var(--accent); background: none; border: 1px solid var(--accent-border); border-radius: 999px; padding: 3px 9px; cursor: pointer; }
+  /* feat 909 — the parts of the chosen step: all of them, or one */
+  .pstep-parts { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+  .pstep-part { flex-shrink: 0; font: inherit; font-size: 12px; font-weight: 600; min-height: 32px; padding: 4px 10px; border-radius: 16px; border: 1px solid var(--border2); background: var(--bg2); color: var(--text2); cursor: pointer; white-space: nowrap; }
+  .pstep-part b { font-weight: 600; color: var(--text3); font-variant-numeric: tabular-nums; }
+  .pstep-part.active { background: var(--accent); border-color: var(--accent); color: #fff; } .pstep-part.active b { color: rgba(255,255,255,0.8); }
   /* feat 592 — an even list of steps: number · first exercise (+N more) · progress */
   .pstep-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 5px; }
   .pstep { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto auto; align-items: center; gap: 8px; min-height: 38px; padding: 5px 10px 5px 6px;
@@ -4727,7 +4756,7 @@ body.workout-active.on-workout-page .topbar-shortcut-row { display: flex; } /* f
   .sub-select { flex: 1; min-width: 0; padding: 8px 28px 8px 10px; background: #0e0e16; border: 1px solid #2e2640; border-radius: 5px; color: #e8e0ff; font-size: 13px; font-family: inherit; cursor: pointer; appearance: none; -webkit-appearance: none; background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2388b0ff' stroke-width='2'%3e%3cpath d='m6 9 6 6 6-6'/%3e%3c/svg%3e"); background-repeat: no-repeat; background-position: right 8px center; background-size: 14px; }
 
   /* Toast */
-  .toast { position: fixed; bottom: 90px; left: 14px; right: 14px; background: #1a1a1a; border: 1px solid #2a2a2a; border-left: 3px solid #b48aff; padding: 10px 14px; border-radius: 7px; z-index: 300; transform: translateY(calc(100% + 120px)); opacity: 0; transition: transform 0.25s ease-out, opacity 0.25s ease-out; font-size: 13px; color: #fff; pointer-events: none; }
+  .toast { position: fixed; bottom: 90px; left: 14px; right: 14px; background: #1a1a1a; border: 1px solid #2a2a2a; border-left: 3px solid #b48aff; padding: 10px 14px; border-radius: 7px; z-index: 10095; /* feat 910 — was 300: behind the exercise sheet (10041), so nothing said while logging was ever seen */ transform: translateY(calc(100% + 120px)); opacity: 0; transition: transform 0.25s ease-out, opacity 0.25s ease-out; font-size: 13px; color: #fff; pointer-events: none; }
   .toast.show { transform: translateY(0); opacity: 1; pointer-events: auto; }
   /* feat 465 — a toast that DOES something on tap looks tappable; a plain one still just dismisses. */
   .toast.toast-action { cursor: pointer; font-weight: 600; border-left-width: 4px; }
@@ -4970,6 +4999,7 @@ input[type=text], input[type=number], input[type=file], select, textarea {
 .step-var-list { max-height: 45vh; overflow: auto; margin: 4px 0 8px; }
 .step-var-item { font-size: 12.5px; color: var(--text2); padding: 6px 4px; border-bottom: 1px solid var(--border); }
 .step-var-item:last-child { border-bottom: none; }
+.step-var-head { font-size: 11px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: .4px; padding: 10px 4px 4px; position: sticky; top: 0; background: var(--bg2); }   /* feat 909 */
 /* feat 420 — reference-set target buttons + the best-e1RM baseline card */
 /* feat 542 — live grade + the end-of-workout grade trend */
 .live-grade { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; margin: 8px 0 0; font-size: 12px; color: var(--text2); }
@@ -14430,7 +14460,7 @@ function ensureGymStable(g) {
 }
 function renderGymStableEditor(g) {
   const u = state.unit, S = gymStableOrDefault(g);
-  const sMin = u === 'kg' ? 2.5 : 5, sMax = u === 'kg' ? 12.5 : 25, sStep = u === 'kg' ? 2.5 : 5;
+  const sMin = 2.5, sMax = u === 'kg' ? 12.5 : 25, sStep = 2.5;   // feat 910 — 7.5 lb stacks
   const inCss = 'flex:1;min-width:0;padding:5px 7px;font-size:11px;border-radius:6px;background:var(--input-bg);border:1px solid var(--border2);color:var(--text);';
   const numCss = 'width:74px;padding:4px 6px;font-size:12px;border-radius:6px;background:var(--input-bg);border:1px solid var(--border2);color:var(--text);';
   const listRow = (key, label, vals) => `<div class="vw-row" style="align-items:center;margin-top:6px;"><div class="vw-label">${label}</div><input type="text" data-gym-stable="${g.id}" data-stable-key="${key}" value="${escapeAttr(vals.join(', '))}" placeholder="comma-separated ${u}" style="${inCss}"></div>`;
@@ -16238,9 +16268,12 @@ function escapeAttr(s) {
 // feat 465 — `action` makes the toast tappable: the tap-to-dismiss binding below runs it instead of just
 // hiding. Used where the toast IS the affordance (update ready → reload, no backup → export), so a message
 // the user would otherwise have to act on from memory carries the action with it.
+// feat 910 — above whichever keys are open, never on them (also called when a keyboard opens under a message already showing)
+function placeToast() { const kb = document.querySelector('.numpad-sheet.open, .osk-kb.open'), t = document.getElementById('trk-toast'); if (t) t.style.bottom = kb ? kb.offsetHeight + 10 + 'px' : ''; }
 function toast(msg, durationMs = 2500, action = null) {
   const t = document.getElementById('trk-toast');
   if (!t) return;
+  placeToast();
   // Force reset: remove show, flush layout, then re-add so the transition fires fresh
   t.classList.remove('show');
   // eslint-disable-next-line no-unused-expressions
@@ -18370,9 +18403,31 @@ if (typeof document !== 'undefined') {
    focuses (no phone keyboard), and a compact keyboard docks at the bottom instead. Keys type into the box and fire the
    usual input event; Go sends Enter (the picker takes the top match); ⌄ hides it. A mouse keeps the real keyboard. */
 const OSK_SEL = 'input[type="search"], input[inputmode="search"], #trk-picker-input, [data-osk-text], [data-osk-set]';
-let _oskEl = null;
+let _oskEl = null, _oskObs = null, _oskRep = 0, _oskDown = null;
 function oskOn() { return !(typeof state !== 'undefined' && state.workoutControls && state.workoutControls.searchKeyboard === false); }
-function oskClose() { const kb = document.getElementById('osk-kb'); if (kb) kb.classList.remove('open'); document.body.classList.remove('osk-kb-open'); _oskEl = null; }
+function oskClose() { const kb = document.getElementById('osk-kb'); if (kb) kb.classList.remove('open'); clearInterval(_oskRep); if (_oskObs) { _oskObs.disconnect(); _oskObs = null; }
+  document.body.classList.remove('osk-kb-open', 'osk-picker'); _oskEl = null; }
+/* feat 908 — the box being typed in, or its replacement: a redraw swaps the search box for a new one with the same id, and the
+   keyboard used to keep typing into the old one. With no box left (an exercise was picked) the keyboard goes away: browsers do
+   not reliably send focusout for a removed element, so it stayed, dead, on top of the number pad. */
+function oskTarget() {
+  if (!_oskEl) return null;
+  if (_oskEl.isConnected && _oskEl.getClientRects().length) return _oskEl;
+  const el = _oskEl.id && document.getElementById(_oskEl.id);
+  if (!el || !el.getClientRects().length) { oskClose(); return null; }
+  if (!el.dataset.oskSet) el.dataset.oskSet = el.getAttribute('inputmode') || '-';
+  el.inputMode = 'none'; _oskEl = el; el.focus({ preventScroll: true }); try { el.setSelectionRange(el.value.length, el.value.length); } catch (_) {}
+  return el;
+}
+function oskKey(k) {
+  const el = oskTarget(); if (!el) return;
+  const v = el.value, a = el.selectionStart ?? v.length, z = el.selectionEnd ?? v.length;
+  const nv = k === 'clear' ? '' : k === 'bs' ? (a !== z ? v.slice(0, a) + v.slice(z) : v.slice(0, Math.max(0, a - 1)) + v.slice(a)) : v.slice(0, a) + k + v.slice(z);
+  const at = k === 'clear' ? 0 : k === 'bs' ? (a !== z ? a : Math.max(0, a - 1)) : a + 1;
+  if (nv === v) return;
+  el.value = nv; try { el.setSelectionRange(at, at); } catch (_) {}
+  el.dispatchEvent(new Event('input', { bubbles: true }));
+}
 function oskOpen(el) {
   let kb = document.getElementById('osk-kb');
   if (!kb) { kb = document.createElement('div'); kb.id = 'osk-kb'; kb.className = 'osk-kb'; kb.setAttribute('role', 'group'); kb.setAttribute('aria-label', t('In-app search keyboard'));
@@ -18380,25 +18435,36 @@ function oskOpen(el) {
     const row = keys => `<div class="osk-row">${[...keys].map(c => K(c, c)).join('')}</div>`;
     kb.innerHTML = row('1234567890') + row('qwertyuiop') + row('asdfghjkl') + `<div class="osk-row">${K('hide', '⌄', 'np-wide', t('Hide keyboard'))}${[...'zxcvbnm'].map(c => K(c, c)).join('')}${K('bs', '⌫', 'np-wide', t('Delete'))}</div>`
       + `<div class="osk-row">${K('clear', '✕', 'np-wide', t('Clear'))}${K('-', '-')}${K(' ', '', 'osk-space', t('Space'))}${K("'", "'")}${K('go', escapeHtml(t('Go')), 'np-wide np-primary')}</div>`;
-    kb.addEventListener('pointerdown', e => e.preventDefault());   /* keep the focus (and the caret) in the search box */
-    kb.addEventListener('click', e => { const b = e.target.closest('[data-osk]'), el = _oskEl; if (!b || !el || !el.isConnected) { if (b) oskClose(); return; }
-      const k = b.dataset.osk;
+    /* feat 908 — keys act as the finger lands: a phone sends no click for a second thumb that lands before the first lifts,
+       so quick typing lost letters. Delete repeats while held. Hide and Go wait for the click (they uncover what is below). */
+    const up = () => { clearInterval(_oskRep); kb.querySelectorAll('.down').forEach(x => x.classList.remove('down')); };
+    kb.addEventListener('pointerdown', e => { e.preventDefault();   /* keep the focus (and the caret) in the search box */
+      const b = e.target.closest('[data-osk]'); if (!b || (e.button || 0) > 0) return;
+      up(); b.classList.add('down'); const k = b.dataset.osk; if (k === 'hide' || k === 'go') return;
+      _oskDown = b; oskKey(k);
+      if (k === 'bs') { const t0 = Date.now(); _oskRep = setInterval(() => { if (Date.now() - t0 > 400) oskKey('bs'); }, 70); } });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(n => kb.addEventListener(n, up));
+    kb.addEventListener('mousedown', e => e.preventDefault());
+    kb.addEventListener('click', e => { const b = e.target.closest('[data-osk]'); if (!b) return;
+      const done = _oskDown === b; _oskDown = null; if (done) return;   /* the press already typed it; a click alone comes from a screen reader */
+      const k = b.dataset.osk, el = oskTarget(); if (!el) return;
       if (k === 'hide') { el.blur(); oskClose(); return; }
       if (k === 'go') { el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })); oskClose(); return; }
-      const v = el.value, a = el.selectionStart ?? v.length, z = el.selectionEnd ?? v.length;
-      const nv = k === 'clear' ? '' : k === 'bs' ? (a !== z ? v.slice(0, a) + v.slice(z) : v.slice(0, Math.max(0, a - 1)) + v.slice(a)) : v.slice(0, a) + k + v.slice(z);
-      const at = k === 'clear' ? 0 : k === 'bs' ? (a !== z ? a : Math.max(0, a - 1)) : a + 1;
-      el.value = nv; try { el.setSelectionRange(at, at); } catch (_) {}
-      el.dispatchEvent(new Event('input', { bubbles: true })); });
+      oskKey(k); });
     document.body.appendChild(kb); }
-  _oskEl = el; kb.classList.add('open'); document.body.classList.add('osk-kb-open');
+  _oskEl = el; kb.classList.add('open'); document.body.classList.add('osk-kb-open'); document.body.style.setProperty('--osk-pad', kb.offsetHeight + 'px'); placeToast();
+  const pick = el.id === 'trk-picker-input'; document.body.classList.toggle('osk-picker', pick); if (pick) { const m = document.getElementById('trk-modal'); if (m) m.scrollTop = 0; }
+  if (!_oskObs && typeof MutationObserver !== 'undefined') { _oskObs = new MutationObserver(() => { if (_oskEl && !_oskEl.isConnected) oskTarget(); }); _oskObs.observe(document.body, { childList: true, subtree: true }); }
 }
 if (typeof document !== 'undefined') {
-  document.addEventListener('pointerdown', e => { const el = e.target && e.target.closest ? e.target.closest(OSK_SEL) : null;
-    if (!el || el.tagName !== 'INPUT' || el.disabled || el.readOnly) return;
+  const boxOf = e => { const el = e.target && e.target.closest ? e.target.closest(OSK_SEL) : null; return el && el.tagName === 'INPUT' && !el.disabled && !el.readOnly ? el : null; };
+  document.addEventListener('pointerdown', e => { const el = boxOf(e); if (!el) return;
     if (e.pointerType === 'mouse' || !oskOn()) { if (el.dataset.oskSet) { el.inputMode = el.dataset.oskSet === '-' ? '' : el.dataset.oskSet; delete el.dataset.oskSet; } return; }
     if (!el.dataset.oskSet) el.dataset.oskSet = el.getAttribute('inputmode') || '-';
-    el.inputMode = 'none'; oskOpen(el); }, true);
+    el.inputMode = 'none'; }, true);
+  /* opened by the click, not the press: the screen rearranges, and the same tap must not land on a row that moved under it */
+  document.addEventListener('click', e => { const el = boxOf(e); if (el && el.dataset.oskSet && oskOn()) oskOpen(el); }, true);
+  document.addEventListener('mousedown', e => { if (_oskEl && e.target.closest && e.target.closest('#trk-picker-results-wrap')) e.preventDefault(); });   /* a star or a scroll in the list keeps the keyboard */
   document.addEventListener('focusout', e => { if (_oskEl && e.target === _oskEl) setTimeout(() => { if (_oskEl && document.activeElement !== _oskEl) oskClose(); }, 0); });
 }
 // i18n-keys: In-app search keyboard | Hide keyboard | Delete | Clear | Space | Go
@@ -30000,10 +30066,10 @@ function updateSaveBtn() {
   // but isn't a complete, in-range set (e.g. weight but no reps) blocks saving.
   const isEmptyRow = s => (s.w === '' || s.w == null) && (s.r === '' || s.r == null);
   const hasValid = pending.sets.some(s => isSetValid(s));
-  const anyIncomplete = pending.sets.some(s => !isEmptyRow(s) && !isSetValid(s));
-  const canSave = hasValid && !anyIncomplete;
+  const badAt = pending.sets.findIndex(s => !isEmptyRow(s) && !isSetValid(s)), bad = pending.sets[badAt];
+  const canSave = hasValid && !bad;
   btn.disabled = !canSave;
-  btn.title = !hasValid ? 'Enter at least one complete set' : anyIncomplete ? 'Finish or remove the incomplete set' : '';
+  btn.title = canSave ? '' : !bad ? t('Enter at least one complete set') : t('Set {n}: {why}', { n: badAt + 1, why: setProblem(bad, 'w') || setProblem(bad, 'r') || t('finish it or remove it') });   // feat 910
   btn.textContent = '💾 ' + (modalState.isEditing ? 'Update Exercise' : 'Save Sets');
 }
 
@@ -33271,7 +33337,7 @@ function seedSetupForWeight(varUuid, target) {
 }
 let _planLoadCtx = null; // load tag carried from a tapped plan step into the exercise start
 // Start logging a plan option: a variation jumps straight in; a movement opens the picker filtered to it.
-function startExerciseFromPlanOption(o, load) {
+function startExerciseFromPlanOption(o, load, step, part) {
   if (!o) return;
   _planLoadCtx = load || null;
   if (o.type === 'variation') { startExerciseFromSuggestion(o.uuid); return; } // guards itself (feat 499) — never prompt twice for one tap
@@ -33279,8 +33345,12 @@ function startExerciseFromPlanOption(o, load) {
   guardPendingDiscard(() => {           // feat 499
     pending.varUuid = null; pending.subUuid = null; pending.cardio = null; pending.sets = [{ w:'', r:'' }]; savePending();
     modalState.pickerMega = 'all'; modalState.pickerSub = 'all'; modalState.pickerEquip = 'all';
-    modalState.pickerSearch = f ? f.title : '';
+    /* feat 909 — this used to type the movement's title into the search box: no exercise NAME holds it, so the search widened to
+       every field, and a muscle part filtered nothing at all. Now it is the step, narrowed to the part you tapped. */
+    const st = step != null && (getActivePlan() || { steps: [] }).steps[step];
+    modalState.pickerSearch = !st && f ? f.title : '';
     openLogModal();
+    if (st) { modalState.planStepFilter = step; modalState.planStepPart = st.options.length > 1 ? part : null; }
     modalState.showPicker = true;
     renderModal();
   });
@@ -34559,7 +34629,7 @@ function bindPlanGuide(main) {
   main.querySelector('#plan-exec-btn')?.addEventListener('click', () => { const p = getActivePlan(); if (p) openPlanExecution(p.id); }); // feat 145 — detailed execution view
   main.querySelector('#plan-change-btn')?.addEventListener('click', openPlanPicker);
   main.querySelector('#plan-abandon-btn')?.addEventListener('click', () => { const s = getActiveSession(); if (s) { s.planId = undefined; s.finishers = undefined; saveState(); toast(t('Plan abandoned')); render(); } });
-  main.querySelectorAll('.plan-opt[data-plan-step]').forEach(el => el.addEventListener('click', (e) => { e.stopPropagation(); const plan = getActivePlan(); if (!plan) return; const st = plan.steps[+el.dataset.planStep]; if (st && st.options[+el.dataset.planOpt]) startExerciseFromPlanOption(st.options[+el.dataset.planOpt], st.load); }));
+  main.querySelectorAll('.plan-opt[data-plan-step]').forEach(el => el.addEventListener('click', (e) => { e.stopPropagation(); const plan = getActivePlan(); if (!plan) return; const st = plan.steps[+el.dataset.planStep]; if (st && st.options[+el.dataset.planOpt]) startExerciseFromPlanOption(st.options[+el.dataset.planOpt], st.load, +el.dataset.planStep, +el.dataset.planOpt); }));
   // feat 214 — ⏭ skip / ↩ un-skip a step for this session (back of the next-exercise queue, not removed)
   main.querySelectorAll('.plan-step-skip[data-plan-skip]').forEach(el => el.addEventListener('click', (e) => {
     e.stopPropagation();
@@ -43995,6 +44065,7 @@ let modalState = {
   tipsExpanded: false, // session-level — inherits from state.tipsExpanded on modal open
   tipsMode: 'concise', // session-level — inherits from state.tipsMode on modal open
   exNoteEditing: false, // feat 54 — per-exercise note editor open in the header
+  planStepPart: null, pickerStepsOpen: false, // feat 909 — the one part of that step being looked at (option index), and whether the other steps are listed
   planStepFilter: null // feat 112/115 — when set (step index), the picker shows ONLY that step's exercises
 };
 // feat 55 — jump straight into logging a suggested "remaining" exercise.
@@ -44022,11 +44093,13 @@ function showStepVariationsPopup(idx) {
   const plan = getActivePlan(); const st = plan && plan.steps[idx];
   if (!st) return;
   const set = (typeof stepQualifyingVarSet === 'function' && stepQualifyingVarSet(st)) || new Set();
-  const names = [...set].map(u => displayName(u)).filter(Boolean).sort((a, b) => a.localeCompare(b));
+  const named = us => us.map(u => displayName(u)).filter(Boolean).sort((a, b) => a.localeCompare(b)), names = named([...set]), item = n => `<div class="step-var-item">${escapeHtml(n)}</div>`;
+  const seen = new Set(), groups = (st.options || []).map(o => ({ label: optionLabel(o), names: named([...stepQualifyingVarSet({ ...st, options: [o] })].filter(u => !seen.has(u) && seen.add(u))) })).filter(g => g.names.length);   // feat 909 — under the part they belong to
+  const list = groups.length > 1 && names.length > 8 ? groups.map(g => `<div class="step-var-head">${escapeHtml(g.label)} · ${g.names.length}</div>${g.names.map(item).join('')}`).join('') : names.map(item).join('');
   const close = () => { back.classList.remove('open'); setTimeout(() => back.remove(), 200); };
   const back = document.createElement('div'); back.className = 'choice-backdrop';
   back.innerHTML = `<div class="choice-sheet"><div class="choice-title">${t('Step {p1} — compatible exercises ({length})', { p1: (idx + 1), length: (names.length) })}</div>
-    <div class="step-var-list">${names.length ? names.map(n => `<div class="step-var-item">${escapeHtml(n)}</div>`).join('') : '<div class="step-var-item">— none —</div>'}</div>
+    <div class="step-var-list">${list || '<div class="step-var-item">— none —</div>'}</div>
     <div class="choice-actions"><button class="choice-btn" type="button">${t('Close')}</button></div></div>`;
   back.querySelector('.choice-btn').addEventListener('click', close);
   back.addEventListener('click', e => { if (e.target === back) close(); });
@@ -44037,7 +44110,7 @@ function openStepPicker(idx) {
   if (roBlocked('pick an exercise')) return;
   const plan = getActivePlan();
   if (!plan || !plan.steps[idx]) return;
-  modalState.planStepFilter = idx;
+  modalState.planStepFilter = idx; modalState.planStepPart = null;
   resetPickerNormalFilters(); // feat 179 — entering a step resets the pills/search so all its variations show
   _planLoadCtx = plan.steps[idx].load || 'moderate'; // seed the suggested weight when one is picked
   openLogModal();
@@ -44144,13 +44217,14 @@ function _unlockBodyForSheet() {
 }
 
 function closeLogModal() {
+  if (_oskEl) oskClose();   // feat 908
   modalState.open = false;
-  modalState.planStepFilter = null; // feat 112/115
+  modalState.planStepFilter = null; modalState.planStepPart = null; modalState.pickerStepsOpen = false; // feat 112/115; feat 909
   if (typeof stopHoldTimers === 'function') stopHoldTimers(); // feat 257 — kill the hold-timer interval on close
   if (typeof _holdAutoDisarm === 'function') _holdAutoDisarm(); // feat 423 — sensors off with the sheet
   if (typeof exVoiceDisarm === 'function') exVoiceDisarm(); // feat 436 — mic off with the sheet
   if (typeof repCountDisarm === 'function') repCountDisarm(); // feat 616
-  if (typeof closeNumpad === 'function') closeNumpad(); // feat 57 — don't leave the numpad sheet open
+  if (typeof closeNumpad === 'function') closeNumpad(true); // feat 57 — don't leave the numpad sheet open
   document.getElementById('trk-modal').classList.remove('open');
   document.getElementById('trk-modal-backdrop').classList.remove('open');
   _unlockBodyForSheet();
@@ -44395,7 +44469,20 @@ function activePlanStepFilterSet() {
   if (modalState.planStepFilter == null) return null;
   const plan = getActivePlan(); const st = plan && plan.steps[modalState.planStepFilter];
   if (!st) { modalState.planStepFilter = null; return null; }
-  return stepQualifyingVarSet(st);
+  const part = planStepPartOf(st);
+  return stepQualifyingVarSet(part ? { ...st, options: [part] } : st);
+}
+/* feat 909 — A STEP WITH SEVERAL PARTS ("Core Anti-Movement or Dynamic Ab Work or …") lists every exercise of every part, and
+   that stays the default. One tap narrows the list to one part, another tap widens it again. The choice is for this visit
+   only: picking an exercise, changing step or closing the sheet goes back to the whole step. */
+function planStepPartOf(st) { const i = modalState.planStepPart; return i != null && st && (st.options || []).length > 1 ? st.options[i] || null : null; }
+function planStepPartsHtml(st) {
+  const opts = (st && st.options) || []; if (opts.length < 2) return '';
+  const all = stepQualifyingVarSet(st).size; if (all <= 8) return '';
+  const on = planStepPartOf(st) ? modalState.planStepPart : null;
+  const chip = (i, label, n) => `<button type="button" class="pstep-part${on === i ? ' active' : ''}" data-picker-part="${i == null ? '' : i}" aria-pressed="${on === i}">${escapeHtml(label)} <b>${n}</b></button>`;
+  const parts = opts.map((o, i) => ({ o, i, n: stepQualifyingVarSet({ ...st, options: [o] }).size })).filter(p => p.n > 1);
+  return parts.length ? `<div class="pstep-parts" role="group" aria-label="${escapeAttr(t('Narrow this step to one part'))}">${chip(null, t('All parts'), all)}${parts.map(p => chip(p.i, optionLabel(p.o), p.n)).join('')}</div>` : '';
 }
 // feat 179 — when the active plan step changes, reset the picker's normal filters to "all" so EVERY one of
 // that step's compatible variations shows; the user can then re-narrow and the pills/search STACK with
@@ -44734,9 +44821,11 @@ function renderPicker() {
   const plan = (!modalState.isEditing && !modalState.supersetMode) ? getActivePlan() : null;
   if (plan) {
     const sess = getActiveSession();
+    const sel = modalState.planStepFilter, only = sel != null && !modalState.pickerStepsOpen; let others = 0;   // feat 909 — on a step, the other steps fold away
     const chips = plan.steps.map((st, i) => {
       const ss = stepStatus(sess, st, plan);
       if (ss.done) return '';
+      if (i !== sel) { others++; if (only) return ''; }
       // feat 592 — one even row per step: number, the first exercise (+N more), and a small progress bar.
       // Pills sized to their text wrapped into a ragged heap once a step listed five alternatives.
       const names = (st.options || []).map(optionLabel), label = names.join(' / ') || 'step', more = Math.max(0, names.length - 1);
@@ -44747,7 +44836,7 @@ function renderPicker() {
         <span class="pstep-prog"><span class="pstep-bar"><i style="width:${pct}%"></i></span><span class="pstep-ct">${ss.logged}/${st.sets}</span></span></button>`;
     }).filter(Boolean).join('');
     if (chips || modalState.planStepFilter != null) {
-      planSteps = `<div class="picker-steps"><div class="picker-steps-head"><span class="picker-steps-label">${t('📋 {name} — pick a step or browse all:', { name: (escapeHtml(plan.name)) })}</span>${modalState.planStepFilter != null ? `<button type="button" class="picker-step-chip clear" data-picker-step="clear">${t('✕ all exercises')}</button>` : ''}</div><div class="pstep-list">${chips}</div></div>`;
+      planSteps = `<div class="picker-steps${sel != null ? ' on' : ''}"><div class="picker-steps-head"><span class="picker-steps-label">${only ? `📋 ${escapeHtml(plan.name)}` : t('📋 {name} — pick a step or browse all:', { name: (escapeHtml(plan.name)) })}</span>${modalState.planStepFilter != null ? `${others ? `<button type="button" class="picker-steps-all" id="trk-picker-steps-all" aria-expanded="${!!modalState.pickerStepsOpen}">${only ? t.n('{n} other step', '{n} other steps', others, { n: others }) : t('Only this step')}</button>` : ''}<button type="button" class="picker-step-chip clear" data-picker-step="clear">${t('✕ all exercises')}</button>` : ''}</div><div class="pstep-list">${chips}</div>${sel != null ? planStepPartsHtml(plan.steps[sel]) : ''}</div>`;
     }
   }
   return `
@@ -45064,15 +45153,16 @@ function bindPicker() {
     /* feat 630, 643 — Go / Enter on the search field chooses an exercise and closes the picker: the one whose name is
        exactly what was typed, else the first result (results are ranked, best match first). An empty field only puts
        the keyboard away. */
-    input.addEventListener('keydown', (e) => { if (e.key !== 'Enter' || e.isComposing) return; e.preventDefault(); input.blur();
+    let redrawT = 0; const redraw = () => { clearTimeout(redrawT); redrawT = 0; const wrap = document.getElementById('trk-picker-results-wrap'); if (wrap && input.isConnected) { wrap.innerHTML = renderPickerResults(); bindPickerResults(); } };
+    input.addEventListener('keydown', (e) => { if (e.key !== 'Enter' || e.isComposing) return; e.preventDefault(); if (redrawT) redraw(); input.blur();
       const rows = [...document.querySelectorAll('#trk-picker-results-wrap .picker-var')], ids = new Set(rows.map(r => r.dataset.varuuid)), q = input.value.trim().toLowerCase();
       const exact = q && rows.find(r => { const i = VAR_INDEX.get(r.dataset.varuuid); return i && i.variation && String(i.variation.title || '').toLowerCase() === q; }); if (exact) exact.click(); else if (rows[0] && (q || ids.size === 1)) rows[0].click(); });
     input.addEventListener('input', () => {
       modalState.pickerSearch = input.value;
       document.getElementById('trk-picker-clear-search').classList.toggle('show', !!input.value);
       // feat 68 — re-render ONLY the results so the input + ✕ stay mounted (no jiggle, no focus juggling).
-      const wrap = document.getElementById('trk-picker-results-wrap');
-      if (wrap) { wrap.innerHTML = renderPickerResults(); bindPickerResults(); }
+      // feat 908 — on the in-app keyboard the letter shows at once and the list follows when the typing pauses
+      if (_oskEl) { clearTimeout(redrawT); redrawT = setTimeout(redraw, 90); } else redraw();
     });
   }
   document.querySelectorAll('[data-pick-scope]').forEach(b => b.addEventListener('click', () => {   // feat 604
@@ -45092,10 +45182,16 @@ function bindPicker() {
   // feat 112/115 — plan step chips: filter the picker to a step's exercises (or clear back to all)
   document.querySelectorAll('[data-picker-step]').forEach(b => b.addEventListener('click', () => {
     modalState.planStepFilter = b.dataset.pickerStep === 'clear' ? null : +b.dataset.pickerStep;
+    modalState.planStepPart = null; modalState.pickerStepsOpen = false;   // feat 909
     if (modalState.planStepFilter != null) { resetPickerNormalFilters(); const plan = getActivePlan(); const st = plan && plan.steps[modalState.planStepFilter]; _planLoadCtx = st ? (st.load || 'moderate') : null; } // feat 179 — switching to a step resets the pills/search (they then stack)
     renderModal();
     annunceStepDesc(); // feat 494 — speak the newly selected step's detailed description
   }));
+  document.querySelectorAll('#trk-modal-body [data-picker-part]').forEach(b => b.addEventListener('click', () => {   // feat 909
+    const i = b.dataset.pickerPart === '' ? null : +b.dataset.pickerPart;
+    modalState.planStepPart = i === modalState.planStepPart ? null : i; const box = document.querySelector('.pstep-parts'), x = box ? box.scrollLeft : 0;
+    renderModal(); const now = document.querySelector('.pstep-parts'); if (now) now.scrollLeft = x; }));
+  document.getElementById('trk-picker-steps-all')?.addEventListener('click', () => { modalState.pickerStepsOpen = !modalState.pickerStepsOpen; renderModal(); });
   // feat 396 — the mega filter is one toggle: tap cycles All→Push→Pull→Lower→Core→Full→All; hold reverts to All
   const megaBtn = document.getElementById('trk-picker-mega');
   if (megaBtn) attachTrackerPress(megaBtn,
@@ -45123,8 +45219,9 @@ function bindPicker() {
 
 // feat 68 — bind just the result rows; re-callable after a results-only re-render.
 function bindPickerResults() {
-  document.querySelectorAll('[data-dym]').forEach(b => b.addEventListener('click', () => { modalState.pickerSearch = b.dataset.dym; renderModal(); })); // feat 535
-  document.querySelectorAll('.picker-var').forEach(el => {
+  const R = document.getElementById('trk-picker-results-wrap') || document;   // feat 908 — the list, not the whole page (the reference panel is huge: ~35 ms a letter)
+  R.querySelectorAll('[data-dym]').forEach(b => b.addEventListener('click', () => { modalState.pickerSearch = b.dataset.dym; renderModal(); })); // feat 535
+  R.querySelectorAll('.picker-var').forEach(el => {
     el.addEventListener('click', () => {
       const varUuid = el.dataset.varuuid;
       const info = VAR_INDEX.get(varUuid);
@@ -45150,7 +45247,7 @@ function bindPickerResults() {
   });
   // feat 167 — the "↳ primarily a <movement>" link on a cross-listed (secondary) variation jumps to its home
   // movement by searching its title. stopPropagation so it doesn't also pick the variation underneath.
-  document.querySelectorAll('.sec-jump').forEach(el => {
+  R.querySelectorAll('.sec-jump').forEach(el => {
     el.addEventListener('click', (e) => {
       e.stopPropagation();
       modalState.pickerSearch = el.dataset.secJump || '';
@@ -45160,7 +45257,7 @@ function bindPickerResults() {
     });
   });
   // feat 178 — the ★ on a picker row toggles favorite without selecting the exercise
-  document.querySelectorAll('[data-fav-var]').forEach(el => {
+  R.querySelectorAll('[data-fav-var]').forEach(el => {
     el.addEventListener('click', (e) => {
       e.stopPropagation();
       toggleFavVar(el.dataset.favVar);
@@ -45168,7 +45265,7 @@ function bindPickerResults() {
     });
   });
   // Add custom variation (feat 16)
-  document.querySelectorAll('.picker-add-var').forEach(el => {
+  R.querySelectorAll('.picker-add-var').forEach(el => {
     el.addEventListener('click', () => {
       const famId = el.dataset.addVarFam;
       const fam = FAMILIES.find(f => f.id === famId);
@@ -45200,7 +45297,7 @@ function _applyPickedVar(varUuid, info) {
       savePending();
       if (!coachSayTarget(pending.varUuid, pending.subUuid) && !coachSayOdd(pending.varUuid)) speakRandomTip(pending.varUuid); // feat 66 — a random tip for the picked exercise (feat 577: the target line, when on, speaks instead)
       modalState.showPicker = false;
-      modalState.planStepFilter = null; // feat 112/115 — leaving the picker clears the step filter
+      modalState.planStepFilter = null; modalState.planStepPart = null; modalState.pickerStepsOpen = false; // feat 112/115 — leaving the picker clears the step filter
       modalState.exNoteEditing = false; // feat 54
       renderModal();
       updateFAB();
@@ -45359,7 +45456,7 @@ function medballWeights() { const s = activeStable(); return (s && Array.isArray
 function pinStableFor() { const d = defaultPinStable(); const s = activeStable(), p = s && s.pin; if (!p || !(p.inc > 0)) return d; return { first: p.first != null ? p.first : d.first, inc: p.inc, max: p.max != null ? p.max : d.max }; }
 // One pin stepper press: 0 → first → first+inc → … (capped at max); down reverses, first → 0. Pure (testable).
 function pinStep(stack, dir, ps) { const cur = parseFloat(stack) || 0, first = ps.first, inc = ps.inc, max = ps.max; const next = dir > 0 ? (cur < first ? first : Math.min(max, cur + inc)) : (cur <= first ? 0 : cur - inc); return Math.round(next * 100) / 100; }
-function topperWeights() { return state.unit === 'kg' ? [1.25, 2.5, 5] : [2.5, 5, 10]; }
+function topperWeights() { return state.unit === 'kg' ? [1.25, 2.5, 5] : [2.5, 3.75, 5, 10]; }
 function setupTotal(kind) {
   if (!kind) return 0;
   const st = setupState(kind);
@@ -45434,7 +45531,7 @@ function renderSetupBody(kind, ns) {
   if (kind === 'pin') {
     const ps = pinStableFor();
     const inc = st.inc || ps.inc, first = (st.first != null ? st.first : ps.first), max = st.max || ps.max;
-    const sMin = u === 'kg' ? 2.5 : 5, sMax = u === 'kg' ? 12.5 : 25, sStep = u === 'kg' ? 2.5 : 5;
+    const sMin = 2.5, sMax = u === 'kg' ? 12.5 : 25, sStep = 2.5;   // feat 910 — 7.5 lb stacks
     const profs = state.pinProfiles || [];
     const profRow = `<div class="setup-lbl">${t('Machine profile (saved stacks)')}</div><div class="setup-pills">${profs.map(p => `<button class="setup-pill ${st.profileId === p.id ? 'active' : ''}" data-${ns}-pinprof="${p.id}">${escapeHtml(p.name)} <span class="setup-bd">·${p.inc}</span><span class="setup-x" data-${ns}-pinprofdel="${p.id}" title="${escapeAttr(t('Delete'))}">✕</span></button>`).join('')}<button class="setup-pill" data-${ns}-pinprofsave="1">${t('＋ Save')}</button></div>`;
     return `${profRow}<div class="setup-lbl">${t('Stack (pin) — first +{first}, then +{inc} {u} <span class="setup-bd">{p4}</span>', { first: (first), inc: (inc), u: (u), p4: (t('(max {max})', { max: (max) })) })}</div>${_stepperRow(ns, st.stack === '' ? '—' : st.stack)}
@@ -47445,20 +47542,43 @@ function ensureHoldTimers() {
 function stopHoldTimers() { if (_holdTimerInt) { clearInterval(_holdTimerInt); _holdTimerInt = null; } }
 
 /* feat 57 — optional in-app numpad (avoids the native mobile keyboard reflowing the form) */
-/* ---- OSK calculator (feat 65) ---- safe BEDMAS evaluator for the numpad.
-   Input is restricted to digits/operators/parens only, so Function() can't reach anything. */
-function evalExpr(expr) {
-  if (expr == null) return null;
-  const clean = String(expr).replace(/×/g, '*').replace(/÷/g, '/').replace(/[−–]/g, '-').trim();
-  if (!clean || !/\d/.test(clean)) return null;
-  if (!/^[0-9.+\-*/() ]+$/.test(clean)) return null;     // arithmetic characters only
-  if (/[+\-*/.]$/.test(clean)) return null;              // trailing operator → incomplete
-  try {
-    const r = Function('"use strict"; return (' + clean + ');')();
-    if (typeof r !== 'number' || !isFinite(r)) return null;
-    return Math.round(r * 1000) / 1000;
-  } catch (e) { return null; }
+/* ---- OSK calculator (feat 65) ---- BEDMAS, worked out by hand. feat 910 — it used to build code out of the sum, which the page's
+   security policy forbids (feat 567), so in the real app every number typed in calculator mode was thrown away without a word.
+   → { v } or { err } (why not, in words). Forgiving where the meaning is plain: a missing last ")" is closed, 2(45) multiplies. */
+function calcSum(expr) {
+  const src = String(expr == null ? '' : expr).replace(/\*/g, '×').replace(/\//g, '÷').replace(/[-–]/g, '−').replace(/\s/g, '');
+  let i = 0, err = '';
+  const bad = m => { err = err || m; return NaN; }, near = () => bad(t('Check the sum near {part}', { part: src.slice(Math.max(0, i - 1), i + 1) }));
+  const num = () => {
+    const run = /^[\d.]*/.exec(src.slice(i))[0];
+    if (!run && i >= src.length) return bad(t('The sum is not finished'));
+    if (!/\d/.test(run)) return near();
+    if (run.split('.').length > 2) return bad(t('{n} has two decimal points', { n: run }));
+    i += run.length; return parseFloat(run);
+  };
+  const factor = () => {
+    const c = src[i];
+    if (c === '−' || c === '+') { i++; const v = factor(); return c === '−' ? -v : v; }
+    if (c !== '(') return num();
+    i++; const v = sum(); if (src[i] === ')') i++; else if (i < src.length) near(); return v;
+  };
+  const term = () => {
+    let v = factor();
+    while (!err && i < src.length) {
+      const c = src[i], sign = c === '×' || c === '÷';
+      if (!sign && c !== '(' && !(src[i - 1] === ')' && /[\d.]/.test(c))) break;
+      if (sign) i++;
+      const x = factor();
+      if (c === '÷' && x === 0) return bad(t('Nothing can be divided by 0'));
+      v = c === '÷' ? v / x : v * x;
+    }
+    return v;
+  };
+  const sum = () => { let v = term(); while (!err && (src[i] === '+' || src[i] === '−')) { const plus = src[i++] === '+', x = term(); v = plus ? v + x : v - x; } return v; };
+  const v = sum(); if (i < src.length) near();
+  return err ? { err } : { v: Math.round(v * 1000) / 1000 };
 }
+function evalExpr(expr) { const x = calcSum(expr); return x.err ? null : x.v; }
 // "45+45×2 = 135" once the expression is complete; otherwise just the raw buffer.
 function isExpr(buf) { return /[+\-*/×÷−()]/.test(String(buf || '').slice(1)); }
 function formatCalcDisplay(buf) {
@@ -47498,32 +47618,54 @@ function numpadApplyKey(buf, key, opts) {
 // feat 279 — the on-screen numpad now defers its write: keystrokes only build the buffer + the numpad's own
 // display; the set field is committed when the user confirms (Next / Done) or the numpad closes / switches
 // fields / a save flushes it. _numpadFlush writes the buffer (or the evaluated calc result) into the field.
+// feat 910 — returns false when the sum can't be worked out: nothing is written, and the reason has been shown.
 function _numpadFlush(np) {
   np = np || modalState.numpad;
-  if (!np) return;
-  if (state.calcMode === true) { finalizeCalc(np); return; }
+  if (!np) return true;
+  if (state.calcMode === true && np.buf !== '') {
+    const x = calcSum(np.buf); if (x.err) { numpadRefuse(x.err); return false; }
+    np.buf = String(x.v);
+  }
   const inp = document.querySelector('#trk-sets-container .set-input[data-i="' + np.i + '"][data-field="' + np.field + '"]');
   if (inp) inp.value = np.buf;
   commitSetField(np.i, np.field, np.buf);
+  tellSetProblem(np.i, np.field);
+  return true;
 }
+/* feat 910 — A NUMBER IS NEVER REFUSED WITHOUT A REASON. numpadRefuse: a key or a sum the numpad won't take. setProblem: a number
+   that is in the field but can't be saved as it is (the same limits as isSetValid), in words; '' when it is fine. */
+function numpadRefuse(why) {
+  toast(why, 4000); safeVibrate([30, 40, 30]);
+  const d = document.querySelector('#trk-numpad .np-display'); if (d) { d.classList.remove('no'); void d.offsetHeight; d.classList.add('no'); }
+}
+function setProblem(s, f) {
+  const u = setVarOf(s), mode = exMode(u).mode, held = mode === 'time' || mode === 'distance', n = parseFloat(s[f]);
+  if (s[f] === '' || s[f] == null) return '';
+  if (f === 'r') return held ? (n > 0 && n <= 100000 ? '' : t('This must be more than 0')) : n > 0 && n <= 999 && Number.isInteger(n) ? '' : t('Reps must be a whole number from 1 to 999');
+  const max = effectiveMaxW(u), v = { w: n + ' ' + state.unit, max: max + ' ' + state.unit };
+  if (Math.abs(n) > max) return exMaxW(u) === max ? t('{w} is over the cap of {max} set for this exercise', v) : t('{w} is over your weight limit of {max}. You can change it in Settings.', v);
+  return mode === 'standard' && !(n > 0) ? t('The weight must be more than 0') : held && n < 0 ? t('The weight must be 0 or more') : '';
+}
+function tellSetProblem(i, f) { const s = pending.sets[i], why = s ? setProblem(s, f) : ''; if (why) toast(why, 4000); }
 function openNumpad(i, field) {
+  if (_oskEl) oskClose();   // feat 908 — never two keyboards
   const s = pending.sets[i];
   if (!s) return;
   // feat 279 — switching to a different field commits the one you were on (no silent loss)
-  if (modalState.numpad && modalState.numpad.open && (modalState.numpad.i !== i || modalState.numpad.field !== field)) _numpadFlush(modalState.numpad);
+  if (modalState.numpad && modalState.numpad.open && (modalState.numpad.i !== i || modalState.numpad.field !== field) && !_numpadFlush(modalState.numpad)) return;
   const cur = s[field];
   let buf = (cur === '' || cur == null) ? '' : String(cur);
   // feat 288 — open a time field showing the clock form ("1:30"), so editing reads naturally; flush re-parses it.
-  if (field === 'r' && buf !== '' && !isNaN(parseFloat(buf)) && pendingIsTimeMode()) buf = formatSecondsClock(buf);
+  if (field === 'r' && buf !== '' && !isNaN(parseFloat(buf)) && pendingIsTimeMode() && state.calcMode !== true) buf = formatSecondsClock(buf);
   // feat 482 — editing a filled field: keep the value it opened with on show, so after Clear + retype the
   // original is still there for reference instead of gone.
   modalState.numpad = { open: true, i: i, field: field, buf: buf, orig: buf };
   renderNumpad();
-  document.getElementById('trk-numpad')?.classList.add('open');
+  document.getElementById('trk-numpad')?.classList.add('open'); placeToast();
   document.getElementById('trk-numpad-backdrop')?.classList.add('open');
 }
-function closeNumpad() {
-  if (modalState.numpad && modalState.numpad.open) _numpadFlush(modalState.numpad); // feat 279 — commit the buffer on any close
+function closeNumpad(force) {   // feat 910 — Done stays put on a sum that can't be worked out; leaving by the backdrop or Escape (force) still leaves
+  if (modalState.numpad && modalState.numpad.open && !_numpadFlush(modalState.numpad) && !force) return; // feat 279 — commit the buffer on any close
   if (modalState.numpad) modalState.numpad.open = false;
   document.getElementById('trk-numpad')?.classList.remove('open');
   document.getElementById('trk-numpad-backdrop')?.classList.remove('open');
@@ -47571,25 +47713,20 @@ function renderNumpad() {
   bindNumpadKeys();
   if (isW) bindNpSetup(); // feat 202 — bind whenever the strip can render (incl. the struck "off" state's ⚙/Tool selector)
 }
-// Collapse the calculator expression to its numeric result and commit it (on Next/Done).
-function finalizeCalc(np) {
-  const r = evalExpr(np.buf);
-  if (r == null) return;
-  np.buf = String(r);
-  const inp = document.querySelector('#trk-sets-container .set-input[data-i="' + np.i + '"][data-field="' + np.field + '"]');
-  if (inp) inp.value = np.buf;
-  commitSetField(np.i, np.field, np.buf);
-}
 // Apply one numpad key to the buffer and reflect it into the display + the live set field.
 function numpadHandleKey(k) {
   const sheet = document.getElementById('trk-numpad');
   const np = modalState.numpad;
   if (!np) return;
-  if (k === 'calctoggle') { state.calcMode = !state.calcMode; saveState(); renderNumpad(); return; }   // feat 65 — persistent
+  if (k === 'calctoggle') {   // feat 65 — persistent. feat 910 — the sum is worked out on the way out (plain mode would have kept only its first number), a 1:30 becomes 90 on the way in
+    if (state.calcMode === true && np.buf !== '') { const x = calcSum(np.buf); if (x.err) { numpadRefuse(x.err); return; } np.buf = String(x.v); }
+    else if (np.buf.includes(':')) np.buf = String(parseTimeToSeconds(np.buf));
+    state.calcMode = !state.calcMode; saveState(); renderNumpad(); return;
+  }
   const calc = state.calcMode === true;
   if (k === 'kg2lb' || k === 'lb2kg') { // feat 365 — convert the current calculator value between kg and lb in place
     const v = evalExpr(np.buf);
-    if (v == null) { try { toast(t('Enter a number to convert')); } catch (_) {} return; }
+    if (v == null) { numpadRefuse(np.buf === '' ? t('Enter a number to convert') : calcSum(np.buf).err); return; }
     const out = k === 'kg2lb' ? kgToLb(v) : lbToKg(v);
     np.buf = String(Math.round(out * 10) / 10);
     try { toast(`${v} ${k === 'kg2lb' ? 'kg → ' + np.buf + ' lb' : 'lb → ' + np.buf + ' kg'}`); } catch (_) {}
@@ -47603,10 +47740,12 @@ function numpadHandleKey(k) {
   const timeR = !isW && M.mode === 'time'; // feat 288
   const decimal = isW ? true : (M.mode === 'distance');
   const sign = isW && M.mode === 'bodyweight';
+  const was = np.buf;
   np.buf = numpadApplyKey(np.buf, k, { decimal: decimal, sign: sign, maxLen: 7, calc: calc, time: timeR });
+  if (np.buf === was && was !== k && /^[\d.]$/.test(k)) { numpadRefuse(k !== '.' ? t('No room for more digits') : decimal ? t('There is already a decimal point') : t('Reps must be a whole number from 1 to 999')); return; }   // feat 910
   // feat 279 — keystrokes only update the numpad's own display; the set field stays put until Next / Done.
   const disp = sheet ? sheet.querySelector('.np-display') : null;
-  if (disp) disp.textContent = calc ? formatCalcDisplay(np.buf) : (np.buf === '' ? '0' : np.buf);
+  if (disp) { disp.classList.remove('no'); disp.textContent = calc ? formatCalcDisplay(np.buf) : (np.buf === '' ? '0' : np.buf); }
 }
 // feat 100 — a digit key taps to its digit, but HELD (from an empty field) enters digit x10 (hold 7 -> 70).
 // With digits already present, or in calculator mode, a hold is just a normal short press of the digit.
@@ -47823,6 +47962,7 @@ function bindSetsForm() {
 
   document.querySelectorAll('#trk-sets-container input').forEach(input => {
     input.addEventListener('input', () => commitSetField(parseInt(input.dataset.i), input.dataset.field, input.value));
+    input.addEventListener('change', () => tellSetProblem(parseInt(input.dataset.i), input.dataset.field));   // feat 910
   });
   // feat 257 — tap the live hold timer to record the current elapsed seconds as this timed set's value.
   document.querySelectorAll('.hold-timer-btn[data-hold-idx]').forEach(btn => btn.addEventListener('click', () => holdTimerTap(btn)));
@@ -48119,7 +48259,7 @@ function exitSuperset() {
   savePending(); renderModal(); updateFAB(); updateSaveBtn();
 }
 function saveSuperset() {
-  if (typeof modalState !== 'undefined' && modalState.numpad && modalState.numpad.open && typeof _numpadFlush === 'function') _numpadFlush(modalState.numpad);
+  if (typeof modalState !== 'undefined' && modalState.numpad && modalState.numpad.open && !_numpadFlush(modalState.numpad)) return;
   ssSync();
   const ss = pending.superset, list = ssList(ss);
   if (list.length < 2) return;
@@ -48312,7 +48452,7 @@ function saveSetsTrendComment(varUuid, validSets) {
 function saveSets(endingWorkout) {
   // feat 86 — returns a Promise<boolean> (themed confirm replaces native confirm()).
   // feat 114 — endingWorkout=true skips the post-save picker routing (the caller is ending the workout).
-  if (typeof modalState !== 'undefined' && modalState.numpad && modalState.numpad.open && typeof _numpadFlush === 'function') _numpadFlush(modalState.numpad); // feat 279 — commit any open numpad buffer before saving
+  if (typeof modalState !== 'undefined' && modalState.numpad && modalState.numpad.open && !_numpadFlush(modalState.numpad)) return Promise.resolve(false); // feat 279 — commit any open numpad buffer before saving
   if (roBlocked('log sets')) return Promise.resolve(false);
   if (!pending.varUuid) { toast(t('Pick an exercise')); return Promise.resolve(false); }
   const nowIso = new Date().toISOString();
@@ -48383,7 +48523,7 @@ function saveSets(endingWorkout) {
     render(); // refresh the dashboard behind the still-open modal
     modalState.showPicker = true; modalState.isEditing = false; modalState.exNoteEditing = false;
     const idx = (plan && session) ? currentPlanStepIndex(session, plan) : null;
-    modalState.planStepFilter = (plan && idx != null && idx < plan.steps.length) ? idx : null;
+    modalState.planStepFilter = (plan && idx != null && idx < plan.steps.length) ? idx : null; modalState.planStepPart = null; modalState.pickerStepsOpen = false;
     if (modalState.planStepFilter != null) { resetPickerNormalFilters(); _planLoadCtx = plan.steps[modalState.planStepFilter].load || 'moderate'; } // feat 179 — advancing to the next step resets the pills/search
     renderModal();
     annunceStepDesc(); // feat 494 — announce the auto-advanced step's detailed description
@@ -48664,7 +48804,12 @@ try { refreshWakeLock(); } catch (_) {}
 try { if (typeof hrTryReconnect === 'function' && state.hrDevice) hrTryReconnect().catch(() => {}); } catch (_) {}
 try { if (typeof indexedDB !== 'undefined') setTimeout(soundClipsWarm, 0); } catch (_) {} // feat 550 — decode the custom sound clips once (after the script, past the clip lets' TDZ) // feat 159 — re-attach on boot/reopen
 // feat 57 — tap outside the numpad to dismiss it
-document.getElementById('trk-numpad-backdrop')?.addEventListener('click', closeNumpad);
+document.getElementById('trk-numpad-backdrop')?.addEventListener('click', () => closeNumpad(true));
+document.querySelector('#trk-modal > .modal-footer')?.addEventListener('click', e => {   // feat 910 — a greyed-out Save says what is missing
+  const b = document.getElementById('trk-save-btn'), x = b.getBoundingClientRect();
+  if (!b.disabled || e.target !== e.currentTarget || e.clientX < x.left || e.clientX > x.right) return;
+  updateSaveBtn(); if (b.title) toast(b.title, 4000);
+});
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
     const av = document.getElementById('anat-viewer'); // feat 455 — the chart viewer sits above everything
@@ -48705,7 +48850,7 @@ document.addEventListener('keydown', e => {
   else if (key === ':') npk = 'colon';
   else if (key === 'Backspace') npk = 'back';
   else if (key === 'Enter') npk = 'next';
-  else if (key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); closeNumpad(); return; }
+  else if (key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); closeNumpad(true); return; }
   else if (state.calcMode === true && (key in _NP_KEYMAP)) npk = _NP_KEYMAP[key];
   if (npk == null) return;
   e.preventDefault();
@@ -48717,7 +48862,7 @@ document.addEventListener('keydown', e => {
 document.addEventListener('click', uiTapFeedback, true);
 
 // feat 53 — single source of truth for the build stamp; auto-rewritten by the .githooks pre-commit hook.
-const APP_BUILD = 'build 625 · 2026-12-13 17:20';
+const APP_BUILD = 'build 626 · 2026-12-18 09:46';
 
 /* ============================================================
    REST TIMER RUNTIME (feat 51) — global bar + 1s tick.
@@ -58936,12 +59081,12 @@ function guideText(gid) {
 function _navUnreadCount(id) { return id === 'study' ? studyUnreadTotal() : id === 'glossary' ? glossUnreadCount() : id === 'advice' ? adviceUnreadCount() : 0; }
 function refreshStudyBadge() { try { document.querySelectorAll('[data-study-badge]').forEach(el => { const n = _navUnreadCount(el.dataset.studyBadge); el.textContent = n > 0 ? String(n) : ''; el.style.display = n > 0 ? '' : 'none'; }); } catch (_) {} }
 function studyDailyNudge() {
-  if (!state.studyNudge) return;
+  if (!state.studyNudge || getActiveSession()) return;   // feat 910 — not in the middle of a workout (messages now show over the exercise sheet)
   const today = new Date().toDateString(), sp = state.studyPod || {};
   if (sp.nudgeDay === today || sp.lastListenDay === today) return; // not twice a day, and not if you already listened
   const n = studyUnreadTotal(); if (n <= 0) return;
   state.studyPod = { ...sp, nudgeDay: today }; saveState();
-  setTimeout(() => { try { toast(`📚 ${n} unread study item${n === 1 ? '' : 's'} — open Study to read or 🎧 listen`); } catch (_) {} }, 1800);
+  setTimeout(() => { try { if (!modalState.open) toast(`📚 ${n} unread study item${n === 1 ? '' : 's'} — open Study to read or 🎧 listen`); } catch (_) {} }, 1800);
 }
 // The current filtered-by-search/category glossary list, in display order (alpha), used for read counts.
 function glossVisibleList() {

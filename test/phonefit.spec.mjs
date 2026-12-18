@@ -79,7 +79,7 @@ test('feat 899 — on a touch screen the picker search opens the in-app keyboard
   await page.locator('#trk-picker-input').tap(); await page.waitForTimeout(300);
   const r0 = await page.evaluate(() => ({ open: !!document.querySelector('#osk-kb.open'), im: document.getElementById('trk-picker-input').inputMode }));
   expect(r0.open).toBe(true); expect(r0.im, 'the phone keyboard is suppressed').toBe('none');
-  for (const k of 'squat') await page.locator(`#osk-kb [data-osk="${k}"]`).tap();
+  for (const k of 'squat') await page.locator(`#osk-kb [data-osk="${k}"]`).tap(); await page.waitForTimeout(250);   // feat 908 — the list follows a moment after the last letter
   const r1 = await page.evaluate(() => { const kb = document.getElementById('osk-kb').getBoundingClientRect(), inp = document.getElementById('trk-picker-input'), row = document.querySelector('#trk-picker-results-wrap .picker-var');
     return { v: inp.value, focus: document.activeElement === inp, inBottom: inp.getBoundingClientRect().bottom, kbTop: kb.top, rowBottom: row ? row.getBoundingClientRect().bottom : 9999, rowText: row ? row.textContent : '' }; });
   expect(r1.v).toBe('squat'); expect(r1.focus, 'the box keeps the focus').toBe(true);
@@ -88,6 +88,37 @@ test('feat 899 — on a touch screen the picker search opens the in-app keyboard
   await page.locator('#osk-kb [data-osk="bs"]').tap(); expect(await page.inputValue('#trk-picker-input')).toBe('squa');
   await page.locator('#osk-kb [data-osk="go"]').tap(); await page.waitForTimeout(400);
   expect(await page.evaluate(() => ({ kb: !!document.querySelector('#osk-kb.open'), picked: !!pending.varUuid && !document.getElementById('trk-picker-input') }))).toEqual({ kb: false, picked: true });
+});
+
+/* feat 908 — "the search keyboard stops responding, and sits over the number pad once the exercise is picked" */
+const openSearch = async page => { await page.evaluate(() => { state.studyNudge = false; openLogModal(); }); await page.locator('#trk-picker-input').tap(); await page.waitForSelector('#osk-kb.open'); await page.waitForTimeout(200); };
+const key = (page, k) => page.locator(`#osk-kb [data-osk="${k}"]`).tap();
+
+test('feat 908 — while searching, the list gets the screen: filters, top bar and Save make way, and come back', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'touch only');
+  await openSearch(page);
+  const m = () => page.evaluate(() => { const kb = document.querySelector('#osk-kb.open'), w = document.getElementById('trk-picker-results-wrap').getBoundingClientRect(), vis = q => { const e = document.querySelector(q); return !!(e && e.getClientRects().length); };
+    return { room: kb ? kb.getBoundingClientRect().top - Math.max(0, w.top) : 0, gap: kb ? kb.getBoundingClientRect().top - w.bottom : 0, h: innerHeight, pills: vis('#trk-modal-body .pill-row'), save: vis('#trk-modal-footer'), top: getComputedStyle(document.getElementById('app-topbar')).display }; });
+  const on = await m(); expect(on.room / on.h, 'the list has over 40% of the screen').toBeGreaterThan(0.4); expect(on.gap).toBeGreaterThanOrEqual(-1); expect(on).toMatchObject({ pills: false, save: false, top: 'none' });
+  await key(page, 'hide'); await page.waitForTimeout(200); const off = await m(); expect(off).toMatchObject({ pills: true, save: true }); expect(off.top).not.toBe('none');
+});
+
+test('feat 908 — the keyboard closes with its box, however the box goes away, and never shares the screen with the number pad', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'touch only');
+  const open = () => page.evaluate(() => [!!document.querySelector('#osk-kb.open'), document.body.classList.contains('osk-picker')]);
+  await openSearch(page); await page.evaluate(() => { document.getElementById('trk-picker-input').remove(); }); await page.waitForTimeout(150); expect(await open(), 'the box was removed').toEqual([false, false]);
+  await page.evaluate(() => closeLogModal()); await openSearch(page); await page.locator('#trk-picker-results-wrap .picker-var').first().tap(); await page.waitForTimeout(400); expect(await open(), 'an exercise was picked').toEqual([false, false]);
+  await page.evaluate(() => { closeLogModal(); pending.varUuid = null; }); await openSearch(page);
+  await page.evaluate(() => { for (const [k] of VAR_INDEX) if (exMode(k).mode === 'standard') { pending = { varUuid: k, subUuid: null, sets: [{ w: '', r: '' }] }; break; } openNumpad(0, 'w'); });
+  expect(await open(), 'the number pad opened').toEqual([false, false]); expect(await page.evaluate(() => document.getElementById('trk-numpad').classList.contains('open'))).toBe(true);
+});
+
+test('feat 908 — typing carries on when the sheet is redrawn under the keyboard', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'touch only');
+  await openSearch(page); for (const k of 'ro') await key(page, k); await page.waitForTimeout(150);
+  await page.evaluate(() => renderModal()); await page.waitForTimeout(150); await key(page, 'w'); await page.waitForTimeout(250);
+  const r = await page.evaluate(() => ({ v: document.getElementById('trk-picker-input').value, open: !!document.querySelector('#osk-kb.open'), rows: [...document.querySelectorAll('#trk-picker-results-wrap .picker-var')].slice(0, 3).map(x => x.textContent.toLowerCase()) }));
+  expect(r.v).toBe('row'); expect(r.open).toBe(true); r.rows.forEach(x => expect(x).toContain('row'));
 });
 
 test('feat 899 — with the setting off the phone keyboard is used', async ({ page, isMobile }) => {
