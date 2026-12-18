@@ -80,10 +80,11 @@ test('feat 461 — carries log distance, the hold logs time, everything else log
       standardCount: (byMode.standard || []).length, bodyweight: byMode.bodyweight || [],
       loader: autoSetupKind(fam.variations.find(v => v.id === 'sbag-shoulder').uuid) };
   });
-  expect(r.distance, 'all seven carries are distance-logged').toEqual(['sbag-bear-hug-carry', 'sbag-carry-medley',
-    'sbag-front-rack-carry', 'sbag-overhead-carry', 'sbag-shoulder-carry', 'sbag-suitcase-carry', 'sbag-zercher-carry']);
+  // feat 911 — the two drags and the walking lunge travel too, so they are logged by distance (steps or metres) like the seven carries
+  expect(r.distance, 'the seven carries, the two drags and the walking lunge are distance-logged').toEqual(['sbag-bear-crawl-drag', 'sbag-bear-hug-carry', 'sbag-carry-medley', 'sbag-drag',
+    'sbag-front-rack-carry', 'sbag-overhead-carry', 'sbag-shoulder-carry', 'sbag-shouldered-lunge', 'sbag-suitcase-carry', 'sbag-zercher-carry']);
   expect(r.time).toEqual(['sbag-hold']);
-  expect(r.standardCount).toBe(35);
+  expect(r.standardCount).toBe(32);
   expect(r.bodyweight, 'a loaded implement is never bodyweight-mode').toEqual([]);
   expect(r.loader, 'one implement, one weight → the single-weight picker').toBe('dumbbell');
 });

@@ -14,6 +14,7 @@ test.beforeEach(async ({ page }) => {
     state.sessions = [{ id: 'cur', date: new Date().toISOString(), exercises: [] }]; saveState(); currentPage = 'workout'; render();
   });
 });
+const SHEET = 450;   // the app swallows a real tap on a sheet younger than 400 ms (the ghost-tap guard, feat 553), so wait before tapping in one
 const sheet = page => page.evaluate(() => ({ bout: !!document.querySelector('.cardio-form'), head: [...document.querySelectorAll('.set-header > div')].map(x => x.textContent.trim()).filter(Boolean),
   weight: !!document.querySelector('#trk-sets-container [data-field="w"]'), locked: (document.querySelector('#trk-sets-container [data-field="r"]') || {}).disabled, save: document.getElementById('trk-save-btn').textContent }));
 
@@ -63,7 +64,7 @@ test('a distance can be counted in steps: no weight needed, the unit stays on th
   await page.evaluate(() => openEx('duck-walk'));
   expect(await sheet(page)).toMatchObject({ head: ['Set', 'Weight', 'Metres ▾'], weight: true, locked: false });
   await expect(page.locator('.ex-mode-hint')).toContainText('A step here is about 31 cm for your height');
-  await page.locator('#trk-dist-unit').click(); await page.locator('.choice-btn', { hasText: 'Steps' }).click();
+  await page.locator('#trk-dist-unit').click(); await page.waitForTimeout(SHEET); await page.locator('.choice-btn', { hasText: 'Steps' }).click();
   await expect(page.locator('#trk-dist-unit')).toHaveText('Steps ▾');
   await page.fill('#trk-sets-container [data-field="r"]', '20'); await page.evaluate(() => renderModal());
   expect(await page.evaluate(() => [pending.sets[0].u, isSetValid(pending.sets[0]), document.querySelector('.set-chip').textContent])).toEqual(['st', true, '120 steps≈ 6 m']);
@@ -91,11 +92,11 @@ test('a step is sized by your height and the kind of movement, or by your own me
   expect(await len()).toEqual([0.31, 0.36, 0.9, 0.54, 0.59, 0.63]);
   await page.evaluate(() => { state.profile.heightCm = null; }); expect((await len())[2], 'no height yet: a typical 170 cm').toBe(0.85);
   await page.evaluate(() => { state.profile.heightCm = 180; openEx('farmers-walk'); });
-  const set = async txt => { await page.locator('#trk-dist-unit').click(); await page.locator('.choice-btn', { hasText: 'Set my step length' }).click(); await page.fill('.choice-input', txt); await page.locator('[data-pd="ok"]').click(); await page.waitForTimeout(300); };
+  const set = async txt => { await page.locator('#trk-dist-unit').click(); await page.waitForTimeout(SHEET); await page.locator('.choice-btn', { hasText: 'Set my step length' }).click(); await page.waitForTimeout(SHEET); await page.fill('.choice-input', txt); await page.locator('[data-pd="ok"]').click(); await page.waitForTimeout(300); };
   await set('15 2000'); expect(await page.evaluate(() => [stepLen(pending.varUuid), document.getElementById('trk-toast').textContent])).toEqual([0.54, 'A step is between 5 cm and 3 m. Type the distance in metres, then the steps, like 15 22.']);
   await set('15 22'); expect(await page.evaluate(() => stepLen(pending.varUuid))).toBe(0.682); await expect(page.locator('.ex-mode-hint')).toContainText('68 cm, as you set it');
   await set('60'); expect(await page.evaluate(() => stepLen(pending.varUuid)), 'one number is centimetres').toBe(0.6);
-  await page.locator('#trk-dist-unit').click(); await page.locator('.choice-btn', { hasText: 'Use the estimate again' }).click(); expect(await page.evaluate(() => stepLen(pending.varUuid))).toBe(0.54);
+  await page.locator('#trk-dist-unit').click(); await page.waitForTimeout(SHEET); await page.locator('.choice-btn', { hasText: 'Use the estimate again' }).click(); expect(await page.evaluate(() => stepLen(pending.varUuid))).toBe(0.54);
 });
 
 test('editing a logged exercise keeps each set\'s unit and effort rating', async ({ page }) => {

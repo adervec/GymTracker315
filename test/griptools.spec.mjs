@@ -192,7 +192,8 @@ test('feat 493 - the balance holds go to time, the BOSU push-up to bodyweight, t
   });
   expect(r.timeModes).toEqual(['time', 'time']);
   expect(r.bwMode).toBe('bodyweight');
-  expect(r.repModes.every(m => m !== 'time')).toBe(true); // feat 519 — reps, loaded or bodyweight
+  // feat 911: BFR walking ("5 min rounds") and the four recovery tools ("30-60 s") are done for a time, by their own notes; the rest stay reps, loaded or bodyweight (feat 519)
+  expect(r.repModes).toEqual(['standard', 'standard', 'time', 'bodyweight', 'bodyweight', 'bodyweight', 'bodyweight', 'bodyweight', 'time', 'time', 'time', 'time']);
 });
 
 test('feat 493 - BFR, the ladder, the balance tools and the recovery drawer are reachable from search', async ({ page }) => {
