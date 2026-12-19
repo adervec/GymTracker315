@@ -9316,6 +9316,8 @@ Object.entries({
   'partner-resisted-push-up': ['push-up', 'none', {}],                          // NEAREST: no partner pressing down
   'partner-towel-curl': ['biceps-curl', 'band', {}],                            // NEAREST: a band under the feet stands in for the towel and the partner
 }).forEach(([id, rt]) => { RS_ROUTE[id] = rt; });
+// pinned, so the "one-arm" in the title does not lift a hand off the floor of a drawing that is still the two-arm one (NEAREST)
+RS_ROUTE['one-arm-handstand-push-up'] = ['handstand', 'none', { press: 1, wall: 1 }]; RS_ROUTE['half-one-arm-handstand-push-up'] = ['handstand', 'none', { press: 1, wall: 1, rom: [0.5, 1] }];
 Object.entries({
   'prisoner-push-up': { rom: [0, 0.5] }, 'half-push-up': { rom: [0.5, 1] }, 'half-one-arm-push-up': { rom: [0.5, 1] }, 'uneven-push-up': { hp: 'ball', one: 1 },
   'lever-push-up': { uni: 1, archer: 1, grip: 1.6 },                            // NEAREST: the archer push-up; the straight arm's hand is not on a ball

@@ -16,7 +16,7 @@ test('feat 603 — mobility exercises reach the right areas; strength work reach
   });
   expect(r.pigeon).toContain('hips');
   expect(r.couch).toEqual(expect.arrayContaining(['hipflex']));
-  expect(r.puppy).toEqual(['tspine']);          // "T-Spine" is the upper back, not the low back too
+  expect(r.puppy).toEqual(['tspine', 'lats']);  // "T-Spine" is the upper back, not the low back too (feat 914: and it names the lats it stretches)
   expect(r.calf).toContain('calves');
   expect(r.butterfly).toContain('adductors');
   expect(r.bench).toEqual([]);
