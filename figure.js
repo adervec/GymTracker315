@@ -9589,8 +9589,44 @@ let _rsUid = 0;
    set of bones), so she is the same rig with a different surface: slimmer arms, neck and waist, a smaller ribcage
    and shoulders, fuller hips and glutes, a cropped top, and a ponytail in place of the mane. SC scales every radius
    and every offset of the part being drawn, so the muscles stay on the limb they belong to. */
+/* feat 916 - YOUR BUILD ON THE 3D FIGURE. The figure is drawn for a 180 cm reference body. rsBuild() turns what the Body page knows
+   into factors on it: girths (or, without them, BMI) widen or slim each part; inseam, arm span and shoulder width, each as a share of
+   your height, set the leg, arm and shoulder lengths, and the trunk takes up what the legs leave so the figure stays one height.
+   rsFitJoints() re-proportions one frame: the legs grow from the ankles (feet stay planted), the trunk from the hips, the arms from the
+   shoulders. Nothing else in the scene moves, so with your proportions a hand may not quite meet a bar: animations use the standard
+   build unless you turn "my build" on (state.rsFitAnim); the avatar on the Body page and the muscle map always use yours.
+   ponytail: the reference girths are typical values, not a population table; replace with one if the build ever looks off. */
+const RS_GIRTH_F = { neckCm: 32, chestCm: 90, waistCm: 75, hipsCm: 98, bicepsCm: 28, thighCm: 55, calfCm: 36, shouldersCm: 100, forearmCm: 24 };
+let _rsBuildC = null;
+function rsBuild(fig) {
+  if (typeof state === 'undefined' || !state || typeof latestGirth !== 'function') return null;
+  const now = Date.now(); if (_rsBuildC && _rsBuildC.f === fig && now - _rsBuildC.t < 500) return _rsBuildC.v;   // asked for on every frame
+  const c = _rsClamp, H = state.profile && state.profile.heightCm > 0 ? +state.profile.heightCm : 0, we = latestBodyCompWith('weightKg'), b = we && H ? bmi(we.weightKg, H) : 0;
+  const wf = b ? c(1 + (b - 22) * 0.03, 0.85, 1.4) : 1, lf = 1 + (wf - 1) * 0.6;
+  const gw = (key, d) => { const v = latestGirth(key), g = GIRTH_FIELDS.find(x => x.key === key), ref = g && ((fig === 'f' && RS_GIRTH_F[key]) || g.ref); return v > 0 && ref ? c(v / ref * (H ? 175 / H : 1), 0.8, 1.4) : d; };
+  const ins = latestGirth('inseamCm'), span = latestGirth('wingspanCm'), sw = latestGirth('shoulderWidthCm'), SW = fig === 'f' ? 0.215 : 0.228;
+  const kL = ins > 0 && H ? c(ins / H / 0.45, 0.9, 1.12) : 1, kS = sw > 0 && H ? c(sw / H / SW, 0.85, 1.2) : 1, kA = span > 0 && H ? c((span - (sw > 0 ? sw : SW * H)) / ((1 - SW) * H), 0.9, 1.12) : 1;
+  const torso = [gw('hipsCm', wf), gw('waistCm', wf), gw('chestCm', wf), gw('shouldersCm', 1 + (wf - 1) * 0.4)];
+  const B = { kL, kS, kA, kT: (180 - RS_HIP * kL) / (180 - RS_HIP), leg: (gw('thighCm', lf) + gw('calfCm', lf)) / 2, arm: (gw('bicepsCm', lf) + gw('forearmCm', lf)) / 2, neck: gw('neckCm', 1), torso, tm: (torso[1] + torso[2]) / 2 };
+  const v = [kL, kS, kA, B.leg, B.arm, B.neck].concat(torso).every(x => Math.abs(x - 1) < 0.005) ? null : B;
+  _rsBuildC = { f: fig, t: now, v }; return v;
+}
+function rsFitJoints(J, B) {
+  if (!B || !J || !J.legs || !J.arms || (B.kL === 1 && B.kS === 1 && B.kA === 1)) return J;
+  const z = p => p[2] || 0, sc = (o, p, k) => [o[0] + (p[0] - o[0]) * k, o[1] + (p[1] - o[1]) * k, z(o) + (z(p) - z(o)) * k], mv = (p, d) => [p[0] + d[0], p[1] + d[1], z(p) + d[2]], df = (a, b) => [a[0] - b[0], a[1] - b[1], z(a) - z(b)];
+  const ds = J.legs.map(l => df(l.hip, l.ankle).map(x => x * (B.kL - 1))), d = [0, 1, 2].map(i => ds.reduce((a, x) => a + x[i], 0) / (ds.length || 1));   // how far each hip rises; the pelvis takes the mean
+  const legs = J.legs.map((l, n) => { const e = df(d, ds[n]), f = p => mv(sc(l.ankle, p, B.kL), e); return Object.assign({}, l, { hip: f(l.hip), knee: f(l.knee), ankle: mv(l.ankle, e) }); });
+  const h0 = [J.hip[0], J.hip[1], J.zc || 0], up = p => mv(sc(h0, p, B.kT), d);
+  const c0 = J.arms.length === 2 ? [0, 1, 2].map(i => ((J.arms[0].sh[i] || 0) + (J.arms[1].sh[i] || 0)) / 2) : [J.shd[0], J.shd[1], J.zc || 0], c1 = up(c0);
+  const arms = J.arms.map(a => { const sh = mv(sc(c0, a.sh, B.kS), df(c1, c0)), f = p => p && mv(sc(a.sh, p, B.kA), df(sh, a.sh)); return Object.assign({}, a, { sh, el: f(a.el), grip: f(a.grip) }); });
+  const s2 = up([J.shd[0], J.shd[1], J.zc || 0]);
+  return Object.assign({}, J, { legs, arms, hip: [h0[0] + d[0], h0[1] + d[1]], shd: [s2[0], s2[1]], zc: (J.zc || 0) + d[2], neck: up(J.neck), head: up(J.head), spine: J.spine ? J.spine.map(up) : J.spine });
+}
+function rsStandSpec() { const sp = RS_MOTIONS.mobility('none', {}); sp.rig = true; rsApplyMods(sp, {}); return sp; }
+// you, standing: your look, your build; m lights muscles (name -> 0..1), as the muscle map does
+function rsMyAvatarSvg(view, m) { return rsStageSvg(rsStandSpec(), 0, view, { noPath: true, fit: true, m: m || {}, label: view === 'back' ? t('Back') : t('Front') }); }
 function rsFigure() { return (typeof state !== 'undefined' && state && state.rsFigure === 'f') ? 'f' : 'm'; }
-function rsScene(spec, J, view, phase, fig, look) {
+function rsScene(spec, J, view, phase, fig, look, B) {   // B: the reader's build (rsBuild), or nothing for the standard one
   const LK = rsLook(fig, look), MT = rsLookMats(LK);
   const FEM = fig === 'f'; let SC = 1;
   const P0 = rsProject(view, spec.cam); let XF = null; const P = (q) => XF ? P0(XF(q)) : P0(q), items = [], defs = [], uid = 'rs' + ((_rsUid = (_rsUid + 1) % 1e6)) + 'g'; let gid = 0;   // ids are unique per render: several stages share a page
@@ -9745,7 +9781,7 @@ function rsScene(spec, J, view, phase, fig, look) {
   const off = (pt, v, d, dz) => [pt[0] + v[0] * d * SC, pt[1] + v[1] * d * SC, (pt[2] || 0) + (dz || 0) * SC];
   /* the side a limb's muscles sit on is square to the limb as seen from the side. A limb pointing at the viewer has no such side, so a fixed one stands in; the two are blended as the limb shortens (they used to switch at one length, and the muscles jumped) */
   const sideOf = (px, py, len, lo, fx) => { const k = _rsClamp((len - lo * 0.5) / lo, 0, 1), e = k * k * (3 - 2 * k), x = fx + (px - fx) * e, y = py * e, h = Math.hypot(x, y); return h > 0.15 ? [x / h, y / h] : [fx, 0]; };
-  SC = FEM ? 0.97 : 1;
+  SC = (FEM ? 0.97 : 1) * (B ? B.leg : 1);
   /* feat 905 — THE BARE FOOT: heel, the two borders of the sole (the inner one is the arch), the instep, and five toes in two
      pieces each from a slanting line of knuckles; the shape comes from rsFootGeo, so a prop can find a toe tip too. Its glows sit
      where a camera can see them: the foot's own muscles along both borders (and under the sole), the short toe flexors low on the
@@ -9802,7 +9838,7 @@ function rsScene(spec, J, view, phase, fig, look) {
   });
   // the trunk on the spine (straight, or rolled for the Jefferson curl): a small waist under a big ribcage
   const sp = J.spine ? J.spine.map(p => [p[0], p[1], p[2] || 0]) : [0, 1 / 3, 2 / 3, 1].map(t => [_rsLerp(J.hip[0], J.shd[0], t), _rsLerp(J.hip[1], J.shd[1], t), 0]);
-  const tz = FEM ? [8.6, 4.9, 7.4, 8.2] : [6.6, 5.4, 8.6, 9.6], tr = FEM ? [12.8, 9.4, 12.8, 10.6] : [10.6, 9.4, 13.6, 11.6], SHN = FEM ? 3.6 : 1; SC = FEM ? 0.84 : 1;
+  const tz = FEM ? [8.6, 4.9, 7.4, 8.2] : [6.6, 5.4, 8.6, 9.6], tr = FEM ? [12.8, 9.4, 12.8, 10.6] : [10.6, 9.4, 13.6, 11.6], SHN = FEM ? 3.6 : 1; SC = (FEM ? 0.84 : 1) * (B ? B.tm : 1); if (B) B.torso.forEach((k, i) => { tz[i] *= k; tr[i] *= k * (i === 3 ? B.kS : 1); });
   const BR = _rsClamp(J.breath || 0, -1, 1), RB = _rsClamp(J.ribs || 0, 0, 1);   /* feat 905 — a breath: the belly forward (+) or drawn in under the ribs (−), the lower ribs out to the sides */
   if (BR || RB) { tr[0] += 0.5 * BR; tr[1] += 1.3 * BR; tr[2] += 0.5 * RB; tz[1] += 0.4 * RB; tz[2] += 0.8 * RB; }
   const bellyF = t => 1.3 * BR * Math.max(0, 1 - Math.abs(t - 1) / 0.8);
@@ -9843,7 +9879,7 @@ function rsScene(spec, J, view, phase, fig, look) {
       GK = 'free'; glow('pelvicFloor', q(-5.5, 0), q(5.5, 0), 0.5, 1.0, 0.6, 0, 0, true, 9); glow('pelvicFloor', q(0, -5.5), q(0, 5.5), 0.5, 1.0, 0.6, 0, 0, true, 9); GK = 'detail'; }   // the floor of the pelvis: deep between the hips, so its glow is drawn as if seen through the body (moved toward the camera, which keeps its place on the screen)
     muscle('pecs', sp[2], sp[3], 0.66, 0.4, 0.3, 0.98, sd * 8.2, false, 13.4); muscle('pecs', sp[2], sp[3], 0.3, 0.42, 0.32, 1.0, sd * 9.0, false, 13.4); flush();
   });
-  capsule([J.shd[0], J.shd[1], (J.zc || 0) + RS.shHalf - SHN], [J.shd[0], J.shd[1], (J.zc || 0) - RS.shHalf + SHN], FEM ? 6.6 : 8.2, FEM ? 6.6 : 8.2, LK.top === 'tee' ? MT.top : MT.skin, LK.top === 'tee' ? 'shorts' : 'man', -0.2);
+  capsule([J.shd[0], J.shd[1], (J.zc || 0) + RS.shHalf * (B ? B.kS : 1) - SHN], [J.shd[0], J.shd[1], (J.zc || 0) - RS.shHalf * (B ? B.kS : 1) + SHN], FEM ? 6.6 : 8.2, FEM ? 6.6 : 8.2, LK.top === 'tee' ? MT.top : MT.skin, LK.top === 'tee' ? 'shorts' : 'man', -0.2);
   { // the lines a lean torso shows
     crease(T(0.25, chestF, 9.6), T(1.95, chestF, 10.6), 0.7, 0.5);
     crease(T(2.32, chestF, 13.4), T(2.95, chestF, 12.2), 0.8, 0.5);
@@ -9853,7 +9889,7 @@ function rsScene(spec, J, view, phase, fig, look) {
     crease(T(0.3, backF, 9.6), T(2.9, backF, 10.4), 1.0, 0.5);
   }
   // the neck and its cords, then the head: every part of the head is placed in the head's own frame
-  SC = FEM ? 0.8 : 1; capsule(J.neck, at3(J.neck, J.head, 0.6), 6.6, 6.0, MT.skin, 'man');
+  SC = (FEM ? 0.8 : 1) * (B ? B.neck : 1); capsule(J.neck, at3(J.neck, J.head, 0.6), 6.6, 6.0, MT.skin, 'man');
   { const hx = J.head[0] - J.neck[0], hy = J.head[1] - J.neck[1], hl = Math.hypot(hx, hy) || 1, hu = [hx / hl, hy / hl], fw = [hu[1], -hu[0]];
     const hs = J.hs || 0, hcs = Math.cos(hs), hsn = Math.sin(hs), tl = (fo, uo, z) => [J.head[0] + fw[0] * fo + hu[0] * (uo * hcs - (z || 0) * hsn), J.head[1] + fw[1] * fo + hu[1] * (uo * hcs - (z || 0) * hsn), J.head[2] + uo * hsn + (z || 0) * hcs];
     const hyw = J.hy || 0, ycs = Math.cos(hyw), ysn = Math.sin(hyw), hp = hyw ? (fo, uo, z) => tl(fo * ycs - (z || 0) * ysn, uo, fo * ysn + (z || 0) * ycs) : hs ? tl   // feat 668 — and a turned one
@@ -9955,7 +9991,7 @@ function rsScene(spec, J, view, phase, fig, look) {
       capsule(a, m, 3.7, 3.2, MT.mane, 'hair', -0.02); capsule(m, e, 3.2, 1.9, MT.mane, 'hair', -0.02); }); }
     else if (ST === 'bun') { ball(hp(-10.4, 7.4), 5.3, MT.mane, 'hair', 0.02); ball(hp(-8.4, 5.2), 3.4, MT.mane, 'hair', 0.02); }
     if (SX && Array.isArray(SX.post)) drawP(SX.post); }
-  SC = FEM ? 0.78 : 1;
+  SC = (FEM ? 0.78 : 1) * (B ? B.arm : 1);
   J.arms.forEach((a, i) => { const sd = i ? -1 : 1, sk = skin(sd), sks = soft(sd), el = a.el || at3(a.sh, a.grip, RS.upArm / RS.arm);
     const ab = [el[0] - a.sh[0], el[1] - a.sh[1]], al = Math.hypot(ab[0], ab[1]) || 1, afront = sideOf(-ab[1] / al, ab[0] / al, al, 8, 1);
     const fb = [a.grip[0] - el[0], a.grip[1] - el[1]], fl = Math.hypot(fb[0], fb[1]) || 1, ffront = sideOf(-fb[1] / fl, fb[0] / fl, fl, 6, 1);
@@ -10208,11 +10244,13 @@ let _rsFltN = 0;
 function rsStageSvg(spec, t, view, opts) {
   opts = opts || {}; if (view === 'reel' && typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches) view = 'three';   // a moving camera is motion the reader asked not to have
   const cam = view === 'reel' ? rsReelCam(spec, t) : null, V = cam || view; { const T = rsTotal(spec) || 1; t = ((t % T) + T) % T; }
-  const at = rsAt(spec, t), J = rsFrameAt(spec, t), wide = view === 'front' || view === 'back';
+  const at = rsAt(spec, t), wide = view === 'front' || view === 'back'; let J = rsFrameAt(spec, t);
+  const B = ((opts.fit != null ? opts.fit : (typeof state !== 'undefined' && state && state.rsFitAnim)) && typeof rsBuild === 'function') ? rsBuild(opts.fig || rsFigure()) : null; if (B) J = rsFitJoints(J, B);   // feat 916
   /* the glow of the working muscles is the mean of the last third of a second, so it rises and fades across a phase
      boundary however short the phases are (a two-phase blend jumped when a phase lasted less than the fade) */
   let ph = at.phase; if (spec.phases.length > 1) { const m = {}, N = 20; for (let k = 0; k < N; k++) { const q = rsAt(spec, t - k * 0.015).phase.m || {}; Object.keys(q).forEach(n => { m[n] = (m[n] || 0) + q[n] / N; }); } ph = { m }; }
-  const sc = rsScene(spec, J, V, ph, opts.fig || rsFigure(), opts.look);
+  if (opts.m) ph = { m: opts.m };
+  const sc = rsScene(spec, J, V, ph, opts.fig || rsFigure(), opts.look, B);
   const path = []; if (!opts.noPath) { for (let i = 0; i <= 24; i++) { const j = rsFrame(spec, i / 24), q = rsProject(V, spec.cam)((j.xf || (x => x))([j.bar[0], j.bar[1], (wide || (spec.rig && spec.equip !== 'barbell')) ? ((j.bar3 && spec.rig && spec.equip !== 'barbell') ? j.bar3[2] || 0 : 0) : 70])); path.push(q[0].toFixed(1) + ' ' + q[1].toFixed(1)); } }
   const now = sc.P([J.bar[0], J.bar[1], (wide || (spec.rig && spec.equip !== 'barbell')) ? ((J.bar3 && spec.rig && spec.equip !== 'barbell') ? J.bar3[2] || 0 : 0) : 70]);
   const body = rsSmoothOrder(spec, t, cam ? 'reel' : view, opts.fig || rsFigure(), sc.items, cam ? cam.run : undefined);   // a cut starts a new run: nothing fades across it

@@ -2,6 +2,14 @@
  {
   "date": "2026-12-19",
   "items": [
+   "My avatar, on the Body page: the 3D figure in your own look, now with your build and proportions. Weight and tape measurements set how broad each part is; height, inseam, arm span and shoulder width set the leg, arm and shoulder lengths.",
+   "The muscle map can be shown on your avatar: tap My avatar on the volume heatmap and the muscles you trained light up on your own figure. Tap it again for the detailed chart.",
+   "Exercise animations keep the standard build, where every hand meets its bar. A switch on the avatar card puts your build into the animations too, if you want it."
+  ]
+ },
+ {
+  "date": "2026-12-19",
+  "items": [
    "Measurements due now show on the home screen: anything missing or older than its reminder interval, with a button to go and enter it. It stays out of the way during a workout.",
    "Each measurement has its own reminder interval. Open Reminders on that card, or Settings > Biometrics > Measurement reminders, and pick never, 7, 14, 30, 60, 90, 180 or 365 days for each one.",
    "More measurements on the Body page: shoulders, forearm, wrist and ankle with the tape, and three lengths: inseam, arm span and shoulder width.",
