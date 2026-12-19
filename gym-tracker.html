@@ -3807,6 +3807,11 @@ body.workout-active.on-workout-page .topbar-shortcut-row { display: flex; } /* f
   /* feat 257 — live hold timer for timed sets (planks / dead hangs / wall sits / L-sits). Once the set has
      started (weight entered → wTs) the open row shows a count-up button; a tap drops the elapsed seconds into
      the Seconds field. Pulses subtly so it reads as live. */
+.measure-due-list { display:flex; flex-wrap:wrap; gap:6px 14px; font-size:13px; margin:6px 0 10px; }
+.measure-due-item > span { color:var(--text3); font-size:12px; }
+.measure-due-btns { display:flex; gap:8px; }
+.measure-due-btn { flex:1; min-height:44px; border-radius:9px; border:1px solid var(--border2); background:var(--input-bg); color:var(--text); font:inherit; font-weight:600; cursor:pointer; }
+.measure-due-btn.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
   .ex-bw-line { margin-top: 4px; font-size: 12px; color: var(--text2); }
   .set-bw-cell { display: flex; align-items: center; justify-content: center; color: var(--text3); font-weight: 700; letter-spacing: 0.5px; }
   .ex-bw-line.stale { color: var(--warn); }
@@ -10140,7 +10145,7 @@ const PENDING_KEY = 'overload_tracker_pending_v2';
 const SETTINGS_KEYS = ['pickerSearchScope','coworkReview','unit','tipsExpanded','tipsMode','maxWeightLb','maxWeightHard','alwaysConfirm','theme','autoSave','autoLoad','workoutControls',
   'profile','dashboard','longPressConfirm','bodyComp','bodyCompUnit','muscleWeights','muscleWeightPreset',
   'hiddenVars','hiddenMovements','customVariations','gyms','activeGymId','gymMemberships','glossaryHighlight','glossaryAsPage','settingsCollapse','lang',
-  'readonly','warnStaleBodyweight','warnOtherBiometrics','biometricStaleDays','calcMode','ttsTips','ttsVoice','coachPersona','coachVoices','coachAuto','reflectPills','metronome','annunciation','plans','seededPlanIds','hrDevice',
+  'readonly','warnStaleBodyweight','warnOtherBiometrics','biometricStaleDays','measureNag','calcMode','ttsTips','ttsVoice','coachPersona','coachVoices','coachAuto','reflectPills','metronome','annunciation','plans','seededPlanIds','hrDevice',
   'hiddenCategories','cardioGoals','bioAutoLoad','sound','exerciseMedia','refView','stravaActivities','exerciseSetup','pinProfiles','stravaAutoLoad','uiFeedback','trackerPress','restCues','audioHeadphonesOnly','anatomyChart','planDefaults','trendExclude','hideBranding','favoritePlans','favoriteVars','avatar','planPickMinutes','splitPlan','program','meso','mediaWatched','brandMark','aiExport','glossaryRead','studyRead','studyPod','studyNudge','spUI','holdCue','cowork','podOptions','profileSavedAt','timelapse','planQueue','restCuePins','targetSort','fuzzySearch','rsAvatar','rsFigure','rsAvatars','rsFilter','stepLen','distUnit'];
 
 /* ---- feat 328 — cross-device sync policy ---------------------------------------------------------
@@ -10158,7 +10163,7 @@ const DEVICE_LOCAL_KEYS = new Set(['theme','themeChosen','sound','metronome','an
   'autoSave','autoLoad','bioAutoLoad','stravaAutoLoad','aiExport','cowork','hrDevice','activeGymId',
   'dashboard','workoutControls','settingsCollapse','refView','glossaryAsPage','glossaryHighlight','spUI','holdCue',
   'anatomyChart','tipsExpanded','tipsMode','calcMode','alwaysConfirm','longPressConfirm','lang','readonly',
-  'brandMark','hideBranding','maxWeightLb','maxWeightHard','warnStaleBodyweight','warnOtherBiometrics','biometricStaleDays','studyNudge','timelapse']);
+  'brandMark','hideBranding','maxWeightLb','maxWeightHard','warnStaleBodyweight','warnOtherBiometrics','biometricStaleDays','measureNag','studyNudge','timelapse']);
 // User-data collections merged per-record below (so the coarse savedAt race can't block them).
 const SYNC_COLLECTION_KEYS = new Set(['plans','bodyComp','stravaActivities','customVariations','gyms','seededPlanIds',
   'exerciseMedia','exerciseSetup','cardioGoals','favoritePlans','favoriteVars','hiddenVars','hiddenMovements',
@@ -10366,6 +10371,7 @@ let state = {
   warnStaleBodyweight: true,    // warn at workout start if bodyweight is missing / stale
   warnOtherBiometrics: false,   // also warn for other biometrics (body fat, muscle, etc.) — default off
   biometricStaleDays: 14,       // a reading older than this counts as "stale" (~2 weeks)
+  measureNag: {},               // feat 915 - reminder interval in days for one measurement (0 = never); absent = the default
   // ---- On-screen-keypad calculator mode (feat 65); persistent, default off ----
   calcMode: false,
   // ---- Speak a random tip when an exercise is selected (feat 66); default on ----
@@ -10703,6 +10709,7 @@ function normalizeState() {
   if (typeof state.warnStaleBodyweight !== 'boolean') state.warnStaleBodyweight = true;
   if (typeof state.warnOtherBiometrics !== 'boolean') state.warnOtherBiometrics = false;
   if (!(state.biometricStaleDays > 0)) state.biometricStaleDays = 14;
+  if (!state.measureNag || typeof state.measureNag !== 'object' || Array.isArray(state.measureNag)) state.measureNag = {};
   if (typeof state.calcMode !== 'boolean') state.calcMode = false;
   if (typeof state.ttsTips !== 'boolean') state.ttsTips = true;
   if (typeof state.ttsVoice !== 'string') state.ttsVoice = 'auto'; // feat 210 — 'auto' = the gruff coach pick; 'system' = untouched
@@ -15526,6 +15533,14 @@ function renderSettingsDrawer() {
       </div>
     </div>
 
+    <div class="drawer-setting-row">
+      <div>
+        <div class="drawer-setting-label">${t('Measurement reminders')}</div>
+        <div class="drawer-setting-sub">${t('A reminder interval for each measurement: weight, tape, lengths and height')}</div>
+      </div>
+      <button class="drawer-pill" id="drawer-measure-nag" style="min-height:44px;">${t('Set')}</button>
+    </div>
+
     <div class="drawer-section-title" data-sec-id="metronome">${t('Metronome')}</div>
     <div style="font-size:11px;color:var(--text3);margin-bottom:10px;">${t('A customizable audio/haptic beat for pacing reps. Toggle it on the Log tab during a workout (off by default each workout).')}</div>
     <div class="drawer-setting-row">
@@ -16113,6 +16128,7 @@ function renderSettingsDrawer() {
     const v = parseInt(abInput.value);
     if (!isNaN(v) && v >= 1 && v <= 30) { ensureWC(); state.workoutControls.abandonMinutes = v; saveState(); toast(t('Abandon open set after: {v} min', { v: (v) })); }
   });
+  body.querySelector('#drawer-measure-nag')?.addEventListener('click', openMeasureNagSheet);   // feat 915
   const bsInput = body.querySelector('#drawer-biometric-stale');
   if (bsInput) bsInput.addEventListener('change', () => {
     const v = parseInt(bsInput.value);
@@ -16963,8 +16979,11 @@ const STEP_FACTORS = [[/duck walk/, 0.17], [/handstand/, 0.14], [/crawl|crab wal
 function stepLen(varUuid) {   // metres
   const own = state.stepLen && state.stepLen[varUuid]; if (own > 0) return own;
   const i = VAR_INDEX.get(varUuid), name = i ? (i.variation.title || '').toLowerCase() : '', f = STEP_FACTORS.find(x => x[0].test(name));
-  return Math.round((state.profile && state.profile.heightCm > 0 ? state.profile.heightCm : 170) * (f ? f[1] : 0.35)) / 100;
+  return Math.round(stepHeightCm() * (f ? f[1] : 0.35)) / 100;
 }
+// feat 915 - the height a step is worked out from: legs decide a stride, so a measured inseam wins (inseam / 0.45 is the height of someone of
+// average build with those legs); else the height in the profile; else 170 cm.
+function stepHeightCm() { const ins = latestGirth('inseamCm'); return ins > 0 ? ins / 0.45 : (state.profile && state.profile.heightCm > 0 ? state.profile.heightCm : 170); }
 function stepLenTxt(len) { return appFont.units() === 'imperial' ? appFont.fmt.unit(len * 39.3701, 'inch', 0) : appFont.fmt.unit(len * 100, 'centimeter', 0); }
 function distUnitName(u) { return u === 'st' ? t('Steps') : u === 'yd' ? t('Yards') : u === 'ft' ? t('Feet') : t('Metres'); }
 function distTxt(r, u) { return u === 'st' ? t.n('{n} step', '{n} steps', parseFloat(r) || 0, { n: r }) : r + ' ' + (DIST_M[u] ? u : 'm'); }
@@ -17008,7 +17027,7 @@ function askStepLen(v) {
   });
 }
 function distHintHtml(varUuid) {
-  const len = stepLenTxt(stepLen(varUuid)), own = !!(state.stepLen && state.stepLen[varUuid] > 0), tall = !!(state.profile && state.profile.heightCm > 0);
+  const len = stepLenTxt(stepLen(varUuid)), own = !!(state.stepLen && state.stepLen[varUuid] > 0), tall = !!(state.profile && state.profile.heightCm > 0) || latestGirth('inseamCm') > 0;
   return t('Distance: count your <b>steps</b>, or enter a measured distance. Tap the unit above the sets to switch.') + ' '
     + (own ? t('A step here is <b>{len}</b>, as you set it.', { len }) : tall ? t('A step here is about <b>{len}</b> for your height.', { len })
       : t('A step here is about <b>{len}</b> at a typical height: add yours in Settings for a better estimate.', { len }));
@@ -18619,24 +18638,60 @@ function roBlocked(action) {
 /* ---- Biometric freshness warnings (feat 63) ---- */
 function biometricStaleDays() { return (state.biometricStaleDays > 0) ? state.biometricStaleDays : 14; }
 function daysSinceIso(iso) { const ms = new Date(iso).getTime(); return isNaN(ms) ? Infinity : (Date.now() - ms) / 86400000; }
-function latestBodyCompWith(field) { return sortedBodyComp().find(e => e[field] != null) || null; }
-// Freshness warnings shown when a workout starts: bodyweight (if enabled) + other biometrics (opt-in).
-function biometricWarnings() {
-  const out = [], thr = biometricStaleDays();
-  if (state.warnStaleBodyweight !== false) {
-    const bw = latestBodyCompWith('weightKg');
-    if (!bw) out.push('no bodyweight recorded');
-    else { const d = daysSinceIso(bw.date); if (d > thr) out.push('bodyweight is ' + Math.round(d) + 'd old'); }
-  }
-  if (state.warnOtherBiometrics === true) {
-    [['bodyFatPct','body fat'],['muscleMass','muscle mass'],['boneMass','bone mass'],['bodyWaterPct','body water']].forEach(([f, label]) => {
-      const e = latestBodyCompWith(f);
-      if (!e) out.push('no ' + label + ' recorded');
-      else { const d = daysSinceIso(e.date); if (d > thr) out.push(label + ' is ' + Math.round(d) + 'd old'); }
-    });
-  }
+function latestBodyCompWith(field) { return sortedBodyComp().find(e => e[field] != null && !(field === 'weightKg' && e.weightCarried)) || null; }   // feat 915 - a carried weight is not a weigh-in
+/* feat 915 - EVERY measurement, each with its own reminder interval in days (state.measureNag[key]; 0 = never). Until you set one, the
+   default applies: bodyweight and the other scale readings follow the two older switches and "stale after"; tape measurements 30 days and
+   lengths a year, but only once you have logged them (nobody is nagged for a wrist they never measured); height and inseam are asked for
+   until they exist, because the step length is worked out from them. The home screen lists what is due; the workout-start toast keeps to
+   the scale readings, as before. */
+function bodyMeasures() {
+  return [{ key: 'weightKg', label: 'Bodyweight', warn: 'bodyweight', scale: 1, core: 1 }, { key: 'bodyFatPct', label: 'Body Fat', warn: 'body fat', scale: 1 }, { key: 'muscleMassKg', label: 'Muscle', warn: 'muscle mass', scale: 1 },
+    { key: 'boneMassKg', label: 'Bone', warn: 'bone mass', scale: 1 }, { key: 'bodyWaterPct', label: 'Water', warn: 'body water', scale: 1 }]
+    .concat(GIRTH_FIELDS.map(g => ({ key: g.key, label: g.label, tape: 1 })), LENGTH_FIELDS.map(g => ({ key: g.key, label: g.label, len: 1, core: g.key === 'inseamCm' })), [{ key: 'heightCm', label: 'Height', profile: 1, core: 1 }]);
+}
+function measureNagSet(m) { const v = state.measureNag && state.measureNag[m.key]; return typeof v === 'number' && v >= 0 ? v : null; }
+function measureNagDays(m) {
+  const own = measureNagSet(m); if (own != null) return own;
+  if (m.key === 'weightKg') return state.warnStaleBodyweight === false ? 0 : biometricStaleDays();
+  if (m.scale) return state.warnOtherBiometrics === true ? biometricStaleDays() : 0;
+  return m.tape ? 30 : 365;
+}
+function measuresDue() {
+  const out = [];
+  bodyMeasures().forEach(m => { const n = measureNagDays(m); if (!(n > 0)) return;
+    if (m.profile) { if (!(state.profile && state.profile.heightCm > 0)) out.push({ m, days: null }); return; }
+    const e = latestBodyCompWith(m.key);
+    if (!e) { if (m.scale || m.core || measureNagSet(m) > 0) out.push({ m, days: null }); return; }
+    const d = Math.floor(daysSinceIso(e.date)); if (d > n) out.push({ m, days: d }); });
   return out;
 }
+function measuresDueHtml() {
+  const due = measuresDue(); if (!due.length) return '';
+  return `<div class="card measure-due" id="measure-due"><div class="card-title">${t('📏 Measurements due')}</div>
+    <div class="measure-due-list">${due.map(x => `<span class="measure-due-item" data-measure="${x.m.key}">${escapeHtml(t(x.m.label))} <span>${escapeHtml(x.days == null ? t('not recorded') : agoDays(x.days))}</span></span>`).join('')}</div>
+    <div class="measure-due-btns"><button class="measure-due-btn primary" id="measure-due-go">${t('Update them')}</button><button class="measure-due-btn" id="measure-due-set">${t('Reminders')}</button></div></div>`;
+}
+function measureNagTxt(n) { return n > 0 ? t.n('every {n} day', 'every {n} days', n, { n }) : t('never'); }
+// the reminder sheet: every measurement with its interval; tap one to change it
+function openMeasureNagSheet() {
+  const ms = bodyMeasures();
+  choiceDialog({ title: t('Measurement reminders'), list: true, message: t('How often each measurement should be asked for again. What is due shows on the home screen.'),
+    choices: ms.map(m => ({ label: t('{name}: {often}', { name: t(m.label), often: measureNagTxt(measureNagDays(m)) }), value: m.key })) }).then(key => {
+    const m = ms.find(x => x.key === key); if (!m) return;
+    const cur = measureNagDays(m);
+    choiceDialog({ title: t(m.label), list: true, message: t('Remind me'),
+      choices: [0, 7, 14, 30, 60, 90, 180, 365].map(n => ({ label: measureNagTxt(n), value: 'n' + n, style: n === cur ? 'primary' : '' })) }).then(v => {
+      if (v) { if (!state.measureNag) state.measureNag = {}; state.measureNag[m.key] = +String(v).slice(1); saveState(); render(); }
+      openMeasureNagSheet(); });
+  });
+}
+function measuresDueGo() {   // to where the due ones are entered: the Body page's form, or the profile when only the height is missing
+  const due = measuresDue();
+  if (due.length && due.every(x => x.m.profile)) { openSettingsDrawer(); toast(t('Height is in Settings, under Profile'), 4000); return; }
+  bodyFormOpen = true; bodyFormTape = due.some(x => x.m.tape || x.m.len); bodyEditDate = null; navTo('body');
+}
+// Freshness warnings shown when a workout starts: bodyweight (if enabled) + other biometrics (opt-in).
+function biometricWarnings() { return measuresDue().filter(x => x.m.scale).map(x => x.days == null ? 'no ' + x.m.warn + ' recorded' : x.m.warn + ' is ' + x.days + 'd old'); }
 
 // Unsaved sets sitting in the current log entry (feat 62 — guarded when ending a workout).
 function hasUnsavedSets() {
@@ -35309,6 +35364,7 @@ function renderLog(main) {
     </div>`;
   }
 
+  if (!active) html += measuresDueHtml();   // feat 915 - what is due to be measured, on the home screen, never in the middle of a workout
   // feat 400 — no workout started today → a compact rotating review slideshow (recovery, readiness, volume, etc.)
   if (todaySessions.length === 0) html += workoutReviewHtml();
 
@@ -35473,6 +35529,7 @@ function renderLog(main) {
   const startBtn = main.querySelector('#wc-start-btn');
   if (startBtn) startBtn.addEventListener('click', startWorkout);
   main.querySelector('#wc-plans-btn')?.addEventListener('click', openPlansOverlay);
+  main.querySelector('#measure-due-go')?.addEventListener('click', measuresDueGo); main.querySelector('#measure-due-set')?.addEventListener('click', openMeasureNagSheet);   // feat 915
   bindWorkoutReview(main); // feat 400 — auto-rotating idle review slideshow
   // feat 108 — End Workout: a tap asks for confirmation; a long-press skips the confirm popup and
   // ends immediately (reusing the tracker-press two-phase progress indicator). Works regardless of
@@ -43401,11 +43458,12 @@ function csvWorkouts() {
   });
   return rows;
 }
+const _BODY_CM_MORE = ['shouldersCm', 'forearmCm', 'wristCm', 'ankleCm', 'inseamCm', 'wingspanCm', 'shoulderWidthCm'];   // feat 915 - the tape and length fields added after the first seven
 function csvBodyComp() {
-  const rows = [['date', 'weight', 'unit', 'bodyFatPct', 'muscleMass', 'boneMass', 'bodyWaterPct', 'bmi', 'note', 'neckCm', 'chestCm', 'waistCm', 'hipsCm', 'bicepsCm', 'thighCm', 'calfCm']];
+  const rows = [['date', 'weight', 'unit', 'bodyFatPct', 'muscleMass', 'boneMass', 'bodyWaterPct', 'bmi', 'note', 'neckCm', 'chestCm', 'waistCm', 'hipsCm', 'bicepsCm', 'thighCm', 'calfCm'].concat(_BODY_CM_MORE)];
   (state.bodyComp || []).slice().sort((a, b) => new Date(a.date) - new Date(b.date)).forEach(b =>
     rows.push([_dDay(b.date), b.weight ?? '', state.bodyCompUnit || state.unit || 'lb', b.bodyFatPct ?? '', b.muscleMass ?? '', b.boneMass ?? '', b.bodyWaterPct ?? '', b.bmi ?? '', b.note || '',
-      b.neckCm ?? '', b.chestCm ?? '', b.waistCm ?? '', b.hipsCm ?? '', b.bicepsCm ?? '', b.thighCm ?? '', b.calfCm ?? '']));
+      b.neckCm ?? '', b.chestCm ?? '', b.waistCm ?? '', b.hipsCm ?? '', b.bicepsCm ?? '', b.thighCm ?? '', b.calfCm ?? ''].concat(_BODY_CM_MORE.map(k => b[k] ?? ''))));
   return rows;
 }
 function csvSleep() {
@@ -43739,7 +43797,7 @@ function showImportDialog(data) {
    BODY COMPOSITION (feat 24) — manual Garmin Index S2 entry
    Stored canonically in kg; displayed in state.bodyCompUnit.
    ============================================================ */
-let bodyFormOpen = false;
+let bodyFormOpen = false, bodyFormTape = false;   // bodyFormTape (feat 915): open the form with the tape section unfolded
 let bodyEditDate = null;
 
 function bodyDispW(kg) {
@@ -43765,9 +43823,14 @@ const GIRTH_FIELDS = [
   { id: 'biceps', key: 'bicepsCm', label: 'Biceps', ref: 33 },
   { id: 'thigh',  key: 'thighCm',  label: 'Thigh',  ref: 55 },
   { id: 'calf',   key: 'calfCm',   label: 'Calf',   ref: 37 },
+  { id: 'shoulders', key: 'shouldersCm', label: 'Shoulders', ref: 115 }, { id: 'forearm', key: 'forearmCm', label: 'Forearm', ref: 28 },   // feat 915
+  { id: 'wrist', key: 'wristCm', label: 'Wrist', ref: 17 }, { id: 'ankle', key: 'ankleCm', label: 'Ankle', ref: 22 },
 ];
+// feat 915 - lengths, kept in the same dated entries as the girths (cm). The inseam sets the step length; all three are for the avatar's proportions.
+const LENGTH_FIELDS = [{ id: 'inseam', key: 'inseamCm', label: 'Inseam' }, { id: 'wingspan', key: 'wingspanCm', label: 'Arm span' }, { id: 'shoulderw', key: 'shoulderWidthCm', label: 'Shoulder width' }];
+// i18n-keys: Shoulders | Forearm | Wrist | Ankle | Inseam | Arm span | Shoulder width | Bodyweight | Body Fat | Muscle | Bone | Water | Height
 function girthUnit() { return state.bodyCompUnit === 'kg' ? 'cm' : 'in'; }
-function girthLabel(g) { return t(g.label); } // i18n-keys: Neck | Chest | Waist | Hips | Biceps | Thigh | Calf
+function girthLabel(g) { return t(g.label); } // i18n-keys: Neck | Chest | Waist | Hips | Biceps | Thigh | Calf | Shoulders | Forearm | Wrist | Ankle
 function girthDisp(cm) {
   if (cm == null || cm === '') return '';
   const v = state.bodyCompUnit === 'kg' ? cm : cm / 2.54;
@@ -43788,7 +43851,7 @@ function latestGirth(key) {
 /* feat 326 — body-composition trends: a compact line chart + start→latest delta per metric over time. */
 function bodyCompSeries(field) {
   const out = [];
-  sortedBodyComp().slice().reverse().forEach(e => { const v = e[field]; if (v != null && v !== '' && !isNaN(+v)) out.push({ t: new Date(e.date).getTime(), val: +v }); });
+  sortedBodyComp().slice().reverse().forEach(e => { const v = e[field]; if (field === 'weightKg' && e.weightCarried) return; if (v != null && v !== '' && !isNaN(+v)) out.push({ t: new Date(e.date).getTime(), val: +v }); });
   return out.filter(p => p.t > 0);
 }
 // feat 529 — the bodyweight goal: distance left and, from the last 4 weeks' slope, a date you would reach it.
@@ -43929,13 +43992,17 @@ function renderBody(main) {
         ${fld('bc-bone',t('Bone')+' ('+u+')', e?bodyDispW(e.boneMassKg):'', '0.0')}
         ${fld('bc-water',t('Water')+' %', e?e.bodyWaterPct:'', '0.0')}
       </div>
-      <details class="bc-girths" style="margin-bottom:10px;" ${e && GIRTH_FIELDS.some(g => e[g.key] != null) ? 'open' : ''}>
+      <details class="bc-girths" style="margin-bottom:10px;" ${(e && GIRTH_FIELDS.concat(LENGTH_FIELDS).some(g => e[g.key] != null)) || bodyFormTape ? 'open' : ''}>
         <summary style="font-size:11px;color:var(--text2);cursor:pointer;user-select:none;">${t('📏 Circumferences (optional, {u}) — shapes your wireframe avatar', { u: girthUnit() })}</summary>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
           ${GIRTH_FIELDS.slice(0, 4).map(g => fld('bc-g-' + g.id, girthLabel(g) + ' (' + girthUnit() + ')', e ? girthDisp(e[g.key]) : '', '—')).join('')}
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
           ${GIRTH_FIELDS.slice(4).map(g => fld('bc-g-' + g.id, girthLabel(g) + ' (' + girthUnit() + ')', e ? girthDisp(e[g.key]) : '', '—')).join('')}
+        </div>
+        <div style="font-size:11px;color:var(--text2);margin-top:10px;">${t('Lengths: the inseam sets your step length')}</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">
+          ${LENGTH_FIELDS.map(g => fld('bc-g-' + g.id, t(g.label) + ' (' + girthUnit() + ')', e ? girthDisp(e[g.key]) : '', '—')).join('')}
         </div>
       </details>
       <input type="text" id="bc-note" value="${e?escapeAttr(e.note||''):''}" placeholder="${escapeAttr(t('Note (optional)'))}"
@@ -44024,8 +44091,13 @@ function saveBodyEntry(main) {
   if (roBlocked('save body measurements')) return;
   const dateVal = document.getElementById('bc-date').value;
   if (!dateVal) { toast(t('Pick a date')); return; }
-  const weightKg = bodyInputToKg(document.getElementById('bc-weight').value);
-  if (weightKg == null) { toast(t('Enter a valid weight')); return; }
+  let weightKg = bodyInputToKg(document.getElementById('bc-weight').value), weightCarried = false;
+  if (weightKg == null) {   // feat 915 - tape only: the entry carries the last weight forward, marked, so it is never read as a fresh weigh-in
+    // ponytail: every reader of bodyComp expects a weight on each entry; a carried, flagged one costs less than 40 null checks. Split the store if tape-only logging becomes the norm.
+    const prev = latestBodyCompWith('weightKg'), tape = GIRTH_FIELDS.concat(LENGTH_FIELDS).some(g => { const el = document.getElementById('bc-g-' + g.id); return el && girthInputToCm(el.value) != null; });
+    if (!tape || !prev) { toast(t('Enter a valid weight')); return; }
+    weightKg = prev.weightKg; weightCarried = true;
+  }
   const fat = parseFloat(document.getElementById('bc-fat').value);
   const muscle = bodyInputToKg(document.getElementById('bc-muscle').value);
   const bone = bodyInputToKg(document.getElementById('bc-bone').value);
@@ -44042,7 +44114,8 @@ function saveBodyEntry(main) {
     note: note || null,
     updatedAt: new Date().toISOString(), // feat 328 — same-day cross-device merge picks the most recently edited entry
   };
-  GIRTH_FIELDS.forEach(g => { // feat 220 — optional tape measurements
+  if (weightCarried) entry.weightCarried = true;
+  GIRTH_FIELDS.concat(LENGTH_FIELDS).forEach(g => { // feat 220 — optional tape measurements; feat 915 — and lengths
     const el = document.getElementById('bc-g-' + g.id);
     entry[g.key] = el ? girthInputToCm(el.value) : null;
   });
@@ -44053,7 +44126,7 @@ function saveBodyEntry(main) {
   state.bodyComp.push(entry);
   saveState();
   logInfo('Body measurement saved', bodyDispW(weightKg) + state.bodyCompUnit);
-  bodyFormOpen = false; bodyEditDate = null;
+  bodyFormOpen = false; bodyFormTape = false; bodyEditDate = null;
   renderBody(main);
   toast(t('Measurement saved'));
 }
@@ -44081,7 +44154,7 @@ function normBiometricEntry(r) {
     note: r.note || null,
     updatedAt: new Date().toISOString(), // feat 328 — recency stamp for cross-device same-day merge
   };
-  ['neckCm', 'chestCm', 'waistCm', 'hipsCm', 'bicepsCm', 'thighCm', 'calfCm'].forEach(k => { const v = _bioNum(r[k]); if (v != null && v > 0) e[k] = v; }); // feat 220
+  ['neckCm', 'chestCm', 'waistCm', 'hipsCm', 'bicepsCm', 'thighCm', 'calfCm'].concat(_BODY_CM_MORE).forEach(k => { const v = _bioNum(r[k]); if (v != null && v > 0) e[k] = v; }); // feat 220
   return e;
 }
 // feat 339 — daily sleep & recovery log (Garmin), independent of workout days. Day-keyed; merged by date on sync.
@@ -49530,7 +49603,7 @@ document.addEventListener('keydown', e => {
 document.addEventListener('click', uiTapFeedback, true);
 
 // feat 53 — single source of truth for the build stamp; auto-rewritten by the .githooks pre-commit hook.
-const APP_BUILD = 'build 632 · 2026-12-19 09:54';
+const APP_BUILD = 'build 633 · 2026-12-19 18:25';
 
 /* ============================================================
    REST TIMER RUNTIME (feat 51) — global bar + 1s tick.

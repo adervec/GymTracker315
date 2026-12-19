@@ -2,6 +2,16 @@
  {
   "date": "2026-12-19",
   "items": [
+   "Measurements due now show on the home screen: anything missing or older than its reminder interval, with a button to go and enter it. It stays out of the way during a workout.",
+   "Each measurement has its own reminder interval. Open Reminders on that card, or Settings > Biometrics > Measurement reminders, and pick never, 7, 14, 30, 60, 90, 180 or 365 days for each one.",
+   "More measurements on the Body page: shoulders, forearm, wrist and ankle with the tape, and three lengths: inseam, arm span and shoulder width.",
+   "You can save tape measurements without stepping on the scale. The entry keeps your last weight and does not count as a new weigh-in.",
+   "Your inseam now sets your step length for exercises measured in steps (it beats height, because legs decide a stride)."
+  ]
+ },
+ {
+  "date": "2026-12-19",
+  "items": [
    "47 more stretches under Static Stretching, so every part of the body has some: calves (straight and bent knee), shins, feet and toes, hamstrings, quads, hip flexors, glutes, inner thighs, low back, sides, lats, chest, shoulders, biceps, triceps, wrists, fingers and neck.",
    "Every stretch now knows which muscles it lengthens. Its page says so under Stretches, and searching for a muscle (say \"hamstrings\") finds the stretches for it.",
    "The mobility map places a stretch by those muscles, so a stretch with a misleading name no longer lights up the wrong area, and TRX and Swiss-ball stretches count too.",
