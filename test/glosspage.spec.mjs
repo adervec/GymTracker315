@@ -18,7 +18,9 @@ test('Glossary opens the full-page panel (list); Anatomy opens it with the chart
   await page.evaluate(() => navTo('glossary'));
   expect(await page.evaluate(() => currentPage)).toBe('glossary');
   expect(await glossOpen(page)).toBe(true);
-  await expect(page.locator('#ref-gloss-panel')).toHaveClass(/as-page/); // full-page, not a slide-in
+  // full-page, not a slide-in. Read in the page: expect(locator) makes Playwright build an accessibility snapshot of the
+  // whole panel first (about 9,000 elements), which alone took 30 to 40 s and ran this test into its time limit.
+  expect(await page.evaluate(() => document.getElementById('ref-gloss-panel').classList.contains('as-page'))).toBe(true);
   expect(await glossChart(page)).toBe(false);                            // Glossary → the term list
 
   await page.evaluate(() => navTo('anatomy'));

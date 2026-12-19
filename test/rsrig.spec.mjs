@@ -24,7 +24,7 @@ test('feat 623 — every movement type has a rig, and every exercise that is a m
   expect(r.unrigged, 'every movement type the catalogue routes to is posed').toEqual([]);
   expect(r.bad).toEqual([]);
   expect(r.ok).toBeGreaterThan(1900);
-  expect(r.noneFams.every(f => /template|wods/.test(f)), 'only templates and benchmark workouts have no movement: ' + r.noneFams.join(',')).toBe(true);
+  expect(r.noneFams.every(f => /template|wods|^prison-workouts$/.test(f)), 'only templates and named workouts (benchmark, prison) have no movement: ' + r.noneFams.join(',')).toBe(true);
   expect(r.distinct).toBeGreaterThan(400);
 });
 

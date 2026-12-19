@@ -314,7 +314,7 @@ test('feat 416 — bodyweight movements the solver family-fallback mislabels are
 test('feat 412 — full coverage: every exercise variation resolves to a motion and every template renders', async ({ page }) => {
   test.slow(); // sweeps ALL ~1200 variations + every motion × view × phase — the catalogue grew 440 rows in feats 443-449
   const r = await page.evaluate(() => {
-    const EXCLUDE = new Set(['workout-templates', 'session-templates', 'benchmark-wods', 'warmup-templates']);
+    const EXCLUDE = new Set(['workout-templates', 'session-templates', 'benchmark-wods', 'prison-workouts', 'warmup-templates']);
     let covered = 0, missing = [];
     for (const f of FAMILIES) {
       if (EXCLUDE.has(f.id)) continue;

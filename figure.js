@@ -479,6 +479,7 @@ RS_MOTIONS['squat'] = (eq, o) => {
      quarter squat pushing into a bar pinned in a rack. stagger: one foot a little ahead. quarter: down, a quarter up,
      down, up. */
   let zf = 20;
+  if (o.close) { zf = 6; const legs = Object.assign(_mFeet(5), { toeOut: 8, pole: [1, 0.1, 0.1] }); Object.assign(bot, { pelvis: [-20, 45], trunk: 58, legs }); Object.assign(top, { legs }); }   /* feat 913 — close: the heels together and the knees with them, travelling forward over the toes; a little deeper, the trunk a little more upright */
   if (o.sumo) { zf = 36; const legs = Object.assign(_mFeet(36), { toeOut: 45 }); Object.assign(bot, { pelvis: [-6, 56], trunk: 80, legs }); Object.assign(top, { pelvis: [-2, RS_HIP - 6], trunk: 88, legs }); }   /* feat 808 — sumo: the feet wide and turned well out, the trunk upright, the hips sinking between the heels */
   if (o.box) Object.assign(bot, { pelvis: [-30, 52], trunk: 52 });
   else if (o.heels) { const hh = o.heels === 'cyclist' ? 7 : 5; zf = o.heels === 'cyclist' ? 9 : 18; const leg = { to: [0, RS.ankleY + hh, zf], pole: [1, 0.15, 0.3], fdir: -18, toeOut: o.heels === 'cyclist' ? 6 : 18 };
@@ -1473,6 +1474,12 @@ RS_MOTIONS['push-up'] = (eq, o) => {
     return _mSpec({ keys: [[0, p1(5)], [1, p1(lockAt(p1))]], equip: 'none', track: 'shd', cam: { dx: -92, k: 0.9, fx: 0 }, uni: true },
       { t: [2.4, 0.3, 1.5, 0.5], m: { pecs: 1, triceps: 1, delts: 0.9, abs: 0.8, obliques: 0.8 }, lab: ['Lower', 'Bottom', 'Press', 'Top'],
         cue: ['Feet wide, one hand under the chest, the other on the lower back; lower slowly.', 'Chest a fist off the floor; the free shoulder turns up a little, the hips stay level.', 'Press the floor away with the one arm; the body rises in one piece.', 'Arm locked, the shoulder over the hand, the feet still wide.'] }); }
+  if (o.kneel) {   /* feat 913 — the kneeling push-up: the knees on the floor and the shins lying behind, the body one line from the knees to the head, the hands
+     a little ahead of where the shoulders are at the top so the chest comes down between them */
+    const B = RS.thigh + RS.trunk, aK = { to: [Math.cos(30 * R) * B + 2, 3, hz], pole: arms.pole }, pk = deg => ({ pelvis: [Math.cos(deg * R) * RS.thigh, 6 + Math.sin(deg * R) * RS.thigh], trunk: deg, look: -10, legs: { to: [-44, RS.ankleY, 9], pole: [1, -0.5, 0], fdir: 180 }, arms: aK });
+    return _mSpec({ keys: [[0, pk(12.5)], [1, pk(lockAt(pk, 14))]], equip: 'none', track: 'shd', cam: { dx: -44, k: 0.9, fx: 0 } },
+      { t: [2.0, 0.3, 1.2, 0.5], m: { pecs: 0.9, triceps: 0.75, delts: 0.6, abs: 0.4 }, lab: ['Lower', 'Bottom', 'Press', 'Top'],
+        cue: ['Knees down, the body one line from the knees to the head; lower the chest between the hands.', 'Chest just off the floor, the hips in line: do not leave them up in the air.', 'Push the floor away; the hips rise with the shoulders.', 'Arms straight, still one line from the knees.'] }); }
   const pm = { pecs: 1, triceps: 0.85, delts: 0.7, abs: 0.6 }, base = { to: [0, 19, 8], pole: [0, -1, 0], fdir: -76 }, kn = { to: [70, 21, 36], pole: [1, 0.4, 1], fdir: -40 };
   /* feat 747 — lean: the shoulders far forward of the hands; 1 the pseudo-planche (hands by the waist), 2 the planche lean
      (hands by the hips, the toes barely on the floor), 3 the maltese (hands wide by the hips). scorpion: at the bottom one
@@ -8728,6 +8735,26 @@ RS_MOTIONS['floor-pose'] = (eq, o) => {
     A = { pelvis: [23.8, 11], trunk: 178, look: 0, legs, arms }; B = { pelvis: [16.5, 80], trunk: 163.7, curl: -0.8, look: -20, legs, arms }; t = [1.4, 0.5, 1.4, 15];
     m = { erectors: 0.9, glutes: 0.8, delts: 0.7, triceps: 0.6, quads: 0.5 }; lab = ['Lower', 'Set', 'Push up', 'Hold'];
     cue = ['Tuck the chin and lower to the floor, head first.', 'On your back, feet flat, hands by the ears, fingers toward the feet.', 'Press the floor away: hips to the ceiling, arms straightening.', 'Hold the arch, pushing the chest toward the wall behind you.'];
+  } else if (k === 'angled') {   /* feat 913 — the angled bridge: lying back across a bed or bench at knee height, the hips at its edge and the feet on the floor, the hands by the head; push the hips up and arch until the arms are nearly straight */
+    const H = 46, legs = { to: [58, RS.ankleY, 14], pole: [0, 1, 0.2] }, arms = { to: [-33, H + 3, 18], pole: [-0.3, 1, 0.3] };
+    A = { pelvis: [27, H + 11], trunk: 178, look: 0, legs, arms }; B = { pelvis: [20, 80], trunk: 141, curl: -0.7, look: -20, legs, arms }; t = [1.4, 0.5, 1.4, 1.2]; props = rsProp.bench(-90, 31, H, 30);
+    m = { erectors: 0.8, glutes: 0.7, delts: 0.6, triceps: 0.6, quads: 0.4 }; lab = ['Lower', 'Set', 'Push up', 'Top'];
+    cue = ['Lower the back to the bed, head last.', 'Lying back across the bed, hips at its edge, feet flat on the floor, hands by the ears with the fingers toward the feet.', 'Press through the hands and the feet: hips up, back arching, the head leaving the bed.', 'Arms nearly straight, the chest pushed back over the hands.'];
+  } else if (k === 'backbend') {   /* feat 913 — from standing down into the bridge and back: the hips push forward, the arms reach over and back, the hands come down a
+     line 96 cm behind the feet (wall: down a wall there) and the bridge is the wheel's. The knees travel forward as the trunk goes back. */
+    const ft = (pole) => ({ to: [50, RS.ankleY, 14], pole }), wheel = { pelvis: [16.5, 80], trunk: 163.7, curl: -0.8, look: -20, legs: ft([0, 1, 0.2]), arms: { to: [-36, 3, 18], pole: [-0.3, 1, 0.3] } };
+    A = { pelvis: [49, RS_HIP - 0.6], trunk: 90, look: 0, legs: ft([1, 0.1, 0.3]), arms: { to: [47, 212, 16], pole: [1, 0, 0.3] } }; B = wheel; t = [2.6, 0.8, 2.6, 1.2]; track = 'shd';
+    extra = { cam: { dx: -8, k: 0.62 }, keys: [[0, A], [0.4, { pelvis: [53, 88], trunk: 133, curl: -0.6, look: -24, legs: ft([1, 0.4, 0.2]), arms: { to: [-46, 142, 17], pole: [0, 1, 0.3] } }],
+      [0.72, { pelvis: [41, 86], trunk: 150, curl: -0.8, look: -26, legs: ft([0.6, 1, 0.2]), arms: { to: [-46, 72, 18], pole: [-0.3, 1, 0.3] } }], [1, B]] };
+    props = o.wall ? rsProp.mat(-46, 110).concat(rsProp.wall(-52)) : rsProp.mat(-100, 110);
+    m = { erectors: 1, glutes: 0.8, quads: 0.7, delts: 0.7, abs: 0.6, triceps: 0.5 }; lab = ['Come up', 'Stand', 'Bend back', 'Bridge'];
+    cue = o.wall ? ['Walk the hands back up the wall, the hips pushing forward, until you are standing.', 'Stand an arm and a bit from the wall, back to it, feet shoulder width.', 'Hips forward, reach over and back for the wall, then walk the hands down it as the feet stay put.', 'Hands on the floor: the full bridge, arms straight.']
+      : ['Shift the weight to the feet, push the hips forward and come up to standing.', 'Stand tall, feet shoulder width, arms overhead.', 'Hips forward, knees bending, reach over and back and look for the floor.', 'Hands land softly: the full bridge, arms straight.'];
+  } else if (k === 'shsquat') {   /* feat 913 — the shoulderstand squat: upside down on the shoulders and upper arms, the hands holding the lower back; the knees fold down to the forehead and the legs push back up to straight */
+    const arms = { to: [13, 42, 9], pole: [1, -1, 0.2] }, body = { pelvis: [0, 64], trunk: -85, look: 100, arms };
+    A = Object.assign({}, body, { pelvis: [3, 61], trunk: -80, legs: { f: 42, a: 3, k: 138 } }); B = Object.assign({}, body, { legs: { f: 174, a: 3, k: 4 } }); t = [1.8, 0.4, 1.6, 0.5]; track = 'hip'; extra = { cam: { k: 0.8 } };
+    m = { quads: 0.6, glutes: 0.5, abs: 0.6, hipFlexors: 0.4 }; lab = ['Fold', 'Knees to head', 'Extend', 'Top'];
+    cue = ['Fold at the hips and knees together, slowly.', 'Knees at the forehead, the hips still stacked over the shoulders.', 'Push the feet back up to the ceiling.', 'Legs straight up, the weight on the shoulders and upper arms, never on the neck.'];
   } else if (k === 'benchdip') {   // hands behind on a bench, feet out in front
     const arms = { to: [-30, 46, 17], pole: [-1, 0.2, 0.2] }, legs = { to: [52, RS.ankleY, 12], pole: [0, 1, 0.3] };
     A = { pelvis: [-12, 36], trunk: 88, legs, arms }; B = { pelvis: [-12, 59], trunk: 90, legs, arms }; props = rsProp.bench(-80, -24, 46);   /* feat 858 — s 0 is the bottom (elbows bent, hips low), s 1 the top: they were swapped, so it sank during Press; the top 1 cm lower so the straight arms reach the bench */
@@ -8785,6 +8812,8 @@ RS_MOTIONS['floor-pose'] = (eq, o) => {
     A = { pelvis: [0, 82], trunk: -90, look: 0, arms, legs: { f: 150, a: 4, k: 120 } }; B = Object.assign({}, A, { pelvis: [0, 83], legs: { f: 178, a: 4, k: 4 } });   /* feat 825 — 8 higher: the crown on the floor, not 8 cm into it */ t = [1.4, 0.6, 1.4, 15];
     m = { delts: 0.8, abs: 0.8, triceps: 0.5, traps: 0.5 }; lab = ['Tuck', 'Stacked', 'Extend', 'Hold']; extra = { cam: { k: 0.8 } };
     cue = ['Bend the knees back down toward the chest.', 'Head and hands on the floor in a triangle, the hips stacked over the head.', 'Lift the legs straight up slowly.', 'Hold, pressing the hands into the floor so the neck takes little weight.'];
+    if (o.wall) { props = rsProp.wall(-17); lab = ['Tuck', 'Stacked', 'Legs up', 'Hold'];   /* feat 913 — wall: the wall headstand, the back to a wall and the heels resting on it */
+      cue = ['Bring the knees back down toward the chest.', 'Head on a folded towel a hand\'s length from the wall, the hands in front of it, the hips stacked over the head.', 'Lift the legs up until the heels rest on the wall.', 'Hold with the heels light on the wall, pressing the hands into the floor so the neck takes little weight.']; }
   } else if (k === 'romanside') {   // feat 698 — the Roman chair side bend: on the side across the pad, feet hooked, bending the trunk down and up
     const c = 84, legs = { to: [90, c - 4, 6], pole: [0, 1, 0] };
     A = { pelvis: [6, c], trunk: 178, lean: 26, roll: 90, rollC: c, look: 0, legs, arms: { f: 150, a: 10, e: 120 } }; B = Object.assign({}, A, { lean: -24 }); t = [1.8, 0.4, 1.2, 0.6];   /* feat 858 — s 0 hangs down toward the floor, s 1 is bent up as high as it goes (they were swapped). On the side the bend is a lean (the roll turns it upright); the timing was swallowed by the comment */
@@ -8817,6 +8846,8 @@ RS_MOTIONS['floor-pose'] = (eq, o) => {
     m = { glutes: 0.6, adductors: 0.3 }; lab = ['Rise', 'Upright', 'Fold', 'Hold'];
     cue = ['Walk the hands back and lift the chest.', 'Front shin across the mat, back leg long behind, hips square.', 'Walk the hands forward and fold over the front shin.', 'Breathe into the outside of the front hip. Then the other side.'];
   }
+  if (o.reps && (k === 'wheel' || k === 'revplank')) { t = t.slice(0, 3).concat([1.2]); lab = lab.slice(0, 3).concat(['Top']); }   /* feat 913 — done for reps (the bridge push-up, the straight bridge): no long hold at the top */
+  if (o.under) props = props.concat([['ball', [22, 12, 0], 12, 'iron']]);   /* feat 913 — a ball under the lower back: the half bridge starts from it */
   return _mSpec(Object.assign({ keys: [[0, A], [1, B]], equip: 'none', track, noPath: k === 'crab' ? false : true, props }, extra), { start: 'bottom', t, m, lab, cue });
 };
 
@@ -9085,6 +9116,12 @@ RS_MOTIONS['generic'] = (eq, o) => {
    arm while the other hangs. (Benches, racks, floors and seats are each movement's own business.) */
 function rsApplyMods(spec, o) {
   const ph = id => spec.phases.find(p => p.id === id);
+  /* feat 913 — rom: only part of the range, [from, to] as fractions of the movement's own keys (a prisoner push-up stays in the
+     bottom half, a half pull-up in the top half). The end that is cut short says so. */
+  if (Array.isArray(o.rom)) { const a = +o.rom[0] || 0, b = o.rom[1] == null ? 1 : +o.rom[1];
+    spec.phases.forEach(p => { const cut = p.from === p.to && ((p.from === 0 && a > 0) || (p.from === 1 && b < 1));   // a pause at an end that this version never reaches (whichever way the keys run: a pistol's run top first)
+      p.from = a + p.from * (b - a); p.to = a + p.to * (b - a);
+      if (cut) { p.label = 'Partway'; p.cue = 'Stop here and go straight back: this version uses only part of the range.'; } }); }
   if (o.tempo === 'pause' && ph('bottom')) { ph('bottom').sec = Math.max(ph('bottom').sec, 2); ph('bottom').label = 'Pause'; }
   if (o.tempo === 'slow' && ph('lower')) ph('lower').sec = Math.max(5, ph('lower').sec * 2);
   /* feat 749 — fast: the drive as quick as it can go (speed work). cluster: a rest of several seconds between reps.
@@ -9246,6 +9283,50 @@ Object.entries({
   'goblet-duck-walk': ['squat', 'kettlebell', { duck: 1 }],                     // NEAREST: no bell at the chest
   'backward-bear-crawl': ['quadruped', 'none', { crawl: 1 }], 'bear-crawl-sled-drag': ['quadruped', 'none', { crawl: 'drag' }],
 }).forEach(([id, rt]) => { RS_ROUTE[id] = rt; });
+/* feat 913 — prison and cell training. A part range is `rom` (see rsApplyMods). NEAREST marks a drawing that has the body right
+   and a detail wrong; those are next in line for a drawing of their own. */
+Object.entries({
+  'shoulderstand-squat': ['floor-pose', 'none', { kind: 'shsquat' }],
+  'jackknife-squat': ['squat', 'none', { deep: 1 }],                            // NEAREST: the deep squat reaching forward; the hands are not on a chair seat
+  'supported-squat': ['squat', 'none', { straps: 1 }],                          // NEAREST: holding straps on a post, not a table edge
+  'half-squat-bw': ['squat', 'none', { rom: [0.5, 1] }], 'close-squat': ['squat', 'none', { close: 1 }],
+  'uneven-squat': ['squat', 'none', { stagger: 1 }],                            // NEAREST: one foot ahead, but flat on the floor and not on a ball
+  'half-one-leg-squat': ['pistol', 'none', { rom: [0, 0.5] }],
+  'assisted-one-leg-squat': ['pistol', 'none', {}],                             // NEAREST: the pistol squat; no ball under the hand
+  'vertical-pull': ['suspension', 'band', { mode: 'row' }],                     // NEAREST: leaning back on straps, not on a door frame
+  'lying-knee-raise': ['leg-raise', 'none', { knee: 1 }],                       // NEAREST: the legs straighten at the bottom of each rep
+  'lying-bent-leg-raise': ['leg-raise', 'none', { knee: 1 }],                   // NEAREST: the knees at a right angle, not half bent
+  'lying-frog-raise': ['leg-raise', 'none', { knee: 1 }],                       // NEAREST: the legs do not straighten at the top
+  'hanging-bent-leg-raise': ['leg-raise', 'none', { hang: 1, knee: 1 }],        // NEAREST: the knees at a right angle
+  'hanging-frog-raise': ['leg-raise', 'none', { hang: 1, knee: 1 }],            // NEAREST: the legs do not straighten
+  'partial-hanging-leg-raise': ['leg-raise', 'none', { hang: 1, rom: [0, 0.5] }],
+  'straight-bridge': ['floor-pose', 'none', { kind: 'revplank', reps: 1 }], 'angled-bridge': ['floor-pose', 'none', { kind: 'angled' }],
+  'head-bridge': ['bridge', 'none', { wrestler: 1 }],                           // NEAREST: the wrestler's bridge; here the hands should carry the weight
+  'half-bridge': ['floor-pose', 'none', { kind: 'wheel', reps: 1, under: 1, rom: [0.3, 1] }], 'bridge-push-up': ['floor-pose', 'none', { kind: 'wheel', reps: 1 }],
+  'wall-walk-bridge-down': ['floor-pose', 'none', { kind: 'backbend', wall: 1 }], 'wall-walk-bridge-up': ['floor-pose', 'none', { kind: 'backbend', wall: 1 }],   // NEAREST: each goes one way; the drawing goes down and comes back up
+  'closing-bridge': ['floor-pose', 'none', { kind: 'backbend' }],               // NEAREST: it ends in the bridge; the drawing stands back up
+  'stand-to-stand-bridge': ['floor-pose', 'none', { kind: 'backbend' }],
+  'wall-headstand': ['floor-pose', 'none', { kind: 'headstand', wall: 1 }],
+  'water-bag-curl': ['biceps-curl', 'dumbbell', { imp: 'sandbag' }], 'water-bag-row': ['row', 'dumbbell', { imp: 'sandbag' }], 'water-bag-press': ['vertical-press', 'dumbbell', { imp: 'sandbag' }],
+  'book-goblet-squat': ['squat', 'dumbbell', { rack: 'front', bagHug: 1, imp: 'sandbag' }], 'water-bag-carry': ['carry', 'dumbbell', { rack: 'front', imp: 'sandbag' }],
+  'broomstick-bag-squat': ['squat', 'barbell', {}],                             // NEAREST: a barbell, not a broom handle with a bag on each end
+  'table-inverted-row': ['inverted-row', 'none', {}],                           // NEAREST: a bar, not a table edge
+  'loaded-bench-dip': ['floor-pose', 'none', { kind: 'benchdip' }],             // NEAREST: no load on the thighs
+  'piggyback-squat': ['squat', 'none', {}],                                     // NEAREST: no partner on the back
+  'partner-resisted-push-up': ['push-up', 'none', {}],                          // NEAREST: no partner pressing down
+  'partner-towel-curl': ['biceps-curl', 'band', {}],                            // NEAREST: a band under the feet stands in for the towel and the partner
+}).forEach(([id, rt]) => { RS_ROUTE[id] = rt; });
+Object.entries({
+  'prisoner-push-up': { rom: [0, 0.5] }, 'half-push-up': { rom: [0.5, 1] }, 'half-one-arm-push-up': { rom: [0.5, 1] }, 'uneven-push-up': { hp: 'ball', one: 1 },
+  'lever-push-up': { uni: 1, archer: 1, grip: 1.6 },                            // NEAREST: the archer push-up; the straight arm's hand is not on a ball
+  'half-handstand-push-up': { rom: [0.5, 1] }, 'half-one-arm-handstand-push-up': { rom: [0.5, 1] },   // the close, uneven, lever and one-arm handstand push-ups are NEAREST: the two-arm wall handstand push-up
+  'jackknife-pull-up': { lsit: 1 },                                             // NEAREST: the legs out in front, but not resting on a chair
+  'half-pull-up': { rom: [0.5, 1] }, 'half-one-arm-pull-up': { rom: [0.5, 1] }, 'close-grip-pull-up': { grip: 0.2 },
+  'uneven-pull-up': { uni: 1 },                                                 // NEAREST: one arm; the other hand is not on its wrist
+  'assisted-one-arm-pull-up': { towel: 1 },
+  'burpee-pull-up': { pushUp: 1 },                                              // NEAREST: the burpee; no bar, no pull-up
+  'eight-count-push-up': { pushUp: 1 },                                         // NEAREST: one push-up is drawn, not two
+}).forEach(([id, g]) => { RS_GEAR[id] = Object.assign({}, RS_GEAR[id], g); });
 const _rsRouted = new Map(), _rsBallIds = new Set(); let _rsIdToUuid = null;
 function rsRoutedSpec(variationId) {
   if (_rsRouted.has(variationId)) return _rsRouted.get(variationId);
