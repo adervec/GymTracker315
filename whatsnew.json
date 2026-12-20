@@ -2,6 +2,14 @@
  {
   "date": "2026-12-19",
   "items": [
+   "Kettlebell, TRX, sandbag, mace, Olympic lifts, strongman, carries, jumps and conditioning now count on the muscle map and in your weekly volume. About 670 exercises used to credit no muscle at all; each now credits the muscles its animation shows working, and a plan step for a muscle offers the ones that mainly work it.",
+   "Eight exercises that were listed twice are listed once: band pull-apart, band pull-through, band face pull, band-assisted pull-up, sissy squat, kettlebell clean, dead bug and landmine 180. Anything you logged under the other copy is still in your history.",
+   "TRX and the tempo methods moved out of CrossFit into Specialty, and the second cardio-machine family now sits with the other machines."
+  ]
+ },
+ {
+  "date": "2026-12-19",
+  "items": [
    "The whole app is lighter: the Reference used to sit hidden in the page all the time, 470,000 pieces of it. Now it is built when you open it and cleared when you leave, so everything else has about 9,000 to deal with. Opening the Reference takes a couple of seconds instead.",
    "After an interval block, an exercise you count in reps (burpees, mountain climbers) asks how many reps you did in a round and saves that. It used to save the seconds as reps.",
    "The measurements export (CSV) now fills in weight, muscle, bone and BMI. Those columns were coming out blank.",
