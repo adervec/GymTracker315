@@ -5127,6 +5127,15 @@ RS_MOTIONS['side-lying'] = (eq, o) => {
      side, the forearm turning from across the belly up toward the ceiling (a light bell). 'sleeper': the bottom arm out in
      front at shoulder height, elbow bent up, the top hand pressing the wrist down toward the floor by the feet. 'reverse':
      the bottom hand behind the back, the body rolling back onto it. */
+  /* feat 934 — quad: the side-lying quad stretch. The bottom knee bent forward for balance, the bottom arm a pillow; the top knee
+     bends until the heel is at the seat and the top hip pushes forward (f below 90 is extension here), the top hand holding the
+     ankle where the leg puts it (the hand targets are where the ankle lands, in this rolled body frame). */
+  if (o.quad) { const tB = w => [w[0], w[2] + 20, 20 - w[1]], L = (f, k) => [bent(2), { f, a: TOP, k, hint: [0.3, -1, 0] }], HA = [15.8, -5.2, -9.3], HB = [10.8, -6.5, -10.3];
+    const hand = w => w ? { to: [w[0], w[1], -w[2]], pole: [0.3, 0.3, -0.9] } : base.arms[1];   // rsFrame gives the rolled body frame already; the top arm's z is mirrored
+    const A = Object.assign({}, base, { legs: L(86, 146), arms: [base.arms[0], hand(HA)] }), B = Object.assign({}, base, { legs: L(74, 145), arms: [base.arms[0], hand(HB)] });
+    return _mSpec({ keys: [[0, A], [1, B]], equip: 'none', noPath: true, view0: 'three', props: rsProp.mat(-90, 110) },
+      { start: 'bottom', t: [2.0, 1.0, 2.0, 3.0], m: { quads: 0.9, hipFlexors: 0.5 }, lab: ['Ease', 'Ankle held', 'Heel in, hip forward', 'Hold'],
+        cue: ['Let the heel ease away from the seat.', 'On the side, head on the lower arm, the bottom knee bent forward; hold the top ankle.', 'Draw the heel toward the seat and push the top hip forward.', 'Hold, the knees together and the low back not arching. Then the other side.'] }); }
   if (o.rot) { const r = o.rot, L = [bent(2), bent(TOP)], top = (q, pl) => ({ to: q, pole: pl }), K = (a0, a1, more) => Object.assign({}, base, { legs: L, arms: [a0, a1] }, more || {});
     let A, B, m, lab, cue, t = [2.0, 0.4, 1.6, 1.0], props = rsProp.mat(-90, 110);
     if (r === 'er') { const Sh = [-41.8 + RS.trunk * (1 - Math.cos(6 * Math.PI / 180)), 21.8, -19.5 - RS.trunk * Math.sin(6 * Math.PI / 180)] /* feat 832 — the top shoulder after base's 6-degree lean (feat 827): the old point let the elbow drift */, la = RS.upArm, lb = RS_FORE, toB = w => [w[0], w[2] + 20, 20 - w[1]], E0 = toB([-8, 37, 0]), d = Math.hypot(...E0.map((v, i) => v - Sh[i])), Eb = E0.map((v, i) => Sh[i] + (v - Sh[i]) / d * la), EW = [Eb[0], 20 - Eb[2], Eb[1] - 20];
@@ -8868,6 +8877,25 @@ RS_MOTIONS['floor-pose'] = (eq, o) => {
     else { const lg = foot(50, 7); A = Object.assign({}, base, { legs: lg, arms: { to: [16, 3, 26], pole: [0, 1, 0.2] } }); B = Object.assign({}, base, { legs: foot(50, 6), arms: { to: [16, 3, 26], pole: [0, 1, 0.2] } }); t = [1.0, 0.5, 1.0, 5.0];
       props = rsProp.mat(-90, 110).concat([['ball', [40, 46, 0], 7, 'swiss']]); m = { adductors: 1, abs: 0.4 }; lab = ['Relax', 'Set', 'Squeeze', 'Hold'];
       cue = ['Ease the squeeze off.', 'On the back, knees bent, a small ball between the knees.', 'Squeeze the ball with the knees, the low back flat.', 'Hold the squeeze and breathe.']; }
+  } else if (k === 'chairfig4' || k === 'chairbend') {   /* feat 934 — ON A CHAIR. chairfig4: one ankle resting on the other knee, the raised knee
+       out to the side, then a flat-backed lean forward from the hips (it was drawn as the 90/90 on the floor); chairbend: the seated side bend,
+       one arm overhead and the trunk leaning away from it, the other hand on the seat (it was drawn standing). */
+    const seat = [['box', -22, 20, 0, 45, -22, 22, 'wood']], foot = { to: [44, RS.ankleY, 12], pole: [0, 1, 0.2] };
+    props = rsProp.mat(-100, 110).concat(seat); t = [2.4, 1.0, 2.4, 4.0];
+    if (k === 'chairfig4') { const cross = { to: [41, 58, -15], pole: [0, 0.4, 1] }, hands = [{ to: [28, 62, 22], pole: [0, -1, 0.4] }, { to: [40, 61, 12], pole: [0, -1, 0.4] }];
+      A = { pelvis: [0, 53], trunk: 90, look: 0, legs: [cross, foot], arms: hands }; B = { pelvis: [-3, 53], trunk: 62, look: -12, legs: [cross, foot], arms: hands };
+      m = { glutes: 0.8 }; lab = ['Sit up', 'Ankle on knee', 'Lean forward', 'Hold'];
+      cue = ['Sit back up tall.', 'Toward the front of a chair, one ankle on the other knee, sitting tall.', 'Hinge forward from the hips with a flat back; let the raised knee drop outward.', 'Hold where the outside of the hip stretches. Then switch.'];
+    } else { const legs = foot, up = { to: [0, 168, 12], pole: [0, -1, 0.3] }, over = { to: [6, 158, -30], pole: [0, -1, 0.3] }, chair = { to: [-4, 47, 28], pole: [0, -1, 0.3] };
+      A = { pelvis: [0, 53], trunk: 90, look: 0, legs, arms: [up, chair] }; B = { pelvis: [0, 53], trunk: 90, lean: -22, look: 0, legs, arms: [over, chair] };
+      m = { obliques: 0.8, lats: 0.6 }; lab = ['Return', 'Arm up', 'Lean over', 'Hold'];
+      cue = ['Come back upright.', 'Sit tall on the chair, one hand on the seat beside you, the other arm overhead.', 'Reach up, then over to the side; the chest keeps facing forward.', 'Hold and breathe into the long side. Then switch.']; }
+  } else if (k === 'seatext') {   /* feat 934 — the seated shoulder extension stretch: sitting, knees bent, the hands on the floor behind with the fingers
+       pointing back; the hips slide toward the feet while the hands stay, the chest up (it was drawn as the reverse plank, hips lifted) */
+    const hands = { to: [-30, 3, 20], pole: [0, 1, 0.3] }, feet = { to: [44, RS.ankleY, 12], pole: [0, 1, 0.2] };
+    A = { pelvis: [0, 12], trunk: 100, look: 4, legs: feet, arms: hands }; B = { pelvis: [12, 12], trunk: 105, look: 8, prot: -3, legs: feet, arms: hands };
+    m = { delts: 0.8, pecs: 0.5, biceps: 0.5 }; t = [2.0, 1.0, 2.0, 3.0]; lab = ['Slide back', 'Hands behind', 'Slide forward', 'Hold'];
+    cue = ['Slide the hips back toward the hands.', 'Sitting, knees bent and feet flat, the hands on the floor behind you, fingers pointing away.', 'Slide the hips toward the feet, the hands staying put and the chest up.', 'Hold where the fronts of the shoulders stretch; no pinching.'];
   } else if (k === 'heels' || k === 'toesquat' || k === 'hero') {   /* feat 933 — KNEELING, SITTING BACK (they were drawn as the camel, leaning back
        from the knees). heels: the tops of the feet flat, sitting back onto the heels (the shins and the fronts of the ankles); toesquat: the toes
        tucked under, sitting back on the raised heels (the soles); hero: the feet wider than the hips, sitting down between the heels on a block. */
