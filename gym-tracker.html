@@ -28483,10 +28483,18 @@ RS_MOTIONS['floor-pose'] = (eq, o) => {
   } else if (k === 'heels' || k === 'toesquat' || k === 'hero') {   /* feat 933 — KNEELING, SITTING BACK (they were drawn as the camel, leaning back
        from the knees). heels: the tops of the feet flat, sitting back onto the heels (the shins and the fronts of the ankles); toesquat: the toes
        tucked under, sitting back on the raised heels (the soles); hero: the feet wider than the hips, sitting down between the heels on a block. */
-    const toe = k === 'toesquat', hero = k === 'hero', lg = { to: [-40, toe ? 9 : RS.ankleY, hero ? 24 : 9], pole: [1, -0.5, 0], fdir: toe ? 90 : 180 };
-    A = { pelvis: [2, 52], trunk: 90, look: 0, legs: lg, arms: { to: [10, 48, 15], pole: [0, -1, 0.3] } };
-    B = { pelvis: toe ? [-24, 30] : hero ? [-31, 16] : [-28, 23], trunk: 88, look: 0, legs: lg, arms: { to: [8, 30, 15], pole: [0, -1, 0.3] } };
-    if (hero) props = rsProp.mat(-100, 110).concat([['box', -42, -20, 0, 8, -9, 9, 'wood']]);
+    /* the knees stay ON the floor: each pose puts the knee at (4, 5), the ankle a shin's length behind it, and the seat as low as a 44.6 cm thigh
+       from that knee allows (31 cm on the heels, 36 on tucked toes, 18 on a block between the heels); the knee is aimed there */
+    const toe = k === 'toesquat', hero = k === 'hero', an = toe ? [-39, 12, 9] : hero ? [-37, RS.ankleY, 24] : [-40, RS.ankleY, 9], kn = [4, 5, hero ? 10 : 9];
+    const kneel = Pv => { const h = [Pv[0], Pv[1], 9], m = h.map((v, i) => (v + an[i]) / 2), d = kn.map((v, i) => v - m[i]), n = Math.hypot(...d); return { to: an, pole: d.map(v => v / n), fdir: toe ? 90 : 180 }; };
+    const PA = [4, 49.5], PB = toe ? [-28, 36] : hero ? [-38, 18] : [-32, 31];
+    A = { pelvis: PA, trunk: 90, look: 0, legs: kneel(PA), arms: { to: [10, 46, 15], pole: [0, -1, 0.3] } };
+    B = { pelvis: PB, trunk: 88, look: 0, legs: kneel(PB), arms: { to: [6, 34, 15], pole: [0, -1, 0.3] } };
+    // sitting back the thigh swings round the planted knee: the in-between keys keep the hip on that arc (a straight slide sank the knee into the floor)
+    const ra = Math.hypot(PA[0] - kn[0], PA[1] - kn[1]), rb = Math.hypot(PB[0] - kn[0], PB[1] - kn[1]), ta = Math.atan2(PA[1] - kn[1], PA[0] - kn[0]), tb = Math.atan2(PB[1] - kn[1], PB[0] - kn[0]);
+    const arc = f => { const th = ta + (tb - ta) * f, r = ra + (rb - ra) * f, Pv = [kn[0] + r * Math.cos(th), kn[1] + r * Math.sin(th)]; return { pelvis: Pv, trunk: 90 - 2 * f, look: 0, legs: kneel(Pv), arms: { to: [10 - 4 * f, 46 - 12 * f, 15], pole: [0, -1, 0.3] } }; };
+    extra = { keys: [[0, A], [0.25, arc(0.25)], [0.5, arc(0.5)], [0.75, arc(0.75)], [1, B]] };
+    if (hero) props = rsProp.mat(-100, 110).concat([['box', -50, -26, 0, 9, -9, 9, 'wood']]);
     m = toe ? { calves: 0.5 } : { quads: 0.5, shins: 0.5 }; t = [2.0, 1.0, 2.0, 4.0]; lab = ['Rise', 'Kneel', 'Sit back', 'Hold'];
     cue = toe ? ['Lean forward off the heels to ease the toes.', 'Kneel with all ten toes tucked under.', 'Sit back onto the heels, the body upright.', 'Hold and breathe; lean forward to ease off when you need to.']
       : hero ? ['Come back up to kneeling.', 'Kneel with the knees together and the feet a little wider than the hips, a block between them.', 'Sit down onto the block between the heels, the tops of the feet flat.', 'Hold, sitting tall; lean back on the hands only if the knees are happy.']
@@ -51138,7 +51146,7 @@ document.addEventListener('keydown', e => {
 document.addEventListener('click', uiTapFeedback, true);
 
 // feat 53 — single source of truth for the build stamp; auto-rewritten by the .githooks pre-commit hook.
-const APP_BUILD = 'build 649 · 2026-12-20 18:17';
+const APP_BUILD = 'build 650 · 2026-12-20 18:23';
 
 /* ============================================================
    REST TIMER RUNTIME (feat 51) — global bar + 1s tick.

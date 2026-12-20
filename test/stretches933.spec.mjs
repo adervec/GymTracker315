@@ -14,6 +14,6 @@ test('each has its own pose, every limb reaches, and the held pose is the stretc
   Object.entries(r).forEach(([id, x]) => { expect(x.own, id + ' drawn as itself').toBe(true); expect(x.reach, id + ' every limb reaches').toBe(true); });
   expect(r['standing-quad-stretch'].handToAnkle, 'the hand holds the ankle').toBeLessThan(6); expect(r['standing-quad-stretch'].heelToSeat, 'the heel drawn up behind').toBeGreaterThan(25);
   expect(r['cross-body-shoulder-stretch'].crossZ, 'the arm reaches across the body').toBeLessThan(-15);
-  ['kneeling-shin-stretch', 'toe-squat-stretch', 'hero-pose'].forEach(id => { expect(r[id].seat, id + ' sits back low').toBeLessThan(34); expect(r[id].knee, id + ' kneeling').toBeLessThan(15); });
+  ['kneeling-shin-stretch', 'toe-squat-stretch', 'hero-pose'].forEach(id => { expect(r[id].seat, id + ' sits back low').toBeLessThan(38); expect(r[id].knee, id + ' knees on the floor').toBeLessThan(9); expect(r[id].knee, id + ' not through it').toBeGreaterThan(3); });
   expect(Math.min(...r['hero-pose'].feetZ), 'the feet outside the hips').toBeGreaterThan(r['hero-pose'].hipZ + 8);
 });
