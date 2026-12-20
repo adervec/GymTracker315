@@ -1,6 +1,15 @@
 [
  {
-  "date": "2026-12-20",
+  "date": "2026-12-19",
+  "items": [
+   "3D models of the cable attachments: lat bar, straight bar, EZ bar, pressdown V-bar, triangle handle, rope, D-handle, stirrup, rotating handle, neutral parallel bar, four MAG grips and the ankle strap. Each comes with a line on what to look for.",
+   "When you pick an attachment for an exercise, each choice now shows its picture, and Compare the attachments opens them large, one after another.",
+   "The same gallery is on the Equipment page. Tap a model to see it large; it turns slowly and you can drag it round.",
+   "These are drawn from tubes and balls, so they show the shape and the grip rather than every detail. Three choices have no model yet: the cambered bar, the MAG dual-rope and the wide T-bar handle."
+  ]
+ },
+ {
+  "date": "2026-12-19",
   "items": [
    "Intervals now start from the exercise itself. Open a timed exercise (battle ropes, a plank, a carry) and tap Intervals: pick 20/10, 30/30, 40/20 or 30/90, pick a size, and the coach runs the clock. Every round is saved as a set.",
    "Exercises used by a ready-made block (burpees, mountain climbers, jump rope, sprints) offer that block from the same button.",

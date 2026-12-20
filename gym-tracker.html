@@ -3810,6 +3810,19 @@ body.workout-active.on-workout-page .topbar-shortcut-row { display: flex; } /* f
 .measure-due-list { display:flex; flex-wrap:wrap; gap:6px 14px; font-size:13px; margin:6px 0 10px; }
 .measure-due-item > span { color:var(--text3); font-size:12px; }
 .measure-due-btns { display:flex; gap:8px; }
+.gear-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(104px,1fr)); gap:8px; }
+.gear-tile { display:flex; flex-direction:column; align-items:center; gap:4px; min-height:56px; padding:8px 4px; border-radius:10px; border:1px solid var(--border2); background:var(--input-bg); color:var(--text); font:inherit; font-size:12px; cursor:pointer; }
+.gear-tile svg { width:100%; height:auto; max-width:120px; }
+.gear-sheet-back { position:fixed; inset:0; z-index:10080; background:rgba(0,0,0,.55); display:flex; align-items:flex-end; justify-content:center; }
+.gear-sheet { width:100%; max-width:520px; background:var(--bg); color:var(--text); border-radius:16px 16px 0 0; padding:12px 14px calc(14px + env(safe-area-inset-bottom)); box-shadow:0 -6px 30px rgba(0,0,0,.4); }
+.gear-stage { touch-action:none; cursor:grab; display:flex; justify-content:center; background:var(--input-bg); border-radius:12px; }
+.gear-stage svg { width:100%; max-width:340px; height:auto; max-height:46vh; }
+.gear-name { font-weight:800; font-size:16px; margin-top:10px; }
+.gear-look { font-size:13px; color:var(--text2); line-height:1.5; margin-top:4px; }
+.gear-hint { font-size:11.5px; color:var(--text3); margin:6px 0 10px; }
+.gear-btns { display:flex; gap:8px; }
+.sub-chip-gear { display:block; margin:0 auto 2px; }
+.gear-compare { flex-basis:100%; grid-column:1 / -1; }
 .intervals-btn { display:block; width:100%; min-height:44px; margin-top:8px; border-radius:9px; border:1px solid var(--border2); background:var(--input-bg); color:var(--text); font:inherit; font-weight:600; cursor:pointer; }
 .hm-avatar { display:flex; justify-content:center; gap:4px; }
 .hm-avatar > svg { width:50%; max-width:230px; height:auto; }
@@ -31331,6 +31344,105 @@ function renderReferencePage(main) { if (main) main.innerHTML = ''; if (typeof r
 // feat 193 — Equipment page (Prepare › Equipment). Equipment setup is inherently per-exercise (the inline bar /
 // dumbbell / kettlebell / pin-stack loader in the log sheet) plus per-gym stables — there is no standalone equipment
 // state — so this page explains both levels and links to where each is configured.
+/* ============================================================
+   feat 918 — GEAR MODELS. The maker asked for 3D models of attachments and equipment, for general reference and as a quick
+   check when picking a variation ("making sure we are both thinking of the same MAG grip"). Each model is a handful of tubes
+   and balls in centimetres (x across, y up, z towards you; the eye the carabiner takes is at the origin), drawn by gearSvg():
+   turned by a yaw, tipped a little, sorted far to near, each tube a dark edge, a body and a sheen. No library, no images.
+   Where they show: a gallery on the Equipment page, a thumbnail on every attachment choice of an exercise, and a sheet with
+   the model large, turning, and draggable. The names and the "what to look for" lines are catalogue content: English only.
+   ponytail: tubes and balls only, so a moulded paddle is a fat tube; add a flat-plate part if a model needs a true plate.
+   ============================================================ */
+const GEAR_MAT = { steel: ['#f4f6f8', '#a3adb7', '#4c555e'], black: ['#7a8088', '#2c3035', '#0d0f11'], rope: ['#f6e8c6', '#cdb079', '#7c6436'], strap: ['#69707a', '#383d44', '#17191c'], mag: ['#8d949c', '#454b52', '#17191c'] };   // sheen, body, edge
+const _gArc = (cx, cy, r, a0, a1, n, z) => Array.from({ length: n + 1 }, (_, i) => { const a = (a0 + (a1 - a0) * i / n) * Math.PI / 180; return [cx + r * Math.cos(a), cy + r * Math.sin(a), z || 0]; });
+const _gLoop = (y, r, n) => Array.from({ length: n + 1 }, (_, i) => { const a = i / n * 2 * Math.PI; return [r * Math.cos(a), y, r * Math.sin(a)]; });   // a ring lying flat
+const _gMir = pts => pts.map(p => [-p[0], p[1], p[2] || 0]);
+const _gEye = (to) => [['t', 'steel', 0.5, _gArc(0, 2.4, 1.8, 0, 360, 14)], ['t', 'steel', 1.0, [[0, 0.6, 0], [0, to == null ? -1.6 : to, 0]]]];   // the eye on its swivel, and the stem down to the bar
+const _gBoth = (m, r, pts, k) => [[k || 't', m, r, pts], [k || 't', m, r, _gMir(pts)]];   // k 'w': a wrap (a rubber grip, a collar) on the tube listed just before it, always drawn over that tube
+const GEAR = {
+  'lat-bar': { name: 'Lat bar (wide)', look: 'A long bar, about 120 cm, with the ends angled down and a rubber grip on each end. One swivel in the middle.',
+    parts: () => _gEye(-7).concat([['t', 'steel', 1.4, [[-60, -15, 0], [-40, -7, 0], [40, -7, 0], [60, -15, 0]]]], _gBoth('black', 1.85, [[-59, -14.6, 0], [-45, -9, 0]], 'w')) },
+  'straight-bar': { name: 'Straight bar', look: 'A short straight bar, about 50 cm, on a swivel so it can turn in your hands. Two grips, hands about shoulder width or closer.',
+    parts: () => _gEye(-7).concat([['t', 'steel', 1.4, [[-25, -7, 0], [25, -7, 0]]]], _gBoth('black', 1.85, [[-23, -7, 0], [-10, -7, 0]], 'w')) },
+  'ez-bar': { name: 'EZ bar (cable)', look: 'A short bar bent into a shallow W. You hold the sloping parts, so the wrists sit half-turned instead of flat.',
+    parts: () => _gEye(-9).concat([['t', 'steel', 1.4, [[-30, -11, 0], [-21, -11, 0], [-13, -6.5, 0], [-5, -9, 0], [5, -9, 0], [13, -6.5, 0], [21, -11, 0], [30, -11, 0]]]], _gBoth('black', 1.85, [[-20, -10.4, 0], [-14, -7.1, 0]], 'w')) },
+  'pressdown-v': { name: 'V-bar (pressdown)', look: 'An upside-down V: two short arms sloping down and out from the swivel. Palms face each other at an angle. This is the triceps one.',
+    parts: () => _gEye(-2).concat(_gBoth('steel', 1.4, [[0, -2, 0], [-15, -13, 0]]), _gBoth('black', 1.85, [[-6.5, -6.8, 0], [-14.5, -12.6, 0]], 'w')) },
+  'triangle': { name: 'Triangle / close-grip row handle', look: 'Two parallel grips a hand-width apart, pointing front to back, joined to one eye by four rods. Palms face each other. Also called a V-bar or double-D.',
+    parts: () => _gEye(-1.6).concat([[-6.5, -7.5], [-6.5, 7.5], [6.5, -7.5], [6.5, 7.5]].map(q => ['t', 'steel', 0.9, [[0, -1.6, 0], [q[0], -12, q[1]]]]), [-6.5, 6.5].map(x => ['t', 'black', 1.85, [[x, -12, -7.5], [x, -12, 7.5]]])) },
+  'rope': { name: 'Triceps rope', look: 'One thick rope through a metal eye, a rubber stop on each end. The two ends can pull apart at the bottom of a rep.',
+    parts: () => _gEye(-4).concat(_gBoth('rope', 1.5, [[0, -4, 0], [-1.6, -12, 0], [-4, -34, 0]]), [['b', 'black', 2.9, [-4.3, -36.5, 0]], ['b', 'black', 2.9, [4.3, -36.5, 0]]]) },
+  'd-handle': { name: 'D-handle (strap)', look: 'One grip hung from a webbing strap, the strap making the D. The plain single handle on most cable stations.',
+    parts: () => _gEye(-1.6).concat(_gBoth('strap', 1.0, [[0, -1.6, 0], [-7, -13, 0]]), [['t', 'black', 1.85, [[-7, -13, 0], [7, -13, 0]]]]) },
+  'stirrup': { name: 'Stirrup handle (metal)', look: 'One grip in a steel stirrup with square shoulders. Stiffer than the strap handle; the grip usually turns on the frame.',
+    parts: () => _gEye(-1.6).concat(_gBoth('steel', 0.9, [[0, -1.6, 0], [-7, -5.5, 0], [-7, -14, 0]]), [['t', 'black', 1.85, [[-6, -14, 0], [6, -14, 0]]]], _gBoth('steel', 2.1, [[-7.2, -14, 0], [-6.3, -14, 0]], 'w')) },
+  'rotating-handle': { name: 'Rotating handle', look: 'A stirrup whose grip spins on bearings, so the wrist can turn as the arm moves. Look for the collars at both ends of the grip.',
+    parts: () => _gEye(-1.6).concat(_gBoth('steel', 0.9, [[0, -1.6, 0], [-7.5, -5.5, 0], [-7.5, -14, 0]]), [['t', 'black', 1.85, [[-5.6, -14, 0], [5.6, -14, 0]]], ['b', 'steel', 2.5, [-7.3, -14, 0]], ['b', 'steel', 2.5, [7.3, -14, 0]]]) },
+  'neutral-bar': { name: 'Neutral parallel bar', look: 'A wide bar with a grip at each end set crosswise, pointing front to back. Palms face each other, hands wider than the shoulders.',
+    parts: () => _gEye(-7).concat([['t', 'steel', 1.4, [[-36, -7, 0], [36, -7, 0]]]], _gBoth('steel', 1.2, [[-36, -7, 0], [-36, -11, 0]]), [-36, 36].map(x => ['t', 'black', 1.85, [[x, -11, -8], [x, -11, 8]]])) },
+  'mag-wide': { name: 'MAG grip, wide (palms forward)', look: 'One moulded piece, gently arched, with a broad flat paddle at each end in line with the bar. You rest the palm on the paddle rather than squeeze a tube.',
+    parts: () => _gEye(-5.5).concat([['t', 'mag', 2.0, [[-46, -13, 0], [-30, -8, 0], [-10, -5.5, 0], [10, -5.5, 0], [30, -8, 0], [46, -13, 0]]]], _gBoth('black', 3.1, [[-47, -13.4, 0], [-36, -9.9, 0]], 'w')) },
+  'mag-neutral': { name: 'MAG grip, medium (palms in)', look: 'The same moulded arch, shorter, with the two paddles set crosswise. Palms face each other, hands about shoulder width.',
+    parts: () => _gEye(-5.5).concat([['t', 'mag', 2.0, [[-26, -8.5, 0], [-12, -5.5, 0], [12, -5.5, 0], [26, -8.5, 0]]]], [-26, 26].map(x => ['t', 'black', 3.1, [[x, -9.5, -7], [x, -9.5, 7]]])) },
+  'mag-close': { name: 'MAG grip, close (palms in)', look: 'The narrow one: two crosswise paddles a hand-width apart. It does the job of the triangle handle, with the palm supported.',
+    parts: () => _gEye(-5.5).concat([['t', 'mag', 2.0, [[-10, -7, 0], [-4, -5.5, 0], [4, -5.5, 0], [10, -7, 0]]]], [-10, 10].map(x => ['t', 'black', 3.1, [[x, -8, -7], [x, -8, 7]]])) },
+  'mag-supinated': { name: 'MAG grip, medium (palms up)', look: 'Paddles in line with the bar but rising outward, so the palms turn up and slightly in. The curl-grip one.',
+    parts: () => _gEye(-7).concat([['t', 'mag', 2.0, [[-14, -9.5, 0], [-6, -7, 0], [6, -7, 0], [14, -9.5, 0]]]], _gBoth('black', 3.1, [[-15, -9.6, 0], [-27, -5.6, 0]], 'w')) },
+  'ankle-strap': { name: 'Ankle strap', look: 'A padded cuff that closes round the ankle with hook-and-loop, and a D-ring for the cable.',
+    parts: () => [['t', 'steel', 0.5, _gArc(0, 2.4, 1.8, 0, 360, 14)], ['t', 'strap', 0.8, [[0, 0.6, 0], [0, -4.5, 5.5]]], ['t', 'strap', 2.6, _gLoop(-6, 5.5, 18)]] },
+};
+// which model an attachment choice shows: the option's own words, within an "Attachment" set
+const GEAR_OPT = [[/mag.*wide/i, 'mag-wide'], [/mag dual/i, null], [/mag/i, 'mag-neutral'], [/lat bar|wide bar/i, 'lat-bar'], [/triangle|close neutral|v-handle/i, 'triangle'], [/^v-bar$/i, 'pressdown-v'], [/rope/i, 'rope'], [/straight/i, 'straight-bar'],
+  [/ez/i, 'ez-bar'], [/stirrup/i, 'stirrup'], [/rotating/i, 'rotating-handle'], [/d-handle/i, 'd-handle'], [/neutral parallel/i, 'neutral-bar']];
+function gearForOption(setLabel, optLabel) { if (setLabel !== 'Attachment') return null; const r = GEAR_OPT.find(x => x[0].test(optLabel || '')); return (r && r[1]) || null; }
+function gearSvg(id, yaw, px, cls, tight) {   // tight: frame what is seen at this turn (a still picture); otherwise a frame that holds through a full turn
+  const g = GEAR[id]; if (!g) return '';
+  if (!g._p) { const raw = g.parts(), pts = raw.flatMap(q => q[0] === 'b' ? [q[3]] : q[3]), lo = [0, 1, 2].map(i => Math.min(...pts.map(p => p[i] || 0))), hi = [0, 1, 2].map(i => Math.max(...pts.map(p => p[i] || 0)));
+    g._c = lo.map((v, i) => (v + hi[i]) / 2); g._r = Math.max(...pts.map(p => Math.hypot(p[0] - g._c[0], p[1] - g._c[1], (p[2] || 0) - g._c[2]))) + 4;
+    g._p = raw; }
+  const cy = Math.cos(yaw || 0), sy = Math.sin(yaw || 0), cp = Math.cos(0.32), sp = Math.sin(0.32), C = g._c, f = n => (Math.round(n * 100) / 100).toString();
+  const P = p => { const x0 = p[0] - C[0], y0 = p[1] - C[1], z0 = (p[2] || 0) - C[2], x = x0 * cy + z0 * sy, z = -x0 * sy + z0 * cy; return [x, -(y0 * cp - z * sp), y0 * sp + z * cp]; };
+  let last = 0, wn = 0; const items = [], bb = [1e9, 1e9, -1e9, -1e9], box = (q, r) => { bb[0] = Math.min(bb[0], q[0] - r); bb[1] = Math.min(bb[1], q[1] - r); bb[2] = Math.max(bb[2], q[0] + r); bb[3] = Math.max(bb[3], q[1] + r); };
+  g._p.forEach(([k, m, r, pts]) => { const M = GEAR_MAT[m] || GEAR_MAT.steel;
+    if (k === 'b') { const c = P(pts); box(c, r); items.push([c[2] + r, `<circle cx="${f(c[0])}" cy="${f(c[1])}" r="${f(r)}" fill="${M[1]}" stroke="${M[2]}" stroke-width=".6"/><circle cx="${f(c[0] - r * 0.3)}" cy="${f(c[1] - r * 0.35)}" r="${f(r * 0.36)}" fill="${M[0]}" opacity=".8"/>`]); return; }
+    /* a tube is ONE rounded stroke, three times over (edge, body, sheen): cut into pieces, every piece showed as a bead. It is ordered by
+       its middle, a thicker tube after a thinner one at the same place, so a grip covers the bar it is on. */
+    const Q = pts.map(P), pl = (dx, dy) => Q.map(q => f(q[0] + dx) + ',' + f(q[1] + dy)).join(' '); Q.forEach(q => box(q, r));
+    const dz = k === 'w' ? last + 0.01 * (++wn) : (last = Q.reduce((a, q) => a + q[2], 0) / Q.length + r * 0.5);
+    items.push([dz, `<polyline points="${pl(0, 0)}" stroke="${M[2]}" stroke-width="${f(2 * r + 0.8)}"/><polyline points="${pl(0, 0)}" stroke="${M[1]}" stroke-width="${f(2 * r)}"/><polyline points="${pl(-r * 0.22, -r * 0.36)}" stroke="${M[0]}" stroke-width="${f(r * 0.5)}" opacity=".8"/>`]); });
+  items.sort((a, b) => a[0] - b[0]);
+  const R = g._r, w = bb[2] - bb[0] + 3, h0 = bb[3] - bb[1] + 3, h = Math.max(h0, w * 0.45), vb = tight ? [bb[0] - 1.5, bb[1] - 1.5 - (h - h0) / 2, w, h] : [-R, -R, 2 * R, 2 * R];   // a long bar keeps a frame at least 0.45 as tall as it is wide
+  return `<svg class="gear-svg${cls ? ' ' + cls : ''}" data-gear-model="${id}" viewBox="${vb.map(f).join(' ')}"${px ? ` width="${px}" height="${f(px * vb[3] / vb[2])}"` : ''} role="img" aria-label="${escapeAttr(g.name)}" stroke-linecap="round" stroke-linejoin="round" fill="none">${items.map(x => x[1]).join('')}</svg>`;
+}
+// the gallery on the Equipment page
+function gearGalleryHtml() {
+  return `<div class="card" id="gear-gallery"><div class="card-title">${t('Attachments, side by side')}</div>
+    <div style="font-size:12.5px;color:var(--text2);line-height:1.6;margin-bottom:10px;">${t('Tap one to see it large and turn it round. The same pictures show on the attachment choices of an exercise.')}</div>
+    <div class="gear-grid">${Object.keys(GEAR).map(id => `<button type="button" class="gear-tile" data-gear="${id}">${gearSvg(id, 0.55, 0, '', true)}<span>${escapeHtml(GEAR[id].name)}</span></button>`).join('')}</div></div>`;
+}
+// the sheet: one model large, turning slowly (not under reduced motion), dragged to turn by hand; ids = the set to step through
+let _gearSheet = null;
+function closeGearSheet() { if (!_gearSheet) return; clearInterval(_gearSheet.iv); _gearSheet.el.remove(); _gearSheet = null; }
+function openGearSheet(id, ids) {
+  closeGearSheet(); if (!GEAR[id]) return;
+  ids = (ids && ids.length ? ids : Object.keys(GEAR)).filter(x => GEAR[x]);
+  const el = document.createElement('div'); el.className = 'gear-sheet-back'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); document.body.appendChild(el);
+  const S = _gearSheet = { el, id, ids, yaw: 0.55, held: false, iv: null }, still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const stage = () => { const st = el.querySelector('.gear-stage'); if (st) st.innerHTML = gearSvg(S.id, S.yaw); };
+  const draw = () => { const g = GEAR[S.id]; el.innerHTML = `<div class="gear-sheet"><div class="gear-stage" title="${escapeAttr(t('Drag to turn it'))}"></div>
+      <div class="gear-name">${escapeHtml(g.name)}</div><div class="gear-look">${escapeHtml(g.look)}</div><div class="gear-hint">${t('Drag to turn it')}</div>
+      <div class="gear-btns">${S.ids.length > 1 ? `<button type="button" class="measure-due-btn" data-gear-step="-1">${t('Previous')}</button><button type="button" class="measure-due-btn" data-gear-step="1">${t('Next')}</button>` : ''}<button type="button" class="measure-due-btn primary" data-gear-close="1">${t('Close')}</button></div></div>`; stage(); };
+  draw();
+  el.addEventListener('click', e => { const b = e.target.closest('[data-gear-step]'); if (b) { const i = S.ids.indexOf(S.id), n = S.ids.length; S.id = S.ids[(i + +b.dataset.gearStep + n) % n]; draw(); return; }
+    if (e.target === el || e.target.closest('[data-gear-close]')) closeGearSheet(); });
+  let px = null;
+  el.addEventListener('pointerdown', e => { if (e.target.closest('.gear-stage')) { px = e.clientX; S.held = true; } });
+  el.addEventListener('pointermove', e => { if (px == null) return; S.yaw += (e.clientX - px) * 0.012; px = e.clientX; stage(); });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(n => el.addEventListener(n, () => { px = null; }));
+  if (!still) S.iv = setInterval(() => { if (!S.held && document.body.contains(el)) { S.yaw += 0.02; stage(); } }, 60);
+}
+document.addEventListener('click', e => { const b = e.target && e.target.closest && e.target.closest('[data-gear]'); if (b) { e.preventDefault(); openGearSheet(b.dataset.gear, (b.dataset.gearSet || '').split(',').filter(Boolean)); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && _gearSheet) closeGearSheet(); });
 function renderEquipmentPage(main) {
   if (!main) return;
   const gym = (typeof getActiveGym === 'function') ? getActiveGym() : null;
@@ -31339,6 +31451,7 @@ function renderEquipmentPage(main) {
       <div class="card-title">${t('🏗️ Equipment')}</div>
       <div style="font-size:12.5px;color:var(--text2);line-height:1.6;">${t('GymTracker315 tailors weight suggestions and the plate/loader picker to the gear you actually have — set up at two levels:')}</div>
     </div>
+    ${gearGalleryHtml()}
     <div class="card">
       <div class="card-title">${t('Per-exercise loader · bar · dumbbell · kettlebell · pin stack')}</div>
       <div style="font-size:12.5px;color:var(--text2);line-height:1.6;">${t('Each loggable lift gets a setup tool matched to its equipment — a plate-loaded <b>bar</b>, a <b>dumbbell</b>/<b>kettlebell</b> size, or a machine <b>pin stack</b>. Open an exercise and tap the loader chip above the weight field to configure it; your choice persists through the workout.')}</div>
@@ -46777,8 +46890,10 @@ function renderSetsForm() {
       <div class="sub-chips" id="trk-sub-select" role="radiogroup" aria-label="${escapeAttr(sub.label)}">
         ${(() => { const tr = subTrainedMap(pending.varUuid); return subOptions(info.variation).map(o => { const t = tr[o.uuid], on = pending.subUuid === o.uuid;
           return `<button type="button" class="sub-chip${on ? ' active' : ''}${t ? ' trained' : ''}" role="radio" aria-checked="${on}" data-sub-pick="${o.uuid}" title="${escapeAttr(o.note || '')}">
-            <span class="sub-chip-lbl">${escapeHtml(o.label)}</span>
+            ${gearForOption(sub.label, o.label) ? gearSvg(gearForOption(sub.label, o.label), 0.55, 64, 'sub-chip-gear', true) : ''}<span class="sub-chip-lbl">${escapeHtml(o.label)}</span>
             <span class="sub-chip-meta">${t ? `✓ ${t.n}× · ${escapeHtml(fmtAgo(t.last))}` : 'not trained yet'}</span></button>`; }).join(''); })()}
+        ${(() => { const opts = subOptions(info.variation), ids = [...new Set(opts.map(o => gearForOption(sub.label, o.label)).filter(Boolean))], cur = gearForOption(sub.label, (opts.find(o => o.uuid === pending.subUuid) || {}).label);   // feat 918
+          return ids.length ? `<button type="button" class="intervals-btn gear-compare" data-gear="${cur || ids[0]}" data-gear-set="${ids.join(',')}">${t('Compare the attachments')}</button>` : ''; })()}
       </div>
     </div>` : ''}
 
@@ -49666,7 +49781,7 @@ document.addEventListener('keydown', e => {
 document.addEventListener('click', uiTapFeedback, true);
 
 // feat 53 — single source of truth for the build stamp; auto-rewritten by the .githooks pre-commit hook.
-const APP_BUILD = 'build 635 · 2026-12-19 19:33';
+const APP_BUILD = 'build 636 · 2026-12-19 19:49';
 
 /* ============================================================
    REST TIMER RUNTIME (feat 51) — global bar + 1s tick.
