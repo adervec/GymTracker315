@@ -13897,15 +13897,16 @@ function cloudLoadScript(src, readyCheck) {
 }
 
 // ---- Google Drive backend (GIS token model; appDataFolder; one gymtracker-state.json) ----
+let _cloudGoogleTokenCb = null;
 async function cloudGoogleEnsureToken(force) {
   if (!force && _cloudGoogleToken && _cloudGoogleToken.exp > Date.now() + 60000) return _cloudGoogleToken.value;
   await cloudLoadScript(GOOGLE_GIS_SRC, () => !!(window.google && window.google.accounts && window.google.accounts.oauth2));
   if (!(window.google && window.google.accounts && window.google.accounts.oauth2)) throw new Error('Google sign-in unavailable');
-  if (!_cloudGoogleTokenClient) {
-    _cloudGoogleTokenClient = window.google.accounts.oauth2.initTokenClient({ client_id: SYNC_CLIENTS.google, scope: GOOGLE_DRIVE_SCOPE, callback: () => {} });
+  if (!_cloudGoogleTokenClient) {   // feat 928 — the callback given here passes on to the current request's, so a sign-in that answers through either reaches it
+    _cloudGoogleTokenClient = window.google.accounts.oauth2.initTokenClient({ client_id: SYNC_CLIENTS.google, scope: GOOGLE_DRIVE_SCOPE, callback: (r) => { if (_cloudGoogleTokenCb) _cloudGoogleTokenCb(r); } });
   }
   return await new Promise((resolve, reject) => {
-    _cloudGoogleTokenClient.callback = (resp) => {
+    _cloudGoogleTokenCb = _cloudGoogleTokenClient.callback = (resp) => {
       if (resp && resp.access_token) { _cloudGoogleToken = { value: resp.access_token, exp: Date.now() + ((resp.expires_in || 3600) * 1000) }; resolve(resp.access_token); }
       else reject(new Error(resp && resp.error ? String(resp.error) : 'authorization failed'));
     };
@@ -50988,7 +50989,7 @@ document.addEventListener('keydown', e => {
 document.addEventListener('click', uiTapFeedback, true);
 
 // feat 53 — single source of truth for the build stamp; auto-rewritten by the .githooks pre-commit hook.
-const APP_BUILD = 'build 644 · 2026-12-20 17:49';
+const APP_BUILD = 'build 645 · 2026-12-20 17:52';
 
 /* ============================================================
    REST TIMER RUNTIME (feat 51) — global bar + 1s tick.
