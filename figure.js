@@ -8853,6 +8853,46 @@ RS_MOTIONS['floor-pose'] = (eq, o) => {
     else { const lg = foot(50, 7); A = Object.assign({}, base, { legs: lg, arms: { to: [16, 3, 26], pole: [0, 1, 0.2] } }); B = Object.assign({}, base, { legs: foot(50, 6), arms: { to: [16, 3, 26], pole: [0, 1, 0.2] } }); t = [1.0, 0.5, 1.0, 5.0];
       props = rsProp.mat(-90, 110).concat([['ball', [40, 46, 0], 7, 'swiss']]); m = { adductors: 1, abs: 0.4 }; lab = ['Relax', 'Set', 'Squeeze', 'Hold'];
       cue = ['Ease the squeeze off.', 'On the back, knees bent, a small ball between the knees.', 'Squeeze the ball with the knees, the low back flat.', 'Hold the squeeze and breathe.']; }
+  } else if (['lyham', 'kneechest', 'happybaby', 'crossglute', 'recbutterfly', 'wallstraddle'].indexOf(k) >= 0) {   /* feat 932 — SIX STRETCHES ON THE BACK,
+       which had been drawn as the lying figure-4, the seated butterfly or the middle splits. lyham: one leg long, the other raised straight
+       toward the ceiling on a strap held in both hands; kneechest: both knees hugged to the chest; happybaby: the knees wide beside the ribs,
+       the soles up, the hands on the outer edges of the feet; crossglute: one knee drawn across toward the opposite shoulder; recbutterfly:
+       the soles together and the knees fallen open; wallstraddle: the seat against a wall, the legs up it and opening into a V. */
+    const base = { pelvis: [22, 11], trunk: 178, look: 0 }, long = { to: [110, 8, 10], pole: [0, 1, 0.2] }, rest = { to: [16, 3, 26], pole: [0, 1, 0.2] }, wide = { to: [-32, 3, 64], pole: [0, 1, 0.2] };
+    const up = (deg, len) => { const r = deg * Math.PI / 180; return { to: [22 + len * Math.cos(r), 11 + len * Math.sin(r), 9], pole: [-1, 0.3, 0] }; };
+    t = [2.4, 1.0, 2.4, 4.0];
+    if (k === 'lyham') {
+      A = Object.assign({}, base, { legs: [up(58, 87.6), long], arms: { to: [6, 40, 9], pole: [0, -1, 0.6] } }); B = Object.assign({}, base, { legs: [up(80, 87.6), long], arms: { to: [-4, 46, 9], pole: [0, -1, 0.6] } });
+      props = J => rsProp.mat(-100, 120).concat(J.arms.map(a => ['cap', a.grip, [J.legs[0].ankle[0] - 2, J.legs[0].ankle[1] + 4, J.legs[0].ankle[2]], 0.8, 0.8, 'band']));
+      m = { hams: 0.9, calves: 0.3 }; lab = ['Lower', 'Leg up', 'Draw in', 'Hold'];
+      cue = ['Let the leg down a little.', 'On the back, a strap round one foot, that leg straight up, the other long on the floor.', 'Draw the leg toward you on the strap, the knee nearly straight, until the back of the thigh pulls.', 'Hold and breathe; the low back and the other leg stay on the floor. Then switch.'];
+    } else if (k === 'kneechest') {
+      const hook = { to: [52, RS.ankleY, 12], pole: [0, 1, 0.2] }, tuck = { to: [36, 36, 11], pole: [-0.2, 1, 0.1] };
+      A = Object.assign({}, base, { legs: hook, arms: rest }); B = Object.assign({}, base, { legs: tuck, look: 6, arms: { to: [15, 47, 15], pole: [0, -1, 0.5] } });
+      m = { erectors: 0.6, glutes: 0.4 }; lab = ['Release', 'Knees bent', 'Hug in', 'Hold'];
+      cue = ['Let the feet back down to the floor.', 'On the back, knees bent, feet flat.', 'Draw both knees to the chest and hold the shins.', 'Let the low back round into the floor; breathe slowly.'];
+    } else if (k === 'happybaby') {
+      const hook = { to: [52, RS.ankleY, 12], pole: [0, 1, 0.2] }, feet = { to: [18, 62, 26], pole: [-0.4, -0.2, 1] };
+      A = Object.assign({}, base, { legs: hook, arms: rest }); B = Object.assign({}, base, { legs: feet, look: 6, arms: { to: [18, 60, 24], pole: [0, -1, 0.7] } });
+      m = { adductors: 0.7, glutes: 0.4 }; lab = ['Release', 'Knees bent', 'Feet up', 'Hold'];
+      cue = ['Let the feet back down.', 'On the back, knees bent.', 'Lift the feet, soles to the ceiling, and hold their outer edges; let the knees fall wide beside the ribs.', 'Hold, the tailbone heavy on the floor. Rock gently side to side if you like.'];
+    } else if (k === 'crossglute') {
+      // the thigh 44.6 cm up, toward the head and across the body (the knee over the far side of the chest), the shin hanging toward the far hip
+      const hook = { to: [52, RS.ankleY, 12], pole: [0, 1, 0.2] }, across = { to: [39, 22, -26], pole: [-0.75, 0.65, -0.15] };
+      A = Object.assign({}, base, { legs: [hook, long], arms: rest }); B = Object.assign({}, base, { legs: [across, long], arms: [{ to: [4, 45, -9], pole: [0, -1, 0.5] }, { to: [4, 45, 21], pole: [0, -1, 0.5] }] });
+      m = { glutes: 0.8 }; lab = ['Release', 'Knee up', 'Across', 'Hold'];
+      cue = ['Let the knee back to the middle.', 'On the back, one leg long, the other knee bent.', 'Hold the bent knee with both hands and draw it across toward the opposite shoulder.', 'Hold where the outside of the hip pulls; both shoulders stay down. Then switch.'];
+    } else if (k === 'recbutterfly') {
+      const hook = { to: [52, RS.ankleY, 12], pole: [0, 1, 0.2] }, open = { to: [58, 10, 4], pole: [0, 0.25, 1] };
+      A = Object.assign({}, base, { legs: hook, arms: wide }); B = Object.assign({}, base, { legs: open, arms: wide });
+      m = { adductors: 0.7 }; lab = ['Knees up', 'Soles together', 'Let them fall', 'Hold'];
+      cue = ['Bring the knees back up together.', 'On the back, the soles of the feet together, heels a comfortable way from the seat, arms out.', 'Let the knees fall open toward the floor; do not push them.', 'Hold and breathe slowly; let gravity do the work.'];
+    } else {
+      const W = 34, leg = (z) => ({ to: [W - 9, 98.2, z], pole: [1, 0, 0] }), vee = z => ({ to: [W - 9, 88.5, z], pole: [1, 0, 0] });
+      A = Object.assign({}, base, { legs: [leg(9), leg(9)], arms: wide }); B = Object.assign({}, base, { legs: [vee(50), vee(50)], arms: wide }); props = rsProp.mat(-100, W).concat(rsProp.wall(W));
+      m = { adductors: 0.8, hams: 0.3 }; lab = ['Close', 'Legs up', 'Open', 'Hold'];
+      cue = ['Slide the legs back together up the wall.', 'On the back, the seat against a wall, the legs straight up it.', 'Let the legs slide apart down the wall into a wide V.', 'Hold and let their weight open them; to finish bring them together and roll onto a side.'];
+    }
   } else if (k === 'armbar') {   // feat 696 — the kettlebell armbar: on the back, the bell pressed straight up, rolling onto the side with the arm locked
     /* feat 858 — the body never rolled (both shoulders stayed on the floor, the upper body slid sideways) and the bell arm was
        bent 55 degrees (its hand 60 cm over a 67.8 cm arm). Now the whole body rolls 80 degrees onto the far side about a line
