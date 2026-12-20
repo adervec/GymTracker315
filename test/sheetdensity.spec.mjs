@@ -33,7 +33,7 @@ test('feat 470 — the header is two lines, and the meta line carries what the e
     const card = document.querySelector('#trk-modal-body .selected-exercise');
     // direct-child text rows, ignoring the action bar / note row that sit below
     const rows = [...card.children].filter(el => !el.classList.contains('ex-actions')
-      && !el.classList.contains('ex-note-row') && el.offsetHeight > 0);
+      && !el.classList.contains('ex-note-row') && !el.classList.contains('ex-gear') && el.offsetHeight > 0);   // feat 929 — the equipment picture floats in the corner, it is not a line
     const tops = new Set(rows.map(el => Math.round(el.getBoundingClientRect().top)));
     const meta = card.querySelector('.selected-ex-family');
     return {

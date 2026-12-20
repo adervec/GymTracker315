@@ -85,3 +85,14 @@ test('feat 926 — MAG choices name the real bar, the retired ones still read in
   expect(r.retired, 'a retired choice keeps its name for old sets but leaves the picker').toEqual(['Close neutral handle', true, true]);
   expect(r.fp).toEqual(['Tricep rope', 'Long rope (or two ropes)']); expect(r.same, 'the Reference shows the same choices').toBe(true); expect(r.newIndexed).toBe(true);
 });
+
+// feat 929 — the machines: 51 of them, each standing on the floor, each linked to the exercises done on it
+test('feat 929 — every machine stands on the floor and opens the exercises done on it; the two new exercises show their machines', async ({ page }) => {
+  const r = await page.evaluate(() => { const M = Object.entries(GEAR).filter(([, g]) => ['legs', 'upper', 'core', 'station'].includes(g.group));
+    const hdr = t0 => { const i = [...VAR_INDEX.values()].find(x => x.variation.title === t0 && !isSuppressedVar(x.variation.uuid)); return i ? gearForVar(i.variation.uuid, defaultSubUuid(i.variation)) : null; };
+    return { n: M.length, notFloor: M.filter(([, g]) => !g.floor).map(([id]) => id), noEx: M.filter(([id]) => !gearExercises(id).length).map(([id]) => id),
+      groups: GEAR_GROUPS.map(g => g[0]), v: hdr('V-Squat Machine'), hip: hdr('Multi-Hip Machine Kickback'), hack: hdr('Hack Squat'), lat: hdr('Standard Lat Pulldown') }; });
+  expect(r.n).toBeGreaterThanOrEqual(50); expect(r.notFloor).toEqual([]); expect(r.noEx, 'a machine with nothing to log on it').toEqual([]);
+  expect(r.groups).toEqual(expect.arrayContaining(['legs', 'upper', 'core', 'station']));
+  expect([r.v, r.hip, r.hack]).toEqual(['m-v-squat', 'm-multi-hip', 'm-hack-squat']); expect(r.lat, 'an attachment choice still wins over the machine').toBe('lat-bar');
+});

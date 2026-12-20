@@ -9302,6 +9302,7 @@ Object.entries({
   'tibialis-raise-machine': ['calf-raise', 'none', { tibExt: 1 }], 'tibialis-iso-hold': ['calf-raise', 'none', { tib: 1, tempo: 'hold' }], 'solo-tib-bar': ['calf-raise', 'none', { tibBar: 1, leg1: 1 }],
   // feat 927 - the exercises added from the outside list; the chains and bands are not drawn (the lift is)
   'bb-glute-bridge': ['bridge', 'none', { bar: 1 }], 'banded-squat': ['squat', 'barbell', {}], 'banded-deadlift': ['hinge', 'barbell', {}], 'db-thruster': ['thruster', 'dumbbell', {}],
+  'v-squat': ['hack-squat', 'machine', {}], 'multi-hip-kickback': ['machine-kickback', 'machine', {}],   // feat 929 - NEAREST: the hack squat (the pad does not arc) and the kickback machine (a foot plate, not a roller behind the thigh)
   'butterfly-sit-up': ['situp', 'none', {}], 'barbell-rollout': ['rollout', 'none', { bar: 1 }],   // the sit-up is NEAREST: knees up and feet held, not butterflied
   'sled-drag-forward': ['sled', 'none', { harness: 1 }], 'foam-lats': ['smash', 'none', { at: 'lat' }], 'foam-hamstrings': ['smash', 'none', { at: 'calf' }],   // NEAREST: the calf roll, the roller under the calves
   'foam-adductors': ['smash', 'none', { at: 'quad' }],   // NEAREST: the quad roll, face down; the leg out to the side is not drawn
