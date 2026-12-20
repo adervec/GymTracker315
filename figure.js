@@ -8540,6 +8540,21 @@ RS_MOTIONS['wall-stretch'] = (eq, o) => {
       cue = ['Ease the hips back away from the wall.', bent ? 'Hands on the wall, the back foot a short step behind, both heels down.' : 'Hands on the wall at chest height, one leg well back, its knee straight and heel down.',
         bent ? 'Bend both knees and sink straight down; the back heel stays on the floor.' : 'Bend the front knee and ease the hips toward the wall until the back calf pulls.', 'Hold and breathe, then switch sides.'];
     }
+  } else if (k === 'quad') {   /* feat 933 — the standing quad stretch: on one leg, a hand on the wall beside, the other heel drawn to the seat by
+       its ankle, the knees side by side, then the hip pushed forward (it was drawn kneeling) */
+    const stand = { to: [0, RS.ankleY, 9], pole: [1, 0.1, 0.2] }, bent = (ax, ay) => ({ to: [ax, ay, 9], pole: [0.3, -1, 0] });
+    // the hanging arm reaches no lower than about 73 cm, so the held ankle starts at 86 cm behind the seat and rises to it
+    A = Object.assign({}, st, { legs: [stand, bent(-28, 86)], arms: [{ to: [2, 132, 56], pole: [0, -1, 0.3] }, { to: [-29, 88, 12], pole: [-0.3, -1, 0.4] }] });
+    B = Object.assign({}, st, { pelvis: [2, RS_HIP - 1.5], trunk: 90, legs: [stand, bent(-26, 88)], arms: [{ to: [2, 132, 56], pole: [0, -1, 0.3] }, { to: [-28, 90, 12], pole: [-0.3, -1, 0.4] }] });
+    props = [['box', -60, 50, 0, 210, 60, 66, 'wall']]; m = { quads: 0.9, hipflex: 0.4 }; t = [2.0, 1.0, 2.0, 3.0];
+    lab = ['Ease', 'Ankle held', 'Hip forward', 'Hold'];
+    cue = ['Let the foot ease away from the seat.', 'On one leg, a hand on the wall; hold the other ankle behind you, the knees side by side.', 'Draw the heel to the seat and push the hip forward; squeeze that glute.', 'Hold; do not arch the low back. Then switch.'];
+  } else if (k === 'across') {   /* feat 933 — the cross-body shoulder stretch: one arm straight across the chest at shoulder height, the other
+       forearm drawing it in above the elbow (it was drawn as cow-face arms) */
+    A = Object.assign({}, st, { arms: [{ to: [36, 138, -18], pole: [0, -1, -0.3] }, { to: [26, 128, 2], pole: [0, -1, 0.4] }] });
+    B = Object.assign({}, st, { arms: [{ to: [26, 138, -36], pole: [0, -1, -0.5] }, { to: [20, 134, -6], pole: [0, -1, 0.4] }] });
+    m = { delts: 0.9, traps: 0.3 }; t = [2.0, 1.0, 2.0, 3.0]; lab = ['Ease', 'Arm across', 'Draw in', 'Hold'];
+    cue = ['Ease the arm away from the chest.', 'One arm straight across the chest at shoulder height.', 'The other forearm draws it in above the elbow; the shoulder stays down.', 'Hold where the back of the shoulder stretches. Then switch.'];
   } else if (k === 'side-arm') {   /* feat 931 — one straight arm on a wall beside you, the body turning away from it. biceps: the hand a little below
        shoulder height, thumb down and fingers back (the front of the arm); pec: the palm flat at shoulder height (the chest and the front of the shoulder). */
     const bi = o.v === 'biceps', y = bi ? 128 : 142, hand = { to: [-12, y, 70], pole: [0, -1, 0.2] };
@@ -8853,6 +8868,17 @@ RS_MOTIONS['floor-pose'] = (eq, o) => {
     else { const lg = foot(50, 7); A = Object.assign({}, base, { legs: lg, arms: { to: [16, 3, 26], pole: [0, 1, 0.2] } }); B = Object.assign({}, base, { legs: foot(50, 6), arms: { to: [16, 3, 26], pole: [0, 1, 0.2] } }); t = [1.0, 0.5, 1.0, 5.0];
       props = rsProp.mat(-90, 110).concat([['ball', [40, 46, 0], 7, 'swiss']]); m = { adductors: 1, abs: 0.4 }; lab = ['Relax', 'Set', 'Squeeze', 'Hold'];
       cue = ['Ease the squeeze off.', 'On the back, knees bent, a small ball between the knees.', 'Squeeze the ball with the knees, the low back flat.', 'Hold the squeeze and breathe.']; }
+  } else if (k === 'heels' || k === 'toesquat' || k === 'hero') {   /* feat 933 — KNEELING, SITTING BACK (they were drawn as the camel, leaning back
+       from the knees). heels: the tops of the feet flat, sitting back onto the heels (the shins and the fronts of the ankles); toesquat: the toes
+       tucked under, sitting back on the raised heels (the soles); hero: the feet wider than the hips, sitting down between the heels on a block. */
+    const toe = k === 'toesquat', hero = k === 'hero', lg = { to: [-40, toe ? 9 : RS.ankleY, hero ? 24 : 9], pole: [1, -0.5, 0], fdir: toe ? 90 : 180 };
+    A = { pelvis: [2, 52], trunk: 90, look: 0, legs: lg, arms: { to: [10, 48, 15], pole: [0, -1, 0.3] } };
+    B = { pelvis: toe ? [-24, 30] : hero ? [-31, 16] : [-28, 23], trunk: 88, look: 0, legs: lg, arms: { to: [8, 30, 15], pole: [0, -1, 0.3] } };
+    if (hero) props = rsProp.mat(-100, 110).concat([['box', -42, -20, 0, 8, -9, 9, 'wood']]);
+    m = toe ? { calves: 0.5 } : { quads: 0.5, shins: 0.5 }; t = [2.0, 1.0, 2.0, 4.0]; lab = ['Rise', 'Kneel', 'Sit back', 'Hold'];
+    cue = toe ? ['Lean forward off the heels to ease the toes.', 'Kneel with all ten toes tucked under.', 'Sit back onto the heels, the body upright.', 'Hold and breathe; lean forward to ease off when you need to.']
+      : hero ? ['Come back up to kneeling.', 'Kneel with the knees together and the feet a little wider than the hips, a block between them.', 'Sit down onto the block between the heels, the tops of the feet flat.', 'Hold, sitting tall; lean back on the hands only if the knees are happy.']
+      : ['Lift the seat off the heels.', 'Kneel, the tops of the feet flat, toes pointing straight back.', 'Sit back toward the heels.', 'Hold; for more, lean back and lift the knees a little.'];
   } else if (['lyham', 'kneechest', 'happybaby', 'crossglute', 'recbutterfly', 'wallstraddle'].indexOf(k) >= 0) {   /* feat 932 — SIX STRETCHES ON THE BACK,
        which had been drawn as the lying figure-4, the seated butterfly or the middle splits. lyham: one leg long, the other raised straight
        toward the ceiling on a strap held in both hands; kneechest: both knees hugged to the chest; happybaby: the knees wide beside the ribs,
