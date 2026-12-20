@@ -2081,6 +2081,7 @@
  "{name} dropped — its {n} clips stay until you purge them in the media wizard": "{name} हटाया गया — इसकी {n} क्लिप तब तक रहेंगी जब तक आप उन्हें मीडिया विज़ार्ड में मिटा न दें",
  "{name} is what the coach calls you.": "{name} वह नाम है जिससे कोच आपको बुलाता है।",
  "{name} — {p} ({label}) · running {p4}": "{name} — {p} ({label}) · {p4} से चल रहा है",
+ "{name}: rounds not saved without a rep count": "{name}: रेप की संख्या के बिना राउंड सहेजे नहीं गए",
  "{name}: {often}": "{name}: {often}",
  "{name}<span class=\"pq-meta\">{pl}m · {pl_} sets · {p4}</span>": "{name}<span class=\"pq-meta\">{pl}मि · {pl_} सेट · {p4}</span>",
  "{n} day ago|{n} days ago": {
@@ -2113,6 +2114,10 @@
  "{n} review|{n} reviews": {
   "one": "{n} समीक्षा",
   "other": "{n} समीक्षाएँ"
+ },
+ "{n} round. About how many reps in it?|{n} rounds. About how many reps in each?": {
+  "one": "{n} राउंड। इसमें लगभग कितने रेप?",
+  "other": "{n} राउंड। हर एक में लगभग कितने रेप?"
  },
  "{n} set|{n} sets": {
   "one": "{n} सेट",

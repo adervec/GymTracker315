@@ -31335,6 +31335,7 @@ function pageTitle(id) {
 // renderCurrentPage (after currentPage is set) so the right panel is surfaced for whatever page we land on.
 function _surfacePanelForPage() {
   const want = (currentPage === 'reference') ? 'panel-reference' : 'panel-tracker';
+  if (want !== 'panel-reference') { const rm = document.getElementById('ref-exercises'); if (rm && rm.firstChild) rm.textContent = ''; }   // feat 920 - leaving the Reference empties it
   const ap = document.querySelector('.panel.active');
   if (ap && ap.id === want) return; // feat 241 — if NO panel is active (stale state), fall through and surface `want` rather than leaving a blank screen
   const btn = document.querySelector('.nav-tab[data-panel="' + want + '"]');
@@ -43653,7 +43654,7 @@ const _BODY_CM_MORE = ['shouldersCm', 'forearmCm', 'wristCm', 'ankleCm', 'inseam
 function csvBodyComp() {
   const rows = [['date', 'weight', 'unit', 'bodyFatPct', 'muscleMass', 'boneMass', 'bodyWaterPct', 'bmi', 'note', 'neckCm', 'chestCm', 'waistCm', 'hipsCm', 'bicepsCm', 'thighCm', 'calfCm'].concat(_BODY_CM_MORE)];
   (state.bodyComp || []).slice().sort((a, b) => new Date(a.date) - new Date(b.date)).forEach(b =>
-    rows.push([_dDay(b.date), b.weight ?? '', state.bodyCompUnit || state.unit || 'lb', b.bodyFatPct ?? '', b.muscleMass ?? '', b.boneMass ?? '', b.bodyWaterPct ?? '', b.bmi ?? '', b.note || '',
+    rows.push([_dDay(b.date), b.weightCarried ? '' : bodyDispW(b.weightKg), state.bodyCompUnit === 'kg' ? 'kg' : 'lb', b.bodyFatPct ?? '', bodyDispW(b.muscleMassKg), bodyDispW(b.boneMassKg), b.bodyWaterPct ?? '', (!b.weightCarried && state.profile && state.profile.heightCm > 0 && Math.round(bmi(b.weightKg, state.profile.heightCm) * 10) / 10) || '', b.note || '',   /* feat 920 - it read b.weight, b.muscleMass, b.boneMass and b.bmi, none of which an entry has: four blank columns */
       b.neckCm ?? '', b.chestCm ?? '', b.waistCm ?? '', b.hipsCm ?? '', b.bicepsCm ?? '', b.thighCm ?? '', b.calfCm ?? ''].concat(_BODY_CM_MORE.map(k => b[k] ?? ''))));
   return rows;
 }
@@ -49806,7 +49807,7 @@ document.addEventListener('keydown', e => {
 document.addEventListener('click', uiTapFeedback, true);
 
 // feat 53 — single source of truth for the build stamp; auto-rewritten by the .githooks pre-commit hook.
-const APP_BUILD = 'build 637 · 2026-12-19 20:00';
+const APP_BUILD = 'build 638 · 2026-12-19 20:38';
 
 /* ============================================================
    REST TIMER RUNTIME (feat 51) — global bar + 1s tick.
@@ -51288,10 +51289,24 @@ function hiitFinish(completed) {
   h.done = true;
   const session = hiitFinalize(h, completed);
   _hiit = null;
+  try { hiitAskReps(session); } catch (_) {}
   renderHiitRunner();
   try { if (typeof render === 'function') render(); } catch (_) {}
   try { toast(completed ? '🔥 HIIT block complete' : 'HIIT block stopped'); } catch (_) {}
   return session;
+}
+/* feat 920 - a round is timed, but a burpee is counted. The runner saves seconds, which is right for a timed exercise and wrong for one
+   logged in reps (20 seconds read as 20 reps). So for each rep exercise in the block it asks once, afterwards, for the reps in a round,
+   and writes that; with no answer those rounds are taken off again (the block itself stays on the workout). */
+async function hiitAskReps(session) {
+  if (!session || typeof promptDialog !== 'function') return;
+  for (const ex of (session.exercises || []).slice()) {
+    const sets = (ex.sets || []).filter(x => x.hiit && !x.hiitReps); if (!sets.length || exMode(ex.varUuid).mode === 'time') continue;
+    const v = await promptDialog({ title: displayName(ex.varUuid), message: t.n('{n} round. About how many reps in it?', '{n} rounds. About how many reps in each?', sets.length, { n: sets.length }), placeholder: '10', okLabel: t('Save') }), n = Math.round(parseFloat(v));
+    if (n > 0 && n < 1000) sets.forEach(x => { x.r = n; x.hiitReps = true; });
+    else { ex.sets = ex.sets.filter(x => !sets.includes(x)); if (!ex.sets.length) session.exercises = session.exercises.filter(e => e !== ex); toast(t('{name}: rounds not saved without a rep count', { name: displayName(ex.varUuid) }), 4000); }
+    if (typeof touchSession === 'function') touchSession(session); saveState(); render();
+  }
 }
 // Record a finished/stopped block onto the session: per-exercise TIME sets (seconds) + a rich hiitBlocks summary
 // (rounds done, recorded pause time). Uses the active session if any, else starts one.
@@ -57894,7 +57909,7 @@ const subvariations = {
   'lat-pulldown::close-grip-pulldown': { label:'Attachment', options: [{ value:'v-bar', uuid:'05494d65-70ac-49ff-a31a-8252e7bd3691', label:'V-bar / triangle', note:'Standard' }, { value:'mag-grip-neutral', uuid:'e73fadc5-a287-470f-b82b-ac345976b561', label:'MAG grip (neutral)' }, { value:'close-neutral-handle', uuid:'5e8ad63f-1093-4dd4-93f8-83545c2cba2f', label:'Close neutral handle' }] },
   'lat-pulldown::neutral-pulldown': { label:'Attachment', options: [{ value:'neutral-bar', uuid:'5d814d5b-ffac-46e4-8bcc-1865ecc087d9', label:'Neutral parallel bar' }, { value:'mag-grip-neutral', uuid:'a340f047-4be8-4070-9da4-fd802612e263', label:'MAG grip (neutral)' }, { value:'rope', uuid:'fc2cee67-3167-4469-ae17-3f644ab0c15c', label:'Tricep rope' }] },
   'lat-pulldown::single-arm-pulldown': { label:'Attachment', options: [{ value:'d-handle', uuid:'d9ea119b-2b02-4f51-990d-d6113462100e', label:'D-handle', note:'Standard' }, { value:'stirrup', uuid:'134b3fa3-2bb0-4f32-8550-29c9342d73b4', label:'Stirrup' }, { value:'rotating-handle', uuid:'1dc6423b-ed12-477c-a89b-862e61aa2c9b', label:'Rotating handle' }] },
-  'lat-pulldown::straight-arm-pulldown': { label:'Attachment', options: [{ value:'straight-bar', uuid:'adb525e7-37df-4fec-94e2-ec4060693741', label:'Straight bar', note:'Standard' }, { value:'rope', uuid:'c7875902-d9e0-4567-ab73-eb13825d9b83', label:'Tricep rope' }, { value:'ez-bar', uuid:'cd411c82-0798-40e9-a62f-6f49b818f6d3', label:'EZ bar' }] },
+  'lat-pulldown::straight-arm-pulldown': { label:'Attachment', options: [{ value:'straight-bar', uuid:'adb525e7-37df-4fec-94e2-ec4060693741', label:'Straight bar', note:'Standard' }, { value:'rope', uuid:'c7875902-d9e0-4567-ab73-eb13825d9b83', label:'Tricep rope' }, { value:'ez-bar', uuid:'cd411c82-0798-40e9-a62f-6f49b818f6d3', label:'EZ bar' }, { value:'lat-bar', uuid:'5f0c7c1e-8d2a-4b7e-9a53-2c6f1e4b9d10', label:'Lat bar (wide)' }] },
   'row::seated-cable-row': { label:'Attachment', options: [{ value:'v-bar', uuid:'5bf8fbc1-22e9-45c3-ba61-2533cfad7b5b', label:'V-bar / triangle', note:'Standard' }, { value:'wide-bar', uuid:'c0598e71-52ab-46b7-a78d-6dd3c7740ece', label:'Wide bar' }, { value:'straight-bar', uuid:'4a14e238-c730-4a1c-9b13-4516fb370154', label:'Straight bar' }, { value:'rope', uuid:'62190d56-9de6-47e3-9cfd-3be09ef1d0d6', label:'Rope' }, { value:'mag-grip', uuid:'e247acb2-c624-4788-8e1d-a26075100627', label:'MAG grip' }, { value:'d-handle-single', uuid:'f25fc13e-a87c-4781-a162-f3ccfcd08c91', label:'Single D-handle (1-arm)' }] },
   'row::single-arm-db-row': { label:'Grip Angle', options: [{ value:'neutral', uuid:'b3b425d1-5362-47a2-b18e-291b4f4f91c4', label:'Neutral (palm faces in)', note:'Standard' }, { value:'pronated', uuid:'46536ed4-aed1-49d6-a882-259c59283745', label:'Pronated (palm down)' }, { value:'supinated', uuid:'73888dee-bff9-44f2-ace6-7b87c1da13af', label:'Supinated (palm up)' }] },
   'row::t-bar-row': { label:'Attachment', options: [{ value:'v-handle', uuid:'78750435-b1d7-42a3-beb6-7003e0d66d64', label:'V-handle close-grip' }, { value:'wide-grip', uuid:'853289a1-7f82-4cec-9f1a-a91a7787a681', label:'Wide-grip T-bar handle' }, { value:'mag-grip', uuid:'675e6d61-24c4-43a7-bc25-8cbadbeb2c70', label:'MAG grip' }] },
@@ -58512,6 +58527,10 @@ function refToggleMovementHidden(id, btn) {
 }
 
 function renderRef() {
+  /* feat 920 - THE REFERENCE IS ONLY IN THE PAGE WHILE YOU ARE ON IT. It used to be built at start and kept hidden: 470,000 of the
+     page's 470,300 elements, which every search of the page, every style change and every lost caret then had to walk (feat 911 found
+     the keyboard stalling on it). Now it is built when the Reference opens and emptied when you leave (_surfacePanelForPage). */
+  if (typeof currentPage !== 'undefined' && currentPage !== 'reference') { if (main.firstChild) main.textContent = ''; return; }
   const filtered = exercises.map(ex => {
     const matchesMega = currentMega === 'all' || ex.mega === currentMega;
     const matchesSub = currentSub === 'all' || ex.sub === currentSub;

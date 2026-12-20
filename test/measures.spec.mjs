@@ -77,3 +77,11 @@ test('the step length follows the inseam, then the height, then 170', async ({ p
   const r = await page.evaluate(() => { const a = stepHeightCm(); state.profile.heightCm = 190; const b = stepHeightCm(); state.bodyComp = [{ date: ago(1), weightKg: 80, inseamCm: 81 }]; return [a, b, stepHeightCm()]; });
   expect(r).toEqual([170, 190, 180]);
 });
+
+// feat 920 — the CSV read fields no entry has, so weight, muscle, bone and BMI came out blank
+test('the measurements CSV carries the weight, muscle, bone and BMI, and leaves a carried weight blank', async ({ page }) => {
+  const r = await page.evaluate(() => { state.bodyCompUnit = 'kg'; state.profile.heightCm = 180;
+    state.bodyComp = [{ date: ago(1), weightKg: 80, muscleMassKg: 36.5, boneMassKg: 3.2 }, { date: ago(2), weightKg: 80, weightCarried: true, inseamCm: 82 }];
+    const c = csvBodyComp(), col = n => c[0].indexOf(n); return { tape: [c[1][col('weight')], c[1][col('bmi')], c[1][col('inseamCm')]], full: [c[2][col('weight')], c[2][col('unit')], c[2][col('muscleMass')], c[2][col('boneMass')], c[2][col('bmi')]] }; });
+  expect(r.full).toEqual([80, 'kg', 36.5, 3.2, 24.7]); expect(r.tape).toEqual(['', '', 82]);
+});

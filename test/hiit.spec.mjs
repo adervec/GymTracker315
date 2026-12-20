@@ -157,3 +157,17 @@ test('feat 917 — a timed exercise offers the clocks, a preset exercise offers 
   expect(r.sizes).toBe(3); expect(r.run).toEqual({ name: 'Battle Ropes', rounds: 8, work: 20, ex: true, sheetClosed: true });
   expect(r.sets).toEqual([20]); expect(r.sum).toBe('Battle Ropes');
 });
+
+// feat 920 — a timed round on an exercise counted in reps is not "20 reps"
+test('feat 920 — after a block, a rep exercise is asked for its reps; a timed one keeps its seconds', async ({ page }) => {
+  const r = await page.evaluate(async () => { state.readonly = false; state.sessions = [];
+    const byTitle = t0 => [...VAR_INDEX.entries()].find(([, i]) => i.variation.title === t0)[0], ropes = byTitle('Battle Ropes'), burpee = byTitle('Burpee'), wait = ms => new Promise(q => setTimeout(q, ms));
+    const run = async (answer) => { startHiitBlock({ name: 'T', prep: 0, work: 20, rest: 0, rounds: 2, exercises: [burpee, ropes] }); const h = hiitState(); h.log.push({ varUuid: burpee, sec: 20 }, { varUuid: ropes, sec: 20 }, { varUuid: burpee, sec: 20 });
+      const s = hiitFinish(true); await wait(300); const inp = document.querySelector('.choice-input'), title = document.querySelector('.choice-title').textContent, msg = document.querySelector('.choice-msg').textContent;
+      if (answer != null) { inp.value = answer; document.querySelector('[data-pd="ok"]').click(); } else document.querySelector('[data-pd="cancel"]').click();
+      await wait(400); const ex = u => (s.exercises.find(e => e.varUuid === u) || { sets: null }).sets; return { title, msg, burpee: ex(burpee) && ex(burpee).map(x => x.r), ropes: ex(ropes).map(x => x.r), asked: document.querySelectorAll('.choice-input').length }; };
+    const a = await run('12'); state.sessions = []; const b = await run(null); return { a, b }; });
+  expect(r.a.title).toBe('Burpee'); expect(r.a.msg).toContain('2 rounds');
+  expect(r.a.burpee, 'the reps you gave, one set a round').toEqual([12, 12]); expect(r.a.ropes, 'a timed exercise keeps its seconds and is not asked about').toEqual([20]);
+  expect(r.b.burpee, 'no answer: the rounds are not kept as reps').toBeNull(); expect(r.b.ropes).toEqual([20]);
+});

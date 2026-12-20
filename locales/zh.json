@@ -2049,6 +2049,7 @@
  "{name} dropped — its {n} clips stay until you purge them in the media wizard": "已移除 {name}——它的 {n} 个短片会保留，直到你在媒体向导中清除",
  "{name} is what the coach calls you.": "{name} 是教练对你的称呼。",
  "{name} — {p} ({label}) · running {p4}": "{name} — {p}（{label}）· 已运行 {p4}",
+ "{name}: rounds not saved without a rep count": "{name}：未填次数，各轮未保存",
  "{name}: {often}": "{name}：{often}",
  "{name}<span class=\"pq-meta\">{pl}m · {pl_} sets · {p4}</span>": "{name}<span class=\"pq-meta\">{pl}分钟 · {pl_} 组 · {p4}</span>",
  "{n} day ago|{n} days ago": {
@@ -2074,6 +2075,9 @@
  },
  "{n} review|{n} reviews": {
   "other": "{n} 条评价"
+ },
+ "{n} round. About how many reps in it?|{n} rounds. About how many reps in each?": {
+  "other": "{n} 轮。每轮大约做了多少次？"
  },
  "{n} set|{n} sets": {
   "other": "{n} 组"

@@ -2081,6 +2081,7 @@
  "{name} dropped — its {n} clips stay until you purge them in the media wizard": "{name} حذف شد — {n} کلیپ آن می‌ماند تا وقتی در جادوگر رسانه پاکشان کنید",
  "{name} is what the coach calls you.": "{name} نامی است که مربی شما را با آن صدا می‌زند.",
  "{name} — {p} ({label}) · running {p4}": "{name} — {p} ({label}) · در حال اجرا {p4}",
+ "{name}: rounds not saved without a rep count": "{name}: دورها بدون تعداد تکرار ذخیره نشدند",
  "{name}: {often}": "{name}: {often}",
  "{name}<span class=\"pq-meta\">{pl}m · {pl_} sets · {p4}</span>": "{name}<span class=\"pq-meta\">{pl}دقیقه · {pl_} ست · {p4}</span>",
  "{n} day ago|{n} days ago": {
@@ -2113,6 +2114,10 @@
  "{n} review|{n} reviews": {
   "one": "{n} نظر",
   "other": "{n} نظر"
+ },
+ "{n} round. About how many reps in it?|{n} rounds. About how many reps in each?": {
+  "one": "{n} دور. حدوداً چند تکرار در آن؟",
+  "other": "{n} دور. حدوداً چند تکرار در هر دور؟"
  },
  "{n} set|{n} sets": {
   "one": "{n} ست",

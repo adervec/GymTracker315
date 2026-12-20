@@ -2145,6 +2145,7 @@
  "{name} dropped — its {n} clips stay until you purge them in the media wizard": "{name} прибрано — його кліпи ({n}) лишаються, доки ви не видалите їх у майстрі медіа",
  "{name} is what the coach calls you.": "{name} — так вас називає тренер.",
  "{name} — {p} ({label}) · running {p4}": "{name} — {p} ({label}) · триває {p4}",
+ "{name}: rounds not saved without a rep count": "{name}: раунди не збережено без кількості повторень",
  "{name}: {often}": "{name}: {often}",
  "{name}<span class=\"pq-meta\">{pl}m · {pl_} sets · {p4}</span>": "{name}<span class=\"pq-meta\">{pl}хв · підходів: {pl_} · {p4}</span>",
  "{n} day ago|{n} days ago": {
@@ -2191,6 +2192,12 @@
   "few": "{n} відгуки",
   "many": "{n} відгуків",
   "other": "{n} відгуку"
+ },
+ "{n} round. About how many reps in it?|{n} rounds. About how many reps in each?": {
+  "one": "{n} раунд. Приблизно скільки повторень у кожному?",
+  "few": "{n} раунди. Приблизно скільки повторень у кожному?",
+  "many": "{n} раундів. Приблизно скільки повторень у кожному?",
+  "other": "{n} раунду. Приблизно скільки повторень у кожному?"
  },
  "{n} set|{n} sets": {
   "one": "{n} підхід",

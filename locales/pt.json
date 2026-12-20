@@ -2113,6 +2113,7 @@
  "{name} dropped — its {n} clips stay until you purge them in the media wizard": "{name} descartada — seus {n} clipes ficam até você apagá-los no assistente de mídia",
  "{name} is what the coach calls you.": "{name} é como o coach chama você.",
  "{name} — {p} ({label}) · running {p4}": "{name} — {p} ({label}) · em andamento {p4}",
+ "{name}: rounds not saved without a rep count": "{name}: rodadas não salvas sem número de repetições",
  "{name}: {often}": "{name}: {often}",
  "{name}<span class=\"pq-meta\">{pl}m · {pl_} sets · {p4}</span>": "{name}<span class=\"pq-meta\">{pl}min · {pl_} séries · {p4}</span>",
  "{n} day ago|{n} days ago": {
@@ -2152,6 +2153,11 @@
   "one": "{n} avaliação",
   "many": "{n} de avaliações",
   "other": "{n} avaliações"
+ },
+ "{n} round. About how many reps in it?|{n} rounds. About how many reps in each?": {
+  "one": "{n} rodada. Cerca de quantas repetições nela?",
+  "many": "{n} rodadas. Cerca de quantas repetições em cada uma?",
+  "other": "{n} rodadas. Cerca de quantas repetições em cada uma?"
  },
  "{n} set|{n} sets": {
   "one": "{n} série",

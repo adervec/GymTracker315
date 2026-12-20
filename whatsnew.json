@@ -2,6 +2,15 @@
  {
   "date": "2026-12-19",
   "items": [
+   "The whole app is lighter: the Reference used to sit hidden in the page all the time, 470,000 pieces of it. Now it is built when you open it and cleared when you leave, so everything else has about 9,000 to deal with. Opening the Reference takes a couple of seconds instead.",
+   "After an interval block, an exercise you count in reps (burpees, mountain climbers) asks how many reps you did in a round and saves that. It used to save the seconds as reps.",
+   "The measurements export (CSV) now fills in weight, muscle, bone and BMI. Those columns were coming out blank.",
+   "Straight-arm pulldown can be logged with the wide lat bar."
+  ]
+ },
+ {
+  "date": "2026-12-19",
+  "items": [
    "More 3D models: the Olympic barbell, EZ curl bar, dumbbell, kettlebell, trap bar, farmer's handle, Swiss bar, safety squat bar and the wide T-bar handle. The Equipment page groups them as cable attachments and as bars and free weights.",
    "Bar choices show their picture too: an EZ bar on a cable and an EZ bar you load with plates are different things, and now look it."
   ]
