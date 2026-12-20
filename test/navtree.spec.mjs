@@ -48,7 +48,7 @@ test('the tree lists every leaf page yet never takes the whole screen', async ({
   const r = await page.evaluate(() => {
     openNavTree(null);
     const menu = document.getElementById('nav-tree');
-    const leaves = Object.keys(PAGES).filter(id => PAGES[id].kind === 'leaf');
+    const leaves = Object.keys(PAGES).filter(id => PAGES[id].kind === 'leaf' && id !== 'hiit');   // feat 917: the interval blocks are opened from an exercise's Intervals button, not the menu
     const box = menu.getBoundingClientRect();
     return {
       missing: leaves.filter(id => !menu.querySelector(`[data-ntree-go="${id}"]`)),

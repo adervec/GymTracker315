@@ -134,3 +134,26 @@ test('feat 404 — Small / Medium / Large scale the block (rounds, or work secon
   expect(r.s).toBe(4); expect(r.m).toBe(8); expect(r.l).toBe(12);       // multi-round → rounds scale
   expect(r.amrapS).toBe(180); expect(r.amrapM).toBe(360); expect(r.amrapL).toBe(540); // single-round → work scales
 });
+
+// feat 917 — intervals are started from the exercise screen; the HIIT page is out of the menu
+test('feat 917 — a timed exercise offers the clocks, a preset exercise offers its block, and the round is saved as a set', async ({ page }) => {
+  const r = await page.evaluate(async () => { state.sessions = [];
+    const byTitle = t0 => [...VAR_INDEX.entries()].find(([, i]) => i.variation.title === t0)[0], ropes = byTitle('Battle Ropes'), burpee = byTitle('Burpee');
+    const bench = [...VAR_INDEX.keys()].find(u => exMode(u).mode === 'standard' && !hiitFor(u).length);
+    const out = { menu: PAGES.execute.children.includes('hiit'), page: !!PAGES.hiit, offered: [hiitOffered(ropes), hiitOffered(burpee), hiitOffered(bench)] };
+    startExerciseFromSuggestion(ropes); await new Promise(q => setTimeout(q, 300));
+    const b = document.getElementById('trk-intervals'); out.btn = !!b && Math.round(b.getBoundingClientRect().height); b.click(); await new Promise(q => setTimeout(q, 200));
+    const labels = () => [...document.querySelectorAll('button')].map(x => x.textContent.trim());
+    out.sheet = labels().filter(x => /s on, |Battle Rope Intervals|All interval blocks/.test(x));
+    [...document.querySelectorAll('button')].find(x => x.textContent.trim() === '20 s on, 10 s off, 8 rounds').click(); await new Promise(q => setTimeout(q, 300));
+    out.sizes = labels().filter(x => /Small|Medium|Large/.test(x)).length;
+    [...document.querySelectorAll('button')].find(x => /Medium/.test(x.textContent)).click(); await new Promise(q => setTimeout(q, 300));
+    const h = hiitState(); out.run = h && { name: h.block.name, rounds: h.block.rounds, work: h.block.work, ex: h.block.exercises[0] === ropes, sheetClosed: !modalState.open };
+    h.log.push({ varUuid: ropes, sec: 20 }); const s = hiitFinish(true); out.sets = s.exercises.find(e => e.varUuid === ropes).sets.map(x => x.r); out.sum = s.hiitBlocks[0].name;
+    return out; });
+  expect(r.menu, 'no longer a page in the menu').toBe(false); expect(r.page, 'still reachable').toBe(true);
+  expect(r.offered).toEqual([true, true, false]); expect(r.btn).toBeGreaterThanOrEqual(44);
+  expect(r.sheet.filter(x => /s on, /.test(x)).length).toBe(4); expect(r.sheet.some(x => /Battle Rope Intervals/.test(x))).toBe(true); expect(r.sheet).toContain('All interval blocks');
+  expect(r.sizes).toBe(3); expect(r.run).toEqual({ name: 'Battle Ropes', rounds: 8, work: 20, ex: true, sheetClosed: true });
+  expect(r.sets).toEqual([20]); expect(r.sum).toBe('Battle Ropes');
+});
