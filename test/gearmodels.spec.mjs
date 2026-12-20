@@ -1,67 +1,75 @@
-// feat 918 — 3D models of the cable attachments: every model draws, the Equipment page shows them, an exercise's
-// attachment choices carry the picture, and the sheet turns, steps and closes.
+// feats 918, 919, 922, 924 — 3D models of attachments, bars and machines: every model draws and stays in its frame, the choices of an
+// exercise carry the pictures, the exercise screen shows what you are using, and the sheet turns, steps, closes and opens an exercise.
 import { test, expect } from '@playwright/test';
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/gym-tracker.html', { waitUntil: 'load' });
-  await page.waitForFunction(() => typeof gearSvg === 'function' && typeof renderEquipmentPage === 'function' && VAR_INDEX.size > 0);
+  await page.waitForFunction(() => typeof gearPic === 'function' && typeof renderEquipmentPage === 'function' && VAR_INDEX.size > 0);
 });
 
-test('every model draws at any turn, inside its frame, and a grip is never hidden by its own bar', async ({ page }) => {
-  const r = await page.evaluate(() => { const bad = [], box = document.createElement('div'); document.body.appendChild(box);
-    Object.keys(GEAR).forEach(id => { const g = GEAR[id]; if (!g.name || !g.look || g.look.length < 40) bad.push(id + ' text');
-      [0, 0.55, 1.57, 3.1, -1].forEach(y => { [false, true].forEach(tight => { const v = gearSvg(id, y, 100, '', tight); if (!/<polyline|<circle/.test(v) || /NaN|undefined|Infinity/.test(v)) bad.push(id + ' draw ' + y);
-        box.innerHTML = v; const s = box.firstElementChild, vb = s.viewBox.baseVal, bb = s.getBBox(); if (bb.x < vb.x - 1.5 || bb.y < vb.y - 1.5 || bb.x + bb.width > vb.x + vb.width + 1.5 || bb.y + bb.height > vb.y + vb.height + 1.5) bad.push(id + ' frame ' + y + (tight ? ' tight' : '')); }); }); });
-    // the straight bar from both sides: its two black grips are the last tubes drawn, whichever end is the far one
-    const lastTwo = y => { box.innerHTML = gearSvg('straight-bar', y); const ps = [...box.querySelectorAll('polyline')], bar = ps.findIndex(p => p.getAttribute('stroke') === GEAR_MAT.steel[1] && p.getAttribute('stroke-width') === '2.8');
-      return ps.filter((p, i) => p.getAttribute('stroke') === GEAR_MAT.black[1] && i > bar).length; };
-    const out = { bad, n: Object.keys(GEAR).length, grips: [lastTwo(0.55), lastTwo(-0.55), lastTwo(2.6)] }; box.remove(); return out; });
-  expect(r.bad).toEqual([]); expect(r.n).toBeGreaterThanOrEqual(15); expect(r.grips).toEqual([2, 2, 2]);
+test('every model draws at any turn, inside its frame, with a name and a description', async ({ page }) => {
+  const r = await page.evaluate(() => { const bad = [], N = 72;
+    Object.keys(GEAR).forEach(id => { const g = GEAR[id]; if (!g.name || !g.look || g.look.length < 40 || g.look.length > 320) bad.push(id + ' text ' + (g.look || '').length);
+      const M = gearMesh(id); if (!M || M.T.length < 60 || [...M.V].some(v => !isFinite(v)) || [...M.N].some(v => !isFinite(v))) { bad.push(id + ' mesh'); return; }
+      for (const fit of ['fit', null]) for (const yaw of [0, 0.55, 1.57, 3.1, -1]) { const d = g3Draw(M, N, N, yaw, 0.3, fit, !!g.floor), [x0, y0, x1, y1] = d.ink; if (x0 < -0.5 || y0 < -0.5 || x1 > N + 0.5 || y1 > N + 0.5) bad.push(id + ' leaves its frame at ' + yaw + ' ' + fit); let n = 0; for (let i = 3; i < d.px.length; i += 4) if (d.px[i] === 255) n++; if (n < 12) bad.push(id + ' draws nothing at ' + yaw); } });
+    return { bad, n: Object.keys(GEAR).length }; });
+  expect(r.bad).toEqual([]); expect(r.n).toBeGreaterThanOrEqual(26);
 });
 
-test('every attachment choice in the catalogue has a picture, or is one we chose to leave bare', async ({ page }) => {
-  const r = await page.evaluate(() => { const none = [], bad = []; Object.values(subvariations).forEach(set => { if (set.label !== 'Attachment') return; set.options.forEach(o => { const g = gearForOption(set.label, o.label); if (!g) none.push(o.label); else if (!GEAR[g]) bad.push(o.label); }); });
-    return { none: [...new Set(none)].sort(), bad, other: gearForOption('Stance', 'Wide bar'), wide: gearForOption('Attachment', 'MAG grip (wide)'), neutral: gearForOption('Attachment', 'MAG grip (neutral)'), tri: gearForOption('Attachment', 'V-bar / triangle'), vbar: gearForOption('Attachment', 'V-bar') }; });
-  expect(r.bad).toEqual([]); expect(r.none, 'every attachment choice has a model (feat 922: the cambered bar and the double rope)').toEqual([]);
-  expect(r.other).toBeNull(); expect(r.wide).toBe('mag-wide'); expect(r.neutral).toBe('mag-neutral'); expect(r.tri).toBe('triangle'); expect(r.vbar).toBe('pressdown-v');
+test('depth is right: both rubber grips of a straight bar show from either side', async ({ page }) => {
+  const r = await page.evaluate(() => { const M = gearMesh('straight-bar'), W = 240, H = 120, halves = yaw => { const d = g3Draw(M, W, H, yaw, 0.3, 'fit', false), n = [0, 0]; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = (y * W + x) * 4; if (d.px[i + 3] === 255 && d.px[i] < 90) n[x < W / 2 ? 0 : 1]++; } return n; }; return [halves(0.55), halves(-0.55), halves(2.6)]; });
+  for (const [a, b] of r) { expect(a, 'the left grip').toBeGreaterThan(120); expect(b, 'the right grip').toBeGreaterThan(120); }
 });
 
-test('the Equipment page has the gallery; a tile opens the sheet, which turns by drag, steps and closes', async ({ page }) => {
+test('every attachment choice in the catalogue has a picture', async ({ page }) => {
+  const r = await page.evaluate(() => { const none = []; Object.entries(subvariations).forEach(([k, set]) => { if (set.label !== 'Attachment') return; liveSubOptions(set.options).forEach(o => { if (!gearForOption(set.label, o.label, k)) none.push(k + ' ' + o.label); }); });
+    const gone = Object.values(GEAR).flatMap(g => g.ex || []).filter(k => ![...VAR_INDEX.values()].some(i => i.family.id + '::' + i.variation.id === k));
+    return { none, gone, other: gearForOption('Stance', 'Wide bar'), wide: gearForOption('Attachment', 'MAG grip (wide)'), neutral: gearForOption('Attachment', 'MAG grip (neutral)'), tri: gearForOption('Attachment', 'V-bar / triangle'), vbar: gearForOption('Attachment', 'V-bar') }; });
+  expect(r.none).toEqual([]); expect(r.gone, 'a model names an exercise that does not exist').toEqual([]);
+  expect(r.other).toBeNull(); expect(r.wide).toMatch(/^mag-/); expect(r.neutral).toMatch(/^mag-/); expect(r.wide).not.toBe(r.neutral); expect(r.tri).toBe('triangle'); expect(r.vbar).toBe('pressdown-v');
+});
+
+test('the Equipment page shows one group at a time; a tile opens the sheet, which turns by drag, steps and closes', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  const r = await page.evaluate(async () => { navTo('equipment'); const tiles = [...document.querySelectorAll('#gear-gallery .gear-tile')];
-    const out = { tiles: tiles.length, small: tiles.filter(t0 => t0.getBoundingClientRect().height < 56).length, wide: document.documentElement.scrollWidth <= window.innerWidth + 1 };
-    document.querySelector('#gear-gallery [data-gear="mag-neutral"]').click();
-    const sh = document.querySelector('.gear-sheet'); out.name = sh.querySelector('.gear-name').textContent; out.look = sh.querySelector('.gear-look').textContent.length;
-    const st = sh.querySelector('.gear-stage'), before = st.innerHTML, b = st.getBoundingClientRect(), ev = (n, x) => st.dispatchEvent(new PointerEvent(n, { bubbles: true, clientX: x, clientY: b.top + 20 }));
-    await new Promise(q => setTimeout(q, 200)); out.still = st.innerHTML === before;                       // reduced motion: it does not turn by itself
-    ev('pointerdown', b.left + 50); ev('pointermove', b.left + 120); ev('pointerup', b.left + 120); out.turned = st.innerHTML !== before;
+  const r = await page.evaluate(async () => { const wait = ms => new Promise(q => setTimeout(q, ms)); navTo('equipment'); const tiles = () => [...document.querySelectorAll('#gear-gallery .gear-tile')];
+    const out = { groups: [...document.querySelectorAll('.gear-grp')].map(e => [e.firstChild.textContent, +e.querySelector('i').textContent]), tiles: tiles().length, small: [...tiles(), ...document.querySelectorAll('.gear-grp')].filter(t0 => t0.getBoundingClientRect().height < 44).length, wide: document.documentElement.scrollWidth <= window.innerWidth + 1 };
+    await wait(700); out.painted = tiles()[0].querySelector('img').src.length > 400 && !tiles()[0].querySelector('[data-gear-lazy]');
+    document.querySelector('[data-gear-group="free"]').click(); out.free = tiles().length; out.on = document.querySelector('.gear-grp.on').dataset.gearGroup; document.querySelector('[data-gear-group="cable"]').click();
+    document.querySelector('#gear-gallery [data-gear="triangle"]').click();
+    const sh = document.querySelector('.gear-sheet'); out.name = sh.querySelector('.gear-name').textContent; out.look = sh.querySelector('.gear-look').textContent.length; out.size = /\d/.test(sh.querySelector('.gear-hint').textContent); out.ex = sh.querySelectorAll('[data-gear-log]').length;
+    const st = sh.querySelector('.gear-stage'), cv = () => document.querySelector('.gear-stage canvas').toDataURL(), before = cv(), b = st.getBoundingClientRect(), ev = (n, x) => st.dispatchEvent(new PointerEvent(n, { bubbles: true, clientX: x, clientY: b.top + 20 }));
+    await wait(200); out.still = cv() === before;                       // reduced motion: it does not turn by itself
+    ev('pointerdown', b.left + 50); ev('pointermove', b.left + 120); ev('pointerup', b.left + 120); out.turned = cv() !== before;
     document.querySelector('.gear-sheet [data-gear-step="1"]').click(); out.next = document.querySelector('.gear-name').textContent;
     out.btnH = Math.min(...[...document.querySelectorAll('.gear-btns button')].map(x => Math.round(x.getBoundingClientRect().height)));
     document.querySelector('.gear-sheet [data-gear-close]').click(); out.closed = !document.querySelector('.gear-sheet'); return out; });
-  expect(r.tiles).toBeGreaterThanOrEqual(15); expect(r.small).toBe(0); expect(r.wide).toBe(true);
-  expect(r.name).toBe('MAG grip, medium (palms in)'); expect(r.look).toBeGreaterThan(40); expect(r.still).toBe(true); expect(r.turned).toBe(true);
-  expect(r.next).toBe('MAG grip, close (palms in)'); expect(r.btnH).toBeGreaterThanOrEqual(44); expect(r.closed).toBe(true);
+  expect(r.groups[0][0]).toBe('Cable attachments'); expect(r.groups[0][1]).toBe(r.tiles); expect(r.groups.length).toBeGreaterThanOrEqual(2); expect(r.small).toBe(0); expect(r.wide).toBe(true); expect(r.painted, 'a tile in view has its picture').toBe(true);
+  expect(r.on).toBe('free'); expect(r.free).toBeGreaterThanOrEqual(8);
+  expect(r.name).toContain('riangle'); expect(r.look).toBeGreaterThan(40); expect(r.size).toBe(true); expect(r.ex, 'the exercises it is for').toBeGreaterThanOrEqual(2); expect(r.still).toBe(true); expect(r.turned).toBe(true);
+  expect(r.next).not.toBe(r.name); expect(r.btnH).toBeGreaterThanOrEqual(44); expect(r.closed).toBe(true);
 });
 
-test('picking an attachment for a pulldown shows each one, and Compare opens them side by side', async ({ page }) => {
-  const r = await page.evaluate(async () => { state.sessions = []; const u = [...VAR_INDEX.entries()].find(([, i]) => i.variation.id === 'standard-pulldown')[0];
-    startExerciseFromSuggestion(u); await new Promise(q => setTimeout(q, 300)); document.getElementById('trk-sub-toggle').click(); await new Promise(q => setTimeout(q, 200));
-    const chips = [...document.querySelectorAll('#trk-sub-select [data-sub-pick]')], out = { chips: chips.map(c => [c.querySelector('.sub-chip-lbl').textContent, (c.querySelector('[data-gear-model]') || { dataset: {} }).dataset.gearModel || null]) };
+test('an exercise shows what you are using: a picture on each choice, one by the name, and Compare', async ({ page }) => {
+  const r = await page.evaluate(async () => { const wait = ms => new Promise(q => setTimeout(q, ms)); state.sessions = []; const u = [...VAR_INDEX.entries()].find(([, i]) => i.variation.id === 'standard-pulldown')[0];
+    startExerciseFromSuggestion(u); await wait(300); const head = () => document.querySelector('#trk-ex-gear [data-gear-model]').dataset.gearModel, out = { head0: head() }; document.getElementById('trk-sub-toggle').click(); await wait(200);
+    const chips = [...document.querySelectorAll('#trk-sub-select [data-sub-pick]')]; out.chips = chips.map(c => [c.querySelector('.sub-chip-lbl').textContent, (c.querySelector('[data-gear-model]') || { dataset: {} }).dataset.gearModel || null]);
     const cmp = document.querySelector('#trk-sub-select .gear-compare'); out.set = cmp.dataset.gearSet; out.h = Math.round(cmp.getBoundingClientRect().height); cmp.click();
-    out.sheet = !!document.querySelector('.gear-sheet'); out.steps = document.querySelectorAll('.gear-sheet [data-gear-step]').length; closeGearSheet(); return out; });
-  expect(r.chips).toEqual(expect.arrayContaining([['Lat bar (wide)', 'lat-bar'], ['MAG grip (wide)', 'mag-wide']]));
-  expect(r.set.split(',')).toEqual(expect.arrayContaining(['lat-bar', 'mag-wide'])); expect(r.h).toBeGreaterThanOrEqual(44); expect(r.sheet).toBe(true); expect(r.steps).toBe(2);
+    out.sheet = !!document.querySelector('.gear-sheet'); out.steps = document.querySelectorAll('.gear-sheet [data-gear-step]').length; out.noLog = !document.querySelector('[data-gear-log]'); closeGearSheet();
+    chips.find(c => /MAG/.test(c.textContent)).click(); await wait(300); out.head1 = head(); return out; });
+  expect(r.chips[0]).toEqual(['Lat bar (wide)', 'lat-bar']); expect(r.chips.find(c => c[0] === 'MAG grip (wide)')[1]).toMatch(/^mag-/);
+  expect(r.head0).toBe('lat-bar'); expect(r.head1, 'the picture follows the choice').toMatch(/^mag-/);
+  expect(r.set.split(',')).toEqual(expect.arrayContaining(['lat-bar'])); expect(r.h).toBeGreaterThanOrEqual(44); expect(r.sheet).toBe(true); expect(r.steps).toBe(2); expect(r.noLog, 'no "open an exercise" while you are choosing inside one').toBe(true);
+});
+
+test('from the gallery, a model opens an exercise it is for', async ({ page }) => {
+  const r = await page.evaluate(async () => { const wait = ms => new Promise(q => setTimeout(q, ms)); state.sessions = []; pending.sets = [{ w: '', r: '' }]; navTo('equipment'); document.querySelector('#gear-gallery [data-gear="lat-bar"]').click(); const b = document.querySelector('[data-gear-log]'), u = b.dataset.gearLog; b.click(); await wait(400); return { u, now: pending.varUuid, sheet: !!document.querySelector('.gear-sheet') }; });
+  expect(r.now).toBe(r.u); expect(r.sheet).toBe(false);
 });
 
 // feat 919 — bars and free weights, and the same words meaning different things on a cable and on a rack
-test('an EZ bar on a cable and an EZ bar you load are different pictures; the gallery has both groups', async ({ page }) => {
-  const r = await page.evaluate(() => { navTo('equipment');
-    return { cable: gearForOption('Attachment', 'EZ bar', 'bicep-curl::cable-curl'), free: gearForOption('Bar', 'EZ bar', 'bicep-curl::bb-curl'), push: gearForOption('Bar', 'V-bar', 'tricep-extension::straight-bar-pushdown'),
-      skull: gearForOption('Bar', 'Dumbbells', 'tricep-extension::skull-crusher'), carry: ['Heavy dumbbells', 'Kettlebells', 'Trap bar', "Farmer's handles"].map(l => gearForOption('Implement', l, 'loaded-carries::farmers-walk')),
-      smith: gearForOption('Implement', 'Smith machine', 'hip-thrust::bb-hip-thrust'), stance: gearForOption('Bar', 'Straight bar', 'some::other'),
-      groups: [...document.querySelectorAll('#gear-gallery .gear-group')].map(e => e.textContent), free919: Object.keys(GEAR).filter(id => GEAR[id].group === 'free').length,
-      sets: [...new Set([...document.querySelectorAll('#gear-gallery .gear-tile')].map(e => e.dataset.gearSet.split(',').length))].sort((a, b) => a - b) }; });
+test('an EZ bar on a cable and an EZ bar you load are different pictures', async ({ page }) => {
+  const r = await page.evaluate(() => ({ cable: gearForOption('Attachment', 'EZ bar', 'bicep-curl::cable-curl'), free: gearForOption('Bar', 'EZ bar', 'bicep-curl::bb-curl'), push: gearForOption('Bar', 'V-bar', 'tricep-extension::straight-bar-pushdown'),
+    skull: gearForOption('Bar', 'Dumbbells', 'tricep-extension::skull-crusher'), carry: ['Heavy dumbbells', 'Kettlebells', 'Trap bar', "Farmer's handles"].map(l => gearForOption('Implement', l, 'loaded-carries::farmers-walk')), stance: gearForOption('Bar', 'Straight bar', 'some::other') }));
   expect(r.cable).toBe('ez-bar'); expect(r.free).toBe('ez-curl-bar'); expect(r.push).toBe('pressdown-v'); expect(r.skull).toBe('dumbbell');
-  expect(r.carry).toEqual(['dumbbell', 'kettlebell', 'trap-bar', 'farmers-handle']); expect(r.smith).toBeNull(); expect(r.stance).toBeNull();
-  expect(r.groups).toEqual(['Cable attachments', 'Bars and free weights']); expect(r.free919).toBe(8); expect(r.sets, 'a tile steps through its own group').toEqual([8, 18]);
+  expect(r.carry).toEqual(['dumbbell', 'kettlebell', 'trap-bar', 'farmers-handle']); expect(r.stance).toBeNull();
 });

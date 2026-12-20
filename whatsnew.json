@@ -1,5 +1,16 @@
 [
  {
+  "date": "2026-12-20",
+  "items": [
+   "Every theme is readable now. In the light theme, and on any phone set to light, parts of the app were white on white: the totals in the Log, your weight on the Body page, the exercise names in History, the chart titles in Trends. Text now takes a colour that shows against its background in all the themes, and the small print is clearer.",
+   "On a phone, buttons, choices and fields are big enough for a thumb, and reading text is never smaller than 12 px. The actions on the exercise screen keep their names and sit in an even grid.",
+   "The Both legs / Single leg choice (and Both arms / Single arm) is back on the exercise screen. It had been hidden since late November.",
+   "The pictures of attachments and bars are proper 3D, with light and depth. The one you are using shows beside the exercise's name. In the gallery you can turn one any way, see how wide it is, and open an exercise it is for.",
+   "The Glossary and Anatomy pages no longer hide their title and search box behind the buttons, plans show their whole name in the list, and the delete buttons are red instead of purple.",
+   "Your avatar stands with its arms down."
+  ]
+ },
+ {
   "date": "2026-12-19",
   "items": [
    "The Reference opens in a fifth of a second instead of two, and its search keeps up with your typing. Each movement's details are now built when you open it."

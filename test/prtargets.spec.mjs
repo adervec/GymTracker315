@@ -182,7 +182,7 @@ test('feat 477 — the baseline chips got compact without losing what they say',
   });
   expect(r.n, 'lighter + heavier both offered').toBeGreaterThanOrEqual(2);
   expect(r.sameRow, 'side by side, not stacked blocks').toBe(1);
-  expect(r.tallest, 'a chip, not a card').toBeLessThan(70);
+  expect(r.tallest, 'a chip, not a card (four lines at the 12 px floor of feat 925)').toBeLessThan(76);
   expect(r.keepsWeight).toBe(true);
   expect(r.keepsReps).toBe(true);
 });

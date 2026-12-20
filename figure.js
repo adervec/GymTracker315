@@ -9622,7 +9622,10 @@ function rsFitJoints(J, B) {
   const s2 = up([J.shd[0], J.shd[1], J.zc || 0]);
   return Object.assign({}, J, { legs, arms, hip: [h0[0] + d[0], h0[1] + d[1]], shd: [s2[0], s2[1]], zc: (J.zc || 0) + d[2], neck: up(J.neck), head: up(J.head), spine: J.spine ? J.spine.map(up) : J.spine });
 }
-function rsStandSpec() { const sp = RS_MOTIONS.mobility('none', {}); sp.rig = true; rsApplyMods(sp, {}); return sp; }
+/* feat 924 - STANDING, ARMS DOWN. The avatar borrowed the first frame of an arm circle, arms straight out, which made the figure small in
+   its frame and was nobody's way of standing. Now the arms hang a little away from the body, so the sides and the inner arm still show. */
+function rsStandSpec() { const k = { pelvis: [-1, 94.8], trunk: 88, legs: { to: [0, 7, 12], pole: [1, 0.1, 0.35] }, arms: { f: -2, a: 18, e: 9 } };
+  const sp = Object.assign(RS_MOTIONS.shrug('none', {}), { equip: 'none', rig: true, keys: [[0, k], [1, k]] }); rsApplyMods(sp, {}); return sp; }
 // you, standing: your look, your build; m lights muscles (name -> 0..1), as the muscle map does
 function rsMyAvatarSvg(view, m) { return rsStageSvg(rsStandSpec(), 0, view, { noPath: true, fit: true, m: m || {}, label: view === 'back' ? t('Back') : t('Front') }); }
 function rsFigure() { return (typeof state !== 'undefined' && state && state.rsFigure === 'f') ? 'f' : 'm'; }

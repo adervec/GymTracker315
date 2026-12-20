@@ -140,7 +140,7 @@ test('feat 436 — 🎤 toggle persists, lights the button, and closing the shee
     state.workoutControls.exVoice = false;
     return { offText, on, lit, released };
   }, v);
-  expect(r.offText).toBe('🎤');
+  expect(r.offText, 'off: the mic and its name, no tick').toBe('🎤 Voice');
   expect(r.on).toBe(true);
   expect(r.lit).toBe(true);
   expect(r.released).toBe(true);
