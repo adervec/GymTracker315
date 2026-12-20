@@ -22,7 +22,7 @@ test('every model draws at any turn, inside its frame, and a grip is never hidde
 test('every attachment choice in the catalogue has a picture, or is one we chose to leave bare', async ({ page }) => {
   const r = await page.evaluate(() => { const none = [], bad = []; Object.values(subvariations).forEach(set => { if (set.label !== 'Attachment') return; set.options.forEach(o => { const g = gearForOption(set.label, o.label); if (!g) none.push(o.label); else if (!GEAR[g]) bad.push(o.label); }); });
     return { none: [...new Set(none)].sort(), bad, other: gearForOption('Stance', 'Wide bar'), wide: gearForOption('Attachment', 'MAG grip (wide)'), neutral: gearForOption('Attachment', 'MAG grip (neutral)'), tri: gearForOption('Attachment', 'V-bar / triangle'), vbar: gearForOption('Attachment', 'V-bar') }; });
-  expect(r.bad).toEqual([]); expect(r.none, 'no model yet for these').toEqual(['Cambered bar', 'MAG dual-rope', 'Wide-grip T-bar handle']);
+  expect(r.bad).toEqual([]); expect(r.none, 'no model yet for these').toEqual(['Cambered bar', 'MAG dual-rope']);
   expect(r.other).toBeNull(); expect(r.wide).toBe('mag-wide'); expect(r.neutral).toBe('mag-neutral'); expect(r.tri).toBe('triangle'); expect(r.vbar).toBe('pressdown-v');
 });
 
@@ -51,4 +51,17 @@ test('picking an attachment for a pulldown shows each one, and Compare opens the
     out.sheet = !!document.querySelector('.gear-sheet'); out.steps = document.querySelectorAll('.gear-sheet [data-gear-step]').length; closeGearSheet(); return out; });
   expect(r.chips).toEqual(expect.arrayContaining([['Lat bar (wide)', 'lat-bar'], ['MAG grip (wide)', 'mag-wide']]));
   expect(r.set.split(',')).toEqual(expect.arrayContaining(['lat-bar', 'mag-wide'])); expect(r.h).toBeGreaterThanOrEqual(44); expect(r.sheet).toBe(true); expect(r.steps).toBe(2);
+});
+
+// feat 919 — bars and free weights, and the same words meaning different things on a cable and on a rack
+test('an EZ bar on a cable and an EZ bar you load are different pictures; the gallery has both groups', async ({ page }) => {
+  const r = await page.evaluate(() => { navTo('equipment');
+    return { cable: gearForOption('Attachment', 'EZ bar', 'bicep-curl::cable-curl'), free: gearForOption('Bar', 'EZ bar', 'bicep-curl::bb-curl'), push: gearForOption('Bar', 'V-bar', 'tricep-extension::straight-bar-pushdown'),
+      skull: gearForOption('Bar', 'Dumbbells', 'tricep-extension::skull-crusher'), carry: ['Heavy dumbbells', 'Kettlebells', 'Trap bar', "Farmer's handles"].map(l => gearForOption('Implement', l, 'loaded-carries::farmers-walk')),
+      smith: gearForOption('Implement', 'Smith machine', 'hip-thrust::bb-hip-thrust'), stance: gearForOption('Bar', 'Straight bar', 'some::other'),
+      groups: [...document.querySelectorAll('#gear-gallery .gear-group')].map(e => e.textContent), free919: Object.keys(GEAR).filter(id => GEAR[id].group === 'free').length,
+      sets: [...new Set([...document.querySelectorAll('#gear-gallery .gear-tile')].map(e => e.dataset.gearSet.split(',').length))].sort((a, b) => a - b) }; });
+  expect(r.cable).toBe('ez-bar'); expect(r.free).toBe('ez-curl-bar'); expect(r.push).toBe('pressdown-v'); expect(r.skull).toBe('dumbbell');
+  expect(r.carry).toEqual(['dumbbell', 'kettlebell', 'trap-bar', 'farmers-handle']); expect(r.smith).toBeNull(); expect(r.stance).toBeNull();
+  expect(r.groups).toEqual(['Cable attachments', 'Bars and free weights']); expect(r.free919).toBe(8); expect(r.sets, 'a tile steps through its own group').toEqual([8, 16]);
 });
