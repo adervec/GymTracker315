@@ -4,7 +4,7 @@ Places where this app and another app, or the hub, hold the same data, do the sa
 feed each other (house standard 27). Written down, not acted on: building one is the maker's call,
 after a plan. The hub's register is `../CoworkSyncHub/OVERLAPS.md`.
 
-Reviewed: 2026-12-13
+Reviewed: 2026-12-20
 
 - [idea] GymTracker + Run315 + CelebrityCrusher + BlackMirrorBikeRide: each takes in the same Garmin and Strava activities its own way -> fetch once (the runner's Garmin and Strava connectors), keep one `shared-activities.json` in the shared Drive folder with Run315 as owner, the others read it (from the hub register)
 - [idea] GymTracker + Run315: a run can be logged as cardio in both -> GymTracker's cardio reads Run315's runs instead of storing its own (the hub's ledger already counts a double-logged run once) (from the hub register)
@@ -19,3 +19,4 @@ Reviewed: 2026-12-13
 - [idea] GymTracker + the AI runner: the fitness feed has no sleep, daily recovery (HRV, body battery, resting HR), activity name or map, which GymTracker's old Garmin and Strava channels brought in -> the runner adds them to shared-activities.json / a shared-sleep.json, and GymTracker's sleep analysis, readiness and route outlines read them
 - [done] GymTracker + InsightMaster (and any app that shows a movement): the posing rig and its surfaces -> one generated script, `figure.js` (tools/build-figure.mjs cuts it from gym-tracker.html; published beside the app). Other apps load it, never copy it. The movement format is not stable: build movements with `figure.spec`.
 - [idea] GymTracker + SpeechImprover: GymTracker now trains the breathing muscles (inspiratory and expiratory trainers), the tongue, the soft palate and the lips, which voice and speech practice also train -> SpeechImprover could read these sets from a shared-<topic>.json that GymTracker owns (the hub ledger carries only the kind and minutes of a session), and GymTracker could offer SpeechImprover's voice drills as mouth work
+- [idea] GymTracker + any app that shows gear (Run315's shoes and bikes, ChessRetabled's boards, the hub's guides): the small 3D renderer and its 122 researched models of gym equipment (the GEAR block, g3Mesh/g3Draw) -> a generated shared script like figure.js, so another app can show a piece of equipment by name without drawing its own.

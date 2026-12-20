@@ -8509,6 +8509,50 @@ RS_MOTIONS['wall-stretch'] = (eq, o) => {
     cue = o.dist ? ['Bend the elbow back up.', 'Band round the forearm just below the elbow, anchored to the side, pulling the joint open.', 'Straighten the arm fully against the pull.', 'Hold the end range, then bend again.']
       : o.sh ? ['Lower the arm back to the side.', 'A partner wraps the floss band round the top of the arm and shoulder, firm, not numb.', 'Take the arm forward and overhead, then round; move through every direction.', 'Two minutes at most, then off.']
       : [o.wrist ? 'Curl the wrist and fingers back.' : 'Bend the elbow fully.', o.wrist ? 'Floss band wrapped round the wrist, firm, not numb.' : 'Floss band wrapped round the elbow, firm, not numb.', o.wrist ? 'Take the wrist through extension and rotation.' : 'Straighten all the way; then turn the hand both ways.', 'Two minutes at most, then off. Colour comes back fast.'];
+  } else if (k === 'calf') {   /* feat 931 — THE CALF AND ANKLE STRETCHES at a wall, which had all been drawn as the doorway chest stretch. Facing the
+       wall, hands on it at chest height, one foot forward and one back. straight: the back knee straight and its heel down, the hips easing toward
+       the wall (the upper calf); bent: a short step, both knees bending as the hips sink (the lower calf and Achilles); step: the ball of one foot on
+       a step, the heel sinking below it, a hand on the wall; ankle: the front foot a hand's width from the wall, its knee driven forward over the
+       toes to touch it, the heel down. */
+    const v = o.v || 'straight', W = v === 'ankle' ? 30 : v === 'step' ? 62 : 58, H = v === 'ankle' ? 120 : 136, hands = { to: [W - 3, H, 19], pole: [0, -1, 0.3] }, pl = [1, 0.1, 0.35];
+    const leg = (x, y, f) => ({ to: [x, y, 11], pole: pl, fdir: f || 0 });
+    if (v === 'step') {   // a step under both feet; the working heel drops below its edge, the other foot rests flat
+      const S = 18, edge = 8, heel = d => leg(edge - 10, S + RS.ankleY - d, d * 2.5);   // the ball of the foot on the step's back edge, the heel hanging off behind it
+      A = { pelvis: [3, RS_HIP + S - 2.5], trunk: 86, look: -6, legs: [heel(0), leg(edge + 10, S + RS.ankleY)], arms: [hands, _mHang] };
+      B = Object.assign({}, A, { pelvis: [1, RS_HIP + S - 7], legs: [heel(6), leg(edge + 10, S + RS.ankleY)] });
+      props = [['box', edge, edge + 34, 0, S, -30, 30, 'wood']].concat(rsProp.wall(W)); m = { calves: 1 };
+      lab = ['Rise', 'Set', 'Sink', 'Hold'];
+      cue = ['Press up through the ball of the foot to ease off.', 'The ball of one foot on the edge of the step, a hand on the wall for balance.', 'Let the heel sink slowly below the step. Knee straight for the upper calf, a little bent for the lower.', 'Hold and breathe, then switch sides.'];
+    } else if (v === 'ankle') {   // the front foot near the wall; the knee travels forward to it over the toes, the heel stays down
+      A = { pelvis: [-16, RS_HIP - 6], trunk: 84, look: 0, legs: [leg(1, RS.ankleY), leg(-46, RS.ankleY + 3, -16)], arms: hands };
+      B = Object.assign({}, A, { pelvis: [-6, RS_HIP - 15], trunk: 82, legs: [leg(1, RS.ankleY), leg(-46, RS.ankleY + 5, -24)] });   // the toes 8 cm from the wall, the knee travelling to it
+      props = rsProp.wall(W); m = { calves: 0.9, shins: 0.3 }; t = [2.0, 0.5, 2.0, 1.0];
+      lab = ['Back', 'Set', 'Knee to the wall', 'Touch'];
+      cue = ['Ease the knee back.', 'Front foot a hand\'s width from the wall, heel down, toes straight ahead.', 'Drive the front knee forward over the toes to touch the wall, the heel staying down.', 'If the knee touches easily, move the foot back a little and go again.'];
+    } else {
+      const bent = v === 'bent', back = bent ? -24 : -54;
+      /* straight: the leg is 88 cm from hip to ankle, so a straight back knee with the heel 54 cm behind puts the hips over the front foot's heel, and
+         they drop as they travel toward the wall */
+      A = { pelvis: bent ? [-6, RS_HIP - 7] : [-14, RS_HIP - 10], trunk: bent ? 86 : 80, look: 0, legs: [leg(16, RS.ankleY), leg(back, RS.ankleY)], arms: hands };
+      B = Object.assign({}, A, { pelvis: bent ? [-2, RS_HIP - 17] : [-6, RS_HIP - 14.5], trunk: bent ? 85 : 74, legs: [leg(16, RS.ankleY), leg(back, RS.ankleY)] });
+      props = rsProp.wall(W); m = { calves: 1 };
+      lab = ['Ease', 'Set', bent ? 'Sink' : 'Lean in', 'Hold'];
+      cue = ['Ease the hips back away from the wall.', bent ? 'Hands on the wall, the back foot a short step behind, both heels down.' : 'Hands on the wall at chest height, one leg well back, its knee straight and heel down.',
+        bent ? 'Bend both knees and sink straight down; the back heel stays on the floor.' : 'Bend the front knee and ease the hips toward the wall until the back calf pulls.', 'Hold and breathe, then switch sides.'];
+    }
+  } else if (k === 'side-arm') {   /* feat 931 — one straight arm on a wall beside you, the body turning away from it. biceps: the hand a little below
+       shoulder height, thumb down and fingers back (the front of the arm); pec: the palm flat at shoulder height (the chest and the front of the shoulder). */
+    const bi = o.v === 'biceps', y = bi ? 128 : 142, hand = { to: [-12, y, 70], pole: [0, -1, 0.2] };
+    A = Object.assign({}, st, { arms: [hand, _mHang] }); B = Object.assign({}, st, { twist: -34, arms: [hand, _mHang] });
+    props = [['box', -60, 40, 0, 210, 74, 80, 'wall']]; m = bi ? { biceps: 0.9, pecs: 0.3, delts: 0.4 } : { pecs: 0.9, delts: 0.6 }; t = [2.4, 1.0, 2.4, 3.0];
+    lab = ['Return', 'Hand set', 'Turn away', 'Hold'];
+    cue = ['Turn back toward the wall.', bi ? 'Side-on to a wall, the arm straight back along it, the hand a little below the shoulder, thumb down.' : 'Side-on to a wall, the arm straight out along it at shoulder height, the palm flat.',
+      'Turn the chest away from the wall until the front of the ' + (bi ? 'arm' : 'chest and shoulder') + ' stretches.', 'Hold; no pinching in the front of the shoulder. Then the other side.'];
+  } else if (k === 'clasp') {   /* feat 931 — the chest opener: the hands clasped behind the back, the arms straight, lifted up and away as the chest rises */
+    const hands = (x, y) => ({ to: [x, y, 3], pole: [0, 1, 0.6] });
+    A = Object.assign({}, st, { arms: hands(-20, 88) }); B = Object.assign({}, st, { trunk: 84, look: 8, prot: -3, arms: hands(-38, 104) }); t = [2.0, 1.0, 2.0, 3.0];
+    m = { pecs: 0.8, delts: 0.7, biceps: 0.3 }; lab = ['Lower', 'Clasp', 'Lift', 'Hold'];
+    cue = ['Lower the hands back to the seat.', 'Hands clasped behind the back, arms straight.', 'Squeeze the shoulder blades together and lift the hands up and away; the chest rises.', 'Hold, the chin level and the low back not arching.'];
   } else {   // cow-face arms: one hand down behind the neck, the other up the back, reaching for each other
     const pose = g => [{ to: [-11, 156 - g, 5], pole: [0.1, 1, 0.3] }, { to: [-12, 128 + g, -1], pole: [0, -1, 0.3] }];
     A = Object.assign({}, st, { arms: pose(0) }); B = Object.assign({}, st, { arms: pose(13) }); t = [2.0, 3.0, 2.0, 3.0];   /* feat 851 — at Clasp the fingers hook (2 cm apart); they stopped 16 cm short */
