@@ -22295,6 +22295,19 @@ RS_MOTIONS['neck'] = (eq, o) => {
     base.arms = b => [{ to: at(b), pole: [0.15, 0.55, 1] }, { f: 0, a: 4, e: 6 }];
     t = [2.0, 1.0, 2.0, 6.0]; lab = ['Return', 'Tall', 'Tilt', 'Hold'];
     cue = ['Ease the head back up to the middle slowly.', 'Sit or stand tall, shoulders down, one hand resting over the top of the head.', 'Tilt the ear toward that shoulder; the hand adds only a gentle pull.', 'Hold and breathe, the other shoulder kept down. Then the other side.'];
+  } else if (pos === 'levator') {   /* feat 936 — the levator stretch: the head turned about 45 degrees and dropped, the nose toward the armpit, the hand
+       on the back of the head adding a gentle pull (it was drawn as the side tilt) */
+    base = _mStand(); A = { hy: 0, look: 0 }; B = { hy: 42, look: 32, hs: 8 };
+    const at = b => headAt(b)(-(HR + 1.6) * 0.55, (HR + 1.6) * 0.7, -(HR + 1.6) * 0.3);
+    base.arms = b => [{ to: at(b), pole: [0.2, 0.6, 1] }, { f: 0, a: 4, e: 6 }];
+    t = [2.0, 1.0, 2.0, 6.0]; lab = ['Return', 'Tall', 'Turn and drop', 'Hold'];
+    cue = ['Lift the head back to the middle slowly.', 'Sit or stand tall, one hand on the back of the head.', 'Turn the head toward the other shoulder and drop the nose toward that armpit; the hand adds a gentle pull.', 'Hold, the other shoulder kept down. Then the other side.'];
+  } else if (pos === 'front') {   /* feat 936 — the front neck stretch: the hands on the collarbones holding the skin down, the chin lifting toward the
+       ceiling, the mouth closed (it was drawn as the side tilt) */
+    base = _mStand(); A = { look: 0 }; B = { look: -34 };
+    base.arms = { to: [14, 138, 6], pole: [0.2, -1, 0.5] };
+    t = [2.0, 1.0, 2.0, 5.0]; lab = ['Return', 'Hands set', 'Look up', 'Hold'];
+    cue = ['Bring the head back to level slowly.', 'Stand tall, both hands flat on the collarbones.', 'Lift the chin toward the ceiling, the lips closed; the hands keep the chest still.', 'Hold where the front of the neck stretches; no pain at the back of it.'];
   } else if (pos === 'tuck') {   /* feat 855 — the chin tuck: the head stays level and never nods down (the rig cannot yet slide the head straight back) */
     base = _mStand(); A = { look: 0 }; B = { look: 0 }; t = [1.5, 1.0, 1.5, 4.0];
     lab = ['Release', 'Tall', 'Glide back', 'Double chin'];
@@ -23404,6 +23417,11 @@ RS_MOTIONS['quadruped'] = (eq, o) => {
   /* feat 857 — capsule (the hip capsule mobilization): on all fours with a heavy band looped high round one thigh at the hip
      crease, anchored behind and to that side at floor level; the hips rock back, and a little away, against its pull and
      return. The knees stay planted (kn). It was the plain cat-cow with no band. */
+  /* feat 936 — wrist: the kneeling wrist stretch, the hands turned so the fingers point back at the knees (the rig cannot turn a palm round on
+     the floor yet: the body is right), the hips rocking back over them to load the wrists and forearms (it was the cat-cow) */
+  if (o.wristback) { const kn = { to: [-44, RS.ankleY, 11], pole: [1, 0, 0], fdir: 180 };
+    return _mSpec({ keys: [[0, Q({ pelvis: [0, 50.1] }, [kn, kn], [sup, sup])], [1, Q({ pelvis: [-12, 48.4], trunk: 19, look: -4 }, [kn, kn], [sup, sup])]], equip: 'none', noPath: true, view0: 'three', cam: { dx: -20 }, props: rsProp.mat(-90, 140) },
+      T(['Forward', 'Hands set', 'Rock back', 'Hold'], ['Come forward over the hands again.', 'On hands and knees, the hands turned until the fingers point back at the knees, palms flat.', 'Rock the hips back toward the heels, the heels of the hands staying down.', 'Hold, or rock slowly in and out of it.'], { forearms: 1 }, [1.8, 0.6, 1.8, 3.0])); }
   if (o.capsule) { const kn = { to: [-44, RS.ankleY, 11], pole: [1, 0, 0], fdir: 180 }, at = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
     const band = J => { const l = J.legs[0]; return [['cap', at(l.hip, l.knee, 0.1), at(l.hip, l.knee, 0.2), 11.2, 10.8, 'band'], ['cap', at(l.hip, l.knee, 0.15), [-112, 10, 36], 1.6, 1.6, 'band'], ['cap', [-112, 0, 36], [-112, 26, 36], 3, 3, 'machine'], ['box', -124, -100, 0, 3, 24, 48, 'machine']]; };
     return _mSpec({ keys: [[0, Q({ pelvis: [0, 50.1] }, [kn, kn], [sup, sup])], [1, Q({ pelvis: [-14, 47.8], pz: -4, trunk: 22, look: -4 }, [kn, kn], [sup, sup])]], equip: 'none', noPath: true, view0: 'three', cam: { dx: -30, k: 0.86 }, props: J => rsProp.mat(-90, 140).concat(band(J)) },
@@ -43612,6 +43630,7 @@ Object.keys(STRETCH_DRAW_AS).forEach(a => { const b = STRETCH_DRAW_AS[a]; if (RS
    are); only the drawing is their own. 931: the calf, ankle, arm and chest stretches (they stood in a doorway); 932: six on the back. */
 const STRETCH_OWN = { 'side-lying-quad-stretch': ['side-lying', { quad: 1 }], 'seated-figure-4-stretch': ['floor-pose', { kind: 'chairfig4' }], 'seated-side-bend': ['floor-pose', { kind: 'chairbend' }],
   'seated-shoulder-extension-stretch': ['floor-pose', { kind: 'seatext' }],   /* feat 934 */
+  'levator-stretch': ['neck', { pos: 'levator' }], 'front-neck-stretch': ['neck', { pos: 'front' }], 'kneeling-wrist-stretch': ['quadruped', { wristback: 1 }],   /* feat 936 */
   'wall-calf-stretch': ['wall-stretch', { kind: 'calf' }], 'bent-knee-calf-stretch': ['wall-stretch', { kind: 'calf', v: 'bent' }], 'step-calf-stretch': ['wall-stretch', { kind: 'calf', v: 'step' }],
   'knee-to-wall-ankle-stretch': ['wall-stretch', { kind: 'calf', v: 'ankle' }], 'wall-biceps-stretch': ['wall-stretch', { kind: 'side-arm', v: 'biceps' }], 'wall-pec-stretch': ['wall-stretch', { kind: 'side-arm', v: 'pec' }],
   'behind-back-chest-stretch': ['wall-stretch', { kind: 'clasp' }], 'lying-hamstring-stretch': ['floor-pose', { kind: 'lyham' }], 'knee-to-chest-stretch': ['floor-pose', { kind: 'kneechest' }], 'happy-baby': ['floor-pose', { kind: 'happybaby' }],
@@ -51146,7 +51165,7 @@ document.addEventListener('keydown', e => {
 document.addEventListener('click', uiTapFeedback, true);
 
 // feat 53 — single source of truth for the build stamp; auto-rewritten by the .githooks pre-commit hook.
-const APP_BUILD = 'build 650 · 2026-12-20 18:23';
+const APP_BUILD = 'build 651 · 2026-12-20 18:37';
 
 /* ============================================================
    REST TIMER RUNTIME (feat 51) — global bar + 1s tick.
