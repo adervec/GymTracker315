@@ -154,6 +154,12 @@ const REP_STUDIO = {
         { id: 'floor2', label: 'Finish the leg drive', sec: 1.0, from: 0.1, to: 0.46, m: _RSM.floor, cue: 'From the pause, keep pushing the floor away: no jerk.' }); return p; })(), main: [1, 4] },
   'speed-deadlift': { ..._RS_CONV, load: [20, 10],
     phases: (() => { const p = _rsConvPhases([0.8, 0.45, 0.35, 0.4, 1.2]); p[1].cue = 'Explode. Push the floor as hard and as fast as you can.'; p[2].cue = 'Snap the hips through: finish fast and tall.'; return p; })(), main: [1, 2] },
+  /* feat 927 — the deadlift against bands or chains: the same pull, but the load grows on the way up, so the floor is quick and
+     the finish is the fight */
+  'banded-deadlift': { ..._RS_CONV, load: [20, 10],
+    phases: (() => { const p = _rsConvPhases([1.0, 0.6, 0.6, 0.6, 1.6]); p[1].cue = 'Break the floor fast: the bands are slack down here.'; p[2].cue = 'The bands tighten as you rise: keep driving to lockout.'; p[4].cue = 'Lower under control; the bands pull it down faster.'; return p; })(), main: [1, 2] },
+  'chain-deadlift': { ..._RS_CONV, load: [20, 15],
+    phases: (() => { const p = _rsConvPhases([1.0, 1.0, 0.9, 0.6, 1.8]); p[2].cue = 'Each inch up lifts more chain off the floor: finish strong and tall.'; return p; })(), main: [1, 2] },
   'hook-assisted-dl': { ..._RS_CONV, hooks: 1, load: [25, 25, 15],
     phases: (() => { const p = _rsConvPhases([1.0, 1.2, 0.9, 0.6, 1.8]); p[0].cue = 'Hooks under the bar, cuffs snug. Now forget the hands: brace and wedge.'; return p; })(), main: [1, 2] },
   'hook-rack-pull': { ..._RS_CONV, y0: 56, alpha: [[0, 1.5], [1, 0.5]], sx: [[0, 4], [0.6, -2]], hooks: 1, rack: 1, load: [25, 25, 25],
@@ -3277,6 +3283,13 @@ RS_MOTIONS['bridge'] = (eq, o) => {
   if (o.single && !o.anchor) return _mSpec({ keys: [[0, { pelvis: [21.5, 11], trunk: 177, legs: [free(21.5, 11), legs], arms, look: 0 }], [1, { pelvis: [17, 32], trunk: 205, legs: [free(17, 32), legs], arms, look: 42 }]], equip: 'none', track: 'hip', cam: { dx: -6 }, props: rsProp.mat(-60, 80) },
     { start: 'bottom', t: [1.8, 0.3, 1.1, 1.2], m: { glutes: 1, hams: 0.75, abs: 0.4 }, lab: ['Lower', 'Floor', 'Bridge', 'Hold'],
       cue: ['Lower the hips without letting them tilt.', 'One foot planted, the other leg held out straight.', 'Drive through the planted heel; the hips rise level.', 'Squeeze the glute; the free leg stays in line with the other thigh.'] });
+  /* feat 927 — bar: the barbell glute bridge, a padded bar across the hip crease with full-size plates that touch the floor at the
+     bottom, the hands holding it in place. */
+  if (o.bar) { const hand = (x, y) => ({ to: [x, y, 30], pole: [0, 1, 0.3] });
+    return _mSpec({ keys: [[0, { pelvis: [21.5, 11], trunk: 177, legs, arms: hand(25, 25), look: 0 }], [1, { pelvis: [17, 32], trunk: 205, legs, arms: hand(18, 44), look: 42 }]], equip: 'none', track: 'hip', cam: { dx: -6 },
+      props: J => { const x = J.hip[0] + 3, y = J.hip[1] + 13; return rsProp.mat(-60, 80).concat([['cap', [x, y, -100], [x, y, 100], 1.4, 1.4, 'steel'], ['cap', [x, y, -20], [x, y, 20], 4, 4, 'pad'], ['disc', [x, y, 62], 22.5, 'z', 'p20', 5], ['disc', [x, y, -62], 22.5, 'z', 'p20', 5]]); } },
+      { start: 'bottom', t: [1.8, 0.3, 1.1, 1.2], m: { glutes: 1, hams: 0.6, abs: 0.3 }, lab: ['Lower', 'Floor', 'Bridge', 'Hold'],
+        cue: ['Lower until the plates touch the floor.', 'Bar padded across the hip crease, the hands holding it, heels a foot from the seat.', 'Drive through the heels until knees, hips and shoulders line up.', 'Squeeze the glutes at the top; the ribs stay down.'] }); }
   const an1 = !!(o.anchor && o.single), lg1 = (x, y) => an1 ? [legs, free(x, y)] : legs;   /* feat 856 — the Roman single-leg hip thrust: the first foot hooked under the roller (it is drawn over that foot), the other leg held out in line with the thigh (both feet were hooked) */
   return _mSpec({ keys: [[0, { pelvis: [21.5, 11], trunk: 177, legs: lg1(21.5, 11), arms, look: 0 }], [1, { pelvis: [17, 32], trunk: 205, legs: lg1(17, 32), arms, look: 42 }]], equip: 'none', track: 'hip', cam: { dx: -6 },
     props: o.anchor ? (J => { const a = J.legs[0].ankle; return rsProp.mat(-60, 80).concat([['cap', [a[0] + 4, a[1] + 8, -20], [a[0] + 4, a[1] + 8, 20], 4.5, 4.5, 'pad'], ['cap', [a[0] + 4, 0, 22], [a[0] + 4, a[1] + 8, 22], 2.2, 2.2, 'machine'], ['cap', [a[0] + 4, 0, -22], [a[0] + 4, a[1] + 8, -22], 2.2, 2.2, 'machine']]); })   /* feat 806 — anchor: the feet hooked under a roller */
@@ -4596,14 +4609,17 @@ RS_MOTIONS['rollout'] = (eq, o) => {
   /* feat 885 — uni: the free hand planted on the mat beside the wheel for balance (the cue's first choice). The shared rest
      pose for a prone free arm (hand on the lower back) stuck the elbow up over the back and left the hand in the air. */
   const fh = a => o.uni && !sb && !o.raised ? [a, { to: [70, 3, 30], pole: [-1, 0.5, 0.7] }] : a;
-  return _mSpec({ keys: sb ? [[0, { pelvis: [26, 44], trunk: 14, legs, arms: { to: [112, 47, 11], pole: [0, -1, 0.4] }, look: -4 }], [1, { pelvis: [8, 51], trunk: 24, curl: 0.2, legs, arms: { to: [74, 47, 11], pole: [0, -1, 0.4] }, look: 6 }]]   // feat 626 — on a stability ball: the hands ride on top of it
+  /* feat 927 — bar: the barbell rollout, the hands on a loaded bar that rolls on full-size plates, so they ride 24 cm up */
+  return _mSpec({ keys: o.bar ? [[0, { pelvis: [30, 40], trunk: 12, legs, arms: { to: [134, 24, 21], pole: [0, 1, 0.3] }, look: -4 }], [1, { pelvis: [8, 51], trunk: 26, curl: 0.25, legs, arms: { to: [62, 24, 21], pole: [0, 1, 0.3] }, look: 6 }]]
+    : sb ? [[0, { pelvis: [26, 44], trunk: 14, legs, arms: { to: [112, 47, 11], pole: [0, -1, 0.4] }, look: -4 }], [1, { pelvis: [8, 51], trunk: 24, curl: 0.2, legs, arms: { to: [74, 47, 11], pole: [0, -1, 0.4] }, look: 6 }]]   // feat 626 — on a stability ball: the hands ride on top of it
     : o.raised ? [[0, { pelvis: [22, 46], trunk: 22, legs, arms: { to: [118, 57, 13], pole: [0, 1, 0.3] }, look: -4 }], [1, { pelvis: [4, 52], trunk: 40, curl: 0.2, legs, arms: { to: [66, 57, 13], pole: [0, 1, 0.3] }, look: 6 }]]   /* feat 756 — the wheel on a bench */
     : [[0, { pelvis: [30, 36], trunk: 8, legs, arms: fh({ to: [136, 12, 13], pole: [0, 1, 0.3] }), look: -4 }], [1, { pelvis: [6, 49], trunk: 20, curl: 0.25, legs, arms: fh({ to: [60, 12, 13], pole: [0, 1, 0.3] }), look: 6 }]], equip: 'none', cam: { dx: -40 }, onBall: sb, holdAt: 'bottom', uni: o.uni && !sb && !o.raised ? true : undefined,
     props: (J) => { const g = o.uni ? J.arms[0].grip : J.bar3, z = o.uni ? g[2] : 0, w = o.uni ? 7 : 17;   // feat 716 — one arm: the wheel rolls under the working hand
+      if (o.bar) return rsProp.mat(-60, 170).concat([['cap', [g[0], 22.5, -95], [g[0], 22.5, 95], 1.4, 1.4, 'steel'], ['disc', [g[0], 22.5, 58], 22.5, 'z', 'p20', 5], ['disc', [g[0], 22.5, -58], 22.5, 'z', 'p20', 5]]);
       const surf = o.raised ? rsProp.bench(50, 140, 45) : [], wl = o.wall ? rsProp.wall(147) : [], band = o.bandBack ? [['cap', [g[0], 10, 0], [-71, 12, 0], 1.3, 1.3, 'loop'], ['cap', [-75, 0, 0], [-75, 30, 0], 3, 3, 'machine']] : [];   /* feat 756. feat 868 — the post just behind the feet, in the picture (at -100 it was out of frame) */
       return rsProp.mat(-60, 170).concat(surf, wl, band, sb ? rsProp.swiss([g[0] - 6, 23.5, z], 23.5) : [['disc', [g[0], g[1] - 2, z], 10, 'z', 'p5', 4], ['cap', [g[0], g[1] - 1, z - w], [g[0], g[1] - 1, z + w], 1.3, 1.3, 'steel', 0.4]]); } },
     { t: [3.0, 0.4, 1.8, 0.5], m: { abs: 1, lats: 0.7, obliques: 0.5, delts: 0.4, triceps: 0.4 }, lab: ['Roll out', 'Long', 'Pull back', 'Top'],
-      cue: ['Roll out slowly; hips and shoulders travel forward together. Ribs tucked.', 'As far as you can go without the lower back sagging.', sb ? 'Pull the ball back with the lats and abs, not by bending at the hips first.' : 'Pull the wheel back with the lats and abs, not by bending at the hips first.', 'Finish with the back slightly rounded and tight.'] });   /* feat 868 — the ball versions say ball */
+      cue: ['Roll out slowly; hips and shoulders travel forward together. Ribs tucked.', 'As far as you can go without the lower back sagging.', sb ? 'Pull the ball back with the lats and abs, not by bending at the hips first.' : o.bar ? 'Pull the bar back with the lats and abs, not by bending at the hips first.' : 'Pull the wheel back with the lats and abs, not by bending at the hips first.', 'Finish with the back slightly rounded and tight.'] });   /* feat 868 — the ball versions say ball */
 };
 
 RS_MOTIONS['dead-bug'] = (eq, o) => {
@@ -6452,6 +6468,14 @@ RS_MOTIONS['sled'] = (eq, o) => {
     return Object.assign({ zs: 12, keys: walk(b, F, B, St, Sw, true), equip: 'none', noPath: true, cam: { dx: -60, k: 0.72 } /* feat 831 — the sled in the picture: at dx 70 the straps ran off the edge */,
       props: J => (o.sbag ? [['cap', [sx - 46, 11, -26], [sx - 46, 11, 26], 11, 11, 'canvas'], ['cap', [sx - 58, 15, -8], [sx - 58, 15, 8], 1.4, 1.4, 'iron']] /* feat 831 — sbag: a sandbag dragged by its strap, nearer than the sled */ : [['box', sx - 20, sx + 40, 2, 8, -22, 22, 'iron'], ['disc', [sx + 10, 12, 0], 22.5, 'y', 'p25', 4]]).concat(J.arms.map(a => ['cap', a.grip, o.sbag ? [sx - 58, 15, 0] : [sx - 20, 8, 0], 0.8, 0.8, 'band', 0.2])) },
       steps({ quads: 1, glutes: 0.8, calves: 0.6, forearms: 0.6, traps: 0.4 }, cue, 'Step')); }
+  /* feat 927 — harness: the forward drag, the sled behind on a strap from a belt or harness. Leaning into it and walking forward with
+     driving strides, the hands on the harness straps at the chest. */
+  if (o.harness) { const sx = -150, b = { pelvis: [-4, 89], trunk: 52, look: -14, arms: { to: [30, 112, 11], pole: [0, -1, 0.4] } };
+    const F = { to: [24, RS.ankleY + 2, 9], pole: [1, 0.2, 0.2], fdir: -10 }, B = { to: [-50, 15, 9], pole: [1, -0.2, 0.2], fdir: -55 }, St = { to: [-8, RS.ankleY, 9], pole: [1, 0.2, 0.2], fdir: 0 }, Sw = { to: [6, 26, 9], pole: [1, 0.3, 0.2], fdir: -30 };
+    const cue = ['Drive the other knee through.', 'Strap clipped behind you; lean into it, hands on the straps.', 'Push the ground back with each step: long, driving strides.', 'Keep the strap tight and the sled moving.'];
+    return Object.assign({ zs: 12, keys: walk(b, F, B, St, Sw), equip: 'none', noPath: true, cam: { dx: 60, k: 0.72 },
+      props: J => [['box', sx - 30, sx + 30, 2, 8, -22, 22, 'iron'], ['disc', [sx, 12, 0], 22.5, 'y', 'p25', 4], ['cap', [J.hip[0] - 8, J.hip[1] + 2, 0], [sx + 30, 8, 0], 0.8, 0.8, 'band', 0.2], ['cap', [J.hip[0] - 9, J.hip[1] + 3, -15], [J.hip[0] - 9, J.hip[1] + 3, 15], 1.6, 1.6, 'strap']] },
+      steps({ quads: 1, glutes: 1, calves: 0.8, hams: 0.6, abs: 0.4, erectors: 0.4 }, cue, 'Drive')); }
   /* feat 864 — the push: the sled sits 24 cm further out, so the arms reach its posts straight from the shoulders as the cue
      says (they were bent to 75 degrees, the chest against the posts); short steps (50 cm, not 74). floorPlate: a plate
      pushed across the floor, no sled: both hands flat on the rear half of a plate on the floor, arms straight, the hips just
@@ -7880,7 +7904,7 @@ function rsImplementFor(title, spec) {
   ['standing-hammer', 'yb-hammer-curl'].forEach(id => { RS_GEAR[id] = { hammer: 1 }; }); RS_GEAR['cross-body-hammer'] = { hammer: 1, cross: 1 }; RS_GEAR['waiter-curl'] = { waiter: 1 };   // feat 725
   RS_GEAR['horse-stance'] = { stance: 'horse', tempo: 'hold' }; RS_GEAR['goddess-hold'] = { stance: 'goddess', tempo: 'hold' }; RS_GEAR['chair-pose'] = { chair: 1, tempo: 'hold' }; RS_GEAR['prisoner-squat'] = { prisoner: 1 }; RS_GEAR['curtsy-lunge'] = { curtsy: 1 };   // feat 724
   ['oblique-crunch', 'cross-body-crunch'].forEach(id => { RS_GEAR[id] = { twist: 1 }; }); RS_GEAR['vertical-leg-crunch'] = { vert: 1 }; ['frog-crunch', 'butterfly-crunch'].forEach(id => { RS_GEAR[id] = { frog: 1 }; });   // feat 723
-  ['conventional-dl', 'deficit-dl', 'snatch-grip-dl', 'paused-dl', 'speed-deadlift', 'axle-deadlift', 'hook-assisted-dl', 'hook-free-top-set', 'clean-deadlift'].forEach(id => { RS_GEAR[id] = { floor: 1 }; });   // feat 721
+  ['conventional-dl', 'deficit-dl', 'snatch-grip-dl', 'paused-dl', 'speed-deadlift', 'axle-deadlift', 'hook-assisted-dl', 'hook-free-top-set', 'clean-deadlift', 'banded-deadlift', 'chain-deadlift'].forEach(id => { RS_GEAR[id] = { floor: 1 }; });   // feat 721
   RS_GEAR['sumo-dl'] = { floor: 1, sumo: 1 }; ['trap-bar-dl', 'trap-bar-everything'].forEach(id => { RS_GEAR[id] = { floor: 1, trap: 1 }; }); RS_GEAR['hamstring-stretch'] = { stretch: 1 };
   ['wide-push-up', 'perfect-pushup-wide'].forEach(id => { RS_GEAR[id] = { grip: 1.5 }; }); ['close-grip-push-up', 'perfect-pushup-close'].forEach(id => { RS_GEAR[id] = { grip: 0.55 }; }); RS_GEAR['diamond-push-up'] = { diamond: 1 };   // feat 720
   ['tibialis-raise', 'banded-tibialis', 'tibialis-raise-wall', 'cable-tibialis-raise'].forEach(id => { RS_GEAR[id] = { tib: 1 }; }); RS_GEAR['boxing-heavy-bag'] = { bag: 'heavy' }; RS_GEAR['boxing-speed-bag'] = { bag: 'speed' }; RS_GEAR['boxing-double-end'] = { bag: 'double' };
@@ -9276,6 +9300,11 @@ Object.entries({
   'db-death-frogs': ['jump', 'dumbbell', { mode: 'frog' }],                     // NEAREST: the frog hop; no dumbbells, no sumo squat
   'kb-tibialis-raise': ['calf-raise', 'none', { tibBar: 1, tibImp: 'kb' }], 'db-tibialis-raise': ['calf-raise', 'none', { tibBar: 1, tibImp: 'db' }], 'single-leg-tibialis-raise': ['calf-raise', 'none', { tib: 1, leg1: 1 }],
   'tibialis-raise-machine': ['calf-raise', 'none', { tibExt: 1 }], 'tibialis-iso-hold': ['calf-raise', 'none', { tib: 1, tempo: 'hold' }], 'solo-tib-bar': ['calf-raise', 'none', { tibBar: 1, leg1: 1 }],
+  // feat 927 - the exercises added from the outside list; the chains and bands are not drawn (the lift is)
+  'bb-glute-bridge': ['bridge', 'none', { bar: 1 }], 'banded-squat': ['squat', 'barbell', {}], 'banded-deadlift': ['hinge', 'barbell', {}], 'db-thruster': ['thruster', 'dumbbell', {}],
+  'butterfly-sit-up': ['situp', 'none', {}], 'barbell-rollout': ['rollout', 'none', { bar: 1 }],   // the sit-up is NEAREST: knees up and feet held, not butterflied
+  'sled-drag-forward': ['sled', 'none', { harness: 1 }], 'foam-lats': ['smash', 'none', { at: 'lat' }], 'foam-hamstrings': ['smash', 'none', { at: 'calf' }],   // NEAREST: the calf roll, the roller under the calves
+  'foam-adductors': ['smash', 'none', { at: 'quad' }],   // NEAREST: the quad roll, face down; the leg out to the side is not drawn
   'wheelbarrow-sled-push': ['sled', 'none', { barrow: 1 }], 'wheelbarrow-backward-drag': ['sled', 'none', { pull: 1 }], 'tank-sled-push': ['sled', 'none', {}], 'sled-treadmill-push': ['sled', 'none', {}],   // the last three NEAREST: a plain sled
   'wheelbarrow-carry': ['carry', 'none', { frame: 1, barrow: 1 }],
   'db-walking-lunge': ['lunge', 'dumbbell', { step: 'walk' }], 'bb-walking-lunge': ['lunge', 'barbell', { step: 'walk' }], 'kb-rack-walking-lunge': ['lunge', 'kettlebell', { krack: 1, step: 'walk' }],

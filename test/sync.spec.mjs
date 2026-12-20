@@ -317,7 +317,7 @@ async function simulateOAuthReturn(page, provider) {
 
 for (const provider of ['dropbox', 'onedrive']) {
   test(`cloud: ${provider} completes the OAuth redirect-return, then pushes local state`, async ({ page }) => {
-    await page.waitForFunction(() => typeof window.cloudOAuthHandleRedirect === 'function', null, { timeout: 15000 });
+    await page.waitForFunction(() => typeof window.cloudOAuthHandleRedirect === 'function' && window._gtBootSyncDone === true, null, { timeout: 15000 });   // feat 928 — after the start-up sign-in check, or it races this one
     const ctx = { remote: null };
     const calls = await routeOAuthProvider(page, provider, ctx);
     await simulateOAuthReturn(page, provider);

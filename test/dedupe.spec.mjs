@@ -94,16 +94,16 @@ test('feat 462 — a retired option is never offered or defaulted, but still res
       if (v.subvariation && v.subvariation.options.some(o => o.uuid === u)) host = { fam: f.id, v };
     }));
     if (!host) return { u, err: 'the retired option no longer exists — drop it from SUBOPT_DEPRECATED' };
-    const sup = VAR_INDEX.get(SUBOPT_DEPRECATED[u]);
+    const sup = VAR_INDEX.get(SUBOPT_DEPRECATED[u]), opt = SUB_OPTION_INDEX.get(SUBOPT_DEPRECATED[u]);   // feat 926: an option may also give way to another option of the same exercise
     return { u, host: host.fam + '/' + host.v.id,
       offered: subOptions(host.v).some(o => o.uuid === u),
       isDefault: defaultSubUuid(host.v) === u,
       resolvesDistinctly: displayName(host.v.uuid, u) !== displayName(host.v.uuid),
-      supersededBy: sup ? sup.family.id + '/' + sup.variation.id : null,
-      supersederLive: !!(sup && !isSuppressedVar(SUBOPT_DEPRECATED[u])),
+      supersededBy: sup ? sup.family.id + '/' + sup.variation.id : opt && opt.variation === host.v ? host.fam + '/' + host.v.id + ' [' + opt.option.label + ']' : null,
+      supersederLive: sup ? !isSuppressedVar(SUBOPT_DEPRECATED[u]) : !!(opt && subOptions(host.v).some(o => o.uuid === SUBOPT_DEPRECATED[u])),
       liveLeft: subOptions(host.v).length };
   }));
-  expect(r.length).toBe(6);
+  expect(r.length, 'six that became exercises of their own (feat 462), two that do not exist (feat 926)').toBe(8);
   r.forEach(x => {
     expect(x.err, x.u).toBeUndefined();
     expect(x.offered, x.host + ' must not offer the retired option').toBe(false);

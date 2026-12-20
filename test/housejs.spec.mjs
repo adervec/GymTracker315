@@ -13,7 +13,7 @@ test('feat 560 — the embedded font.js is the real shared script, verbatim and 
   const local = '../CoworkSyncHub/font.js';
   if (fs.existsSync(local)) {   // on the maker's machine, the embed matches the shared source exactly
     const embedded = html.slice(html.indexOf('<script data-house="font.js">') + 29, html.indexOf('<!-- FONTJS:END -->')).replace(/\s*<\/script>\s*$/, '').trim();
-    expect(embedded).toBe(fs.readFileSync(local, 'utf8').trim());
+    expect(embedded).toBe(fs.readFileSync(local, 'utf8').replace(/\r\n/g, '\n').trim());   // the same text; a Windows checkout of the hub may carry CRLF line ends
   }
   await page.goto(APP, { waitUntil: 'load' });
   const r = await page.evaluate(() => ({ api: ['about', 'whatsNew', 'crashNotice', 'systemTheme', 'zoomAllowed'].every(k => typeof window.appFont[k === 'about' ? 'diagnostics' : k] === 'function'), update: window.appUpdateNotice }));

@@ -36,3 +36,16 @@ test('duplicates are listed once, and the three families sit in the right group'
   expect(r.hidden).toEqual([true, true, true, true]); expect(r.kept).toEqual([false, false]); expect(r.seeds, 'a built-in plan never points at a hidden copy').toBe(0);
   expect(r.subs).toEqual(['full/specialty', 'full/specialty', 'cardio/machine']); expect(r.ref).toEqual(r.subs);
 });
+
+// feat 927 — the shoulder part follows the movement, and the few the animation got wrong have their own credit
+test('a press credits the front of the shoulder, a reverse fly the back, a raise the side; band walks the side of the hip', async ({ page }) => {
+  const r = await page.evaluate(() => { const by = t0 => [...VAR_INDEX.entries()].find(([, i]) => i.variation.title === t0 && !isSuppressedVar(i.variation.uuid))[0], c = t0 => muscleContribForVar(by(t0));
+    const delt = t0 => ['front-delt', 'side-delt', 'rear-delt'].sort((a, b) => (c(t0)[b] || 0) - (c(t0)[a] || 0))[0], top = t0 => Object.entries(c(t0)).sort((a, b) => b[1] - a[1])[0][0];
+    const sums = ['TRX Reverse Fly', 'YBell Overhead Press', 'Lateral Banded Walk', 'Burpee Pull-Up', 'Yoke Walk'].map(t0 => Math.round(Object.values(c(t0)).reduce((a, b) => a + b, 0) * 100));
+    return { press: delt('YBell Overhead Press'), fly: delt('TRX Reverse Fly'), apart: delt('Band Pull-Apart'), raise: delt('YBell Lateral Raise'), upright: delt('Kettlebell Upright Row'), rhomb: (c('TRX Reverse Fly').rhomboids || 0) > 0,
+      walk: top('Lateral Banded Walk'), burpee: (c('Burpee Pull-Up').lats || 0) > 0, yoke: (c('Yoke Walk')['forearm-flexors'] || 0) < 0.1, swing: delt('Club Side Swing'), sums }; });
+  expect(r.press).toBe('front-delt'); expect(r.fly).toBe('rear-delt'); expect(r.apart).toBe('rear-delt'); expect(r.raise).toBe('side-delt'); expect(r.upright).toBe('side-delt');
+  expect(r.rhomb, 'a reverse fly works between the shoulder blades').toBe(true); expect(r.walk).toBe('glute-med-min'); expect(r.burpee).toBe(true); expect(r.yoke).toBe(true);
+  expect(r.swing, 'a movement the name does not place keeps the even split').toBe('front-delt');
+  r.sums.forEach(x => expect(x).toBe(100));
+});

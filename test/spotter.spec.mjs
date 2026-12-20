@@ -26,7 +26,7 @@ test('the heuristic flags barbell bench/squat, not machines/DB/front/bodyweight 
   }
   // precision sanity — a small curated set, not a wall of badges
   expect(r.flaggedCount).toBeGreaterThan(12);
-  expect(r.flaggedCount).toBeLessThan(45);
+  expect(r.flaggedCount).toBeLessThan(50);   // feat 927 added a squat and a bench press with chains and a banded squat, which rightly flag
 });
 
 test('spotterBadge renders only for flagged variations; needsSpotter(uuid) agrees (feat 136)', async ({ page }) => {

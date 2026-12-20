@@ -2,6 +2,18 @@
  {
   "date": "2026-12-20",
   "items": [
+   "The MAG grips are now the real ones, all nine: wide, three-quarter, the three medium bars and the three close ones (palms in, half overhand, half underhand), and the palm press. Each shows its palm plates the way they really stand, and how far apart the hands go in your units. The old pictures had the plates the wrong way round.",
+   "71 pieces of equipment drawn from makers' measurements and photos, in groups: pulldown and row bars, MAG grips, ropes and handles, straps and belts, bars and free weights. Tap one for the exercises it is for.",
+   "The attachment choices name the real thing. Close-grip pulldowns offer the close MAG bars, the open row handle and the wide row handle; neutral-grip pulldowns the pro-style bar, the three-quarter MAG bar and the multi-grip bar; seated rows and T-bar rows gain the bars people use. \"MAG dual-rope\" is now \"Long rope (or two ropes)\": MAG makes no rope. \"Cambered bar\" is gone from the lat pulldown, because it is the ordinary lat bar. Sets you logged keep their history.",
+   "Skull crushers can be logged with the triceps (hammer) bar, and a straight bar for curls shows the short fixed barbell from the rack.",
+   "Thirteen exercises that were missing: the barbell glute bridge, back squat and bench press with chains, banded back squat, banded deadlift, deadlift with chains, dumbbell thruster, butterfly sit-up, barbell rollout, the forward sled drag on a harness, and foam rolling for the lats, hamstrings and inner thighs. Each has its own animation.",
+   "Shoulder credit follows the movement: presses count for the front of the shoulder, raises to the side for the middle, reverse flys and rows for the back. Band walks count for the side of the hip, a yoke walk for the back and legs rather than the grip.",
+   "While a workout is running, cloud sync waits until you finish, so the screen never redraws under your thumb. A thin bar along the top shows when the app is busy importing or syncing."
+  ]
+ },
+ {
+  "date": "2026-12-20",
+  "items": [
    "Every theme is readable now. In the light theme, and on any phone set to light, parts of the app were white on white: the totals in the Log, your weight on the Body page, the exercise names in History, the chart titles in Trends. Text now takes a colour that shows against its background in all the themes, and the small print is clearer.",
    "On a phone, buttons, choices and fields are big enough for a thumb, and reading text is never smaller than 12 px. The actions on the exercise screen keep their names and sit in an even grid.",
    "The Both legs / Single leg choice (and Both arms / Single arm) is back on the exercise screen. It had been hidden since late November.",
