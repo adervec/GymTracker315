@@ -344,6 +344,7 @@ test('feat 408 — the full reference offers an animation for every mapped varia
     state.refView = 'detailed';
     navTo('reference');
     const ref = document.getElementById('panel-reference');
+    ref.querySelectorAll('.exercise').forEach(c => refFill(c.dataset.id.slice(4)));   // feat 923 - a movement's contents are built when it is opened: open them all
     const expected = [...ref.querySelectorAll('.variation')].filter(el => motionForVariation(el.dataset.uuid) || repStudioFor(el.dataset.uuid)).length;
     const built = ref.querySelectorAll('.rs').length, lazy = ref.querySelectorAll('.rs-lazy').length;
     const btn = ref.querySelector('.exercise[data-id="ref-lat-pulldown"] .rs-lazy'), host = btn.parentElement; btn.click();

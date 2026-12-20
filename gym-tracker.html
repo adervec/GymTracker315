@@ -19023,7 +19023,7 @@ function openReferenceFor(varUuid) {
 // tree/table views have no expansion, so this is a silent no-op there. Returns whether it landed.
 function _refRevealVariation(famId, varUuid) {
   const card = document.querySelector(`.exercise[data-id="ref-${famId}"]`);
-  if (card) card.classList.add('open');
+  if (card) { if (typeof refFill === 'function') refFill(famId); card.classList.add('open'); }
   const variation = document.querySelector(`.variation[data-uuid="${varUuid}"]`);
   if (!variation) return false;
   variation.classList.add('open');
@@ -49844,7 +49844,7 @@ document.addEventListener('keydown', e => {
 document.addEventListener('click', uiTapFeedback, true);
 
 // feat 53 — single source of truth for the build stamp; auto-rewritten by the .githooks pre-commit hook.
-const APP_BUILD = 'build 640 · 2026-12-19 21:52';
+const APP_BUILD = 'build 641 · 2026-12-19 22:26';
 
 /* ============================================================
    REST TIMER RUNTIME (feat 51) — global bar + 1s tick.
@@ -58591,7 +58591,11 @@ function renderRef() {
   if (view === 'tree') { main.innerHTML = renderRefTree(filtered); return; }
   if (view === 'table') { main.innerHTML = renderRefTable(filtered); return; }
 
-  main.innerHTML = filtered.map(ex => `
+  /* feat 923 - A MOVEMENT'S CONTENTS ARE BUILT WHEN IT IS OPENED. The list used to hold every variation of every movement, closed:
+     470,000 elements and two seconds to open the Reference or type a letter in its search. Now a card is its header, and refFill()
+     writes the body the first time it is opened, or jumped to. */
+  _refBody.clear();
+  main.innerHTML = filtered.map(ex => { const head = `
     <div class="exercise ${isMovementHidden(ex.id) ? 'is-hidden' : ''}" data-id="ref-${ex.id}" data-mega="${ex.mega}">
       <div class="exercise-header" onclick="toggleEx('${ex.id}')">
         <div class="ex-icon">${icons[ex.icon] || icons.machine}</div>
@@ -58607,7 +58611,9 @@ function renderRef() {
           <button class="ref-media-btn mov" data-media-uuid="${ex.id}" data-media-label="🎬 Movement" onclick="event.stopPropagation();openExerciseMedia('${ex.id}')">🎬 Movement${getExerciseMedia(ex.id).length ? ` (${getExerciseMedia(ex.id).length})` : ''}</button>
         </div>
       </div>
-      <div class="exercise-body">
+      <div class="exercise-body"></div>
+    </div>`;
+    _refBody.set(ex.id, () => `
         <div class="big-icon">${icons[ex.icon] || icons.machine}</div>
         ${ex.quickCue ? `<div class="quick-cue">💡 ${ex.quickCue}</div>` : ''}
         ${ex.general ? `
@@ -58678,14 +58684,14 @@ function renderRef() {
               `; }).join('')}
             </div>
           </div>
-        ` : ''}
-      </div>
-    </div>
-  `).join('');
+        ` : ''}`);
+    return head; }).join('');
   if (typeof motionEnsureLoop === 'function') motionEnsureLoop(); // feat 408 — animate any motion stages just rendered
 }
 
-function toggleEx(id) { document.querySelector(`.exercise[data-id="ref-${id}"]`).classList.toggle('open'); }
+const _refBody = new Map();   // feat 923 - movement id -> a function that writes its body
+function refFill(id) { const el = document.querySelector(`.exercise[data-id="ref-${id}"] > .exercise-body`); if (!el || el.firstChild || !_refBody.has(id)) return; el.innerHTML = _refBody.get(id)(); if (typeof motionEnsureLoop === 'function') motionEnsureLoop(); }
+function toggleEx(id) { refFill(id); document.querySelector(`.exercise[data-id="ref-${id}"]`).classList.toggle('open'); }
 function toggleVar(vid) {
   event.stopPropagation();
   document.querySelector(`.variation[data-vid="${vid}"]`).classList.toggle('open');
@@ -58750,7 +58756,7 @@ function refDrillTo(exId, vid) {
   state.refView = 'detailed'; saveState(); syncRefViewToggle(); renderRef();
   const exEl = document.querySelector(`.exercise[data-id="ref-${exId}"]`);
   if (exEl) {
-    exEl.classList.add('open');
+    refFill(exId); exEl.classList.add('open');
     if (vid) { const vEl = exEl.querySelector(`.variation[data-vid="${vid}"]`); if (vEl) vEl.classList.add('open'); }
     setTimeout(() => exEl.scrollIntoView({ behavior: 'smooth', block: 'start' }), 30);
   }
