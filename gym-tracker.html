@@ -31407,6 +31407,10 @@ const GEAR = {
     parts: () => _gEye(-1.6).concat([[-6.5, -7.5], [-6.5, 7.5], [6.5, -7.5], [6.5, 7.5]].map(q => ['t', 'steel', 0.9, [[0, -1.6, 0], [q[0], -12, q[1]]]]), [-6.5, 6.5].map(x => ['t', 'black', 1.85, [[x, -12, -7.5], [x, -12, 7.5]]])) },
   'rope': { name: 'Triceps rope', look: 'One thick rope through a metal eye, a rubber stop on each end. The two ends can pull apart at the bottom of a rep.',
     parts: () => _gEye(-4).concat(_gBoth('rope', 1.5, [[0, -4, 0], [-1.6, -12, 0], [-4, -34, 0]]), [['b', 'black', 2.9, [-4.3, -36.5, 0]], ['b', 'black', 2.9, [4.3, -36.5, 0]]]) },
+  'dual-rope': { name: 'Double rope (two long ropes)', look: 'Two separate ropes on one clip, each longer than a triceps rope and with its own stop. The hands can travel much further apart, so a face pull or a pushdown finishes wider.',
+    parts: () => _gEye(-4).concat(_gBoth('rope', 1.5, [[0, -4, 0], [-2.5, -14, 0], [-7, -56, 0]]), [['b', 'black', 2.9, [-7.3, -58.5, 0]], ['b', 'black', 2.9, [7.3, -58.5, 0]]]) },
+  'cambered-bar': { name: 'Cambered lat bar', look: 'A long lat bar with a hump bent into the middle. The hump clears your head or chest, so the hands can come lower than a straight lat bar lets them.',
+    parts: () => _gEye(-4).concat([['t', 'steel', 1.4, [[-60, -19, 0], [-42, -13, 0], [-15, -13, 0], [-8, -4.5, 0], [8, -4.5, 0], [15, -13, 0], [42, -13, 0], [60, -19, 0]]]], _gBoth('black', 1.85, [[-59, -18.7, 0], [-46, -14.3, 0]], 'w')) },
   'd-handle': { name: 'D-handle (strap)', look: 'One grip hung from a webbing strap, the strap making the D. The plain single handle on most cable stations.',
     parts: () => _gEye(-1.6).concat(_gBoth('strap', 1.0, [[0, -1.6, 0], [-7, -13, 0]]), [['t', 'black', 1.85, [[-7, -13, 0], [7, -13, 0]]]]) },
   'stirrup': { name: 'Stirrup handle (metal)', look: 'One grip in a steel stirrup with square shoulders. Stiffer than the strap handle; the grip usually turns on the frame.',
@@ -31446,7 +31450,7 @@ const GEAR = {
     parts: () => [['t', 'steel', 1.5, [[-66, -8, 0], [-62, 0, 0], [62, 0, 0], [66, -8, 0]]]].concat(_gBoth('steel', 2.5, [[-66, -8, 0], [-105, -8, 0]]), [['w', 'black', 4.6, [[-17, 0, 0], [17, 0, 0]]]], [-11, 11].map(x => ['t', 'black', 3.6, [[x, 0, 0], [x, -3, 12]]]), [-11, 11].map(x => ['t', 'black', 1.8, [[x, -3, 12], [x, -6, 24]]])) },
 };
 // which model an attachment choice shows: the option's own words, within an "Attachment" set
-const GEAR_OPT = [[/wide-grip t-bar/i, 'tbar-wide'], [/mag.*wide/i, 'mag-wide'], [/mag dual/i, null], [/mag/i, 'mag-neutral'], [/lat bar|wide bar/i, 'lat-bar'], [/triangle|close neutral|v-handle/i, 'triangle'], [/^v-bar$/i, 'pressdown-v'], [/rope/i, 'rope'], [/straight/i, 'straight-bar'],
+const GEAR_OPT = [[/wide-grip t-bar/i, 'tbar-wide'], [/mag.*wide/i, 'mag-wide'], [/mag dual/i, 'dual-rope'], [/mag/i, 'mag-neutral'], [/cambered/i, 'cambered-bar'], [/lat bar|wide bar/i, 'lat-bar'], [/triangle|close neutral|v-handle/i, 'triangle'], [/^v-bar$/i, 'pressdown-v'], [/rope/i, 'rope'], [/straight/i, 'straight-bar'],
   [/ez/i, 'ez-bar'], [/stirrup/i, 'stirrup'], [/rotating/i, 'rotating-handle'], [/d-handle/i, 'd-handle'], [/neutral parallel/i, 'neutral-bar']];
 const GEAR_FREE_OPT = [[/ez/i, 'ez-curl-bar'], [/straight bar|barbell/i, 'barbell'], [/dumbbell/i, 'dumbbell'], [/kettlebell/i, 'kettlebell'], [/trap bar/i, 'trap-bar'], [/farmer/i, 'farmers-handle']];
 const GEAR_SETS = { 'tricep-extension::straight-bar-pushdown': GEAR_OPT, 'tricep-extension::overhead-rope-ext': GEAR_OPT,   // cable work whose set is not called "Attachment"
@@ -49840,7 +49844,7 @@ document.addEventListener('keydown', e => {
 document.addEventListener('click', uiTapFeedback, true);
 
 // feat 53 — single source of truth for the build stamp; auto-rewritten by the .githooks pre-commit hook.
-const APP_BUILD = 'build 639 · 2026-12-19 21:48';
+const APP_BUILD = 'build 640 · 2026-12-19 21:52';
 
 /* ============================================================
    REST TIMER RUNTIME (feat 51) — global bar + 1s tick.
