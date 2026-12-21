@@ -1250,7 +1250,7 @@ test('feat 766 — the calf, shin and hamstring smashes each their own way: a ba
   expect(r.ham[0], 'sat on a box').toBe(true); expect(r.ham[1], 'the ball under the hamstring, touching it').toBeLessThan(14); expect(r.ham[2], 'the knee straightens').toBeGreaterThan(25);
   expect(r.monkey[0], 'a racked bar').toBe(1); expect(r.monkey[1], 'the hands on it').toBeLessThan(80); expect(r.monkey[2], 'the other foot down').toBeLessThan(10);
   expect(r.shin[0], 'the knee dropped out').toBeGreaterThan(30); expect(Math.abs(r.shin[1]), 'the foot moving').toBeGreaterThan(30); expect(r.chair).toBe(true); expect(r.balls, 'two balls under the shin').toBe(2);
-  expect(r.partner[0], 'face down').toBeLessThan(15); expect(r.partner[1], 'the knees on the floor, not in it').toBeGreaterThan(5); expect(Math.abs(r.partner[2]), 'the foot moving').toBeGreaterThan(30);
+  expect(r.partner[0], 'face down').toBeLessThan(15); expect(r.partner[1], 'the knees on the floor, not in it').toBeGreaterThan(5); expect(Math.abs(r.partner[2]), 'the foot moving (feat 939: it rests 6 degrees lower, the instep on the floor)').toBeGreaterThan(25);
   expect(Math.abs(r.saw[0]), 'the calf saws sideways').toBeGreaterThan(9); expect(r.saw[1], 'over the other shin').toBeGreaterThan(10); expect(r.saw[2], 'the knees apart').toBeGreaterThan(12);
   expect(r.whack[0], 'the ankle over the other knee').toBeLessThan(16); expect(r.whack[1], 'the ball at the ankle').toBeLessThan(10);
 });
