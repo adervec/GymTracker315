@@ -19914,6 +19914,7 @@ function rsRigFrame(spec, s) {
   [14, 36, 54].forEach((c, i) => { ang = Q.trunk - curl * c; const r = ang * R; p = [p[0] + seg * Math.cos(r) * Math.cos(lean), p[1] + seg * Math.sin(r) * Math.cos(lean), p[2] + seg * Math.sin(lean)]; spine.push(p.slice()); });
   const shd = p.slice(), up = [Math.cos(ang * R), Math.sin(ang * R), 0], chestF = [up[1], -up[0], 0], tw = (Q.twist || 0) * R;
   const J = { s, hip: [hip[0], hip[1]], shd: [shd[0], shd[1]], spine: (curl || lean || hip[2]) ? spine.map(q => [q[0], q[1], q[2]]) : null, reach: true, rig: true, zc: shd[2] };
+  if (tw) J.tw = tw;   /* feat 938 — the renderer turns the trunk's surface by it */
   J.torso = Math.atan2(shd[1] - hip[1], shd[0] - hip[0]) / R;
   // the head: along the last spinal segment, tipped by look (default: eyes level when the trunk is up, in line when it is down)
   const look = _rsLookOf(Q) * R, hd = [up[0] * Math.cos(look) + chestF[0] * Math.sin(look), up[1] * Math.cos(look) + chestF[1] * Math.sin(look)];
@@ -19921,6 +19922,7 @@ function rsRigFrame(spec, s) {
   J.head = [J.neck[0] + hd[0] * (RS.neck + RS.headR * 0.8), J.neck[1] + hd[1] * (RS.neck + RS.headR * 0.8), shd[2]];
   if (Q.hs) { const a = Q.hs * R, L = RS.neck + RS.headR * 0.8; J.hs = a; J.head = [J.neck[0] + hd[0] * Math.cos(a) * L, J.neck[1] + hd[1] * Math.cos(a) * L, shd[2] + Math.sin(a) * L]; }   // feat 667 — the ear toward a shoulder
   if (Q.hy) J.hy = Q.hy * R;   // feat 668 — the head turned to look over a shoulder
+  if (Q.glide) { const g = Q.glide; J.neck = [J.neck[0] - chestF[0] * g, J.neck[1] - chestF[1] * g, J.neck[2]]; J.head = [J.head[0] - chestF[0] * g, J.head[1] - chestF[1] * g, J.head[2]]; }   /* feat 938 — glide (cm): the neck and head slid straight back over the shoulders (the chin tuck) */
   ['mo', 'lip', 'puff', 'suck', 'tongue', 'tz', 'tup', 'palate', 'breath', 'ribs'].forEach(k => { if (Q[k]) J[k] = Q[k]; });   /* feat 905 — the mouth (open, the lips pursed, the cheeks blown out or drawn in, the tongue out, to a side or up against the palate, the soft palate lifted) and the breath (the belly, the lower ribs) */
   const rotL = (v, on, deg) => { if (!on) return v; const r = ((deg != null ? deg : Q.trunk) - 90) * R, c = Math.cos(r), sn = Math.sin(r); return [v[0] * c - v[1] * sn, v[0] * sn + v[1] * c, v[2]]; };
   const side = (v, i) => (Array.isArray(v) && v.length === 2 && v[0] && typeof v[0] === 'object' && !Array.isArray(v[0])) ? v[i] : v;
@@ -19939,7 +19941,7 @@ function rsRigFrame(spec, s) {
   });
   if (!bar) { const g0 = J.arms[0].grip, g1 = J.arms[1].grip; bar = [(g0[0] + g1[0]) / 2, (g0[1] + g1[1]) / 2, (g0[2] + g1[2]) / 2]; }
   J.bar = spec.track === 'hip' ? [hip[0], hip[1]] : spec.track === 'head' ? [J.head[0], J.head[1]] : spec.track === 'shd' ? [shd[0], shd[1]] : spec.track === 'foot' ? null : [bar[0], bar[1]]; J.bar3 = bar;
-  J.legs = [1, -1].map((sd, i) => { const low = spec.low, L = low ? (low.kind === 'seat' ? { to: [40, RS.ankleY + low.dy, 14], pole: [0.3, 1, 0.2], fdir: 0 } : (low.kind === 'half' && i === 0) ? { to: [40, RS.ankleY + low.dy, 12], pole: [1, 0.4, 0.2], fdir: 0 } : { f: 0, a: 2, k: 90, hint: [-1, 0, 0], fdir: 180 }) : (side(Q.legs, i) || { to: [0, RS.ankleY + plat, 12] }), hp = [hip[0], hip[1], hip[2] + sd * RS.hipHalf];
+  J.legs = [1, -1].map((sd, i) => { const low = spec.low, L = low ? (low.kind === 'seat' ? { to: [40, RS.ankleY + low.dy, 14], pole: [0.3, 1, 0.2], fdir: 0 } : (low.kind === 'half' && i === 0) ? { to: [40, RS.ankleY + low.dy, 12], pole: [1, 0.4, 0.2], fdir: 0 } : { f: 0, a: 2, k: 90, hint: [-1, 0, 0], fdir: 180 }) : (side(Q.legs, i) || { to: [0, RS.ankleY + plat, 12] }), hp = [hip[0], hip[1] + sd * (Q.hike || 0) / 2, hip[2] + sd * RS.hipHalf];   /* feat 938 — hike (cm): the first leg's hip that much higher than the second's */
     let knee, ankle, sh2;
     if (L.to) { const tgt = L.rel ? _rv.add(hp, mz(L.to, sd)) : mz(L.to, sd), ik = rsIk3(hp, tgt, RS.thigh, RS.shank, mz(L.pole || [1, 0.15, 0.3], sd)); knee = ik.j; ankle = ik.end; if (!ik.reach) J.reach = false; }
     else { const f = (L.f || 0) * R, a = (L.a || 0) * R, d = rotL([Math.sin(f) * Math.cos(a), -Math.cos(f) * Math.cos(a), sd * Math.sin(a)], L.local), k = (L.k || 0) * R, b = _rv.perp(d, rotL(mz(L.hint || [-1, -0.2, 0], sd), L.local));
@@ -22221,7 +22223,7 @@ RS_MOTIONS['neck'] = (eq, o) => {
       seg(sL, j, 0.7, 'iron'); seg(sR, j, 0.7, 'iron'); out.push(['ball', x(j), 1.6, 'steel']); seg(j, [pc[0], pc[1] + 10, 0], 0.7, 'iron');
       out.push(['disc', x(pc), 11, 'z', 'p10', 2.8]); }
     return out; };
-  let base, A = null, B = null, lab, cue, t = iso ? [1.0, 1.0, 1.0, 5.0] : [2.4, 0.8, 2.0, 1.0], props, track = 'head', cam, noPath, m = { traps: 0.7 }, view0;
+  let base, A = null, B = null, Mid = null, lab, cue, t = iso ? [1.0, 1.0, 1.0, 5.0] : [2.4, 0.8, 2.0, 1.0], props, track = 'head', cam, noPath, m = { traps: 0.7 }, view0;   // Mid: the middle key's own values, where it is not halfway
   const FACE = { k: 3.0, dx: 8, dy: 559, fx: 0 }, SAT = { k: 3.0, dx: 8, dy: 396, fx: 0 }, MOUTH = { k: 4.2, dx: -8, dy: 619, fx: 0 };   /* feat 905 — the face close-up (the head and shoulders fill the frame), stood and sat; closer still for work inside the mouth */
   /* feat 905 — THE MOUTH AT WORK, sat, close on the face (seen from the front unless the work shows better side on). The fields
      are the rig's own (mo, lip, puff, suck, tongue, tz, tup, palate) and blend key to key. jaw 'tongue': the tongue pressed up
@@ -22290,11 +22292,18 @@ RS_MOTIONS['neck'] = (eq, o) => {
       cm = { k: 1.4, dx: -74, dy: 18, fx: -14 }; v0 = 'side'; main = [6, 7]; }
     return Object.assign({ zs: 12, keys, equip: 'none', noPath: true, track: 'head', seated: true, cam: cm, view0: v0, props: pr }, _mSeq(rows, main)); }
   if (pos === 'stretch') {   // feat 855 — the side neck stretch: the ear tilts toward one shoulder, that side's hand over the head adding a gentle pull
-    base = _mStand(); A = { hs: 0 }; B = { hs: 36 };
+    /* feat 938 — seat: sitting on a bench, the other hand holding the underside of the seat to keep that shoulder down (the upper trap stretch) */
+    base = o.seat ? { pelvis: [0, 56], trunk: 90, look: 0, legs: { to: [40, RS.ankleY, 14], pole: [0.3, 1, 0.2] } } : _mStand(); A = { hs: 0 }; B = { hs: 36 };
     const at = b => headAt(b)(1.5, (HR + 1.6) * 0.72, -(HR + 1.6) * 0.72);
-    base.arms = b => [{ to: at(b), pole: [0.15, 0.55, 1] }, { f: 0, a: 4, e: 6 }];
+    base.arms = b => [{ to: at(b), pole: [0.15, 0.55, 1] }, o.seat ? { to: [2, 44, 17], pole: [0.3, 0, 1] } : { f: 0, a: 4, e: 6 }];
+    if (o.seat) props = rsProp.seat(-14, 18, 50);
     t = [2.0, 1.0, 2.0, 6.0]; lab = ['Return', 'Tall', 'Tilt', 'Hold'];
-    cue = ['Ease the head back up to the middle slowly.', 'Sit or stand tall, shoulders down, one hand resting over the top of the head.', 'Tilt the ear toward that shoulder; the hand adds only a gentle pull.', 'Hold and breathe, the other shoulder kept down. Then the other side.'];
+    cue = o.seat ? ['Ease the head back up to the middle slowly.', 'Sit tall, one hand holding the underside of the seat, the other resting over the top of the head.', 'Tip the ear toward the shoulder away from the anchored hand; the hand on the head only rests there.', 'Hold and breathe; the anchored shoulder stays down. Then the other side.']
+      : ['Ease the head back up to the middle slowly.', 'Sit or stand tall, shoulders down, one hand resting over the top of the head.', 'Tilt the ear toward that shoulder; the hand adds only a gentle pull.', 'Hold and breathe, the other shoulder kept down. Then the other side.'];
+  } else if (pos === 'nod') {   /* feat 938 — the back-of-neck stretch: the chin drawn straight back (glide), then nodded down toward the chest (it was drawn as the chin tuck, the head level) */
+    base = _mStand(); A = { look: 0, glide: 0 }; Mid = { look: 0, glide: 4 }; B = { look: 40, glide: 4 }; t = [2.0, 1.0, 2.0, 5.0]; m = { neckBack: 0.8, traps: 0.4 };
+    lab = ['Lift', 'Tall', 'Tuck and nod', 'Hold'];
+    cue = ['Lift the head back to level slowly.', 'Sit or stand tall, the shoulders down.', 'Draw the chin straight back, then nod it down toward the chest.', 'Hold where the back of the neck stretches; breathe.'];
   } else if (pos === 'levator') {   /* feat 936 — the levator stretch: the head turned about 45 degrees and dropped, the nose toward the armpit, the hand
        on the back of the head adding a gentle pull (it was drawn as the side tilt) */
     base = _mStand(); A = { hy: 0, look: 0 }; B = { hy: 42, look: 32, hs: 8 };
@@ -22309,7 +22318,7 @@ RS_MOTIONS['neck'] = (eq, o) => {
     t = [2.0, 1.0, 2.0, 5.0]; lab = ['Return', 'Hands set', 'Look up', 'Hold'];
     cue = ['Bring the head back to level slowly.', 'Stand tall, both hands flat on the collarbones.', 'Lift the chin toward the ceiling, the lips closed; the hands keep the chest still.', 'Hold where the front of the neck stretches; no pain at the back of it.'];
   } else if (pos === 'tuck') {   /* feat 855 — the chin tuck: the head stays level and never nods down (the rig cannot yet slide the head straight back) */
-    base = _mStand(); A = { look: 0 }; B = { look: 0 }; t = [1.5, 1.0, 1.5, 4.0];
+    base = _mStand(); A = { look: 0, glide: 0 }; B = { look: 0, glide: 4 }; t = [1.5, 1.0, 1.5, 4.0];   /* feat 938 — and now it does: glide slides the head 4 cm straight back */
     lab = ['Release', 'Tall', 'Glide back', 'Double chin'];
     cue = ['Let the head glide forward again to neutral.', 'Sit or stand tall, eyes level, shoulders relaxed.', 'Glide the head straight back, the chin level: no nodding down, no looking up.', 'Hold 3-5 s with a double chin, the back of the neck long.'];
   } else if (pos === 'supine') {   // face up on a bench, the head off the end: flexion
@@ -22396,7 +22405,7 @@ RS_MOTIONS['neck'] = (eq, o) => {
     lab = ['Release', 'Set', 'Push', 'Hold'];
     cue = ['Release the push slowly.', 'Palm on the forehead, the neck neutral.', 'Push the head into the hand while the hand pushes back: nothing moves.', 'Hold and breathe. Then the back of the head and both sides.'];
   }
-  const pose = s => { const b = Object.assign({}, base, { arms: undefined }); ['look', 'hs', 'hy', 'mo'].forEach(k => { if (A[k] != null) b[k] = A[k] + (B[k] - A[k]) * s; }); if (b.fix) { b.fix(b); delete b.fix; }
+  const pose = s => { const b = Object.assign({}, base, { arms: undefined }); ['look', 'hs', 'hy', 'mo', 'glide'].forEach(k => { if (A[k] != null) b[k] = Mid && s === 0.5 && Mid[k] != null ? Mid[k] : A[k] + (B[k] - A[k]) * s; }); if (b.fix) { b.fix(b); delete b.fix; }
     const arms = typeof base.arms === 'function' ? base.arms(b) : b.arms || base.arms; if (arms) b.arms = arms; else delete b.arms; return b; };
   return _mSpec({ keys: (iso ? [0, 1] : [0, 0.5, 1]).map(k => [k, pose(k)]), equip: 'none', track, props, gearKind: imp || pos, cam, noPath, ...(view0 ? { view0 } : {}) },
     { start: 'bottom', t, m, lab, cue });
@@ -23560,7 +23569,7 @@ RS_MOTIONS['lunge-stretch'] = (eq, o) => {
     return _mSpec({ keys: [[0, { pelvis: [0, 33], trunk: 40, look: 0, legs, arms: [{ to: [50, 3, 12], pole: [-1, 0.2, 0.1] } /* feat 891 — the elbow back, inside the front shin now the knee is over the foot */, { to: [50, 3, 22], pole: [-0.3, 0.2, 1] }] }], [1, { pelvis: [-2, 26], trunk: 12, look: 10, legs, arms: [{ to: [84, 3, 12], pole: [0, -1, 0] }, { to: [84, 3, 22], pole: [0, -1, 0] }] }]], equip: 'none', noPath: true, cam: { k: 0.8 }, props: rsProp.mat(-100, 100) },
       { start: 'bottom', t: [2.0, 1.0, 2.5, 20], m: { hipFlexors: 0.9, adductors: 0.8, glutes: 0.6, hams: 0.4 }, lab: ['Rise', 'Hands down', 'Drop', 'Hold'],
         cue: ['Come back up onto the hands.', 'A deep lunge, the front foot wide and turned out a little, both hands inside it.', 'Lower onto the forearms, the chest sinking inside the front knee.', 'Hold and breathe; let the hips sink toward the floor.'] }); }
-  if (!o.twist) { const legs = [{ to: [38, RS.ankleY, 12], pole: [1, 0.4, 0.2] }, { to: [-66, 19, 10], pole: [0.3, -1, 0], fdir: -76 }], hands = { to: [36, 60, 16], pole: [0, -1, 0.4] };   /* feat 763 — the back foot further back, its ankle up where the rigid foot's toes just meet the floor (as in the plank), and the hips higher: the knee sat 2 to 8 cm into the floor and the foot pointed through it */   // feat 712 — the low lunge hip-flexor stretch: back knee and shin down, hands on the front knee, the hips sinking forward
+  if (!o.twist) { const legs = [{ to: [38, RS.ankleY, 12], pole: [1, 0.4, 0.2] }, { to: [-66, 23.5, 10], pole: [0.3, -1, 0], fdir: -70 }],   /* feat 938 — the ankle 23.5 up and the foot at 70 degrees: the toe of the 20.5 cm shoe meets the floor (at 19 and 76 it went 5 cm in); the knee stays on the floor */ hands = { to: [36, 60, 16], pole: [0, -1, 0.4] };   /* feat 763 — the back foot further back, its ankle up where the rigid foot's toes just meet the floor (as in the plank), and the hips higher: the knee sat 2 to 8 cm into the floor and the foot pointed through it */   // feat 712 — the low lunge hip-flexor stretch: back knee and shin down, hands on the front knee, the hips sinking forward
     const bandP = J => { const l = J.legs[1], a = l.hip.map((v, i) => v + (l.knee[i] - v) * 0.14); return [['cap', a, [112, 15, a[2]], 1.3, 1.3, 'loop'], ['cap', [115, 0, a[2]], [115, 46, a[2]], 2.4, 2.4, 'machine']]; };   /* feat 763 — band: a band high round the back thigh to a post ahead, pulling the hip forward */
     /* feat 870 — the TRX stretch holds the handles out in front, arms straight, facing the anchor (the kit hung the back foot in
        a cradle: its straps move to the hands). The ball stretch: one hand on a stability ball beside the front leg, the other on
@@ -23568,7 +23577,8 @@ RS_MOTIONS['lunge-stretch'] = (eq, o) => {
     const trx = o.straps === 'rear', sb = o.ball === 'sb'; if (trx) o.straps = 'hands';
     const h2 = { to: [33, 61, -10], pole: [0, -1, 0.4] };   /* feat 891 — the second hand reaches across onto the front knee beside the first (the mirrored target left it floating over the back leg, z -16) */
     const AR = trx ? { to: [52, 110, 17], pole: [0, -1, 0.5] } : sb ? [{ to: [8, 63, 50], pole: [0, -1, 0.8] }, h2] : [hands, h2];
-    return _mSpec({ keys: [[0, { pelvis: [-12, 50], trunk: 86, look: 0, legs, arms: AR }], [1, { pelvis: [-2, 46], trunk: 92, look: 0, legs, arms: AR }]], equip: 'none', noPath: true, cam: { k: 0.86 }, onBall: sb || undefined,
+    const HP = P => o.hips ? { to: [P[0] + 1, P[1] + 11, 21], pole: [-0.4, -0.2, 1] } : AR;   /* feat 938 — hips: the hands on the hips (the half-kneeling hip flexor stretch, the tail tucked) */
+    return _mSpec({ keys: [[0, { pelvis: [-12, 50], trunk: 86, look: 0, legs, arms: HP([-12, 50]) }], [1, { pelvis: [-2, 46], trunk: 92, look: 0, legs, arms: HP([-2, 46]) }]], equip: 'none', noPath: true, cam: { k: 0.86 }, onBall: sb || undefined,
       props: o.band ? (J => rsProp.mat(-80, 70).concat(bandP(J))) : sb ? rsProp.mat(-80, 70).concat([['ball', [8, 30, 56], 30, 'swiss']]) : rsProp.mat(-80, 70) },
       { start: 'bottom', t: [2.0, 1.0, 2.0, 20], m: { hipFlexors: 0.9, quads: 0.5, glutes: 0.4 }, lab: ['Ease', 'Set', 'Sink', 'Hold'],
         cue: ['Ease the hips back a little.', trx ? 'Half-kneeling facing the anchor, the handles gripped, arms straight; back knee on a pad.' : sb ? 'Back knee down on a pad, front foot flat; one hand on the ball beside you.' : 'Back knee down on a pad, front foot flat ahead of the knee.',
@@ -24681,6 +24691,38 @@ RS_MOTIONS['prone-ext'] = (eq, o) => {
         cue: ['Lower back over the ball with control.', 'Face down over the ball, feet wide on the floor, arms hanging.',
           o.superman ? 'Lift one arm and the other leg to level with the body.' : o.ytw ? 'Raise the arms overhead into a Y, thumbs up.' : 'Lift the chest and sweep the arms back by the hips, thumbs up.',
           'Squeeze the shoulder blades down and hold; the ball does not roll.'] }); }
+  /* feat 938 — scorpion: face down, the arms out in a T; one heel lifts and goes up and across toward the opposite hand, the pelvis rolling 70
+     degrees onto the other hip while the chest stays down (it was drawn as the cobra). The whole body rolls about the bottom hip (pz and lean
+     put that hip and the shoulders on the roll's axis) and the twist turns the upper trunk back by the same amount, so the shoulders stay
+     flat. Limb targets are world points taken into the body's frame (Bw, Bd); the second limb's z is mirrored. */
+  if (o.scorpion) { const D = Math.PI / 180, c = 11, mir = v => [v[0], v[1], -v[2]];
+    const Bw = (p, r) => { const cr = Math.cos(r * D), sr = Math.sin(r * D), y = p[1] - c, z = p[2]; return [p[0], c + y * cr + z * sr, -y * sr + z * cr]; };
+    const Bd = (d, r) => { const cr = Math.cos(r * D), sr = Math.sin(r * D); return [d[0], d[1] * cr + d[2] * sr, -d[1] * sr + d[2] * cr]; };
+    const hipW = (u, R, sd) => { const z0 = -9 * u + sd * 9; return [-20, c - z0 * Math.sin(R * D), z0 * Math.cos(R * D)]; };   // a hip joint in the world (sd 1: the bottom one)
+    const longAt = (u, R, sd, z) => { const h = hipW(u, R, sd), dy = h[1] - 7, dz = h[2] - z; return [h[0] - Math.sqrt(88.3 ** 2 - dy * dy - dz * dz), 7, z]; };   // a long leg's ankle, 88.3 from its hip
+    const kneeOn = (u, R, ph) => { const h = hipW(u, R, -1), dy = h[1] - 5.5, K = [h[0] - Math.sqrt(RS.thigh ** 2 - dy * dy), 5.5, h[2]], q = ph * D, A = [K[0] + RS.shank * Math.cos(q), K[1] + RS.shank * Math.sin(q), K[2]], M = h.map((v, i) => (v + A[i]) / 2);
+      return [A, K.map((v, i) => v - M[i])]; };   // the lifting leg: the knee on the floor straight back from its hip, the heel at ph on the arc round it
+    const key = (u, R, rf, rp) => ({ pelvis: [-20, c], pz: -9 * u, trunk: 0, lean: 10 * u, roll: R, rollC: c, twist: -R, look: 0,
+      legs: [{ to: Bw(longAt(u, R, 1, 10), R), pole: Bd([0, -1, 0], R) }, { to: mir(Bw(rf, R)), pole: mir(Bd(rp, R)) }],
+      arms: [1, -1].map(sd => { const d = Bd([0, -0.12, sd], R), n = Math.hypot(...d), v = d.map(x => x / n * 67.3), p = Bd([0, 1, 0], R); return sd > 0 ? { to: v, rel: true, pole: p } : { to: mir(v), rel: true, pole: mir(p) }; }) });
+    const arc = (u, R, ph) => { const [A, P] = kneeOn(u, R, ph); return key(u, R, A, P); };
+    const keys = [[0, key(0, 0, longAt(0, 0, -1, -10), [0, -1, 0])], [0.12, arc(0.12, 2, 150)], [0.24, arc(0.24, 6, 120)], [0.35, arc(0.35, 12, 95)],
+      [0.7, key(0.7, 42, [-58, 50, 18], [-0.75, -0.65, -0.2])], [0.85, key(0.85, 58, [-50, 28, 32], [-0.9, -0.4, -0.15])], [1, key(1, 70, [-45, 8, 40], [-1, -0.2, -0.1])]];
+    return _mSpec({ keys, equip: 'none', noPath: true, view0: 'three', cam: { dx: 4 }, props: rsProp.mat(-120, 110) },
+      { start: 'bottom', t: [2.4, 1.0, 2.4, 3.0], m: { hipFlexors: 0.8, obliques: 0.6, quads: 0.4, abs: 0.3 }, lab: ['Return', 'Face down', 'Heel across', 'Hold'],
+        cue: ['Bring the leg back over and lay it down long.', 'Face down, the legs long and the arms out wide in a T, palms down.', 'Bend one knee and take the heel up and across the back toward the opposite hand; the hips turn, the chest stays down.', 'Hold where the front of the hip and the low back open, both shoulders still on the floor. Then the other side.'] }); }
+  /* feat 938 — sphinx: face down, propped on the forearms, the elbows under the shoulders and the hips down (it was drawn as the cobra, on
+     straight arms). Each elbow is placed on the floor an upper arm from its shoulder (sh: the shoulder from the pose's own spine) and the
+     forearm laid flat forward from it, so the hand target and the pole land the elbow there. Lengthen curls the back more at the same
+     shoulder height, so the elbows do not move. */
+  if (o.sphinx) { const P = body.pelvis, D = Math.PI / 180;
+    const sh = (tr, cu) => { let p = P.slice(); [14, 36, 54].forEach(k => { const a = (tr - cu * k) * D; p = [p[0] + RS.trunk / 3 * Math.cos(a), p[1] + RS.trunk / 3 * Math.sin(a)]; }); return [p[0], p[1], RS.shHalf]; };
+    const arm = (tr, cu) => { const S = sh(tr, cu), ey = 4.5, dy = S[1] - ey, dx = Math.sqrt(Math.max(0, RS.upArm ** 2 - dy * dy - 4)), E = [S[0] + dx, ey, S[2] - 2], H = [E[0] + RS_FORE - 1, 3.2, E[2] - 3], M = S.map((v, i) => (v + H[i]) / 2);
+      return { to: H, pole: E.map((v, i) => v - M[i]) }; };
+    const k = (tr, cu, lk) => Object.assign({}, body, { trunk: tr, curl: cu, look: lk, legs: flat, arms: arm(tr, cu) });
+    return _mSpec({ keys: [[0, k(22, -0.3, -2)], [1, k(14, -0.55, -10)]], equip: 'none', track: 'head', cam: { dx: 4 }, props: rsProp.mat(-120, 110) },
+      { start: 'bottom', t: [2.0, 1.0, 2.0, 6.0], m: { erectors: 0.6, abs: 0.5, hipFlexors: 0.5 }, lab: ['Settle', 'On the forearms', 'Lengthen', 'Hold'],
+        cue: ['Let the chest settle a little.', 'Face down, the forearms flat on the floor, the elbows under the shoulders, the hips down.', 'Draw the chest forward and up between the arms; the elbows and the hips stay where they are.', 'Hold and breathe into the belly; the shoulders down, the neck long.'] }); }
   if (o.cobra) { const h = { to: [24, 2, 22], pole: [-1, 1, 0.3] };
     return _mSpec({ keys: [[0, Object.assign({}, body, { trunk: 0, curl: 0, arms: h, legs: flat, look: 0 })], [1, Object.assign({}, body, { trunk: 30, curl: -0.5, arms: h, legs: flat, look: -12 })]], equip: 'none', track: 'head', cam: { dx: 4 }, props: rsProp.mat(-120, 110) },
       { start: 'bottom', t: [2.0, 0.6, 2.0, 2.0], m: { erectors: 0.8, abs: 0.4, hipFlexors: 0.4, triceps: 0.3 }, lab: ['Lower', 'Floor', 'Press up', 'Hold'],
@@ -24756,6 +24798,21 @@ RS_MOTIONS['side-lying'] = (eq, o) => {
     return _mSpec({ keys: [[0, A], [1, B]], equip: 'none', noPath: true, view0: 'three', props: rsProp.mat(-90, 110) },
       { start: 'bottom', t: [2.0, 1.0, 2.0, 3.0], m: { quads: 0.9, hipFlexors: 0.5 }, lab: ['Ease', 'Ankle held', 'Heel in, hip forward', 'Hold'],
         cue: ['Let the heel ease away from the seat.', 'On the side, head on the lower arm, the bottom knee bent forward; hold the top ankle.', 'Draw the heel toward the seat and push the top hip forward.', 'Hold, the knees together and the low back not arching. Then the other side.'] }); }
+  /* feat 938 — book: the open book (it was drawn as the sleeper stretch, the legs straight). On the side, the hips and knees bent to right
+     angles and stacked, both arms straight out in front on the floor; the top arm sweeps up and over to the floor behind and the chest
+     turns 75 degrees with it (the rig's twist), the upper back coming down to the floor (the spine's shoulder end from 25 to 13 cm up),
+     while the knees stay together; the eyes follow the hand. Targets are in the rolled body frame: a world point (x, y, z) is
+     (x, z + 20, 20 - y), the top limbs are the second (their z mirrored); the top hand is placed from its shoulder (rel), straight, on
+     an arc in the world's y-z plane (phi 0 = forward, 90 = up). */
+  if (o.book) { const tB = w => [w[0], w[2] + 20, 20 - w[1]], mir = b => [b[0], b[1], -b[2]], D = Math.PI / 180;
+    const legs = [{ to: tB([54, 6.5, 44]), pole: [0, 1, 0] }, { to: mir(tB([54, 18, 44])), pole: [0, 1, 0] }];
+    const key = u => { const ph = (-31 + 222 * u) * D, L = 66;
+      return Object.assign({}, base, { lean: -6 + 15 * u, twist: 75 * u, hy: -135 * u, legs,
+        arms: [{ to: tB([-41, 4, 66 + 10 * u]), pole: [-1, 0, -0.3] }, { to: [0, Math.cos(ph) * L, Math.sin(ph) * L], rel: true, pole: [1, 0, 0] }] }); };
+    return _mSpec({ keys: [0, 0.25, 0.5, 0.75, 1].map(u => [u, key(u)]), equip: 'none', noPath: true, view0: 'three', props: rsProp.mat(-100, 110) },
+      { start: 'bottom', t: [2.4, 1.0, 2.4, 3.0], m: { pecs: 0.7, obliques: 0.5, delts: 0.3 }, lab: ['Close', 'Arms forward', 'Open', 'Hold'],
+        cue: ['Bring the top arm back over to the bottom one, the chest following.', 'On the side, the hips and knees bent to right angles and stacked, both arms straight out in front at shoulder height.',
+          'Sweep the top arm up and over to the other side; the chest turns with it and the eyes follow the hand. The knees stay together.', 'Hold, the top hand reaching for the floor behind and the top knee still on the bottom one. Breathe out to open further. Then the other side.'] }); }
   if (o.rot) { const r = o.rot, L = [bent(2), bent(TOP)], top = (q, pl) => ({ to: q, pole: pl }), K = (a0, a1, more) => Object.assign({}, base, { legs: L, arms: [a0, a1] }, more || {});
     let A, B, m, lab, cue, t = [2.0, 0.4, 1.6, 1.0], props = rsProp.mat(-90, 110);
     if (r === 'er') { const Sh = [-41.8 + RS.trunk * (1 - Math.cos(6 * Math.PI / 180)), 21.8, -19.5 - RS.trunk * Math.sin(6 * Math.PI / 180)] /* feat 832 — the top shoulder after base's 6-degree lean (feat 827): the old point let the elbow drift */, la = RS.upArm, lb = RS_FORE, toB = w => [w[0], w[2] + 20, 20 - w[1]], E0 = toB([-8, 37, 0]), d = Math.hypot(...E0.map((v, i) => v - Sh[i])), Eb = E0.map((v, i) => Sh[i] + (v - Sh[i]) / d * la), EW = [Eb[0], 20 - Eb[2], Eb[1] - 20];
@@ -28197,6 +28254,34 @@ RS_MOTIONS['wall-stretch'] = (eq, o) => {
     A = Object.assign({}, st, { arms: hands(-20, 88) }); B = Object.assign({}, st, { trunk: 84, look: 8, prot: -3, arms: hands(-38, 104) }); t = [2.0, 1.0, 2.0, 3.0];
     m = { pecs: 0.8, delts: 0.7, biceps: 0.3 }; lab = ['Lower', 'Clasp', 'Lift', 'Hold'];
     cue = ['Lower the hands back to the seat.', 'Hands clasped behind the back, arms straight.', 'Squeeze the shoulder blades together and lift the hands up and away; the chest rises.', 'Hold, the chin level and the low back not arching.'];
+  } else if (k === 'crossbend') {   /* feat 938 — the standing crossed-leg side lean (the outer hip): one foot crossed behind the other, the hips pushed out
+       toward the back leg's side and the trunk leaning away, that side's arm reaching up and over, the other hand on its hip (it was drawn as the
+       standing side bend, the feet side by side and both arms up). The back leg and the reaching arm are the second limbs (their z mirrored). */
+    /* both legs 88 cm from hip to ankle: the front foot under its hip, the back one crossed 6 cm past it and 14 behind; pushed out, the back
+       leg's hip sits 2.6 cm lower than the front one (hike), as the pelvis tips when the hip goes out */
+    const legs = [{ to: [4, RS.ankleY, -2], pole: [1, 0.1, 0.3] }, { to: [-10, RS.ankleY, -4], pole: [1, 0.1, 0] }];
+    A = { pelvis: [-2, 93.8], hike: 0.4, trunk: 89, look: 0, legs, arms: [{ to: [-1, 100, 23], pole: [-0.4, 0, 1] }, { to: [2, 66, 0], rel: true, pole: [0, 0, 1] }] };
+    B = { pelvis: [-2, 93.4], pz: -8, hike: 2.6, trunk: 89, lean: 18, look: 0, legs, arms: [{ to: [-1, 100, 15], pole: [-0.4, 0, 1] }, { to: [3, 53, -40], rel: true, pole: [0, 0, 1] }] };
+    m = { abductors: 0.8, obliques: 0.5, lats: 0.4, glutes: 0.4 }; t = [2.0, 1.0, 2.0, 3.0]; lab = ['Return', 'Cross', 'Lean', 'Hold'];
+    cue = ['Bring the hips back under you and the arm back up.', 'Stand with one foot crossed behind the other, that side\'s arm up, the other hand on the hip.', 'Push the back hip out to its side and lean the body away, the arm reaching up and over.', 'Hold where the outside of the back hip stretches. Then cross the other way.'];
+  } else if (k === 'upright') {   /* feat 938 — the hanging-back lat stretch: one hand round a rack upright in front of that shoulder, the feet close to its
+       base; the hips sit back and away until the arm is long and the trunk leans forward, the chest turned a little toward the floor (it was
+       drawn as the TRX lat stretch, both hands high on straps). The gripping hand is the second (its z mirrored). */
+    const feet = _mFeet(11, 18), hand = { to: [59, 104, 14], pole: [-0.2, -1, -0.3] }, free = _mHang;
+    A = { pelvis: [6, 93], trunk: 86, look: 0, legs: feet, arms: [free, hand] };
+    B = { pelvis: [-46, 60], pz: 8, trunk: 38, lean: -8, twist: 12, look: -10, legs: feet, arms: [free, hand] };
+    extra = { keys: [[0, A], [0.5, { pelvis: [-22, 77], pz: 4, trunk: 60, lean: -4, twist: 6, look: -5, legs: feet, arms: [free, hand] }], [1, B]], view0: 'three', cam: { k: 0.86 } };
+    props = [['cap', [62, 0, -14], [62, 205, -14], 3.2, 3.2, 'machine'], ['box', 52, 72, 0, 3, -24, -4, 'machine']]; m = { lats: 0.9, delts: 0.3, obliques: 0.3 }; t = [2.0, 1.0, 2.4, 4.0];
+    lab = ['Stand', 'Hand on', 'Sit back', 'Hold'];
+    cue = ['Stand back up toward the upright.', 'Stand close to a rack upright or a door frame and hold it with one hand, about hip height.', 'Sit the hips back and away until the arm is long and the side of the back stretches.', 'Hold and breathe; turn the chest a little toward the floor to find more of the lat. Then the other side.'];
+  } else if (o.towel) {   /* feat 938 — the towel behind the back: one hand over the shoulder and one behind the waist on a towel, pulling up and then down
+       (it was drawn as the cow-face reach with no towel) */
+    const pose = (a, b) => [{ to: [-11, a, 5], pole: [0.1, 1, 0.3] }, { to: [-12, b, -1], pole: [0, -1, 0.3] }];
+    A = Object.assign({}, st, { arms: pose(150, 106) }); B = Object.assign({}, st, { arms: pose(157, 115) }); t = [2.0, 1.0, 2.0, 3.0];
+    extra = { keys: [[0, A], [0.5, Object.assign({}, st, { arms: pose(146, 101) })], [1, B]] };
+    props = J => [['cap', [J.arms[0].grip[0] - 1, J.arms[0].grip[1] + 9, J.arms[0].grip[2]], [J.arms[1].grip[0] - 1, J.arms[1].grip[1] - 11, J.arms[1].grip[2]], 1.6, 1.6, 'canvas']];
+    m = { delts: 0.6, triceps: 0.5, cuff: 0.5 }; lab = ['Ease', 'Towel set', 'Pull', 'Hold'];
+    cue = ['Ease the pull off.', 'A towel down the back: one hand over the shoulder holding the top, the other behind the waist holding the bottom.', 'Pull the bottom hand down gently, then the top hand up: each shoulder stretches in turn.', 'Hold each pull and breathe; walk the hands closer on the towel over the weeks.'];
   } else {   // cow-face arms: one hand down behind the neck, the other up the back, reaching for each other
     const pose = g => [{ to: [-11, 156 - g, 5], pole: [0.1, 1, 0.3] }, { to: [-12, 128 + g, -1], pole: [0, -1, 0.3] }];
     A = Object.assign({}, st, { arms: pose(0) }); B = Object.assign({}, st, { arms: pose(13) }); t = [2.0, 3.0, 2.0, 3.0];   /* feat 851 — at Clasp the fingers hook (2 cm apart); they stopped 16 cm short */
@@ -28575,6 +28660,47 @@ RS_MOTIONS['floor-pose'] = (eq, o) => {
       m = { adductors: 0.8, hams: 0.3 }; lab = ['Close', 'Legs up', 'Open', 'Hold'];
       cue = ['Slide the legs back together up the wall.', 'On the back, the seat against a wall, the legs straight up it.', 'Let the legs slide apart down the wall into a wide V.', 'Hold and let their weight open them; to finish bring them together and roll onto a side.'];
     }
+  } else if (k === 'fold' || k === 'widefold') {   /* feat 938 — THE STANDING FOLDS (both were drawn as the hamstring stretch with one foot up on a
+       box). fold: the feet hip-width, the hips going back and the knees soft, the trunk hanging down and rounding; the hands to the floor in front
+       of the toes (rag: holding the elbows). widefold: the feet a metre apart, the hands from the hips to the floor with a flat back (the half
+       lift), then folding deeper, the elbows bending back and the crown going toward the floor. */
+    const wide = k === 'widefold', feet = wide ? { to: [0, RS.ankleY, 50], pole: [1, 0.15, 0.1] } : { to: [0, RS.ankleY, 11], pole: [1, 0.1, 0.35] };
+    t = [2.4, 1.0, 2.4, 4.0]; extra = { zs: wide ? 50 : 11, cam: { k: 0.9 } };
+    if (!wide) { const up = { pelvis: [-1, RS_HIP - 1], trunk: 88, look: 0, legs: feet, arms: { to: [2, 87, 23], pole: [0, -1, 0.3] } };
+      const mid = { pelvis: [-5, 92], trunk: 30, curl: 0.15, look: 12, legs: feet, arms: { to: [36, 56, 19], pole: [-0.3, -1, 0.3] } };
+      const down = o.rag ? { pelvis: [-8, 91], trunk: -30, curl: 0.4, look: 0, legs: feet, arms: { to: [29, 23, -14], pole: [0, -0.3, 1] } }
+        : { pelvis: [-8, 91], trunk: -50, curl: 0.4, look: 0, legs: feet, arms: { to: [26, 4, 17], pole: [-1, 0.3, 0.3] } };
+      A = up; B = down; extra.keys = [[0, up], [0.45, mid], [1, down]];
+      m = { hams: 0.9, erectors: 0.5, calves: 0.3 }; lab = ['Roll up', 'Stand', 'Fold', 'Hang'];
+      cue = ['Bend the knees a little and roll up slowly, the head last.', 'Stand tall, the feet hip-width.', 'Hinge at the hips and let the upper body hang down toward the floor, the knees soft.', 'Hang heavy and breathe; bend the knees as much as the backs of the legs need.'];
+    } else { const up = { pelvis: [-1, 84], trunk: 88, look: 0, legs: feet, arms: { to: [0, 96, 25], pole: [-0.4, 0, 1] } };
+      const half = { pelvis: [-5, 83], trunk: -15, look: 22, legs: feet, arms: { to: [44, 3, 18], pole: [-1, 0.2, 0.2] } };
+      const down = { pelvis: [-8, 82], trunk: -62, curl: 0.25, look: 0, legs: feet, arms: { to: [4, 3, 24], pole: [-1, 0.5, 0.25] } };
+      A = up; B = down; extra.keys = [[0, up], [0.5, half], [1, down]];
+      m = { hams: 0.8, adductors: 0.7, erectors: 0.4 }; lab = ['Come up', 'Wide stance', 'Fold', 'Hold'];
+      cue = ['Hands to the hips and come up with a flat back.', 'Stand with the feet about a metre apart, toes forward, the hands on the hips.', 'Hinge forward with a flat back, the hands to the floor between the feet, then fold deeper, the elbows bending back.', 'Hold, the crown of the head toward the floor; the weight stays over the feet.'];
+    }
+  } else if (k === 'prayer') {   /* feat 938 — the kneeling lat stretch on a bench (the prayer stretch): kneeling in front of a bench with the elbows on it,
+       the palms together over the back of the head; the chest sinks below the elbows (it was drawn as the puppy pose on the floor). Each elbow is
+       placed on the pad an upper arm from its shoulder and the forearm points to the hands, so the hand target and the pole put the elbow there;
+       the hips (on the arc round the planted knee) were solved so the shoulder is an upper arm from the elbow at each trunk angle. */
+    const D = Math.PI / 180, E0 = [44, 48.5, 13], kn = [-28, 5, 10], an = [-72, 3, 9];   // the kneeling ankle low, so the top of the foot rests on the floor
+    const kneel = Pv => { const h = [Pv[0], Pv[1], 9], mm = h.map((v, i) => (v + an[i]) / 2), d = kn.map((v, i) => v - mm[i]), n = Math.hypot(...d); return { to: an, pole: d.map(v => v / n), fdir: 180 }; };
+    const arms = (Pv, tr, G) => { const S = [Pv[0] + RS.trunk * Math.cos(tr * D), Pv[1] + RS.trunk * Math.sin(tr * D), RS.shHalf], u = G.map((v, i) => v - E0[i]), n = Math.hypot(...u), H = E0.map((v, i) => v + u[i] / n * (RS_FORE - 1)), M = S.map((v, i) => (v + H[i]) / 2);
+      return { to: H, pole: E0.map((v, i) => v - M[i]) }; };
+    const K = (Pv, tr, lk, G) => ({ pelvis: Pv, trunk: tr, look: lk, legs: kneel(Pv), arms: arms(Pv, tr, G) });   // G: where the forearms point, the palms together above the head
+    A = K([-39.4, 47.6], 10, 6, [30, 74, 2]); B = K([-36.5, 48.3], -15, 10, [24, 60, 2]); extra = { keys: [[0, A], [0.5, K([-39.6, 47.5], -8, 8, [27, 66, 2])], [1, B]], cam: { k: 0.9 } };
+    props = rsProp.mat(-100, 40).concat(rsProp.bench(38, 82, 45)); m = { lats: 0.9, triceps: 0.6, delts: 0.3 }; t = [2.4, 1.0, 2.4, 5.0]; lab = ['Rise', 'Elbows set', 'Sink', 'Hold'];
+    cue = ['Lift the chest back up to level.', 'Kneel facing a bench, the elbows on it shoulder-width apart, the palms together above the head.', 'Keep the hips over the knees and let the chest sink toward the floor between the arms.', 'Hold and breathe into the sides of the back; the elbows stay in.'];
+  } else if (k === 'adrock') {   /* feat 938 — the half-kneeling adductor rock-back: on hands and knees with one leg straight out to the side, its foot flat and
+       the toes forward; the hips rock back toward the kneeling heel with a flat back (it was drawn as the frog stretch, both knees wide). The kneeling
+       knee stays planted: the hips travel on its arc (in-between keys), the shin aimed by the pole as in the kneeling poses. */
+    const kn = [0, 5, 9], an = [-44, 3, 9], side = { to: [2, RS.ankleY, 86], pole: [0.2, 1, 0], fdir: 0, toeOut: 0 }, hands = { to: [62, 3, 19], pole: [-1, 0.2, 0.4] };   // the kneeling ankle low, so the top of the foot rests on the floor
+    const kneel = Pv => { const h = [Pv[0], Pv[1], 9], mm = h.map((v, i) => (v + an[i]) / 2), d = kn.map((v, i) => v - mm[i]), n = Math.hypot(...d); return { to: an, pole: d.map(v => v / n), fdir: 180 }; };
+    const at = (deg, tr) => { const Pv = [kn[0] + RS.thigh * Math.cos(deg * Math.PI / 180), kn[1] + RS.thigh * Math.sin(deg * Math.PI / 180)]; return { pelvis: Pv, trunk: tr, look: -6, legs: [kneel(Pv), side], arms: hands }; };
+    A = at(90, 22); B = at(111, 20); extra = { keys: [[0, A], [0.33, at(97, 21.3)], [0.67, at(104, 20.7)], [1, B]], view0: 'front' };
+    m = { adductors: 0.9, hams: 0.3 }; t = [2.0, 1.0, 2.0, 3.0]; lab = ['Forward', 'Set', 'Rock back', 'Hold'];
+    cue = ['Rock forward again over the hands.', 'On hands and knees, one leg straight out to the side, its foot flat and the toes forward.', 'Push the hips back toward the kneeling heel with a flat back.', 'Hold where the inner thigh of the straight leg stretches; the back stays flat. Then the other side.'];
   } else if (k === 'armbar') {   // feat 696 — the kettlebell armbar: on the back, the bell pressed straight up, rolling onto the side with the arm locked
     /* feat 858 — the body never rolled (both shoulders stayed on the floor, the upper body slid sideways) and the bell arm was
        bent 55 degrees (its hand 60 cm over a 67.8 cm arm). Now the whole body rolls 80 degrees onto the far side about a line
@@ -29637,6 +29763,17 @@ function rsScene(spec, J, view, phase, fig, look, B) {   // B: the reader's buil
   });
   // the trunk on the spine (straight, or rolled for the Jefferson curl): a small waist under a big ribcage
   const sp = J.spine ? J.spine.map(p => [p[0], p[1], p[2] || 0]) : [0, 1 / 3, 2 / 3, 1].map(t => [_rsLerp(J.hip[0], J.shd[0], t), _rsLerp(J.hip[1], J.shd[1], t), 0]);
+  /* feat 938 — THE TWIST IS DRAWN. A pose's twist moved only the shoulder joints (rsRigFrame), so the chest stayed square to the hips and,
+     past about 30 degrees, the arms hung off the air beside it. Now every point of the trunk, from here to the collarbones, is turned about
+     the spine: none of it at the pelvis, the whole twist at the shoulders, so the shoulder line lands on the shoulder joints. The head keeps
+     its own turn (hy). TQ turns one point; XF0 is the body's own frame, put back for the head. */
+  const XF0 = XF, TW = J.tw || 0, TQ = !TW ? (q => q) : (() => { const sg = [0, 1, 2].map(i => { const a = sp[i], d = _rv.sub(sp[i + 1], a), l = _rv.len(d) || 1; return { a, u: _rv.mul(d, 1 / l), l }; });
+    return q => { const p = [q[0], q[1], q[2] || 0]; let bi = 0, bt = 0, bd = Infinity;
+      sg.forEach((g, i) => { const t = _rsClamp(_rv.dot(_rv.sub(p, g.a), g.u), i ? 0 : -1e9, i < 2 ? g.l : 1e9), d = _rv.len(_rv.sub(p, _rv.add(g.a, _rv.mul(g.u, t)))); if (d < bd) { bd = d; bi = i; bt = t; } });
+      const g = sg[bi], k = _rsClamp((bi + bt / g.l - 0.3) / 2.4, 0, 1), th = TW * k * k * (3 - 2 * k); if (!th) return p;
+      const c = _rv.add(g.a, _rv.mul(g.u, bt)), v = _rv.sub(p, c), cs = Math.cos(th), sn = Math.sin(th), cr = _rv.cross(g.u, v), dt = _rv.dot(g.u, v) * (1 - cs);
+      return [0, 1, 2].map(i => c[i] + v[i] * cs + cr[i] * sn + g.u[i] * dt); }; })();
+  if (TW) XF = q => XF0 ? XF0(TQ(q)) : TQ(q);
   const tz = FEM ? [8.6, 4.9, 7.4, 8.2] : [6.6, 5.4, 8.6, 9.6], tr = FEM ? [12.8, 9.4, 12.8, 10.6] : [10.6, 9.4, 13.6, 11.6], SHN = FEM ? 3.6 : 1; SC = (FEM ? 0.84 : 1) * (B ? B.tm : 1); if (B) B.torso.forEach((k, i) => { tz[i] *= k; tr[i] *= k * (i === 3 ? B.kS : 1); });
   const BR = _rsClamp(J.breath || 0, -1, 1), RB = _rsClamp(J.ribs || 0, 0, 1);   /* feat 905 — a breath: the belly forward (+) or drawn in under the ribs (−), the lower ribs out to the sides */
   if (BR || RB) { tr[0] += 0.5 * BR; tr[1] += 1.3 * BR; tr[2] += 0.5 * RB; tz[1] += 0.4 * RB; tz[2] += 0.8 * RB; }
@@ -29687,15 +29824,16 @@ function rsScene(spec, J, view, phase, fig, look, B) {   // B: the reader's buil
     ball(T(0.42, chestF, 10.4), 0.9, MT.eye, 'navel', 0.95);
     crease(T(0.3, backF, 9.6), T(2.9, backF, 10.4), 1.0, 0.5);
   }
+  XF = XF0;   // feat 938 — the head is not turned with the trunk; the points below that sit on the trunk go through TQ
   // the neck and its cords, then the head: every part of the head is placed in the head's own frame
   SC = (FEM ? 0.8 : 1) * (B ? B.neck : 1); capsule(J.neck, at3(J.neck, J.head, 0.6), 6.6, 6.0, MT.skin, 'man');
   { const hx = J.head[0] - J.neck[0], hy = J.head[1] - J.neck[1], hl = Math.hypot(hx, hy) || 1, hu = [hx / hl, hy / hl], fw = [hu[1], -hu[0]];
     const hs = J.hs || 0, hcs = Math.cos(hs), hsn = Math.sin(hs), tl = (fo, uo, z) => [J.head[0] + fw[0] * fo + hu[0] * (uo * hcs - (z || 0) * hsn), J.head[1] + fw[1] * fo + hu[1] * (uo * hcs - (z || 0) * hsn), J.head[2] + uo * hsn + (z || 0) * hcs];
     const hyw = J.hy || 0, ycs = Math.cos(hyw), ysn = Math.sin(hyw), hp = hyw ? (fo, uo, z) => tl(fo * ycs - (z || 0) * ysn, uo, fo * ysn + (z || 0) * ycs) : hs ? tl   // feat 668 — and a turned one
       : (fo, uo, z) => [J.head[0] + fw[0] * fo + hu[0] * uo, J.head[1] + fw[1] * fo + hu[1] * uo, (J.head[2] || 0) + (z || 0)];   // feat 667 — a tilted head carries its face with it; feat 732 — and so does one shifted in z
-    [1, -1].forEach(sd => { capsule(hp(-1.5, -6.5, sd * 5.6), off(off(sp[3], chestF, 8.4, sd * 1.8), up, 4), 1.8, 1.6, soft(sd), 'man', 0.2);       // the cord from ear to collarbone
-      capsule(off(off(sp[3], chestF, 9.2, sd * 1.6), up, 2.6), [J.shd[0] + chestF[0] * 4, J.shd[1] + chestF[1] * 4 + 3, (J.zc || 0) + sd * (RS.shHalf - 3)], 1.3, 1.2, soft(sd), 'man', 0.34); });   // the collarbone (feat 732 — from the shoulders' own z)
-    [1, -1].forEach(sd => { glow('neck', hp(-1.5, -6.5, sd * 5.6), off(off(sp[3], chestF, 8.4, sd * 1.8), up, 4), 0.5, 0.8, 0.5, 0, 0, true, 1.8); glow('neckBack', hp(-6.5, -4.0, sd * 3.2), off(off(sp[3], backF, 5.5, sd * 3.5), up, 4), 0.5, 0.8, 0.5, 0, 0, true, 2.6); });   /* feat 905 */
+    [1, -1].forEach(sd => { capsule(hp(-1.5, -6.5, sd * 5.6), TQ(off(off(sp[3], chestF, 8.4, sd * 1.8), up, 4)), 1.8, 1.6, soft(sd), 'man', 0.2);       // the cord from ear to collarbone
+      capsule(TQ(off(off(sp[3], chestF, 9.2, sd * 1.6), up, 2.6)), TQ([J.shd[0] + chestF[0] * 4, J.shd[1] + chestF[1] * 4 + 3, (J.zc || 0) + sd * (RS.shHalf - 3)]), 1.3, 1.2, soft(sd), 'man', 0.34); });   // the collarbone (feat 732 — from the shoulders' own z)
+    [1, -1].forEach(sd => { glow('neck', hp(-1.5, -6.5, sd * 5.6), TQ(off(off(sp[3], chestF, 8.4, sd * 1.8), up, 4)), 0.5, 0.8, 0.5, 0, 0, true, 1.8); glow('neckBack', hp(-6.5, -4.0, sd * 3.2), TQ(off(off(sp[3], backF, 5.5, sd * 3.5), up, 4)), 0.5, 0.8, 0.5, 0, 0, true, 2.6); });   /* feat 905 */
     SC = FEM ? 0.95 : 1; open([J.head]); GK = 'base'; ball(J.head, 9.4, MT.skin, 'man head', 0, 11.2);
     /* feat 665 — THE FACE. Every part is in the head's own frame and each option is a different set of the same few
        shapes; 'normal' (and 'neutral') is exactly the face as it was. */
@@ -29784,9 +29922,9 @@ function rsScene(spec, J, view, phase, fig, look, B) {   // B: the reader's buil
     else if (HT === 'bandana') { drawP([['o', 6.2, 9.5, 2.7, 0, 359, 18, 'h']]);
       [1, -1].forEach(sd => capsule(hp(-9.6, 5.6, sd * 1.2), hp(-15.5, 1.4, sd * 3.6), 2.0, 1.1, MT.hat, 'hair', 0.03)); }
     flush();
-    if (ST === 'ponytail') { const q0 = hp(-9.4, 4.8), q1 = hp(-17.5, -2), q2 = [J.neck[0] + backF[0] * 14 - up[0] * 4, J.neck[1] + backF[1] * 14 - up[1] * 4, 0], q3 = T(2.2, backF, 17, 0);   // a ponytail, tied high
+    if (ST === 'ponytail') { const q0 = hp(-9.4, 4.8), q1 = hp(-17.5, -2), q2 = [J.neck[0] + backF[0] * 14 - up[0] * 4, J.neck[1] + backF[1] * 14 - up[1] * 4, 0], q3 = TQ(T(2.2, backF, 17, 0));   // a ponytail, tied high
       ball(q0, 4.8, MT.mane, 'hair', 0.02); capsule(q0, q1, 3.8, 3.5, MT.mane, 'hair', -0.02); capsule(q1, q2, 3.5, 3.0, MT.mane, 'hair', -0.02); capsule(q2, q3, 3.0, 1.5, MT.mane, 'hair', -0.02); }
-    else if (ST === 'mane' || (SX && SX.post === 'mane')) { [-7.4, -3.7, 0, 3.7, 7.4].forEach(z => { const a = hp(-8.4, -2.4, z), m = off(off(J.neck, backF, 8.6, z * 1.1), up, 1.5), e = T(2.5, backF, 12.2, z * 1.25);
+    else if (ST === 'mane' || (SX && SX.post === 'mane')) { [-7.4, -3.7, 0, 3.7, 7.4].forEach(z => { const a = hp(-8.4, -2.4, z), m = off(off(J.neck, backF, 8.6, z * 1.1), up, 1.5), e = TQ(T(2.5, backF, 12.2, z * 1.25));
       capsule(a, m, 3.7, 3.2, MT.mane, 'hair', -0.02); capsule(m, e, 3.2, 1.9, MT.mane, 'hair', -0.02); }); }
     else if (ST === 'bun') { ball(hp(-10.4, 7.4), 5.3, MT.mane, 'hair', 0.02); ball(hp(-8.4, 5.2), 3.4, MT.mane, 'hair', 0.02); }
     if (SX && Array.isArray(SX.post)) drawP(SX.post); }
@@ -43654,7 +43792,12 @@ const STRETCH_OWN = { 'side-lying-quad-stretch': ['side-lying', { quad: 1 }], 's
   'behind-back-chest-stretch': ['wall-stretch', { kind: 'clasp' }], 'lying-hamstring-stretch': ['floor-pose', { kind: 'lyham' }], 'knee-to-chest-stretch': ['floor-pose', { kind: 'kneechest' }], 'happy-baby': ['floor-pose', { kind: 'happybaby' }],
   'cross-body-glute-stretch': ['floor-pose', { kind: 'crossglute' }], 'reclined-butterfly': ['floor-pose', { kind: 'recbutterfly' }], 'legs-up-wall-straddle': ['floor-pose', { kind: 'wallstraddle' }],
   'standing-quad-stretch': ['wall-stretch', { kind: 'quad' }], 'cross-body-shoulder-stretch': ['wall-stretch', { kind: 'across' }],   // feat 933
-  'kneeling-shin-stretch': ['floor-pose', { kind: 'heels' }], 'toe-squat-stretch': ['floor-pose', { kind: 'toesquat' }], 'hero-pose': ['floor-pose', { kind: 'hero' }] };
+  'kneeling-shin-stretch': ['floor-pose', { kind: 'heels' }], 'toe-squat-stretch': ['floor-pose', { kind: 'toesquat' }], 'hero-pose': ['floor-pose', { kind: 'hero' }],
+  'open-book-stretch': ['side-lying', { book: 1 }], 'scorpion-stretch': ['prone-ext', { scorpion: 1 }], 'sphinx-pose': ['prone-ext', { sphinx: 1 }],   /* feat 938 */
+  'prayer-lat-stretch': ['floor-pose', { kind: 'prayer' }], 'rack-lat-stretch': ['wall-stretch', { kind: 'upright' }], 'standing-forward-fold': ['floor-pose', { kind: 'fold' }],
+  'wide-leg-forward-fold': ['floor-pose', { kind: 'widefold' }], 'half-kneeling-hip-flexor-stretch': ['lunge-stretch', { hips: 1 }], 'standing-it-band-stretch': ['wall-stretch', { kind: 'crossbend' }],
+  'kneeling-adductor-rock': ['floor-pose', { kind: 'adrock' }], 'chin-tuck-stretch': ['neck', { pos: 'nod' }], 'upper-trap-stretch': ['neck', { pos: 'stretch', seat: 1 }],
+  'towel-shoulder-rotation-stretch': ['wall-stretch', { kind: 'cow', towel: 1 }] };
 // the flat figure, where the borrowed stretch has no pin of its own to lend; and three whose title words (kneeling, seated) would ask the flat figure for a change it cannot show
 'wall-calf-stretch bent-knee-calf-stretch step-calf-stretch knee-to-wall-ankle-stretch'.split(' ').forEach(id => { MOTION_ROUTE[id] = ['calf-raise', {}, 'none']; });
 Object.assign(MOTION_ROUTE, { 'rack-lat-stretch': ['hinge', {}, 'none'], 'overhead-triceps-stretch': ['overhead-ext', {}, 'none'], 'wrist-flexor-stretch': ['wrist', {}, 'none'], 'wrist-extensor-stretch': ['wrist', {}, 'none'], 'finger-thumb-stretch': ['grip', {}, 'none'] });
@@ -51183,7 +51326,7 @@ document.addEventListener('keydown', e => {
 document.addEventListener('click', uiTapFeedback, true);
 
 // feat 53 — single source of truth for the build stamp; auto-rewritten by the .githooks pre-commit hook.
-const APP_BUILD = 'build 652 · 2026-12-20 18:54';
+const APP_BUILD = 'build 653 · 2026-12-21 01:03';
 
 /* ============================================================
    REST TIMER RUNTIME (feat 51) — global bar + 1s tick.
