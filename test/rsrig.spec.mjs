@@ -205,8 +205,8 @@ test('feat 626 — every named variant draws differently from the plain movement
     return { same: [...new Set(same)].sort(), errs, fam: fam.length, noBall };
   });
   expect(r.errs).toEqual([]);
-  // the only ones left alike are movements that are already in that position (a seated row is seated, a kneeling crunch kneels, a preacher machine has its pad)
-  const inherent = ['floor-stretch', 'kneel-crunch', 'lsit', 'lunge-stretch', 'machine-abduction', 'machine-curl', 'seated-row', 'smash'];
+  // the only ones left alike are movements that are already in that position (a seated row is seated, a kneeling crunch kneels, a preacher machine has its pad, battle ropes already alternate)
+  const inherent = ['battle-rope', 'floor-stretch', 'kneel-crunch', 'lsit', 'lunge-stretch', 'machine-abduction', 'machine-curl', 'seated-row', 'smash'];
   expect(r.same.filter(m => !inherent.includes(m))).toEqual([]);
   expect(r.fam).toBeGreaterThan(70);
   expect(r.noBall, 'stability-ball exercises drawn without a ball').toEqual([]);
@@ -224,7 +224,7 @@ test('feat 626 — no joint or foot jumps in one frame, in any of the movement t
       for (let i = 4; i < d.length - 4; i++) { const q = [d[i - 4], d[i - 3], d[i - 2], d[i + 2], d[i + 3], d[i + 4]].sort((x, y) => x - y), nb = (q[2] + q[3]) / 2; if (d[i] > 3.5 && d[i] > nb * 2.5 + 1.5 && d[i] >= d[i - 1] && d[i] >= d[i + 1]) out.push(m + ' ' + (i / 60).toFixed(2) + 's ' + who[i] + ' ' + d[i].toFixed(1) + 'cm'); }
       if (T === full && m !== 'tire-flip') { const e = dist(pts(rsFrameAt(spec, T - 1 / 60)), pts(rsFrameAt(spec, 0))); if (e[0] > 6) out.push(m + ' loop ' + e[1] + ' ' + e[0].toFixed(1) + 'cm'); } });   // feat 633 — the box jump steps back down, so every loop closes; feat 877: the tire flip travels a tire on per rep, tire and lifter together
     return { n: names.length, out }; });
-  expect(r.n).toBe(126);   // feat 905: + the bare foot
+  expect(r.n).toBe(127);   // feat 905: + the bare foot; feat 945: + the tire flip machine
   expect(r.out).toEqual([]);
 });
 

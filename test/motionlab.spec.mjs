@@ -150,7 +150,7 @@ test('feat 474 — rotational movements resolve to the rotation template, not a 
       if (!v.uuid || (typeof isSuppressedVar === 'function' && isSuppressedVar(v.uuid))) return;
       if (!RE.test(v.title)) return;
       const mv = motionForVariation(v.uuid);
-      if (!mv) return;
+      if (!mv || mv.motion === 'battle-rope') return;   // feat 945 — a twist with the ropes is a rope drill, with a drawing of its own
       (mv.motion === 'rotation' ? hits : misses).push(f.id + '/' + v.id + ' → ' + mv.motion);
     }));
     // and the template itself distinguishes its planes — chop, twist, halo, Pallof, floor-seated twist
