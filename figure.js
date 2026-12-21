@@ -7960,7 +7960,7 @@ function rsImplementFor(title, spec) {
     'single-leg-ball-curl': ['bridge', 'none', { curl: 1, ball: 1, single: 1 }], 'sb-single-leg-curl': ['bridge', 'none', { curl: 1, ball: 1, single: 1 }],
     'walking-lunges-warm': ['lunge', 'none', {}], 'split-squat-jump-bulgarian': ['lunge', 'none', {}],
     'dead-bench': ['bench-press', 'barbell', { tempo: 'pause' }], 'jr-side-to-side': ['rope', 'none', {}], 'rear-delt-row': ['row', 'dumbbell', {}],
-    'wall-push-up': ['push-up', 'none', { wallPush: 1 }], 'sb-wall-push-up': ['push-up', 'none', { wallPush: 1, wallBall: 1 }], 'partner-floor-back-extension': ['prone-ext', 'none', {}], 'reverse-snow-angel': ['prone-ext', 'none', { angel: 1 }], 'bulgarian-bag-spin': ['rotation', 'dumbbell', { orbit: 1 }], 'band-bench-press': ['chest-press', 'band', { wrap: 1 }], 'rack-press-isometric': ['vertical-press', 'barbell', { iso: 1, tempo: 'hold' }], 'rack-squat-isometric': ['squat', 'barbell', { iso: 1, tempo: 'hold' }], 'batwing-row': ['row', 'dumbbell', { recline: 1, holdTop: 1 }], 'good-morning': ['hinge', 'barbell', { gm: 1 }], 'seated-good-morning': ['hinge', 'barbell', { gm: 1, seat: 1 }], 'sb-push-up-hands': ['push-up', 'none', { tilt: 1, handsBall: 1 }], 'kb-around-back-pass': ['kb-pass', 'kettlebell', {}], 'kb-figure-8': ['kb-pass', 'kettlebell', { fig8: 1 }], 'kb-figure-8-hold': ['kb-pass', 'kettlebell', { fig8: 1 }], 'power-twister-behind-back': ['twister', 'none', { behind: 'back' }], 'power-twister-behind-neck': ['twister', 'none', { behind: 'neck' }], 'power-twister-bend': ['twister', 'none', {}], 'power-twister-iso-hold': ['twister', 'none', {}], 'power-twister-overhead-bend': ['twister', 'none', { over: 1 }], 'power-twister-reverse-bend': ['twister', 'none', { low: 1 }], 'power-twister-single-arm': ['twister', 'none', { uni: 1 }], 'power-twister-wrist-bend': ['twister', 'none', { wrist: 1 }], 'trx-reverse-crunch': ['mountain-climber', 'none', { tuck: 1 }],
+    'wall-push-up': ['push-up', 'none', { wallPush: 1 }], 'sb-wall-push-up': ['push-up', 'none', { wallPush: 1, wallBall: 1 }], 'partner-floor-back-extension': ['prone-ext', 'none', { partner: 'hold' }], 'reverse-snow-angel': ['prone-ext', 'none', { angel: 1 }], 'bulgarian-bag-spin': ['rotation', 'dumbbell', { orbit: 1 }], 'band-bench-press': ['chest-press', 'band', { wrap: 1 }], 'rack-press-isometric': ['vertical-press', 'barbell', { iso: 1, tempo: 'hold' }], 'rack-squat-isometric': ['squat', 'barbell', { iso: 1, tempo: 'hold' }], 'batwing-row': ['row', 'dumbbell', { recline: 1, holdTop: 1 }], 'good-morning': ['hinge', 'barbell', { gm: 1 }], 'seated-good-morning': ['hinge', 'barbell', { gm: 1, seat: 1 }], 'sb-push-up-hands': ['push-up', 'none', { tilt: 1, handsBall: 1 }], 'kb-around-back-pass': ['kb-pass', 'kettlebell', {}], 'kb-figure-8': ['kb-pass', 'kettlebell', { fig8: 1 }], 'kb-figure-8-hold': ['kb-pass', 'kettlebell', { fig8: 1 }], 'power-twister-behind-back': ['twister', 'none', { behind: 'back' }], 'power-twister-behind-neck': ['twister', 'none', { behind: 'neck' }], 'power-twister-bend': ['twister', 'none', {}], 'power-twister-iso-hold': ['twister', 'none', {}], 'power-twister-overhead-bend': ['twister', 'none', { over: 1 }], 'power-twister-reverse-bend': ['twister', 'none', { low: 1 }], 'power-twister-single-arm': ['twister', 'none', { uni: 1 }], 'power-twister-wrist-bend': ['twister', 'none', { wrist: 1 }], 'trx-reverse-crunch': ['mountain-climber', 'none', { tuck: 1 }],
     'jerk-dip-squat': ['squat', 'barbell', { rack: 'front' }], 'plate-bear-hug-squat': ['squat', 'dumbbell', { rack: 'front' }], 'sandbag-carry': ['carry', 'dumbbell', { rack: 'front' }],
     'sbag-shoulder-carry': ['carry', 'dumbbell', { rack: 'front' }], 'sbag-shouldered-squat': ['squat', 'dumbbell', { rack: 'front' }], 'sb-overhead-squat': ['squat', 'ball', { rack: 'overhead' }],
     'sbag-bear-crawl-drag': ['quadruped', 'none', {}], 'med-ball-overhead-forward-throw': ['slam', 'ball', {}], 'landmine-linear-jammer': ['thruster', 'barbell', {}], 'sb-incline-press': ['bench-press', 'dumbbell', { tilt: 18 }],
@@ -9597,6 +9597,17 @@ RS_MOTIONS['generic'] = (eq, o) => {
 /* What a variation's name changes, for every movement: a paused rep holds the bottom, a slow one takes five seconds
    down, an isometric holds the hard position, a wide or close grip moves the hands, and a one-arm version works one
    arm while the other hangs. (Benches, racks, floors and seats are each movement's own business.) */
+/* feat 943 — THE PARTNER. The partner exercises had no partner. A second person is drawn as a plain slate mannequin out of the prop
+   shapes (capsules and a ball), so it reads as someone else and not the reader's avatar. pose is a rig pose in the partner's own
+   frame (facing +x); W carries its points into the world (turned and placed on, beside or in front of the lifter). */
+function rsPartner(pose, W) { const J = rsRigFrame({ keys: [[0, pose]] }, 0), w = q => W([q[0], q[1], q[2] || 0]), out = [], cap = (a, b, ra, rb) => out.push(['cap', w(a), w(b), ra, rb, 'partner']);
+  const sp = J.spine || [[J.hip[0], J.hip[1], 0], [J.shd[0], J.shd[1], J.zc || 0]];
+  for (let i = 0; i + 1 < sp.length; i++) [-1, 1].forEach(k => cap([sp[i][0], sp[i][1], (sp[i][2] || 0) + k * (6 + 3 * i / (sp.length - 1))], [sp[i + 1][0], sp[i + 1][1], (sp[i + 1][2] || 0) + k * (6 + 3 * (i + 1) / (sp.length - 1))], 10, 10.5));   /* the trunk in two halves, side by side */
+  cap(J.legs[0].hip, J.legs[1].hip, 9.5, 9.5); cap(J.arms[0].sh, J.arms[1].sh, 6, 6); cap(J.neck, J.head, 4.6, 4.6); out.push(['ball', w(J.head), 10.2, 'partner']);
+  J.arms.forEach(a => { cap(a.sh, a.el, 5, 4.2); cap(a.el, a.grip, 4, 3.2); out.push(['ball', w(a.grip), 4.2, 'partner']); });
+  J.legs.forEach(l => { const f = l.fd || [1, 0], so = [l.ankle[0] + f[1] * 4, l.ankle[1] - f[0] * 4, l.ankle[2]]; cap(l.hip, l.knee, 8, 6); cap(l.knee, l.ankle, 5.5, 4);
+    cap([so[0] - f[0] * 5, so[1] - f[1] * 5, so[2]], [so[0] + f[0] * 15, so[1] + f[1] * 15, so[2]], 3.6, 3.2); });
+  return out; }
 function rsApplyMods(spec, o) {
   const ph = id => spec.phases.find(p => p.id === id);
   /* feat 913 — rom: only part of the range, [from, to] as fractions of the movement's own keys (a prisoner push-up stays in the
@@ -9722,6 +9733,39 @@ function rsApplyMods(spec, o) {
     spec.keys = spec.keys.map(k => [k[0], Object.assign({}, k[1], { legs: [k[1].legs, { to: [k[1].legs.to[0] - 22, 42, 9], pole: [1, 0.2, 0.3] }] })]); spec.leg1 = true; }
   if (o.barBands) { const p0 = spec.props, base = (J) => (typeof p0 === 'function' ? p0(J) : p0) || [];   /* feat 678 — accommodating resistance: a band from each end of the bar to the floor */
     spec.props = (J) => base(J).concat(J.bar3 ? [1, -1].map(sd => ['cap', [J.bar3[0], J.bar3[1], sd * 80], [J.bar3[0] + 2, 1, sd * 80], 1.2, 1.2, 'band']) : []); }
+  /* feat 943 — partner: the second person. ride: on the lifter's back, the trunk along the lifter's, the thighs round the waist,
+     the shins hanging along the lifter's sides and the arms round the shoulders, the lifter's hands hooked under the knees (the
+     piggyback squat). press: kneeling beside a push-up, both hands on the upper back, leaning further in as it lowers. towel:
+     kneeling in front of a curl, holding the ends of a towel whose middle is in the lifter's hands, the towel kept taut toward
+     the partner's lap. hold: kneeling behind the feet of a floor back extension, leaning in, both hands pressing the lower legs
+     down. Each is placed from the lifter's own frame every moment, so it moves with the rep. */
+  if (o.partner) { const p0 = spec.props, base = J => (typeof p0 === 'function' ? p0(J) : p0) || [], P = o.partner, ph2 = (id, c) => { const p = ph(id); if (p) p.cue = c; };
+    const frame = J => { const H = [J.hip[0], J.hip[1], 0], u = _rv.norm([J.shd[0] - J.hip[0], J.shd[1] - J.hip[1], 0]); return { H, u, f: [u[1], -u[0], 0] }; };
+    if (P === 'ride') {   /* in the lifter's frame (f forward of the chest, u up the trunk): the rider's pelvis 24 behind and 8 up, the knees 16 forward and 12 up, 24 out */
+      spec.keys = spec.keys.map(([t, q]) => { const r = q.trunk * Math.PI / 180, u = [Math.cos(r), Math.sin(r)], f = [u[1], -u[0]], K = [q.pelvis[0] + f[0] * 16 + u[0] * 12, q.pelvis[1] + f[1] * 16 + u[1] * 12];
+        return [t, Object.assign({}, q, { arms: { to: [K[0], K[1] - 6, 21], pole: [-0.4, -0.6, 0.7] } })]; });
+      const rider = { pelvis: [0, 100], trunk: 90, look: 0, legs: { to: [13.4, 68.6, 24], pole: [1, 0.3, 0.2] }, arms: { to: [37, 133.8, 10], pole: [0, 1, 0.5] } };   /* the shins slant back along the lifter's sides, so the feet stay well off the floor at the bottom */
+      spec.props = J => { const F = frame(J); return base(J).concat(rsPartner(rider, q => [F.H[0] + F.f[0] * (q[0] - 24) + F.u[0] * (q[1] - 92), F.H[1] + F.f[1] * (q[0] - 24) + F.u[1] * (q[1] - 92), q[2]])); };
+      ph2('bottom', 'Your partner on your back, your arms hooked under their knees: sit to just below parallel, the chest up.'); ph2('drive', 'Drive up through the whole foot, the trunk and the partner rising together.'); }
+    if (P === 'press') { let X0 = null; const Zp = -58;   /* the partner kneels on the far side (z -58, behind the lifter from the side camera) facing the lifter (+z); X0, where along the body, is the upper back at the top */
+      const back = J => { const F = frame(J); return [J.shd[0] - F.f[0] * 12 - F.u[0] * 14, J.shd[1] - F.f[1] * 12 - F.u[1] * 14, 0]; };   /* between the shoulder blades, 14 cm down from the shoulders */
+      spec.props = J => { if (X0 == null) X0 = back(rsRigFrame(spec, 1))[0]; const B = back(J), tr = Math.max(40, Math.min(80, 46 + (B[1] - 38) * 0.82)), L = q => [q[2] - Zp, q[1], X0 - q[0]];   /* the partner sits taller as the back rises, so the arms stay about the same length (56 cm) and press from above */
+        const a0 = L([B[0] - 8, B[1], 0]), a1 = L([B[0] + 8, B[1], 0]), pose = { pelvis: [-3, 49.4], trunk: tr, look: -30, legs: { to: [-RS.shank, 4.6, 14], pole: [1, -0.7, 0], fdir: 180 }, arms: [{ to: a0, pole: [-0.7, 0.7, 0] }, { to: [a1[0], a1[1], -a1[2]], pole: [-0.7, 0.7, 0] }] };   /* the elbows bend up and back toward the partner, never forward over the lifter's head */
+        return base(J).concat(rsPartner(pose, q => [X0 - q[2], q[1], Zp + q[0]])); };
+      ph2('bottom', 'Chest just off the floor, your partner kneeling beside you with both hands on your upper back.'); ph2('drive', 'Push the floor away against the hands pressing down: as hard as you can just overcome, the body one plank.'); }
+    if (P === 'towel') { const Xp = 70; spec.equip = 'none'; spec.lineFrom = undefined;   /* the partner kneels at x 70 facing the lifter (-x) */
+      const ends = J => J.arms.map(a => { const A = [62, 26, a.grip[2] * 0.8]; return _rv.add(a.grip, _rv.mul(_rv.norm(_rv.sub(A, a.grip)), 50)); });
+      spec.props = J => { const T = ends(J), L = q => [Xp - q[0], q[1], -q[2]], t1 = L(T[1]), t0 = L(T[0]);
+        const pose = { pelvis: [0, 49.4], trunk: 84, look: -12, legs: { to: [-RS.shank, 4.6, 14], pole: [1, -0.7, 0], fdir: 180 }, arms: [{ to: t1, pole: [0, -1, 0.5] }, { to: [t0[0], t0[1], -t0[2]], pole: [0, -1, 0.5] }] };
+        return base(J).concat(J.arms.map((a, i) => ['cap', a.grip, T[i], 2.4, 2.4, 'towel']), [['cap', J.arms[0].grip, J.arms[1].grip, 2.6, 2.6, 'towel']], T.map(e => ['cap', e, [e[0] + 3, e[1] - 12, e[2]], 2.4, 2.2, 'towel']), rsPartner(pose, q => [Xp - q[0], q[1], -q[2]])); };
+      ph2('lower', 'Three slow seconds down while your partner pulls: resist all the way, do not give the way down away.'); ph2('bottom', 'Hold the middle of the towel, palms up, the elbows by the ribs; your partner kneels in front holding the ends low.');
+      ph2('drive', 'Curl against the towel; your partner lets it come up slowly, resisting all the way.'); ph2('top', 'Squeeze at the top while your partner keeps pulling.'); }
+    if (P === 'hold') { const Xh = -142;   /* the partner's knees 14 cm behind the lifter's toes, facing them (+x) */
+      spec.props = J => { const C = J.legs.map(l => { const k = 0.65, q = [0, 1, 2].map(i => l.knee[i] + (l.ankle[i] - l.knee[i]) * k); return [q[0] - Xh, q[1] + 6, q[2]]; });
+        const pose = { pelvis: [0, 5.6 + RS.thigh - 0.3], trunk: 35, look: -40, legs: { to: [-RS.shank, 4.6, 14], pole: [1, -0.7, 0], fdir: 180 }, arms: [{ to: C[0], pole: [-0.3, 0.6, 0.6] }, { to: [C[1][0], C[1][1], -C[1][2]], pole: [-0.3, 0.6, 0.6] }] };
+        return base(J).concat(rsPartner(pose, q => [Xh + q[0], q[1], q[2]])); };
+      spec.cam = Object.assign({}, spec.cam, { dx: ((spec.cam && spec.cam.dx) || 0) + 40, k: 0.72 });   /* the camera's centre is at -dx: 40 cm toward the feet, wider, so the partner is in the picture */
+      ph2('bottom', 'Face down, your partner kneeling at your feet with both hands holding your lower legs down.'); } }
   if (o.broom) { const p0 = spec.props, base = (J) => (typeof p0 === 'function' ? p0(J) : p0) || []; spec.equip = 'none';   /* feat 940 — a broom handle where the bar was and a loaded bag hung by a strap from each end (the broomstick-and-bags squat): no barbell */
     spec.props = (J) => base(J).concat(J.bar3 ? [['cap', [J.bar3[0], J.bar3[1], -74], [J.bar3[0], J.bar3[1], 74], 1.3, 1.3, 'wood']].concat(...[1, -1].map(sd => [['cap', [J.bar3[0], J.bar3[1], sd * 66], [J.bar3[0], J.bar3[1] - 22, sd * 66], 0.5, 0.5, 'band'],
       ['cap', [J.bar3[0], J.bar3[1] - 27, sd * 66], [J.bar3[0], J.bar3[1] - 47, sd * 66], 9.5, 8.5, 'canvas']])) : []); }
@@ -9804,9 +9848,9 @@ Object.entries({
   'broomstick-bag-squat': ['squat', 'barbell', { broom: 1 }],                   // feat 940 — a broom handle with a bag on each end
   'table-inverted-row': ['inverted-row', 'none', { table: 1 }],                // feat 940 — a table edge
   'loaded-bench-dip': ['floor-pose', 'none', { kind: 'benchdip', lap: 1 }],    // feat 940 — a loaded bag across the thighs
-  'piggyback-squat': ['squat', 'none', {}],                                     // NEAREST: no partner on the back
-  'partner-resisted-push-up': ['push-up', 'none', {}],                          // NEAREST: no partner pressing down
-  'partner-towel-curl': ['biceps-curl', 'band', {}],                            // NEAREST: a band under the feet stands in for the towel and the partner
+  'piggyback-squat': ['squat', 'none', { partner: 'ride' }],                    // feat 943 — the partner on the back
+  'partner-resisted-push-up': ['push-up', 'none', { partner: 'press' }],        // feat 943 — the partner pressing on the upper back
+  'partner-towel-curl': ['biceps-curl', 'none', { partner: 'towel' }],          // feat 943 — the towel and the partner holding its ends
 }).forEach(([id, rt]) => { RS_ROUTE[id] = rt; });
 // pinned, so the "one-arm" in the title does not lift a hand off the floor of a drawing that is still the two-arm one (NEAREST)
 RS_ROUTE['one-arm-handstand-push-up'] = ['handstand', 'none', { press: 1, wall: 1 }]; RS_ROUTE['half-one-arm-handstand-push-up'] = ['handstand', 'none', { press: 1, wall: 1, rom: [0.5, 1] }];
@@ -9843,6 +9887,7 @@ const RS_MAT = {
   shorts: ['#363c4e', '#262b3a', '#1a1e2a'], shoe: ['#5a5f68', '#32363d', '#1b1d22'], hair: ['#e9a93c', '#a8660f', '#553005'], mane: ['#f3bb4e', '#cf8f25', '#9a6410'], skinS: ['#ffe08a', '#e6b445', '#b98a26'], skinFarS: ['#e2bd62', '#c2932e', '#96701c'],
   pad: ['#59607a', '#333a50', '#161a26'], wall: ['#3a3f4a', '#2c3039', '#20232a'], mat: ['#4b6a8c', '#34506e', '#223649'], swiss: ['#8fc0ea', '#4f8fc9', '#275a8c'],
   canvas: ['#c2b084', '#8f7f56', '#574b30'], lens: ['#5a6474', '#1f2530', '#06080b'], steel: ['#f4f6f8', '#aeb6bf', '#5d6670'], iron: ['#6b7078', '#3b3f46', '#1d1f24'], machine: ['#7fa0c4', '#4a6c93', '#2a4563'],
+  partner: ['#aab5c9', '#6d7a93', '#3b4458'], towel: ['#f1eee4', '#c8c2b0', '#8c8673'],   /* feat 943 — a partner in slate, so they read as someone else and never as the reader's avatar */
   wood: ['#c9a071', '#a57b4d', '#7a5632'], band: ['#f1c14a', '#d19a1c', '#96690a'], loop: ['#a77be6', '#7748c0', '#432774'],   /* feat 747 — a loop band round the body: violet, so it shows on the gold figure */ floss: ['#5fe0c4', '#22a68c', '#0e5c4e'],   /* feat 763 — a voodoo floss band wrapped round a limb: teal, not red, which is the colour of a working muscle */ cable: ['#d5d8dc', '#8c939b', '#4b5158'],
   p25: ['#f0625a', '#c9302c', '#8a1b18'], p20: ['#5b9bea', '#2c6cc4', '#17427f'], p15: ['#f4d35e', '#d6a91c', '#96730a'], p10: ['#5fc27a', '#2f9a4e', '#1a6630'], p5: ['#f2f2f2', '#bdbdbd', '#7a7a7a'],
 };
