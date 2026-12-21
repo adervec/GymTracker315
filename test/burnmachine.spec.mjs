@@ -2560,8 +2560,9 @@ test('feat 844 — the Swiss-ball stretches lie back over the ball; the lat ball
       bar: [0, 1].map(t => { const J = rsFrame(bq, t); return [R(J.arms[0].grip[0] - J.legs[0].hip[0]), R(J.legs[0].knee[0] - J.arms[0].grip[0])]; }),
       it: [0, 1].map(t => { const J = rsFrame(it, t); return R(X(J)(J.legs[1].hip)[0] - itr); }),
       hip: ts.map(t => { const J = rsFrame(sh, t); return R(shb[0] - X(J)(J.legs[1].hip)[0]); }),
-      shoe: [0, 0.5, 1].map(t => { const J = rsFrame(sf, t), q = P(sf, J).find(p => p[0] === 'cap' && p[5] === 'shoe'); if (!q) return 99; const l = J.legs[0], m = l.hip.map((v, i) => (v + l.knee[i]) / 2), c = q[1].map((v, i) => (v + q[2][i]) / 2); return R(Math.hypot(c[0] - m[0], c[1] - m[1], c[2] - m[2])); }),
-      partner: Math.max(0, ...P(sf, rsFrame(sf, 0.5)).filter(p => p[0] === 'cap' && p[5] === 'shorts').map(p => Math.max(p[1][1], p[2][1]))),
+      /* feat 944 — the partner is a whole person (rsPartnerFootOn): the foot nearest the thigh, and the partner standing over it */
+      shoe: [0, 0.5, 1].map(t => { const J = rsFrame(sf, t), feet = P(sf, J).filter(p => p[0] === 'cap' && p[5] === 'partner' && p[3] === 3.6); if (!feet.length) return 99; const l = J.legs[0], m = l.hip.map((v, i) => (v + l.knee[i]) / 2); return R(Math.min(...feet.map(q => { const c = q[1].map((v, i) => (v + q[2][i]) / 2); return Math.hypot(c[0] - m[0], c[1] - m[1], c[2] - m[2]); }))); }),
+      partner: Math.max(0, ...P(sf, rsFrame(sf, 0.5)).filter(p => p[0] === 'cap' && p[5] === 'partner').map(p => Math.max(p[1][1], p[2][1]))),
       rot: [R(rb[0] - rsFrame(rot, 0).arms[0].sh[0]), R(rb[2])], add: [R(toe), R(af)],
       cues: [/up into the glute/.test(cue('foam-glutes', 'drive')), /toward the shoulders/.test(cue('foam-upper-back', 'drive')), /toward the traps/.test(cue('ms-tspine-barbell', 'drive')), /stop short/.test(cue('foam-it-band', 'lower'))] }; });
   r.drape.forEach(d => { expect(d.balls, 'one Swiss ball').toBe(1); expect(d.caps, 'no foam roller under the back').toBe(0); d.back.forEach(g => expect(Math.abs(g), 'the back lies on the ball, neither in it nor above it').toBeLessThan(2.5));
@@ -2572,7 +2573,7 @@ test('feat 844 — the Swiss-ball stretches lie back over the ball; the lat ball
   expect(r.bar[0][0], 'the barbell starts at the hip crease').toBeLessThan(16); expect(r.bar[1][1], 'and stops a hand above the knee').toBeGreaterThan(7);
   expect(r.it[1], 'IT band: Roll up carries the roller toward the hip').toBeLessThan(r.it[0] - 10);
   r.hip.forEach(d => { expect(d, 'the hip ball stays above the bony point').toBeGreaterThan(4); expect(d).toBeLessThan(15); });
-  r.shoe.forEach(d => expect(d, 'a partner shoe on the middle of the working thigh').toBeLessThan(16)); expect(r.partner, 'the partner leg rises from it').toBeGreaterThan(80);
+  r.shoe.forEach(d => expect(d, 'a partner foot on the middle of the working thigh').toBeLessThan(16)); expect(r.partner, 'the partner stands over it').toBeGreaterThan(80);
   expect(r.rot[0], 'the shoulder ball under the blade, below the shoulder line').toBeGreaterThan(3); expect(r.rot[0]).toBeLessThan(12); expect(r.rot[1], 'on the working side').toBeGreaterThan(8);
   expect(r.add[0], 'adductor: the bent leg toes above the mat').toBeGreaterThan(-1); expect(r.add[1], 'the long leg foot lies pointed, not folded up the shin').toBeLessThan(120);
   expect(r.cues, 'the cues name the way the tool goes').toEqual([true, true, true, true]);
