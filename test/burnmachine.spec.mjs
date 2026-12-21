@@ -324,7 +324,7 @@ test('feat 703 — every option a catalogue row declares is read by its 3D movem
   // A row whose option the 3D movement never reads plays the movement's default (feat 700 found ~140 such rows).
   // Rig-wide options are read by rsApplyMods. KNOWN lists what is still ignored: shrink it, never grow it.
   const KNOWN = new Set(['handstand.press', 'ski-erg.strict', 'neck.load']);
-  const r = await page.evaluate(() => { const shared = new Set(['tempo', 'grip', 'uni', 'alt', 'kneel', 'seat', 'deficit', 'wall', 'ball', 'support', 'bag', 'sliders', 'leg1', 'barBands', 'straps', 'prone', 'sit', 'act', 'dead', 'holdAt', 'archer', 'floss', 'imp', 'bosu', 'circus', 'rom']);   // rom (feat 913): part of the range, applied by rsApplyMods to any movement
+  const r = await page.evaluate(() => { const shared = new Set(['tempo', 'grip', 'uni', 'alt', 'kneel', 'seat', 'deficit', 'wall', 'ball', 'support', 'bag', 'sliders', 'leg1', 'barBands', 'straps', 'prone', 'sit', 'act', 'dead', 'holdAt', 'archer', 'floss', 'imp', 'bosu', 'circus', 'rom', 'broom']);   // rom (feat 913): part of the range, applied by rsApplyMods to any movement; broom (feat 940): a broom and bags in place of the barbell
     const src = {}, out = new Set();
     FAMILIES.forEach(f => f.variations.forEach(v => { let s = null; try { s = repStudioSpec(v.id); } catch (e) {} if (!s || !s.motion || !RS_MOTIONS[s.motion]) return;
       const pin = RS_ROUTE[v.id], opts = (pin ? pin[2] : (motionForVariation(v.uuid) || {}).opts) || {};
