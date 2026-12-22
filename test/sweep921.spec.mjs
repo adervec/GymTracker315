@@ -10,7 +10,7 @@ test.beforeEach(async ({ page }) => {
 test('whole-body exercises credit the muscles their animation works; cardio and stretches still credit none', async ({ page }) => {
   const r = await page.evaluate(() => { const by = t0 => [...VAR_INDEX.entries()].find(([, i]) => i.variation.title === t0)[0], c = t0 => muscleContribForVar(by(t0));
     const top = t0 => Object.entries(c(t0)).sort((a, b) => b[1] - a[1])[0][0], sum = t0 => Object.values(c(t0)).reduce((a, b) => a + b, 0);
-    let none = 0; for (const [u, i] of VAR_INDEX) if (i.family.mega === 'full' && i.family.id !== 'cable-attachments' && i.family.id !== 'tempo-methods' && !muscleContribForVar(u)) none++;
+    let none = 0; for (const [u, i] of VAR_INDEX) if (i.family.mega === 'full' && i.family.id !== 'cable-attachments' && i.family.id !== 'tempo-methods' && !VAR_MUSCLE_CONTRIB[i.family.id + '/' + i.variation.id] && !muscleContribForVar(u)) none++;   // feat 955: an empty row says it trains nothing, on purpose
     state.sessions = [{ id: 's1', date: new Date().toISOString(), exercises: [{ varUuid: by('TRX Row'), sets: [{ w: '', r: 10 }, { w: '', r: 10 }] }] }];
     const heat = heatRegionValues('muscle', 0).filter(x => x && x.v > 0).map(x => x.term);
     return { trx: top('TRX Row'), trxSum: sum('TRX Row'), dl: top('Sandbag Deadlift'), jump: top('Box Jump'), back: varHitsMuscle(by('TRX Row'), 'back', 'group'), chest: varHitsMuscle(by('TRX Row'), 'chest', 'group'), secOnly: varHitsMuscle(by('TRX Row'), 'biceps', 'group', true),

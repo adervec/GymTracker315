@@ -64,15 +64,16 @@ test('Arabic runs right to left and translates', async ({ page }) => {
 });
 
 test('every locale file has every English string, with its placeholders intact', async () => {
-  const en = JSON.parse(readFileSync('locales/en.json', 'utf8'));
+  const en = JSON.parse(readFileSync('locales/en.json', 'utf8')), bad = [];   // one expect at the end: one for each of the 41,000 strings took 15 minutes
   for (const lang of ['fr', 'es', 'pt', 'it', 'hr', 'de', 'zh', 'uk', 'eo', 'sw', 'hi', 'bn', 'id', 'ur', 'fa', 'ar']) {
     const d = JSON.parse(readFileSync(`locales/${lang}.json`, 'utf8'));
     for (const [k, v] of Object.entries(en)) {
       const tr = d[k];
-      expect(tr, `${lang}: ${k}`).toBeTruthy();
-      if (typeof v === 'string') for (const ph of k.match(/\{\w+\}/g) || []) expect(tr, `${lang}: ${k}`).toContain(ph);
+      if (!tr) bad.push(`${lang}: ${k}: missing`);
+      else if (typeof v === 'string') for (const ph of k.match(/\{\w+\}/g) || []) if (!tr.includes(ph)) bad.push(`${lang}: ${k}: no ${ph}`);
     }
   }
+  expect(bad).toEqual([]);
 });
 
 // A block with its own variable called t would call THAT instead of the translator and throw, in every language

@@ -27,13 +27,13 @@ test('feat 903 — the neglected muscles have their own groups, and tibialis and
       picker: [FAMILIES.find(f => f.id === 'tibialis').sub, FAMILIES.find(f => f.id === 'adductor').sub] };
   });
   expect(r.feet).toEqual(['toe-flexors', 'toe-extensors', 'foot-arch']);
-  expect(r.shins).toEqual(['tibialis-anterior', 'peroneals', 'tibialis-posterior']);
+  expect(r.shins).toEqual(['tibialis-anterior', 'peroneals', 'tibialis-posterior', 'knee-rotators']);   // feat 955: + the popliteus
   expect(r.hips).toEqual(['adductors', 'hip-flexors', 'hip-rotators']);
   expect(r.breath).toEqual(['diaphragm', 'pelvic-floor']);
-  expect(r.mouth).toEqual(['tongue', 'suprahyoids', 'lips']);
+  expect(r.mouth).toEqual(['tongue', 'suprahyoids', 'lips', 'throat', 'voice']);   // feat 955: + the throat and the voice box
   expect(r.shoulders).toEqual(expect.arrayContaining(['rotator-cuff', 'serratus']));
-  expect(r.core).toContain('deep-core');
-  expect(r.forearms).toContain('hand-intrinsics');
+  expect(r.core).toEqual(expect.arrayContaining(['deep-core', 'quadratus-lumborum']));
+  expect(r.forearms).toEqual(expect.arrayContaining(['hand-intrinsics', 'forearm-rotators']));
   expect(r.bps).toEqual(['shins', 'hips', 'feet', 'hips', 'breath', 'mouth']);
   expect(r.listed).toBe(true);
   expect(r.picker).toEqual(['calves', 'glutes']);   // they keep their place in the picker
@@ -43,7 +43,7 @@ test('feat 903 — every credit key names a real family or exercise and every sp
   const r = await page.evaluate(() => {
     const idx = new Set(); FAMILIES.forEach(f => f.variations.forEach(v => idx.add(f.id + '/' + v.id)));
     const famIds = new Set(FAMILIES.map(f => f.id)), bad = [];
-    const check = (k, c) => { let s = 0; for (const m in c) { s += c[m]; if (!MUSCLE_INDEX[m]) bad.push(k + ': unknown muscle ' + m); } if (Math.abs(s - 1) > 0.011) bad.push(k + ': sums to ' + s); };
+    const check = (k, c) => { if (!Object.keys(c).length && k.includes('/')) return;   /* feat 955: an empty row credits nothing on purpose (a stretch, a skill) */ let s = 0; for (const m in c) { s += c[m]; if (!MUSCLE_INDEX[m]) bad.push(k + ': unknown muscle ' + m); } if (Math.abs(s - 1) > 0.011) bad.push(k + ': sums to ' + s); };
     Object.keys(MUSCLE_CONTRIB).forEach(k => { if (!famIds.has(k)) bad.push('MUSCLE_CONTRIB ' + k + ': no such family'); check(k, MUSCLE_CONTRIB[k]); });
     Object.keys(VAR_MUSCLE_CONTRIB).forEach(k => { if (!idx.has(k)) bad.push('VAR_MUSCLE_CONTRIB ' + k + ': no such exercise'); check(k, VAR_MUSCLE_CONTRIB[k]); });
     return { bad, n: Object.keys(VAR_MUSCLE_CONTRIB).length };

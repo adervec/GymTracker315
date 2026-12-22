@@ -39,7 +39,7 @@ test('the mobility map places a stretch by its muscles, not by the words in its 
   expect(r['chin-tuck-stretch'], '"chin to chest" is not a chest stretch').toEqual(['neck']);
   expect(r['cross-body-glute-stretch'], '"opposite shoulder" is not a shoulder stretch').toEqual(['hips']);
   expect(r['knee-to-chest-stretch']).toEqual(['trunk', 'hips']);
-  expect(r['trx-lat-stretch'], 'a stretch outside the mobility families counts too').toEqual(['lats']);
+  expect(r['trx-lat-stretch'], 'a stretch outside the mobility families counts too').toEqual(['lats', 'trunk']);   // feat 955: its text leans to the side, so the side of the trunk is stretched too
   expect(r['hero-pose']).toEqual(expect.arrayContaining(['hipflex', 'knee', 'ankles']));
   expect(r['puppy-pose']).toEqual(expect.arrayContaining(['tspine', 'lats'])); expect(r['downward-dog']).toEqual(expect.arrayContaining(['shoulders', 'hams', 'calves']));
   expect(r['bb-flat-bench'], 'a lift is not mobility work').toEqual([]);

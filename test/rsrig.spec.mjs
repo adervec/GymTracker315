@@ -224,7 +224,7 @@ test('feat 626 — no joint or foot jumps in one frame, in any of the movement t
       for (let i = 4; i < d.length - 4; i++) { const q = [d[i - 4], d[i - 3], d[i - 2], d[i + 2], d[i + 3], d[i + 4]].sort((x, y) => x - y), nb = (q[2] + q[3]) / 2; if (d[i] > 3.5 && d[i] > nb * 2.5 + 1.5 && d[i] >= d[i - 1] && d[i] >= d[i + 1]) out.push(m + ' ' + (i / 60).toFixed(2) + 's ' + who[i] + ' ' + d[i].toFixed(1) + 'cm'); }
       if (T === full && m !== 'tire-flip') { const e = dist(pts(rsFrameAt(spec, T - 1 / 60)), pts(rsFrameAt(spec, 0))); if (e[0] > 6) out.push(m + ' loop ' + e[1] + ' ' + e[0].toFixed(1) + 'cm'); } });   // feat 633 — the box jump steps back down, so every loop closes; feat 877: the tire flip travels a tire on per rep, tire and lifter together
     return { n: names.length, out }; });
-  expect(r.n).toBe(128);   // feat 905: + the bare foot; feat 945: + the tire flip machine
+  expect(r.n).toBe(131);   // feat 905: + the bare foot; feat 945: + the tire flip machine; feat 955: + the face, the hand, one small muscle at a time
   expect(r.out).toEqual([]);
 });
 
@@ -289,6 +289,7 @@ test('feat 636 — the player has a Reel view, and reduced motion gets the still
 });
 
 test('feat 644 — a reel close-up never crops the head', async ({ page }) => {
+  test.setTimeout(90000);   // every movement drawn at 24 moments: about 20 s on a free machine
   const bad = await page.evaluate(() => { const out = []; let zoomed = 0;
     Object.keys(RS_MOTIONS).forEach(id => { const s = RS_MOTIONS[id]('none', {}); s.rig = true; if (!s.equip) s.equip = 'none'; rsApplyMods(s, {});
       const C = rsReelLen(s); for (let k = 0; k < 24; k++) { const t = (k + 0.5) / 24 * C, cam = rsReelCam(s, t); if (!(cam.z > 1.05)) continue; zoomed++;

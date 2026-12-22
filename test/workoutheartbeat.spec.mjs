@@ -59,7 +59,7 @@ test('feat 506 — an ended workout stops beating', async ({ page }) => {
 test('feat 506 — the inactivity auto-end announces itself and records the idle minutes', async ({ page }) => {
   await live(page, 55);   // 55 min since the last set, limit 40 → auto-end
   const r = await page.evaluate(() => {
-    const ended = maybeAutoEndActive();
+    const ended = maybeAutoEndActive() || !!state.sessions[0].endedAt;   // the app's own timer may get there first
     const warn = _eventLog.find(e => e.msg === 'Workout auto-ended (inactivity)');
     return { ended, reason: state.sessions[0].endReason, level: warn && warn.level,
       detail: warn ? warn.detail : null, toast: (document.querySelector('.toast') || {}).textContent || '' };

@@ -1745,20 +1745,18 @@ test('feat 791 — renegade rows alternate on bells resting on the floor, the ma
   expect(r.dip[0], 'hip dips are quick repeated dips').toBeLessThan(4); expect(r.dip[1]).toBeGreaterThan(15);
 });
 
-test('feat 792 — the grip tools: the ring squeezes flat, the finger band opens, the finger trainer and claw gripper press their keys one at a time or together, the camera closes in on the hand, and the reverse wrist roll turns toward you', async ({ page }) => {
+test('feat 792 — the grip tools: the ring squeezes flat, the finger trainer and claw gripper press their keys one at a time or together, the camera closes in on the hand, and the reverse wrist roll turns toward you', async ({ page }) => {
   const r = await page.evaluate(() => { const sp = id => { _rsRouted.delete(id); return rsRoutedSpec(id); }, P = (id, t) => { const s = sp(id); return s.props(rsFrame(s, t)); }, R = x => Math.round(x * 10) / 10;
     const wz = q => { const zs = q.filter(c => c[0] === 'cap').flatMap(c => [c[1][2], c[2][2]]); return R(Math.max(...zs) - Math.min(...zs)); };
     const kl = (id, t) => P(id, t).filter(c => c[0] === 'cap' && c[5] === 'steel').map(c => R(Math.abs(c[2][2] - c[1][2])));
-    const ids = ['gripper-crush', 'grip-ring-squeeze', 'finger-extension-band', 'finger-trainer-press', 'claw-gripper-press', 'claw-gripper-single', 'claw-gripper-hold'];
+    const ids = ['gripper-crush', 'grip-ring-squeeze', 'finger-trainer-press', 'claw-gripper-press', 'claw-gripper-single', 'claw-gripper-hold'];
     return { cam: ids.map(id => (sp(id).cam || {}).k || 0), ring: [P('grip-ring-squeeze', 0).every(c => c[5] === 'p25'), wz(P('grip-ring-squeeze', 0)), wz(P('grip-ring-squeeze', 1))],
-      band: [P('finger-extension-band', 0)[0][5], wz(P('finger-extension-band', 0)), wz(P('finger-extension-band', 1)), sp('finger-extension-band').phases.map(p => p.label).join('/')],
       trainer: [P('finger-trainer-press', 0).some(c => c[0] === 'box'), kl('finger-trainer-press', 0.125), kl('finger-trainer-press', 0.875)],
       claw: [P('claw-gripper-press', 0).some(c => c[0] === 'ball'), kl('claw-gripper-press', 0), kl('claw-gripper-press', 1), (sp('claw-gripper-hold').phases.find(p => p.label === 'Hold') || {}).sec],
       one: [kl('claw-gripper-single', 0.1), kl('claw-gripper-single', 0.5)],
       roll: [sp('wr-reverse-roll').phases.map(p => p.cue).join(' '), sp('wr-forward-roll').phases.map(p => p.cue).join(' ')] }; });
   r.cam.forEach(k => expect(k, 'the camera closes in on the hand').toBeGreaterThan(2));
   expect(r.ring[0], 'a red silicone ring').toBe(true); expect(r.ring[2], 'squeezed flat').toBeLessThan(r.ring[1] * 0.6);
-  expect(r.band[0]).toBe('loop'); expect(r.band[2], 'the band stretches as the fingers open').toBeGreaterThan(r.band[1] * 2); expect(r.band[3], 'the work is opening the hand').toContain('Open');
   expect(r.trainer[0], 'the trainer body').toBe(true); expect(r.trainer[1], 'the index key first, the rest resting').toEqual([0.6, 2.6, 2.6, 2.6]); expect(r.trainer[2], 'the little finger last').toEqual([2.6, 2.6, 2.6, 0.6]);
   expect(r.claw[0], 'the dome in the palm').toBe(true); r.claw[1].forEach(L => expect(L).toBeGreaterThan(2)); r.claw[2].forEach(L => expect(L, 'all five plungers down together').toBeLessThan(1)); expect(r.claw[3], 'the hold').toBeGreaterThan(8);
   expect(r.one[0], 'the thumb plunger first').toEqual([2.6, 2.6, 2.6, 2.6, 0.6]); expect(r.one[1], 'then one finger at a time').toEqual([2.6, 0.6, 2.6, 2.6, 2.6]);

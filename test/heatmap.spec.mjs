@@ -26,7 +26,7 @@ test('heatRegionValues: bench work heats the chest region; unmodeled regions are
     const get = (t) => vals.find(x => x.term === t);
     return { pec: get('Pec / Pectorals').v, forearms: get('Forearms').v, hams: get('Hams / Hamstrings').v, n: vals.length };
   });
-  expect(r.n).toBe(27);            // every wireframe region gets a value entry (feat 602: + neck, jaw; feat 903: + 9 neglected muscles)
+  expect(r.n).toBe(35);            // every wireframe region gets a value entry (feat 602: + neck, jaw; feat 903: + 9 neglected muscles; feat 955: + 6 on the face, the voice box, the throat)
   expect(r.pec).toBeGreaterThan(0);  // bench heats the pecs
   expect(r.forearms).toBe(0);        // feat 602 — modeled now (grip), untouched this week
   expect(r.hams).toBe(0);            // untouched this week
