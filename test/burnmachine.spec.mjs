@@ -1160,7 +1160,7 @@ test('feat 763 — mobility drills each their own shape: the held foot, the box 
       hipBand: bandEnd('ms-banded-hip-extension'), split: [R(F('ms-trailing-leg-extension', 1).legs[1].ankle[1]), R(F('ms-trailing-leg-extension', 1).legs[0].ankle[1])], ballerina: [R(F('ms-reverse-ballerina', 1).legs[1].ankle[1]), P('ms-reverse-ballerina').some(q => q[7] === 'pad')],
       strap: [R(F('ms-super-plates', 1).legs[0].ankle[1]), P('ms-super-plates', 1).filter(q => q[5] === 'loop').length], towel: towel ? R(D([towel[1][0], towel[1][1], gp.legs[0].knee[2]], gp.legs[0].knee)) : null,
       point: [R(Math.max(...F('ms-global-plantar-flexion', 0).legs.map(l => l.knee[1]))), R(Math.max(...F('ms-global-plantar-flexion', 1).legs.map(l => l.knee[1])))], wall: [P('ms-classic-calf-mob').some(q => q[7] === 'wall'), R(F('ms-classic-calf-mob', 1).legs[1].ankle[1])],
-      heel: [bandEnd('ms-banded-heel-cord-anterior'), bandEnd('ms-banded-heel-cord-posterior')], toes: R(F('ms-forefoot-mobilization', 1).legs[0].ankle[1]), side: [sp('ms-lateral-hip-opener').motion, P('ms-lateral-hip-opener').some(q => q[0] === 'ball')],
+      heel: [bandEnd('ms-banded-heel-cord-anterior'), bandEnd('ms-banded-heel-cord-posterior')], toes: R(F('ms-forefoot-mobilization', 1).legs[1].ankle[1]), side: [sp('ms-lateral-hip-opener').motion, P('ms-lateral-hip-opener').some(q => q[0] === 'ball')],
       snap, stick: R(Math.abs(stick[2][1] - stick[1][1])), pull: (J => [R(J.legs[0].knee[2]), R(Math.max(...J.arms.map(a => D(a.grip, J.legs[0].knee))))])(F('ms-single-leg-flexion-er', 1)) }; });
   Object.entries(r.reach).forEach(([id, b]) => expect(b, id + ': reaches').toBe(0)); expect(r.alike, 'no two drills drawn the same').toEqual([]);
   Object.entries(r.floor).forEach(([id, [k, toe]]) => { expect(k, id + ': the knee not in the floor').toBeGreaterThan(3.5); expect(toe, id + ': the toes not through it').toBeGreaterThan(-2); });
@@ -1172,7 +1172,7 @@ test('feat 763 — mobility drills each their own shape: the held foot, the box 
   expect(r.split[0], 'the back heel up').toBeGreaterThan(10); expect(r.split[1], 'the front foot flat').toBe(7); expect(r.ballerina[0], 'the back foot on the bench').toBeGreaterThan(45); expect(r.ballerina[1]).toBe(true);
   expect(r.strap[0], 'the leg straight up').toBeGreaterThan(85); expect(r.strap[1], 'a strap to each hand').toBe(2); expect(r.towel, 'the towel behind the knee').toBeLessThan(14);
   expect(r.point[0], 'sat on the heels').toBeLessThan(9); expect(r.point[1], 'leaning back lifts the knees').toBeGreaterThan(15); expect(r.wall[0]).toBe(true); expect(r.wall[1], 'the back heel down').toBe(7);
-  expect(r.heel[0], 'anterior: the band to a post ahead').toBeGreaterThan(100); expect(r.heel[1], 'posterior: to a post behind').toBeLessThan(-100); expect(r.toes, 'the toes tucked, the heel up').toBeGreaterThan(15); expect(r.side).toEqual(['smash', true]);
+  expect(r.heel[0], 'anterior: the band to a post ahead').toBeGreaterThan(100); expect(r.heel[1], 'posterior: to a post behind').toBeLessThan(-100); expect(r.toes, 'feat 957 - sat, the foot up on the other knee, in the hands').toBeGreaterThan(55); expect(r.side).toEqual(['smash', true]);
   expect(r.pull[0], 'the knee pulled across toward the other shoulder').toBeLessThan(-5); expect(r.pull[1], 'hugged in both hands').toBeLessThan(14);
   expect(r.snap, 'the knee-raise twist rises from the hang without a jump').toBeLessThan(5); expect(r.stick, 'the turning handle stops short of level').toBeGreaterThan(1);
 });
@@ -1471,7 +1471,7 @@ test('feat 777 — cleans from the hang, from blocks and into a full squat, the 
   expect(r.blk[0], 'the block clean starts with the bar above the knees').toBeGreaterThan(55); expect(r.blk[1], 'two blocks under the plates').toEqual([38, 38]); expect(r.blk[2], 'no first pull from blocks').toBe(false);
   expect(r.dj[0], 'the depth jump starts on the box').toBeGreaterThan(30); expect(r.dj[1], 'drops to the floor').toBeGreaterThan(0); expect(r.dj[2], 'and rebounds up').toBeGreaterThan(115); expect(r.dj[3], 'back on the box').toBeGreaterThan(30); expect(r.dj[4]).toContain('Step back up');
   expect(r.dd[0], 'the depth drop does not jump').toBeLessThan(97); expect(r.dd[1]).toContain('Stick');
-  expect(r.bjo[0], 'the box jump-over is seen from the front').toBe('front'); expect(r.bjo[1], 'from one side of the box').toBeLessThan(-45); expect(r.bjo[2], 'to the other').toBeGreaterThan(45); expect(r.bjo[3], 'the feet never pass through the box').toBe(0); expect(r.bjo[4], 'both feet on top').toBe(true); expect(r.bjo[5], 'and back again').toBe(0);
+  expect(r.bjo[0], 'feat 957 - the box jump-over is seen from behind the near side').toBe('three'); expect(r.bjo[1], 'from one side of the box').toBeLessThan(-45); expect(r.bjo[2], 'to the other').toBeGreaterThan(45); expect(r.bjo[3], 'the feet never pass through the box').toBe(0); expect(r.bjo[4], 'both feet on top').toBe(true); expect(r.bjo[5], 'and back again').toBe(0);
   expect(r.snap[0], 'the snap-down needs no box').toBe(0); expect(r.snap[2], 'up on the toes, the arms high').toBe(true); expect(r.snap[3], 'then down into the landing').toBeLessThan(70); expect(r.snap[4]).toContain('Snap down');
 });
 
@@ -1509,7 +1509,7 @@ test('feat 779 — walks that travel: the banded side-step out and back, the mon
   expect(r.mon[1] - r.mon[0], 'the monster walk goes forward and back').toBeGreaterThan(50); expect(r.mon[2], 'the feet stay wide').toBeGreaterThan(15);
   expect(r.car[0], 'carioca travels').toBeGreaterThan(80); expect(r.car[1], 'the trailing leg crosses in front').toBe(true); expect(r.car[2], 'and behind').toBe(true); expect(r.car[3], 'then the other leg, coming back').toBe(true);
   expect(r.car[4], 'the hips turn').toBeGreaterThan(20); expect(r.car[5], 'the shoulders stay square').toBeLessThan(6);
-  expect(r.sta[0], 'up three stairs').toBeGreaterThan(55); expect(r.sta[1], 'no foot passes through a stair').toBe(0); expect(r.sta[2]).toBe(3); expect(r.sta[3]).toBe('front');
+  expect(r.sta[0], 'up three stairs').toBeGreaterThan(55); expect(r.sta[1], 'no foot passes through a stair').toBe(0); expect(r.sta[2]).toBe(3); expect(r.sta[3], 'feat 957 - from behind the near side, where the glutes and calves show').toBe('three');
 });
 
 test('feat 780 — squats on a BOSU, prying at the bottom of the goblet, the horse stance with the hands held, slow breathing squats, the club pendulum into a squat; the pancake, the Pilates saw, the strap, banded hamstring flossing', async ({ page }) => {

@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 test('front-of-body work opens from the front, and a drawing with its own angle keeps it', async ({ page }) => {
   await page.goto('/gym-tracker.html'); await page.waitForFunction(() => typeof rsRoutedSpec === 'function' && VAR_INDEX.size > 0);
   const r = await page.evaluate(() => { const yaw = id => { const c = rsRoutedSpec(id).cam; return c && c.eye ? c.eye.yaw : 26; }, known = new Set([...VAR_INDEX.values()].map(i => i.variation.id));
-    return { curl: yaw('db-curl'), push: yaw('standard-push-up'), shrug: yaw('bb-shrug'), keep: yaw('standing-quad-stretch'), gone: [...Object.keys(RS_YAW_ID), ...RS_YAW_KEEP, ...Object.keys(RS_VIEW0)].filter(i => !known.has(i)), noMove: Object.keys(RS_YAW_MOVE).filter(m => !RS_MOTIONS[m]) }; });
+    return { curl: yaw('db-curl'), push: yaw('standard-push-up'), shrug: yaw('bb-shrug'), keep: yaw('sphinx-push-up'), gone: [...Object.keys(RS_YAW_ID), ...RS_YAW_KEEP, ...Object.keys(RS_VIEW0)].filter(i => !known.has(i)), noMove: Object.keys(RS_YAW_MOVE).filter(m => !RS_MOTIONS[m]) }; });
   expect(r.curl).toBeLessThan(0); expect(r.push).toBeLessThan(0); expect(r.shrug).toBeGreaterThan(26); expect(r.keep).toBe(26); expect(r.gone, 'every id in the tables exists').toEqual([]); expect(r.noMove).toEqual([]);
 });
 test('a neck drill lights the neck close up, and its Side view is the whole body', async ({ page }) => {
