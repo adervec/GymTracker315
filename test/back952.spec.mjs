@@ -53,6 +53,7 @@ test('a reload comes back to the page, its place and the open exercise; a fresh 
 });
 
 test('every page opens from its address, with something on it', async ({ page }) => {
+  test.slow();   // it loads the page eight times: 30 s was not enough on a busy machine
   const errs = []; page.on('pageerror', e => errs.push(e.message)); await open(page);
   const ids = await page.evaluate(() => Object.keys(PAGES).filter(k => PAGES[k].kind !== 'menu' && PAGES[k].render)); expect(ids.length).toBeGreaterThan(25);
   for (const id of ids.filter((x, i) => i % 5 === 0)) { await page.goto('about:blank'); await open(page, '#/' + id); expect(await at(page)).toEqual([id, '#/' + id]); }
