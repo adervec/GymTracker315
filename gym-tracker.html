@@ -1200,15 +1200,30 @@ window.appUpdateNotice = false; /* the app shows its own "Update ready — tap t
   // what it pulled: it starts over (re-reading this device's data) once the hold ends, so nothing typed
   // meanwhile is lost. Apps with their own sync check appFont.cloud.held() or await appFont.cloud.whenFree().
   var holds = 0, freeWaiters = [], RESTART = {};
-  function hold() {
-    holds++; var done = false;
+  // House standard 37: a hold also keeps the screen awake (Wake Lock), taken again when the page returns to the
+  // front, since the browser drops it whenever the page is hidden. hold('reading', { awake: false }) skips that.
+  var awakeHolds = 0, wake = null;
+  function wakeUp() {
+    if (!awakeHolds || wake || document.visibilityState !== 'visible' || !navigator.wakeLock) return;
+    wake = 'asking';
+    navigator.wakeLock.request('screen').then(function (l) {
+      if (!awakeHolds) { l.release(); wake = null; return; }
+      wake = l; l.addEventListener('release', function () { if (wake === l) wake = null; });
+    }, function () { wake = null; /* low battery or not allowed: the screen just sleeps as usual */ });
+  }
+  document.addEventListener('visibilitychange', wakeUp);
+  function hold(why, opts) {
+    var awake = !(opts && opts.awake === false);
+    holds++; if (awake) { awakeHolds++; wakeUp(); }
+    var done = false;
     return function release() {
       if (done) return; done = true;
+      if (awake && --awakeHolds === 0 && wake && wake.release) { wake.release(); wake = null; }
       if (--holds === 0) { var w = freeWaiters; freeWaiters = []; w.forEach(function (f) { f(); }); }
     };
   }
   function whenFree() { return holds ? new Promise(function (r) { freeWaiters.push(r); }) : Promise.resolve(); }
-  cloud.hold = hold; cloud.whenFree = whenFree; cloud.held = function () { return holds > 0; };
+  cloud.hold = hold; cloud.awake = function () { return !!(wake && wake.release); }; cloud.whenFree = whenFree; cloud.held = function () { return holds > 0; };
   function syncDoc(name, h, depth) {
     if (holds) return whenFree().then(function () { return syncDoc(name, h, depth); });
     var key = SYNC_KEY(name), seen = {}, local, st, remote = null, pulled = false;
@@ -1550,6 +1565,44 @@ window.appUpdateNotice = false; /* the app shows its own "Update ready — tap t
     }).observe(document.documentElement, { childList: true, subtree: true });
   });
 
+  // House standard 34: say so when Cowork sync has stopped. On any page that loads cowork.js, with a cloud
+  // sign-in, font.js reads the runner's report (hub-runner-status.json, written after every run) on load and
+  // when the page comes back to the front (at most every 10 minutes). If the last run is more than two
+  // intervals late, or its answering job failed, a bar says when it last ran and on which computer, until the runner is back or
+  // "Got it" (which lasts until the next stall). Never during a held activity.
+  var runnerChecked = 0;
+  function runnerWatch(now) {
+    var A = window.appFont;
+    if (!window.cowork || !A.getAccount() || A.cloud.held() || (!now && Date.now() - runnerChecked < 10 * 60000)) return Promise.resolve();
+    runnerChecked = Date.now();
+    return A.cloud.signIn({ silent: true }).then(function () { return A.cloud.read('hub-runner-status.json'); }).then(function (t) {
+      var st = t ? A.parseJSON(t, 2e5) : null, old = document.getElementById('app-runner-late');
+      var late = st && st.at && Date.now() - Date.parse(st.at) > ((st.every_minutes || 30) * 2 + 10) * 60000;
+      var failing = st && st.jobs && st.jobs.replies && st.jobs.replies.state === 'failed';
+      if (!(late || failing) || store.get('runner-late-ok') === st.at) { if (old) old.remove(); return; }
+      if (old) return;
+      var bar = document.createElement('div');
+      bar.id = 'app-runner-late'; bar.setAttribute('role', 'status');
+      bar.style.cssText = 'position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:2147482999;' +
+        'display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;max-width:calc(100vw - 24px);padding:10px 14px;border-radius:10px;' +
+        'background:#5c1a1a;color:#fff;font:14px/1.3 var(--app-font,system-ui,sans-serif);box-shadow:0 6px 24px rgba(0,0,0,.45)';
+      var text = document.createElement('span');
+      text.textContent = (late ? tr('Cowork sync has stopped: the runner on {host} last ran {when}. Is that computer on?')
+        : tr('Cowork sync is failing on {host} (last tried {when}).'))
+        .replace('{host}', st.host || '?').replace('{when}', A.fmt.relative(st.at));
+      var link = document.createElement('a');
+      link.href = '/portal/settings.html'; link.textContent = tr('Details'); link.style.color = 'inherit';
+      var ok = document.createElement('button');
+      ok.type = 'button'; ok.textContent = tr('Got it');
+      ok.style.cssText = 'font:inherit;color:inherit;background:transparent;border:1px solid currentColor;border-radius:7px;padding:4px 10px;cursor:pointer;min-height:44px';
+      ok.addEventListener('click', function () { store.set('runner-late-ok', st.at); bar.remove(); });
+      bar.append(text, link, ok);
+      document.documentElement.appendChild(bar); // on <html>, so an app re-rendering <body> cannot wipe it
+    }).catch(function () { /* offline or signed out: the offline pill and account chip already say so */ });
+  }
+  window.addEventListener('load', function () { setTimeout(runnerWatch, 3000); }); // after cowork.js and the app have started
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') runnerWatch(); });
+
   // House standard 34: never leave the reader guessing whether the app is working or stuck.
   // appFont.busy(work, label): work is a promise, or a function (sync or async). A thin bar slides along the top
   // after 150 ms (no flicker for fast work) until it settles. Its motion is a CSS transform, which the browser
@@ -1594,7 +1647,7 @@ window.appUpdateNotice = false; /* the app shows its own "Update ready — tap t
     zoomAllowed: zoomAllowed, setZoomAllowed: setZoomAllowed, crashNotice: crashNotice,
     themes: themes, baseThemes: BASE_THEMES, addThemes: addThemes, theme: themeChoice, themeNow: themeNow, setTheme: setTheme,
     cloud: cloud, google: cloud, busy: busy, // google: the helper's first name, kept so older notes still work
-    logSession: logSession, tiles: tiles,
+    logSession: logSession, tiles: tiles, runnerWatch: runnerWatch,
     backup: { list: backupList, peek: backupPeek, build: backupBuild, download: backupDownload, open: idbOpen, decode: dec },
     diagnostics: diagnostics, copyDiagnostics: copyDiagnostics, storageInfo: storageInfo, systemTheme: systemTheme,
     whatsNew: whatsNew, checkWhatsNew: checkWhatsNew, setWhatsNewSilenced: setWhatsNewSilenced,
@@ -4961,6 +5014,8 @@ body.workout-active.on-workout-page .topbar-shortcut-row { display: flex; } /* f
   .toast.show.toast-action { pointer-events: auto; }   /* feat 911 — only a message that DOES something takes the tap. A plain one lets it through: now that messages show over the exercise page (feat 910), "Saved 3 sets" must not swallow the tap on the next exercise */
   /* feat 465 — a toast that DOES something on tap looks tappable; a plain one still just dismisses. */
   .toast.toast-action { cursor: pointer; font-weight: 600; border-left-width: 4px; }
+  .toast .toast-btn { float: inline-end; margin: -4px -6px -4px 12px; min-height: 44px; min-width: 64px; padding: 0 14px; border: 0; border-radius: 6px; background: #b48aff; color: #14101c; font: inherit; font-weight: 700; cursor: pointer; } /* feat 953 */
+  .trash-list { list-style: none; margin: 0; padding: 0; } .trash-list li { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-top: 1px solid var(--border2); font-size: 13px; } .trash-list li > span { flex: 1; min-width: 0; overflow-wrap: anywhere; } .trash-list small { display: block; color: var(--text3); font-size: 12px; } .trash-list .drawer-btn { flex: 0 0 auto; width: auto; min-height: 44px; }
 
   /* feat 468 — Rucking. Tiles, the next-step card, then the sortable history (feat 456's house table). */
   .ruck-page { padding: 4px 0 20px; }
@@ -10669,7 +10724,7 @@ const SYNC_COLLECTION_KEYS = new Set(['plans','bodyComp','stravaActivities','cus
   'exerciseMedia','exerciseSetup','cardioGoals','favoritePlans','favoriteVars','hiddenVars','hiddenMovements',
   'hiddenCategories','mediaWatched','glossaryRead','studyRead','studyPod','logReview','periodReviews','sleepReviews','stepLen']); // feat 513 — logReview syncs per entry · feat 545 periodReviews per period
 // Beyond DEVICE_LOCAL_KEYS, these top-level slices are connection/identity that must never be pushed to the cloud.
-const NEVER_SYNC_EXTRA = ['cloudSync','coworkLocal','deviceId','lastSettingAnchor','aiApi','backupLocal']; // feat 459 — the Anthropic key stays on the device that entered it; feat 465 — "when did I last export" is per-device
+const NEVER_SYNC_EXTRA = ['cloudSync','coworkLocal','deviceId','lastSettingAnchor','aiApi','backupLocal','trash']; // feat 459 — the Anthropic key stays on the device that entered it; feat 465 — "when did I last export" is per-device
 // The object actually written to the cloud file: everything EXCEPT device-local + connection/identity state.
 function syncPayload(st) {
   const o = {};
@@ -10680,7 +10735,7 @@ function syncPayload(st) {
 function bodyDayKey(b) { return b && b.date ? new Date(b.date).toDateString() : null; }
 function bodyNewer(inc, cur) { return ((inc && inc.updatedAt) || '') >= ((cur && cur.updatedAt) || ''); }
 // A plan's recency: highest rev, tiebroken by its newest revision timestamp.
-function planEditTs(p) { if (!p) return ''; const r = p.revisions; const at = (r && r.length) ? r[r.length - 1].at : ''; return at || p.createdAt || ''; }
+function planEditTs(p) { if (!p) return ''; const r = p.revisions; const at = (r && r.length) ? r[r.length - 1].at : ''; const e = at || p.createdAt || ''; return (p.restoredAt || '') > e ? p.restoredAt : e; }
 function planDraftTs(p) { const a = planEditTs(p), d = (p && p.draftAt) || ''; return d > a ? d : a; } // feat 571 — the newest of: last commit, last draft edit
 function planNewer(inc, cur) { const ri = (inc && inc.rev) || 0, rc = (cur && cur.rev) || 0; if (ri !== rc) return ri > rc; return planDraftTs(inc) >= planDraftTs(cur); }
 // Last-write-wins UNION of two record arrays keyed by keyFn; newerFn(inc,cur) breaks ties. Records whose key is
@@ -10723,6 +10778,51 @@ function sessionTs(s) {
   (s.exercises || []).forEach(ex => (ex.sets || []).forEach(set => { if (set && set.ts && set.ts > t) t = set.ts; }));
   return t;
 }
+/* ---- feat 953 — UNDO, NOT "ARE YOU SURE?" (house standard 35). A delete happens at once; for 8 seconds the message offers Undo, and for 30 days
+   what went is under Settings › Data › Recently deleted. Each entry keeps a copy of the thing: a session (with `only`, one exercise of it), a plan, a
+   gym, a measurement, a request, a look, a custom exercise. Putting it back also lifts its tombstone and stamps it newer than the delete, so the
+   other device, which may have heard of the delete already, takes it back too. The trash itself stays on this device. Asking first is kept for wiping
+   everything, for sets not saved yet when you change exercise (feat 499), and for readers who turned on hold-to-confirm. ---- */
+const TRASH_DAYS = 30, TRASH_MAX = 200, TRASH_LISTS = { gym: 'gyms', planreq: 'planRequests', ask: 'analysisRequests', look: 'rsAvatars', custom: 'customVariations' };
+function trashList() { const cut = Date.now() - TRASH_DAYS * 864e5; return (Array.isArray(state.trash) ? state.trash : []).filter(e => e && e.id && e.data && new Date(e.at).getTime() >= cut); }
+function undoToast(msg, undo) { toast(msg, 8000, undo, t('Undo')); }
+function deleteWithUndo(kind, label, data, gone, back) {   // back: anything else that should return with Undo (a draft)
+  const e = { id: newUuid(), kind, label: String(label || '').slice(0, 160), at: new Date().toISOString(), data: _deepClone(data) };
+  state.trash = [e, ...trashList()].slice(0, TRASH_MAX); gone(); saveState(); render();
+  undoToast(t('Deleted: {name}', { name: e.label }), () => { restoreFromTrash(e.id); if (back) back(); });
+}
+function restoreFromTrash(id) {
+  const e = trashList().find(x => x.id === id); if (!e || roBlocked('put it back')) return false;
+  const now = new Date().toISOString(), d = _deepClone(e.data), lift = (k, key) => { if (Array.isArray(state[k])) state[k] = state[k].filter(x => x.id !== key); };
+  if (e.kind === 'session') {
+    const only = d.only, s = d.session, k = sessionKey(s), cur = state.sessions.find(x => sessionKey(x) === k), key = x => trackingKey(x.varUuid, x.subUuid); lift('deletedSessions', k);
+    if (only) s.exercises = s.exercises.filter(x => key(x) === only);
+    if (cur) s.exercises.forEach((x, i) => { if (!cur.exercises.some(c => key(c) === key(x))) cur.exercises.splice(Math.min(i, cur.exercises.length), 0, x); }); else state.sessions.push(s);
+    (cur || s).updatedAt = now;
+  } else if (e.kind === 'notes') { const cur = state.sessions.find(x => sessionKey(x) === d.key); if (cur) { cur.notes = d.notes; cur.updatedAt = now; } }
+  else if (e.kind === 'plan') { lift('deletedPlans', d.id); d.restoredAt = now; state.plans = (state.plans || []).filter(x => x.id !== d.id).concat(d); }
+  else if (e.kind === 'body') { const k = bodyDayKey(d); lift('deletedBody', k); d.updatedAt = now; state.bodyComp = (state.bodyComp || []).filter(x => bodyDayKey(x) !== k).concat(d); }
+  else { const L = TRASH_LISTS[e.kind]; if (!L) return false; const same = x => (x.uuid || x.id) === (d.uuid || d.id); state[L] = (state[L] || []).filter(x => !same(x)).concat(Object.assign(d, e.kind === 'gym' || e.kind === 'look' || e.kind === 'custom' ? {} : { updatedAt: now })); if (e.kind === 'custom') applyCustomVariations(); }
+  state.trash = trashList().filter(x => x.id !== id); saveState(); render(); if (currentPage.startsWith('set-')) renderSettingsDrawer(); toast(t('Put back: {name}', { name: e.label })); return true;
+}
+// one exercise out of one workout; the workout goes with its last one
+function removeExerciseFrom(session, varUuid, subUuid, back) {
+  const key = trackingKey(varUuid, subUuid);
+  deleteWithUndo('session', displayName(varUuid, subUuid) + ' · ' + fmtDate(session.date), { session, only: key }, () => {
+    session.exercises = session.exercises.filter(x => trackingKey(x.varUuid, x.subUuid) !== key);
+    if (session.exercises.length) touchSession(session); else { tombstoneSession(session); state.sessions = state.sessions.filter(s => s !== session); }   // the History page's delete left no tombstone: the next sync brought it back
+  }, back);
+}
+function trashHtml() {
+  const L = trashList(), icon = { session: '🏋️', notes: '📝', plan: '📋', gym: '📍', body: '⚖️', planreq: '🤝', ask: '🔬', look: '🧍', custom: '✚' };
+  return `<div style="font-size:13px;color:var(--text3);margin-bottom:8px;line-height:1.5;">${L.length ? t('Kept on this device for 30 days, then removed for good.') : t('Nothing deleted in the last 30 days.')}</div>
+    ${L.length ? `<ul class="trash-list">${L.slice(0, _trashAll ? TRASH_MAX : 5).map(e => `<li><span>${icon[e.kind] || ''} ${escapeHtml(e.label)}<small>${escapeHtml(fmtAgo(e.at))}</small></span><button type="button" class="drawer-btn" data-trash-back="${escapeAttr(e.id)}">${t('Put back')}</button></li>`).join('')}</ul>` : ''}
+    ${L.length > 5 && !_trashAll ? `<button type="button" class="drawer-btn" id="trash-all">${t('Show all {n}', { n: L.length })}</button>` : ''}`;
+}
+let _trashAll = false;
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-trash-back], #trash-all'); if (!b) return; if (b.id === 'trash-all') { _trashAll = true; renderSettingsDrawer(); } else restoreFromTrash(b.dataset.trashBack); });
+// readers who turned on hold-to-confirm still hold; everyone else gets Undo
+function holdFirst(btnEl) { return longPressEnabled() && btnEl ? guardedConfirm('', btnEl) : Promise.resolve(true); }
 function tombstoneSession(s) {
   if (!s) return;
   if (!Array.isArray(state.deletedSessions)) state.deletedSessions = [];
@@ -12801,7 +12901,7 @@ function renderAnalysisPage(main) {
   }));
   main.querySelectorAll('[data-ar-edit]').forEach(b => b.addEventListener('click', () => { _analysisEditId = b.dataset.arEdit; refresh(); }));
   main.querySelectorAll('[data-ar-del]').forEach(b => b.addEventListener('click', async () => {
-    if (await confirmDialog(t('Delete this analysis request?'), { danger: true, okLabel: t('Delete') })) { const id = b.dataset.arDel; deleteAnalysisRequest(id); if (_analysisEditId === id) _analysisEditId = null; refresh(); }
+    const r = _analysisReqs().find(x => x.id === b.dataset.arDel); if (r) deleteWithUndo('ask', r.q, r, () => { deleteAnalysisRequest(r.id); if (_analysisEditId === r.id) _analysisEditId = null; });
   }));
 }
 
@@ -15339,7 +15439,7 @@ function bindGymsSection(body, refresh) {
   body.querySelectorAll('[data-gym-edit]').forEach(b => b.addEventListener('click', () => { gymEditId = (gymEditId===b.dataset.gymEdit?null:b.dataset.gymEdit); refresh(); }));
   body.querySelectorAll('[data-gym-done]').forEach(b => b.addEventListener('click', () => { gymEditId = null; refresh(); }));
   body.querySelectorAll('[data-gym-del]').forEach(b => b.addEventListener('click', () => {
-    guardedConfirm('Delete this gym?', b).then(ok => { if (ok) { deleteGym(b.dataset.gymDel); gymEditId = null; refresh(); render(); toast(t('Gym deleted')); } });
+    holdFirst(b).then(ok => { const g = (state.gyms || []).find(x => x.id === b.dataset.gymDel), was = state.activeGymId; if (!ok || !g || roBlocked('delete a gym')) return; deleteWithUndo('gym', g.name, g, () => { deleteGym(g.id); gymEditId = null; }, () => { state.activeGymId = was; saveState(); render(); }); refresh(); });
   }));
   body.querySelectorAll('[data-gym-name]').forEach(inp => inp.addEventListener('change', () => {
     const g = state.gyms.find(x => x.id === inp.dataset.gymName); if (g) { g.name = inp.value.trim() || g.name; saveState(); refresh(); }
@@ -16440,6 +16540,9 @@ function renderSettingsDrawer() {
       <button class="drawer-btn" id="ref-export-html-btn">${t('📖 Export Reference HTML')}</button>
     </div>
 
+    <div class="drawer-section-title" data-sec-id="trash">${t('Recently deleted')}</div>
+    ${trashHtml()}
+
     <div class="drawer-section-title" data-sec-id="activity-log">Activity &amp; Error Log</div>
     <div style="font-size:12px;color:var(--text3);margin-bottom:8px;line-height:1.5;">
       ${t.n('{length} entry (last {LOG_MAX}). Kept separate from your data — never written into the export JSON.', '{length} entries (last {LOG_MAX}). Kept separate from your data — never written into the export JSON.', (_eventLog.length), { length: (_eventLog.length), LOG_MAX: (LOG_MAX) })}
@@ -16660,12 +16763,13 @@ function renderSettingsDrawer() {
 
   // Reference: hidden flags + custom variations (feat 23 / 16)
   body.querySelector('#reset-hidden-btn')?.addEventListener('click', () => {
-    guardedConfirm('Reset all hidden flags?', body.querySelector('#reset-hidden-btn')).then(ok => {
-      if (ok) { resetHidden(); renderSettingsDrawer(); render(); toast(t('Hidden flags reset')); }
+    holdFirst(body.querySelector('#reset-hidden-btn')).then(ok => {
+      if (!ok) return; const was = [_deepClone(state.hiddenVars), _deepClone(state.hiddenMovements)]; resetHidden(); renderSettingsDrawer(); render(); undoToast(t('Hidden flags reset'), () => { [state.hiddenVars, state.hiddenMovements] = was; saveState(); renderSettingsDrawer(); render(); });
     });
   });
   body.querySelectorAll('[data-cv-del]').forEach(b => b.addEventListener('click', () => {
-    if (removeCustomVariation(b.dataset.cvDel)) { renderSettingsDrawer(); render(); toast(t('Custom variation removed')); }
+    const cv = (state.customVariations || []).find(c => c.uuid === b.dataset.cvDel); if (cv && varHasLoggedSets(cv.uuid)) removeCustomVariation(cv.uuid);   // it says why not
+    else if (cv) { deleteWithUndo('custom', cv.title, cv, () => removeCustomVariation(cv.uuid)); renderSettingsDrawer(); }
   }));
   body.querySelectorAll('[data-cv-basis]').forEach(sel => sel.addEventListener('change', () => {
     const cv = state.customVariations.find(c => c.uuid === sel.dataset.cvBasis);
@@ -16676,8 +16780,8 @@ function renderSettingsDrawer() {
   body.querySelector('#log-export-btn')?.addEventListener('click', exportLog);
   body.querySelector('#log-share-btn')?.addEventListener('click', shareLog); // feat 465
   body.querySelector('#log-clear-btn')?.addEventListener('click', () => {
-    guardedConfirm('Clear the activity & error log?', body.querySelector('#log-clear-btn')).then(ok => {
-      if (ok) { clearLog(); renderSettingsDrawer(); toast(t('Log cleared')); }
+    holdFirst(body.querySelector('#log-clear-btn')).then(ok => {
+      if (!ok) return; const was = _eventLog.slice(); clearLog(); renderSettingsDrawer(); undoToast(t('Log cleared'), () => { _eventLog = was; persistLog(); renderSettingsDrawer(); });
     });
   });
 
@@ -16946,7 +17050,7 @@ const SETTINGS_PAGE_SECS = {
   'set-device':   ['device'],                        // feat 402 — phone sensors + connected hardware (shake, HR monitor)
   'set-analytics':['analytics', 'live-dashboard'],   // feat 402 — live in-session analytics (pace, live score, dashboard cards)
   // feat 405 — Data is now a normal settings page (no more full-screen overlay); cowork + Strava reconciliation split off.
-  'set-data':     ['data', 'data-categories', 'info-pack', 'activity-log', 'cloud-sync', 'exercise-media', 'danger-zone'],
+  'set-data':     ['data', 'trash', 'data-categories', 'info-pack', 'activity-log', 'cloud-sync', 'exercise-media', 'danger-zone'],
   'set-cowork':   ['ai-brief', 'ai-cowork', 'strava-reconcile'], // AI brief sits above AI Cowork so its "folder above" note holds
 };
 function _relocateSettingsPage() {
@@ -17117,7 +17221,7 @@ function escapeAttr(s) {
 // the user would otherwise have to act on from memory carries the action with it.
 // feat 910 — above whichever keys are open, never on them (also called when a keyboard opens under a message already showing)
 function placeToast() { const kb = document.querySelector('.numpad-sheet.open, .osk-kb.open'), t = document.getElementById('trk-toast'); if (t) t.style.bottom = kb ? kb.offsetHeight + 10 + 'px' : ''; }
-function toast(msg, durationMs = 2500, action = null) {
+function toast(msg, durationMs = 2500, action = null, label = '') {   // feat 953 — label: the action gets its own button (Undo); a tap elsewhere only closes the message
   const t = document.getElementById('trk-toast');
   if (!t) return;
   placeToast();
@@ -17126,6 +17230,7 @@ function toast(msg, durationMs = 2500, action = null) {
   // eslint-disable-next-line no-unused-expressions
   t.offsetHeight; // force reflow so transition restarts cleanly
   t.textContent = msg;
+  if (label) { const b = document.createElement('button'); b.type = 'button'; b.className = 'toast-btn'; b.textContent = label; t.append(b); }
   t.classList.add('show');
   t.classList.toggle('toast-action', !!action);
   window._toastAction = action;
@@ -17140,9 +17245,10 @@ function toast(msg, durationMs = 2500, action = null) {
 document.addEventListener('DOMContentLoaded', () => {
   const t = document.getElementById('trk-toast');
   if (!t) return;
-  t.addEventListener('click', () => {
+  t.addEventListener('click', e => {
     t.classList.remove('show');
     clearTimeout(window._toastT);
+    if (t.querySelector('.toast-btn') && !e.target.closest('.toast-btn')) window._toastAction = null;   // feat 953
     const a = window._toastAction;
     window._toastAction = null; // one-shot, cleared before running so a throwing action can't re-arm
     if (a) { try { a(); } catch (e) {} }
@@ -31318,7 +31424,7 @@ async function rsSavedOpen(id) {
   if (v === 'wear') { const fig = a.fig === 'f' ? 'f' : 'm'; state.rsFigure = fig; state.rsAvatar = Object.assign({}, state.rsAvatar || {}, { [fig]: rsLook(fig, a.look) }); }
   else if (v === 'update') { const fig = rsFigure(); state.rsAvatars = list.map(x => x.id === id ? Object.assign({}, x, { fig, look: rsLook(fig), updatedAt: new Date().toISOString() }) : x); }
   else if (v === 'rename') { const n = await promptDialog({ title: t('Rename'), value: a.name, okLabel: t('Save') }); if (!n) return; state.rsAvatars = list.map(x => x.id === id ? Object.assign({}, x, { name: String(n).slice(0, 40), updatedAt: new Date().toISOString() }) : x); }
-  else if (v === 'delete') { if (typeof confirmDialog === 'function' && !(await confirmDialog(t('Delete the look "{name}"?', { name: a.name }), { title: t('Delete'), danger: true, okLabel: t('Delete') }))) return; state.rsAvatars = list.filter(x => x.id !== id); }
+  else if (v === 'delete') { deleteWithUndo('look', a.name, a, () => { state.rsAvatars = list.filter(x => x.id !== id); }, () => rsSavedRepaint()); }
   else return;
   if (typeof saveState === 'function') saveState(); rsSavedRepaint();
 }
@@ -32157,17 +32263,14 @@ function bindMediaWizard() {
   tb.querySelector('#mw-purge-nonembed')?.addEventListener('click', () => { // feat 294 — purge all non-embeddable (link-only) media
     const n = countNonEmbeddableMedia();
     if (!n) { toast(t('No link-only media to purge')); return; }
-    confirmDialog(`Remove all ${n} link-only clip${n === 1 ? '' : 's'}? These are external links with no inline preview (embeddable videos and images are kept). This can't be undone — export your media first if unsure.`, { title: t('Purge link-only media?'), okLabel: t('🗑 Purge {n}', { n: (n) }), cancelLabel: t('Keep'), danger: true }).then(ok => {
-      if (!ok) return;
-      const removed = purgeNonEmbeddableMedia();
-      renderMediaWizard();
-      toast(`Purged ${removed} link-only clip${removed === 1 ? '' : 's'}`);
-      if (typeof logInfo === 'function') logInfo('Purged link-only media', removed + ' removed');
-    });
+    const was = _deepClone(state.exerciseMedia), removed = purgeNonEmbeddableMedia();
+    renderMediaWizard();
+    undoToast(`Purged ${removed} link-only clip${removed === 1 ? '' : 's'}`, () => { state.exerciseMedia = was; saveState(); renderMediaWizard(); });
+    if (typeof logInfo === 'function') logInfo('Purged link-only media', removed + ' removed');
   });
   body.querySelectorAll('[data-mw-purge]').forEach(b => b.addEventListener('click', () => { // feat 237 — purge a whole creator
-    const name = b.dataset.mwPurge, n = +b.dataset.mwPurgeN || 0;
-    confirmDialog(`Remove all ${n} reference link${n === 1 ? '' : 's'} from ${name}? This can't be undone (export your media first if unsure).`, { title: t('Purge creator?'), okLabel: t('Purge'), cancelLabel: t('Keep'), danger: true }).then(ok => { if (!ok) return; const removed = purgeCreator(name); renderMediaWizard(); toast(`Purged ${removed} link${removed === 1 ? '' : 's'} from ${name}`); });
+    const name = b.dataset.mwPurge, was = _deepClone(state.exerciseMedia), removed = purgeCreator(name); renderMediaWizard();
+    undoToast(`Purged ${removed} link${removed === 1 ? '' : 's'} from ${name}`, () => { state.exerciseMedia = was; saveState(); renderMediaWizard(); });
   }));
   body.querySelectorAll('[data-mw-open]').forEach(b => b.addEventListener('click', () => { try { window.open(b.dataset.mwOpen, '_blank', 'noopener'); } catch (_) {} }));
   body.querySelectorAll('[data-mw-preview]').forEach(b => b.addEventListener('click', () => { // feat 238 — toggle the inline embed preview
@@ -37164,7 +37267,7 @@ function bindPlanRequests(body) {
   });
   body.querySelectorAll('[data-preq-edit]').forEach(b => b.addEventListener('click', () => { _planReqEdit = b.dataset.preqEdit; renderPlansOverlay(); document.getElementById('preq-input')?.focus(); }));
   body.querySelectorAll('[data-preq-del]').forEach(b => b.addEventListener('click', () => {
-    confirmDialog(t('Delete this plan request? Plans it already produced stay in your library.'), { danger: true, okLabel: t('Delete') }).then(ok => { if (ok) { deletePlanRequest(b.dataset.preqDel); renderPlansOverlay(); } });
+    const r = _planReqs().find(x => x.id === b.dataset.preqDel); if (r) deleteWithUndo('planreq', r.q, r, () => deletePlanRequest(r.id));   // the plans it produced stay
   }));
   body.querySelectorAll('[data-preq-open]').forEach(b => b.addEventListener('click', () => openPlanView(b.dataset.preqOpen)));
 }
@@ -37214,7 +37317,7 @@ function bindPlansList(body) {
   body.querySelectorAll('[data-queue-down]').forEach(b => b.addEventListener('click', (e) => { e.stopPropagation(); queueMovePlan(b.dataset.queueDown, 1); renderPlansOverlay(); }));
   body.querySelectorAll('[data-queue-open]').forEach(b => b.addEventListener('click', (e) => { e.stopPropagation(); _plansExpandId = b.dataset.queueOpen; renderPlansOverlay(); }));
   body.querySelector('#pq-clear')?.addEventListener('click', () => {
-    guardedConfirm('Clear the try-later queue?', body.querySelector('#pq-clear')).then(ok => { if (ok) { queueClearPlans(); renderPlansOverlay(); toast(t('Queue cleared')); } });
+    holdFirst(body.querySelector('#pq-clear')).then(ok => { if (!ok) return; const was = _deepClone(state.planQueue); queueClearPlans(); renderPlansOverlay(); undoToast(t('Queue cleared'), () => { state.planQueue = was; saveState(); renderPlansOverlay(); }); });
   });
   body.querySelector('[data-plan-queued]')?.addEventListener('click', () => { _plansQueueOnly = !_plansQueueOnly; _plansPage = 0; renderPlansOverlay(); });
   body.querySelector('#plan-clear-filters')?.addEventListener('click', () => {
@@ -37223,7 +37326,7 @@ function bindPlansList(body) {
   body.querySelectorAll('[data-plan-use]').forEach(b => b.addEventListener('click', () => planUseForWorkout(b.dataset.planUse)));
   body.querySelectorAll('[data-plan-view]').forEach(b => b.addEventListener('click', () => { _plansEditId = b.dataset.planView; _plansViewMode = true; _plansRevView = false; renderPlansOverlay(); })); // feat 276 — read-only view
   body.querySelectorAll('[data-plan-edit]').forEach(b => b.addEventListener('click', () => { _plansEditId = b.dataset.planEdit; _plansViewMode = false; renderPlansOverlay(); }));
-  body.querySelectorAll('[data-plan-del]').forEach(b => b.addEventListener('click', () => { guardedConfirm('Delete this plan?', b).then(ok => { if (ok) { tombstonePlan(b.dataset.planDel); state.plans = (state.plans || []).filter(p => p.id !== b.dataset.planDel); saveState(); renderPlansOverlay(); } }); })); // feat 328 — tombstone so the delete propagates and isn't resurrected by a cross-device merge
+  body.querySelectorAll('[data-plan-del]').forEach(b => b.addEventListener('click', () => { holdFirst(b).then(ok => { const p = getPlan(b.dataset.planDel); if (ok && p) deleteWithUndo('plan', p.name, p, () => { tombstonePlan(p.id); state.plans = (state.plans || []).filter(x => x.id !== p.id); }); }); })); // feat 328 — tombstone so the delete propagates and isn't resurrected by a cross-device merge
   body.querySelector('#plan-new-btn')?.addEventListener('click', () => { const p = { id: newUuid(), name: 'New Plan', steps: [{ id:newUuid(), sets:3, options:[] }] }; state.plans = state.plans || []; state.plans.push(p); saveState(); _plansEditId = p.id; renderPlansOverlay(); });
   body.querySelector('#plan-new-from-workout')?.addEventListener('click', openPlanFromWorkout); // feat 155
 }
@@ -37426,8 +37529,7 @@ function bindPlanEditor(body, plan) {
   // feat 162 — revision controls: Commit snapshots the draft, Revert discards uncommitted edits, History lists revisions.
   body.querySelector('#plan-commit-btn')?.addEventListener('click', () => { const r = commitPlanRevision(plan); renderPlansOverlay(); toast(t('✔ Committed rev {r}', { r: (r) })); });
   body.querySelector('#plan-revert-btn')?.addEventListener('click', () => {
-    confirmDialog(t('Discard uncommitted changes and revert to the last committed revision?'), { title: t('Revert plan'), okLabel: t('Revert'), danger: true })
-      .then(ok => { if (ok) { revertPlanToCommitted(plan); renderPlansOverlay(); toast(t('↩ Reverted to last commit')); } });
+    const was = _deepClone(plan); revertPlanToCommitted(plan); renderPlansOverlay(); undoToast(t('↩ Reverted to last commit'), () => putPlanBack(was));
   });
   body.querySelector('#plan-author-btn')?.addEventListener('click', () => {
     promptDialog({ title: t('Plan author'), message: t('Who authored this plan?'), value: plan.author || 'You', placeholder: t('Author'), maxLength: 40 })
@@ -37481,10 +37583,10 @@ function renderPlanHistory(body, plan) {
   body.querySelector('#plan-hist-back')?.addEventListener('click', () => { _plansRevView = false; renderPlansOverlay(); });
   body.querySelectorAll('[data-rev-restore]').forEach(b => b.addEventListener('click', () => {
     const rev = +b.dataset.revRestore;
-    confirmDialog(t('Restore revision {rev} into the working draft? Your current draft is replaced (Commit afterwards to record it as a new revision).', { rev: (rev) }), { title: t('Restore revision'), okLabel: t('Restore') })
-      .then(ok => { if (ok && restorePlanRevision(plan, rev)) { _plansRevView = false; renderPlansOverlay(); toast(t('↩ Restored rev {rev} to the draft', { rev: (rev) })); } });
+    const was = _deepClone(plan); if (restorePlanRevision(plan, rev)) { _plansRevView = false; renderPlansOverlay(); undoToast(t('↩ Restored rev {rev} to the draft', { rev: (rev) }), () => putPlanBack(was)); }
   }));
 }
+function putPlanBack(was) { state.plans = state.plans.map(p => p.id === was.id ? was : p); saveState(); renderPlansOverlay(); }   // feat 953
 function renderOptionPicker(body, plan) {
   const mode = _plansOptMode || 'mv';
   const tabs = [['mv', 'Movement / variation'], ['muscle', 'Muscle'], ['regex', 'Name match']]
@@ -39110,21 +39212,16 @@ function discardActiveWorkout() {
   if (roBlocked('discard the workout')) return;
   const active = getActiveSession();
   if (!active) { toast(t('No active workout')); return; }
-  const sets = (active.exercises || []).reduce((c, e) => c + (e.sets || []).length, 0);
-  confirmDialog(`Discard this entire workout? ${sets} logged set${sets === 1 ? '' : 's'} from today will be permanently removed — as if the session never happened. This can't be undone.`,
-    { title: t('Discard workout?'), okLabel: t('🗑 Discard workout'), cancelLabel: t('Keep it'), danger: true }).then(ok => {
-      if (!ok) return;
-      clearPending();                                    // drop any in-progress log
-      if (typeof stopMetronome === 'function') stopMetronome();
-      tombstoneSession(active);                          // feat 95 — record the deletion so sync won't resurrect it
-      state.sessions = (state.sessions || []).filter(s => s !== active);
-      saveState();
-      toast(t('🗑 Workout discarded'));
-      if (typeof refreshRestBar === 'function') refreshRestBar();
-      if (typeof refreshTopbarLive === 'function') refreshTopbarLive(); // feat 287 — clear the ⏱ elapsed stat too
-      releaseWakeLock(); // feat 160
-      render();
-    });
+  const draft = _deepClone(pending);
+  deleteWithUndo('session', t('Workout, {date}', { date: fmtDate(active.date) }), { session: active }, () => {
+    clearPending();                                    // drop any in-progress log
+    if (typeof stopMetronome === 'function') stopMetronome();
+    tombstoneSession(active);                          // feat 95 — record the deletion so sync won't resurrect it
+    state.sessions = (state.sessions || []).filter(s => s !== active);
+    if (typeof refreshRestBar === 'function') refreshRestBar();
+    if (typeof refreshTopbarLive === 'function') refreshTopbarLive(); // feat 287 — clear the ⏱ elapsed stat too
+    releaseWakeLock(); // feat 160
+  }, () => { pending = draft; savePending(); render(); });
 }
 
 // Actually end the active workout (after any unsaved-set resolution).
@@ -40221,27 +40318,11 @@ function renderExerciseDetail(main, key) {
       const date = btn.dataset.delSession;
       const varUuid = btn.dataset.varuuid;
       const subUuid = btn.dataset.subuuid || null;
-      const name = displayName(varUuid, subUuid);
       if (roBlocked('delete sets')) return;
-      confirmDialog(`Delete this set from ${fmtDate(date)}?\n\n${name}\n\nThis cannot be undone.`, { title: t('Delete set'), danger: true, okLabel: t('Delete') }).then(ok => { // feat 86
-        if (!ok) return;
-        const session = state.sessions.find(s => s.date === date);
-        if (!session) return;
-        session.exercises = session.exercises.filter(e =>
-          !(e.varUuid === varUuid && (e.subUuid || null) === (subUuid || null))
-        );
-        if (session.exercises.length === 0) {
-          state.sessions = state.sessions.filter(s => s.date !== date);
-        }
-        saveState();
-        toast(t('Deleted'));
-        // If this was the last record for the exercise, go back to list
-        const stillHas = state.sessions.some(s =>
-          s.exercises.some(e => e.varUuid === varUuid && (e.subUuid || null) === (subUuid || null))
-        );
-        if (!stillHas) { historyView = 'list'; historyKey = null; }
-        render();
-      });
+      const session = state.sessions.find(s => s.date === date); if (!session) return;
+      removeExerciseFrom(session, varUuid, subUuid);
+      // if this was the last record for the exercise, go back to the list
+      if (!state.sessions.some(s => s.exercises.some(e => e.varUuid === varUuid && (e.subUuid || null) === (subUuid || null)))) { historyView = 'list'; historyKey = null; render(); }
     });
   });
 }
@@ -47054,11 +47135,9 @@ function renderBody(main) {
     bodyEditDate = b.dataset.bcEdit; bodyFormOpen = true; renderBody(main);
   }));
   main.querySelectorAll('[data-bc-del]').forEach(b => b.addEventListener('click', () => {
-    guardedConfirm('Delete this measurement?', b).then(ok => {
-      if (!ok) return;
-      tombstoneBody(bodyDayKey({ date: b.dataset.bcDel })); // feat 328 — propagate the delete across devices
-      state.bodyComp = state.bodyComp.filter(x => x.date !== b.dataset.bcDel);
-      saveState(); logInfo('Body measurement deleted'); renderBody(main);
+    holdFirst(b).then(ok => {
+      const m = state.bodyComp.find(x => x.date === b.dataset.bcDel); if (!ok || !m) return;
+      deleteWithUndo('body', t('Measurement, {date}', { date: fmtDate(m.date) }), m, () => { tombstoneBody(bodyDayKey(m)); state.bodyComp = state.bodyComp.filter(x => x !== m); logInfo('Body measurement deleted'); }); // feat 328 — the tombstone carries the delete to other devices
     });
   }));
   // feat 220 — avatar bindings
@@ -47948,6 +48027,7 @@ function closeLogModal() {
 // cleared) is a silent no-op rather than a second toast.
 function doClearPending() {
   if (!hasPendingData() && !pending.varUuid) return;
+  const was = { p: _deepClone(pending), m: { ...modalState } };   // feat 953
   clearPending();
   modalState.showPicker = true;
   modalState.isEditing = false;
@@ -47957,12 +48037,12 @@ function doClearPending() {
   pending.sets = [{ w:'', r:'' }];
   renderModal();
   updateFAB();
-  toast(t('Cleared'));
+  undoToast(t('Cleared'), () => { pending = was.p; ['showPicker', 'isEditing', 'editingSessionDate', 'supersetMode', 'supersetPick'].forEach(k => { modalState[k] = was.m[k]; }); savePending(); if (modalState.open) renderModal(); else render(); updateFAB(); });
 }
 function clearPendingModal() {
   if (!hasPendingData() && !pending.varUuid) { toast(t('Nothing to clear')); return; }
   // feat 32 — hold-to-confirm replaces the popup when enabled; feat 200 — a direct hold on Clear skips both
-  guardedConfirm('Clear current exercise and sets?', document.getElementById('trk-modal-clear')).then(ok => { if (ok) doClearPending(); });
+  holdFirst(document.getElementById('trk-modal-clear')).then(ok => { if (ok) doClearPending(); });
 }
 
 /* ============================================================
@@ -48069,17 +48149,13 @@ function saveNotes() {
 }
 
 function clearNotes() {
-  confirmDialog(t('Clear all notes for this session?'), { title: t('Clear notes'), danger: true, okLabel: t('Clear') }).then(ok => { // feat 86
-    if (!ok) return;
-    const session = state.sessions.find(s => s.date === notesEditingSession);
-    if (!session) return;
-    const loc = session.notes && session.notes.location; // feat 259 — keep the gym/location; only the subjective notes are cleared
+  const session = state.sessions.find(s => s.date === notesEditingSession);
+  if (!session || !session.notes) { closeNotesModal(); return; }
+  closeNotesModal();
+  deleteWithUndo('notes', t('Notes, {date}', { date: fmtDate(session.date) }), { key: sessionKey(session), notes: session.notes }, () => {
+    const loc = session.notes.location; // feat 259 — keep the gym/location; only the subjective notes are cleared
     if (loc) session.notes = { location: loc }; else delete session.notes;
     touchSession(session); // feat 95
-    saveState();
-    closeNotesModal();
-    render();
-    toast(t('Notes cleared'));
   });
 }
 
@@ -51027,7 +51103,7 @@ function showFixWeightsPopup() {
   // Now you pick one, its fields appear, the preview says what it will do, and a single button does it.
   const U = state.unit;
   back.innerHTML = `<div class="choice-sheet"><div class="choice-title">${t('🛠 Fix logged weights')}</div>
-    <div class="choice-msg">${t('Pick ONE fix for this exercise\'s logged weights, check the preview, then press the button. Nothing changes until you confirm.')}</div>
+    <div class="choice-msg">${t('Pick ONE fix for this exercise\'s logged weights, check the preview, then press the button. Undo takes it back.')}</div>
     <div class="pud-seg" id="fixw-mode" role="radiogroup" aria-label="${escapeAttr(t('Which fix'))}">
       <button type="button" role="radio" aria-checked="false" data-fixw-mode="mult"><b>${t('✖ Multiply')}</b><span>${t('total ↔ one side')}</span></button>
       <button type="button" role="radio" aria-checked="false" data-fixw-mode="squash"><b>${t('⤵ Squash')}</b><span>${t('cap heavy sets')}</span></button>
@@ -51066,7 +51142,6 @@ function showFixWeightsPopup() {
       const p = rescaleVariationWeights(pending.varUuid, factor, since, false);
       if (!p.sets) return { msg: 'No logged sets in this range.', none: t('Nothing to rescale in this range') };
       return { ok: true, msg: `${pl(p.sets, 'set')} across ${pl(p.sessions, 'session')} will be rescaled ×${factor}.`, label: t('✖ Multiply by {factor}', { factor }),
-        confirm: `Multiply ${p.sets} logged set weight${p.sets === 1 ? '' : 's'} in ${pl(p.sessions, 'session')} by ${factor}? This rewrites history.`, okLabel: t('Rescale'),
         run: () => rescaleVariationWeights(pending.varUuid, factor, since, true), done: r => `✅ ${r.sets} set weight${r.sets === 1 ? '' : 's'} ×${factor}` };
     }
     let pred, to, what, label;
@@ -51075,7 +51150,6 @@ function showFixWeightsPopup() {
     const p = setVariationWeightsWhere(pending.varUuid, pred, to, false);
     if (!p.sets) return { msg: t('No logged sets match') };
     return { ok: true, msg: `${pl(p.sets, 'set')} in ${pl(p.sessions, 'session')} ${what}.`, label,
-      confirm: `Change ${pl(p.sets, 'set')} in ${pl(p.sessions, 'session')} ${what}? This rewrites history.`, okLabel: t('Change'),
       run: () => setVariationWeightsWhere(pending.varUuid, pred, to, true), done: r => `✅ ${pl(r.sets, 'set')} changed` };
   };
   const preview = () => {
@@ -51099,11 +51173,8 @@ function showFixWeightsPopup() {
     if (e.target.closest('[data-fixw="apply"]')) {
       const P = fixPlan();
       if (!P.ok) { toast(P.none || P.msg); return; }
-      confirmDialog(P.confirm, { danger: true, okLabel: P.okLabel }).then(ok => {
-        if (!ok) return;
-        toast(P.done(P.run()));
-        close(); renderModal();
-      });
+      const was = _deepClone(state.sessions); undoToast(P.done(P.run()), () => putSessionsBack(was));   // feat 953 — the sheet has shown what will change; Undo puts the log back
+      close(); renderModal();
       return;
     }
     const capBtn = e.target.closest('[data-fixw-cap]'); // feat 437
@@ -51111,16 +51182,9 @@ function showFixWeightsPopup() {
       const mode = capBtn.dataset.fixwCap;
       const p = capViolationFix(pending.varUuid, mode, false);
       if (!p.sets) { toast(t('Nothing exceeds the max')); return; }
-      const nSets = p.sets + ' set' + (p.sets === 1 ? '' : 's') + ' in ' + p.sessions + ' session' + (p.sessions === 1 ? '' : 's');
-      confirmDialog(mode === 'remove'
-        ? `DELETE ${nSets} that exceed ${cap}${state.unit}? The sets are gone for good — records and trends recompute without them.`
-        : `Lower ${nSets} to ${cap}${state.unit}? This rewrites history.`,
-        { danger: true, okLabel: mode === 'remove' ? 'Delete' : 'Lower' }).then(ok => {
-        if (!ok) return;
-        const r = capViolationFix(pending.varUuid, mode, true);
-        toast(mode === 'remove' ? `🗑 ${r.sets} set${r.sets === 1 ? '' : 's'} removed` : `⤵ ${r.sets} set${r.sets === 1 ? '' : 's'} lowered to ${cap}${state.unit}`);
-        close(); renderModal();
-      });
+      const was = _deepClone(state.sessions), r = capViolationFix(pending.varUuid, mode, true);
+      undoToast(mode === 'remove' ? `🗑 ${r.sets} set${r.sets === 1 ? '' : 's'} removed` : `⤵ ${r.sets} set${r.sets === 1 ? '' : 's'} lowered to ${cap}${state.unit}`, () => putSessionsBack(was));
+      close(); renderModal();
       return;
     }
     if (e.target === back || e.target.closest('[data-fixw="cancel"]')) close();
@@ -51129,6 +51193,8 @@ function showFixWeightsPopup() {
   requestAnimationFrame(() => back.classList.add('open'));
   preview();
 }
+// feat 953 — a bulk change of the log taken back: every session as it was, stamped newer than the change so the other device follows
+function putSessionsBack(was) { const now = new Date().toISOString(), cur = new Map(state.sessions.map(s => [sessionKey(s), JSON.stringify(s)])); was.forEach(s => { if (cur.get(sessionKey(s)) !== JSON.stringify(s)) s.updatedAt = now; }); state.sessions = was; saveState(); if (modalState.open) renderModal(); else render(); }
 // Renders neighbor baseline hints into #trk-neighbor-hints.
 // Shows closest lighter & heavier historical weights when the currently
 // entered weight has no prior baseline for this exercise.
@@ -52507,26 +52573,9 @@ function saveSets(endingWorkout) {
 
 function deleteExercise() {
   if (roBlocked('delete')) return;
-  confirmDialog(t('Delete this exercise from the session?'), { title: t('Delete exercise'), danger: true, okLabel: t('Delete') }).then(ok => { // feat 86
-    if (!ok) return;
-    const session = state.sessions.find(s => s.date === modalState.editingSessionDate);
-    if (session) {
-      session.exercises = session.exercises.filter(e =>
-        !(e.varUuid === pending.varUuid && (e.subUuid || null) === (pending.subUuid || null))
-      );
-      if (session.exercises.length === 0) {
-        tombstoneSession(session); // feat 95 — record the deletion so it propagates on sync
-        state.sessions = state.sessions.filter(s => s.date !== modalState.editingSessionDate);
-      } else {
-        touchSession(session);
-      }
-      saveState();
-    }
-    clearPending();
-    closeLogModal();
-    render();
-    toast(t('Deleted'));
-  });
+  const session = state.sessions.find(s => s.date === modalState.editingSessionDate), v = pending.varUuid, sub = pending.subUuid || null;
+  clearPending(); closeLogModal();
+  if (session) removeExerciseFrom(session, v, sub); else render();
 }
 
 /* ============================================================
@@ -52814,7 +52863,7 @@ document.addEventListener('keydown', e => {
 document.addEventListener('click', uiTapFeedback, true);
 
 // feat 53 — single source of truth for the build stamp; auto-rewritten by the .githooks pre-commit hook.
-const APP_BUILD = 'build 669 · 2026-12-21 23:16';
+const APP_BUILD = 'build 670 · 2026-12-21 23:38';
 
 /* ============================================================
    REST TIMER RUNTIME (feat 51) — global bar + 1s tick.

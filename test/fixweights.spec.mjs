@@ -67,7 +67,7 @@ test('feat 429 — all-time range catches the old session too; factor 2 reverses
   expect(r.s20).toEqual([180, 200, '']);
 });
 
-test('feat 429 — the sheet previews, and Apply → confirm rewrites and closes', async ({ page }) => {
+test('feat 429 / 953 — the sheet previews, Apply rewrites and closes, Undo puts the log back', async ({ page }) => {
   const ids = await seed(page);
   const r = await page.evaluate(async ({ target }) => {
     pending = { varUuid: target, subUuid: null, sets: [{ w: '', r: '' }] };
@@ -80,22 +80,20 @@ test('feat 429 — the sheet previews, and Apply → confirm rewrites and closes
     const preview30 = sheet.querySelector('#fixw-preview').textContent;
     sheet.querySelector('[data-fixw-since="0"]').click();          // All time
     const previewAll = sheet.querySelector('#fixw-preview').textContent;
-    sheet.querySelector('[data-fixw="apply"]').click();            // → confirm dialog on top
-    await new Promise(res => setTimeout(res, 50));
-    const confirm = [...document.querySelectorAll('.choice-backdrop')].pop();
-    const confirmMsg = confirm.querySelector('.choice-msg').textContent;
-    confirm.querySelector('.choice-btn.danger').click();           // danger:true → the OK button
-    await new Promise(res => setTimeout(res, 50));
-    const weights = state.sessions[1].exercises[0].sets.map(s => s.w);
+    sheet.querySelector('[data-fixw="apply"]').click();
+    const said = document.getElementById('trk-toast').textContent, weights = state.sessions[1].exercises[0].sets.map(s => s.w);
+    document.querySelector('#trk-toast .toast-btn').click();
+    const back = state.sessions[1].exercises[0].sets.map(s => s.w);
     closeLogModal();
     document.querySelectorAll('.choice-backdrop').forEach(b => b.remove());
-    return { preview30, previewAll, confirmMsg, weights, lockedFirst };
+    return { preview30, previewAll, said, weights, back, lockedFirst };
   }, ids);
   expect(r.lockedFirst).toBe(true);
   expect(r.preview30).toContain('2 sets across 1 session');
   expect(r.previewAll).toContain('3 sets across 2 sessions');
-  expect(r.confirmMsg).toContain('by 0.5');
+  expect(r.said).toMatch(/3 set weights.*Undo/);
   expect(r.weights).toEqual([45, 50, '']);
+  expect(r.back).toEqual([90, 100, '']);
 });
 
 // feat 437 — reconcile history with the feat-434 exercise cap: lower offending sets to it, or remove them
@@ -186,8 +184,6 @@ test('feat 564 — squash (prefilled with the max) and retype a weight, across a
       sheet.querySelector(`[data-fixw-mode="${op === 'retype' ? 'change' : op}"]`).click();   // feat 572 — pick the one fix…
       fill(sheet); sheet.dispatchEvent(new Event('input'));
       sheet.querySelector('[data-fixw="apply"]').click();                                       // …then the single button
-      await new Promise(r => setTimeout(r, 50));
-      [...document.querySelectorAll('.choice-backdrop')].pop().querySelector('.choice-btn.danger').click();
       await new Promise(r => setTimeout(r, 300));
       return pre;
     };
@@ -218,7 +214,7 @@ test('feat 572 — the three fixes are mutually exclusive, with one button that 
     out.changeEmpty = { shown: shown(), disabled: btn.disabled };
     sheet.querySelector('[data-fixw-mode="squash"]').click();
     btn.click(); await new Promise(res => setTimeout(res, 50));
-    out.confirm = [...document.querySelectorAll('.choice-backdrop')].pop().querySelector('.choice-msg').textContent;
+    out.sets = state.sessions.flatMap(s => s.exercises[0].sets.map(x => parseFloat(x.w) || 0)); out.said = document.getElementById('trk-toast').textContent;
     document.querySelectorAll('.choice-backdrop').forEach(b => b.remove()); closeLogModal();
     return out;
   }, target);
@@ -228,8 +224,7 @@ test('feat 572 — the three fixes are mutually exclusive, with one button that 
   expect(r.squash.label).toContain('Squash to 95');
   expect(r.squash.preview).toMatch(/over 95.* down to 95/);
   expect(r.changeEmpty).toEqual({ shown: ['change'], disabled: true });   // no weights typed yet: nothing to apply
-  expect(r.confirm).toMatch(/^Change .* over 95/);                         // squash, never "Multiply"
-  expect(r.confirm).not.toMatch(/Multiply/);
+  expect(Math.max(...r.sets), 'squashed, never multiplied').toBe(95); expect(Math.min(...r.sets.filter(x => x))).toBe(50); expect(r.said).toMatch(/Undo$/);
 });
 
 test('feat 572 / 946 — Fix weights is in the hold table for a hold, and on the page for a pull-up, which has no table', async ({ page }) => {

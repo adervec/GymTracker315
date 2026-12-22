@@ -36,14 +36,13 @@ test('holding ✕ Clear wipes the pending exercise with no confirm sheet', async
   expect(r.picker).toBe(true);                // and the picker is showing again
 });
 
-test('a tap on ✕ Clear still asks; cancel keeps the data', async ({ page }) => {
+test('a tap on ✕ Clear clears at once; Undo keeps the data (feat 953)', async ({ page }) => {
   await armPending(page);
   await page.click('#trk-modal-clear');
-  await expect(page.locator('.choice-backdrop')).toHaveCount(1);   // themed confirm appears
-  await page.evaluate(() => document.querySelector('.choice-backdrop').click()); // dismiss = cancel
-  await page.waitForTimeout(300);
+  expect(await page.locator('.choice-backdrop').count()).toBe(0); expect(await page.evaluate(() => pending.varUuid)).toBeNull();
+  await page.locator('#trk-toast .toast-btn').click();
   const r = await page.evaluate(() => ({ varUuid: pending.varUuid, w: pending.sets[0].w }));
-  expect(r.varUuid).toBeTruthy();  // nothing cleared
+  expect(r.varUuid).toBeTruthy();  // all back
   expect(String(r.w)).toBe('50');
 });
 

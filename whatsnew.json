@@ -4,6 +4,7 @@
   "items": [
    "Reloading in the middle of a workout no longer shows an empty page, and the rest timer keeps going.",
    "The phone's Back button stays in the app: it closes the open sheet first, then goes back a page to where you had scrolled. It leaves the app only from the first page.",
+   "Undo instead of \"Are you sure?\". A delete happens at once and offers Undo for 8 seconds, and for 30 days what you deleted is under Settings, Data, Recently deleted. If you turned on hold-to-confirm, you still hold.",
    "Every page has its own address, and a reload comes back to the page, the place and the exercise you had open.",
    "Hold the app's icon on your home screen for shortcuts: Start workout, Plans, History. On a computer, press ? for the list of keys.",
    "The app stays quick with years of training in it: with five years of workouts the Log page opens about three times faster.",

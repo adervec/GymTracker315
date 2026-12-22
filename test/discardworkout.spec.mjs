@@ -1,4 +1,4 @@
-// feat 154 — an active workout can be discarded (with confirmation): the whole session is removed as if
+// feat 154 — an active workout can be discarded (feat 953: at once, with Undo): the whole session is removed as if
 // it never happened, and tombstoned so cross-device sync won't resurrect it. Distinct from End Workout.
 import { test, expect } from '@playwright/test';
 
@@ -18,26 +18,25 @@ const seedActive = (page) => page.evaluate(() => {
   pending = { varUuid: null, sets: [] };
 });
 
-test('confirming discard removes the session and tombstones it', async ({ page }) => {
+test('discarding removes the session at once and tombstones it', async ({ page }) => {
   await seedActive(page);
   const r = await page.evaluate(async () => {
     discardActiveWorkout();
     const dialog = !!document.querySelector('.choice-backdrop');
-    document.querySelector('.choice-backdrop .choice-btn.danger').click(); // "Discard workout"
     await new Promise(r => setTimeout(r, 40));
     return { dialog, sessions: state.sessions.length, tombstones: (state.deletedSessions || []).length, active: !!getActiveSession() };
   });
-  expect(r.dialog).toBe(true);
+  expect(r.dialog, 'no question first').toBe(false);
   expect(r.sessions).toBe(0);     // session gone
   expect(r.tombstones).toBe(1);   // recorded for sync
   expect(r.active).toBe(false);   // no active workout left
 });
 
-test('cancelling discard keeps the workout intact', async ({ page }) => {
+test('Undo gives the workout back, and lifts the tombstone', async ({ page }) => {
   await seedActive(page);
   const r = await page.evaluate(async () => {
     discardActiveWorkout();
-    document.querySelector('.choice-backdrop .choice-btn:not(.danger)').click(); // "Keep it"
+    document.querySelector('#trk-toast .toast-btn').click(); // "Undo"
     await new Promise(r => setTimeout(r, 40));
     return { sessions: state.sessions.length, tombstones: (state.deletedSessions || []).length };
   });
