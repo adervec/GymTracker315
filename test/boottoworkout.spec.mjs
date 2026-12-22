@@ -39,3 +39,14 @@ test('feat 241 — switchPanel tolerates a missing nav-tab button and still surf
   expect(r.threw).toBe(false);
   expect(r.active).toBe('panel-tracker');
 });
+
+test('feat 950 — a reload in the middle of a workout draws the page at once and keeps the rest timer going', async ({ page }) => {
+  const errs = []; page.on('pageerror', e => errs.push(e.message));
+  await page.goto(APP, { waitUntil: 'load' }); await page.waitForFunction(() => typeof navTo === 'function' && VAR_INDEX.size > 0);
+  await page.evaluate(() => { const u = [...VAR_INDEX].find(([, i]) => i.variation.id === 'bb-flat-bench')[0], s = newSession({ startedManually: true });
+    s.exercises = [{ varUuid: u, subUuid: null, sets: [{ w: '135', r: '8', ts: new Date().toISOString() }] }]; state.sessions.push(s); saveState(); });
+  await page.reload({ waitUntil: 'load' });
+  const r = await page.evaluate(() => ({ active: !!getActiveSession(), page: currentPage, text: document.getElementById('trk-main').innerText, tick: _restTickId != null }));
+  expect(errs, 'the start-up stopped at a script that had not loaded yet').toEqual([]);
+  expect(r.active).toBe(true); expect(r.page).toBe('workout'); expect(r.text).toMatch(/Bench/); expect(r.tick, 'the rest timer runs').toBe(true);
+});
