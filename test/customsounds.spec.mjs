@@ -259,7 +259,7 @@ test('feat 587 — a sound pack carries every clip and each line\'s words and so
   expect(r.evil.ok).toBe(1);                                             // only the one real clip on a real moment
   expect(r.evil.bad).toBe(7);
   expect(r.evilKeys).toEqual(['progress']);
-  expect(r.evilMeta.name).toBe(' img src=x onerror=1 ');                 // a name is text, never markup
+  expect(r.evilMeta.name).toBe('‹img src=x onerror=1 ');                 // a name is text, never markup
   expect(r.evilMeta.vol).toBe(1);
   expect(r.evilLine).toEqual(['voice', 'b x /b', undefined]);            // an unknown sound choice is ignored; words are cleaned
   expect(r.junk).toEqual([null, null, null]);

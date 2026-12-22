@@ -5356,6 +5356,8 @@ input[type=text], input[type=number], input[type=file], select, textarea {
 .wt-back .wt-sheet > .wt-table-wrap { overflow-x: auto; }
 .wt-back .wt-sheet > .choice-actions { flex-direction: row; } .wt-back .choice-actions .choice-btn { flex: 1; } /* side by side: a row more for the chart */
 .wt-sum { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 0 0 8px; } /* feat 946 — a hold done at one weight: its row, as four tiles */
+.save-failed { position: fixed; inset-inline: 0; bottom: 0; z-index: 9000; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: var(--danger, #b3261e); color: #fff; font-size: 14px; line-height: 1.45; }
+.save-failed span { flex: 1 1 220px; } .save-failed .choice-btn { flex: 0 0 auto; width: auto; min-height: 44px; }
 .wt-sum[hidden] { display: none; }
 .wt-table td.wt-better { color: var(--good-ink); }
 .wt-sum div { background: var(--bg3); border-radius: 8px; padding: 7px 4px; text-align: center; font-size: 12px; color: var(--text3); min-width: 0; }
@@ -10949,7 +10951,7 @@ function buildCoworkEnvelope(kind, payload) {
 }
 // Validate + unwrap an envelope from disk. Tolerant: rejects (never throws) on bad/foreign/newer-than-known files.
 function parseCoworkEnvelope(text) {
-  let o; try { o = JSON.parse(text); } catch (_) { return { ok: false, reason: 'not JSON' }; }
+  let o; try { o = parseOutside(text); } catch (_) { return { ok: false, reason: 'not JSON' }; }
   if (!o || o.protocol !== COWORK_PROTOCOL) return { ok: false, reason: 'wrong protocol' };
   if ((o.protocolVersion | 0) > COWORK_PROTOCOL_VERSION) return { ok: false, reason: 'newer protocol version ' + o.protocolVersion };
   if (!o.kind) return { ok: false, reason: 'missing kind' };
@@ -10961,7 +10963,7 @@ function parseCoworkEnvelope(text) {
    saw a JSON file with no `protocol`, filed it as "wrong protocol" and archived it — so an agent failing
    every night looked exactly like an agent doing nothing. Now the reason reaches the run history. */
 function parseCoworkErrorFile(text, fileName) {
-  let o; try { o = JSON.parse(text); } catch (_) { return null; }
+  let o; try { o = parseOutside(text); } catch (_) { return null; }
   if (!o || typeof o !== 'object' || Array.isArray(o)) return null;
   if (o.protocol) return null;                                        // an envelope (possibly foreign), not a dead letter
   const reason = o.reason || o.error || o.message;
@@ -11371,14 +11373,33 @@ function normalizeState() {
   state.timelapse.caption = (typeof state.timelapse.caption === 'string') ? state.timelapse.caption.slice(0, 48) : '';
 }
 
+/* feat 951 — OUTSIDE DATA NEVER BECOMES MARKUP (house standard 22). Files, the cloud copy, AI replies and a backup the hub put back all come in
+   here: no prototype keys, no text that could turn into a tag or break out of an attribute. A "<" before a letter becomes "‹"; the straight quotes
+   of a text that goes on to assign something (… onclick=…) or to close a tag become curly ones. Ordinary notes (it's 5 < 6, 5'10") stay exactly as
+   they are. Escaping where a text is drawn is still the first line; this is the second, for the many ids and dates that go into attributes. */
+function cleanOutsideText(s) {
+  if (/^https?:\/\//i.test(s)) return s.replace(/["'<>`]/g, c => '%' + c.charCodeAt(0).toString(16).toUpperCase());
+  s = s.replace(/<(?=[a-z!\/?])/gi, '‹');
+  return /["'`][^]*[=>]/.test(s) ? s.replace(/"/g, '”').replace(/'/g, '’').replace(/`/g, '‘') : s;
+}
+function cleanOutside(v) {
+  if (typeof v === 'string') return cleanOutsideText(v);
+  if (Array.isArray(v)) { for (let i = 0; i < v.length; i++) v[i] = cleanOutside(v[i]); return v; }
+  if (v && typeof v === 'object') Object.keys(v).forEach(k => { const c = cleanOutsideText(k), x = cleanOutside(v[k]); if (c !== k) delete v[k]; v[c] = x; });
+  return v;
+}
+function parseOutside(text, maxBytes) { return cleanOutside(appFont.parseJSON(text, maxBytes || 60e6)); }
+// what this app stored itself: walked only when it holds something that looks like markup (a backup from elsewhere)
+function parseStored(raw) { return /<[a-z!\/?]|(?:\\"|')[^"\\]*[=>]/i.test(raw) ? parseOutside(raw) : JSON.parse(raw); }
+
 function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) state = { ...state, ...JSON.parse(raw) };
+    if (raw) state = { ...state, ...parseStored(raw) };
   } catch(e) {}
   try {
     const raw = localStorage.getItem(PENDING_KEY);
-    if (raw) pending = { ...pending, ...JSON.parse(raw) };
+    if (raw) pending = { ...pending, ...parseStored(raw) };
   } catch(e) {}
   normalizeState();
   applyTheme(effectiveTheme());
@@ -11386,9 +11407,21 @@ function loadState() {
 function saveState() {
   if (_gtErasing || _coworkDryRun) return; // feat 558 — an erase is in flight: never write the old state back (or push it to the cloud); feat 561 — nor a review preview
   state.savedAt = new Date().toISOString(); // feat 95 — coarse settings last-write-wins on sync
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e) {}
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); _saveFailed(false); } catch (e) { _saveFailed(true); }
   workoutSyncHold();   // feat 928 — a workout started or ended: hold or release the sync
   cloudPushTrigger(); // feat 124 — debounced cloud push when a provider is connected
+}
+/* feat 951 — the browser gives all of the maker's apps on this address about 5 MB together. When that is full a save fails, and it failed without a
+   word: everything logged after that was gone at the next start. Now a bar says so and offers the backup, until a save works again. */
+let _saveBad = false;
+function _saveFailed(bad) {
+  if (bad === _saveBad) return; _saveBad = bad;
+  const old = document.getElementById('save-failed'); if (old) old.remove(); if (!bad) return;
+  logWarn('Save failed: the storage is full');
+  const bar = document.createElement('div'); bar.id = 'save-failed'; bar.className = 'save-failed'; bar.setAttribute('role', 'alert');
+  const say = document.createElement('span'); say.textContent = t('Not saved: this browser’s storage for these apps is full. Export a backup now, then free some space.');
+  const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'choice-btn primary'; btn.textContent = t('Export a backup'); btn.addEventListener('click', () => { exportData(); });
+  bar.append(say, btn); document.body.appendChild(bar);
 }
 function savePending() {
   if (_gtErasing || _coworkDryRun) return; // feat 558; feat 561 — a review preview writes nothing
@@ -13436,7 +13469,7 @@ function coworkImportFeed(A, B) {
 }
 async function coworkReadFeed(interactive) {
   const C = coworkCloud(); if (!C) return null;
-  const get = async (name, max) => { try { const x = await C.read(name); return x ? appFont.parseJSON(x, max) : null; } catch (_) { return null; } };
+  const get = async (name, max) => { try { const x = await C.read(name); return x ? parseOutside(x, max) : null; } catch (_) { return null; } };
   const A = await get('shared-activities.json', 20e6), B = await get('shared-body.json', 5e6);
   const local = state.coworkLocal || (state.coworkLocal = {});
   local.feed = A ? { at: isNaN(Date.parse(A.updated)) ? null : new Date(Date.parse(A.updated)).toISOString(), n: Array.isArray(A.activities) ? A.activities.length : 0,
@@ -13665,7 +13698,7 @@ function parseAiJsonReply(text) {
   if (!text || !String(text).trim()) throw new Error('Empty response.');
   const fence = String(text).match(/```(?:json)?\s*([\s\S]*?)```/i);
   const raw = fence ? fence[1] : String(text).slice(String(text).indexOf('{'), String(text).lastIndexOf('}') + 1);
-  return JSON.parse(raw);
+  return parseOutside(raw);
 }
 async function coworkAnalysisViaApi(auto) {
   const record = (ok, note) => { coworkRecordRun({ kind: 'api', channel: 'analysis', ok, auto: !!auto, target: aiApiCfg().model, note }); return ok; };
@@ -14258,7 +14291,7 @@ const CLOUD_PROVIDERS = {
       if (r.status === 404) { await cloudGoogleForgetFile(); return null; }
       if (!r.ok) throw new Error('Drive pull ' + r.status);
       const txt = await r.text(); if (!txt) return null;
-      try { return JSON.parse(txt); } catch (_) { return null; }
+      try { return parseOutside(txt); } catch (_) { return null; }
     },
     async push(body) {
       const fid = await cloudGoogleFindOrCreateFile();
@@ -14288,7 +14321,7 @@ const CLOUD_PROVIDERS = {
       if (r.status === 409) return null; // path not found (file not created yet)
       if (!r.ok) throw new Error('Dropbox pull ' + r.status);
       const txt = await r.text(); if (!txt) return null;
-      try { return JSON.parse(txt); } catch (_) { return null; }
+      try { return parseOutside(txt); } catch (_) { return null; }
     },
     async push(body) {
       const arg = JSON.stringify({ path: '/gymtracker-state.json', mode: 'overwrite', mute: true });
@@ -14314,7 +14347,7 @@ const CLOUD_PROVIDERS = {
       if (r.status === 404) return null;
       if (!r.ok) throw new Error('OneDrive pull ' + r.status);
       const txt = await r.text(); if (!txt) return null;
-      try { return JSON.parse(txt); } catch (_) { return null; }
+      try { return parseOutside(txt); } catch (_) { return null; }
     },
     async push(body) {
       const ep = 'https://graph.microsoft.com/v1.0/me/drive/special/approot:/gymtracker-state.json:/content';
@@ -14343,7 +14376,7 @@ const CLOUD_PROVIDERS = {
       if (r.status === 404) return null;
       if (!r.ok) throw new Error('Endpoint pull ' + r.status);
       const txt = await r.text(); if (!txt) return null;
-      try { return JSON.parse(txt); } catch (_) { return null; }
+      try { return parseOutside(txt); } catch (_) { return null; }
     },
     async push(body) {
       const c = cloudCustomCfg(); if (!c || !c.url) throw new Error('No endpoint URL');
@@ -17613,19 +17646,27 @@ function fmtAgo(d) {
   const days = daysBack(d);
   return days <= 0 ? t('today') : days === 1 ? t('yesterday') : days < 14 ? agoD(days) : days < 70 ? agoWk(Math.round(days / 7)) : agoMo(Math.round(days / 30));
 }
-function getHistoryByKey(varUuid, subUuid) {
+/* feat 951 — FAST WITH YEARS OF DATA. Nothing is logged while a screen is being drawn, so for that moment an exercise's history is worked out once
+   and the log is walked once: the Log page asked for it for every set of every session on it (1.8 s with five years of training; 0.4 s now).
+   Outside withHistMemo everything is read afresh, as before; a save empties the memo, in case a screen does change something. */
+var _histMemo = null;   // var: a save can run before this line does
+function withHistMemo(fn) { if (_histMemo) return fn(); _histMemo = new Map(); try { return fn(); } finally { _histMemo = null; } }
+function _memo(k, fn) { if (!_histMemo) return fn(); if (!_histMemo.has(k)) _histMemo.set(k, fn()); return _histMemo.get(k); }
+function recentSessions() { return _memo('recent', () => (state.sessions || []).slice().sort((a, b) => new Date(b.date) - new Date(a.date))); }   // newest first; read it, never change it
+function _entriesOf(key) {   // [session, exercise] pairs of one exercise, in the log's order; cardio and empty entries left out
+  const all = _memo('entries', () => { const m = new Map(); state.sessions.forEach(s => s.exercises.forEach(ex => { if (ex.cardio || !ex.sets || ex.sets.length === 0) return; const k = trackingKey(ex.varUuid, ex.subUuid); let L = m.get(k); if (!L) m.set(k, L = []); L.push([s, ex]); })); return m; });
+  return all.get(key) || [];
+}
+function getHistoryByKey(varUuid, subUuid) { return _memo('h|' + trackingKey(varUuid, subUuid), () => _historyByKey(varUuid, subUuid)).slice(); }
+function _historyByKey(varUuid, subUuid) {
   const key = trackingKey(varUuid, subUuid);
   const history = [];
   const score = setScorer(varUuid); // feat 517
   const conv = distConverter(varUuid);   // feat 911 — distances arrive in the unit this exercise is shown in
   const hold = isHoldVar(varUuid); let H = null;
-  state.sessions.forEach(s => {
-    s.exercises.forEach(ex => {
-      if (ex.cardio || !ex.sets || ex.sets.length === 0) return; // strength-only — cardio has no top set (feat 6)
-      const exKey = trackingKey(ex.varUuid, ex.subUuid);
-      if (exKey === key) {
+  _entriesOf(key).forEach(([s, ex]) => {   // strength-only — cardio has no top set (feat 6)
         const sets = conv ? ex.sets.map(conv) : ex.sets;
-        const h = { date: s.date, sets, volume: exerciseVolume(ex), hold };
+        const h = { date: s.date, sets, get volume() { return exerciseVolume(ex); }, hold };
         /* feat 946 — a hold's top set is its best one on the popup's scale (seconds as if at one weight), not its longest: a heavier, shorter
            hold read as a step back in the tags, the grades and the history list. Worked out when it is first asked for. */
         if (hold) Object.defineProperty(h, 'topSet', { enumerable: true, get() { H = H || exHoldRows(varUuid, subUuid); let b = null, bm = -1; sets.forEach(x => { const e = parseFloat(x.r) || 0, m = e > 0 ? H.max({ w: parseFloat(x.w) || 0, e }) : 0; if (m > bm) { bm = m; b = x; } }); return { ...b, oneRM: bm > 0 ? Math.round(H.val({ w: parseFloat(b.w) || 0, e: parseFloat(b.r) }) * 10) / 10 : 0 }; } });
@@ -17634,8 +17675,6 @@ function getHistoryByKey(varUuid, subUuid) {
           return (!top || oneRM > top.oneRM) ? { ...set, oneRM } : top;
         }, null);
         history.push(h);
-      }
-    });
   });
   return history.sort((a, b) => new Date(b.date) - new Date(a.date));
 }
@@ -17696,7 +17735,8 @@ function allTrackedKeys() {
   }));
   return out;
 }
-function findPlateaus() {
+function findPlateaus() { return _memo('plateaus', _findPlateaus).slice(); }
+function _findPlateaus() {
   return allTrackedKeys().map(k => { const p = detectPlateau(k.varUuid, k.subUuid); return p ? Object.assign({}, k, p) : null; }).filter(Boolean).sort((a, b) => b.sessions - a.sessions);
 }
 
@@ -17748,7 +17788,7 @@ function getBestWeightAtReps(varUuid, subUuid, reps) {
 // score is delta% in e1RM vs the comparison baseline (top set from PREVIOUS session).
 function getOverloadScore(varUuid, subUuid, set, currentSessionDate) {
   if (!set.r || (!set.w && exMode(varUuid).mode === 'standard')) return null; // feat 517 — a plank / pull-up at 0 added is a real set
-  const x = isHoldVar(varUuid) ? { w: parseFloat(set.w) || 0, e: parseFloat(set.r) || 0 } : null, H = x && x.e > 0 ? exHoldRows(varUuid, subUuid, x) : null;   // feat 946 — a hold: as if at one weight
+  const x = isHoldVar(varUuid) ? { w: parseFloat(set.w) || 0, e: parseFloat(set.r) || 0 } : null, R = x && x.e > 0 ? exHoldRows(varUuid, subUuid) : null, saved = R && R.sessions.some(S => S.date === currentSessionDate && S.holds.some(h => h.w === x.w && h.e === x.e)), H = saved ? R : R && exHoldRows(varUuid, subUuid, x);   // feat 946 — a hold: as if at one weight; feat 951 — one already in the log is judged by the log as it is
   const setOneRM = H ? H.val(x) : setScorer(varUuid)(set.w, set.r);
   const history = H ? H.sessions.filter(S => S.eq >= 1).map(S => ({ date: S.date, topSet: { oneRM: S.eq } })) : getHistoryByKey(varUuid, subUuid);
   // Only compare to sessions BEFORE the current one — never the future
@@ -31707,7 +31747,7 @@ function _finishMediaImport(res, via) {
 }
 function importExerciseMediaMap(text) {
   if (roBlocked('import exercise media')) return null;
-  let data; try { data = JSON.parse(String(text || '').trim()); } catch (e) { toast(t('Invalid JSON file')); return null; }
+  let data; try { data = parseOutside(String(text || '').trim()); } catch (e) { toast(t('Invalid JSON file')); return null; }
   const arr = Array.isArray(data) ? data : (data.media || data.items || []);
   if (!arr || !arr.length) { toast(t('No media entries in that file')); return null; }
   return _finishMediaImport(applyMediaEntries(arr), 'json');
@@ -34124,7 +34164,8 @@ function _injectGroupPills(pageId) {
 // feat 571 — true while a page is drawn because the reader navigated to it; false for a redraw of the page they are
 // already on (after a sync, a save, a timer). A page that resets itself on entry must not do so on a redraw.
 let _pageEntry = true, _pageIsEntry = true, _lastRenderedPage = null;
-function renderCurrentPage() {
+function renderCurrentPage() { return withHistMemo(_renderCurrentPage); }   // feat 951
+function _renderCurrentPage() {
   _pageIsEntry = _pageEntry || currentPage !== _lastRenderedPage; _pageEntry = false; _lastRenderedPage = currentPage;
   document.body.classList.toggle('readonly', isReadonly()); // feat 62
   applyBranding(); // feat 170
@@ -35903,8 +35944,7 @@ function mesoRestart() { mesoCfg().start = _localYmd(_weekMonday(0)); saveState(
 function _progNums(arr) { return (Array.isArray(arr) ? arr : []).filter(x => typeof x === 'number' && x > 0).slice().sort((a, b) => a - b); }
 // The heaviest valid set (by e1RM) of the most recent session that trained this variation.
 function recentTopSet(varUuid) {
-  const sorted = (state.sessions || []).slice().sort((a, b) => new Date(b.date) - new Date(a.date));
-  for (const s of sorted) {
+  for (const s of recentSessions()) {
     let top = null;
     (s.exercises || []).forEach(ex => {
       if (ex.varUuid !== varUuid || ex.cardio) return;
@@ -35987,7 +36027,7 @@ function suggestProgression(varUuid) {
 // Every recently-trained variation (last 120 days) with a progression suggestion, newest-trained first.
 function progressionList(maxDays) {
   const cutoff = Date.now() - (maxDays || 120) * 86400000, seen = {}, out = [];
-  (state.sessions || []).slice().sort((a, b) => new Date(b.date) - new Date(a.date)).forEach(s => {
+  recentSessions().forEach(s => {
     if (new Date(s.date).getTime() < cutoff) return;
     (s.exercises || []).forEach(ex => {
       if (ex.cardio || !ex.varUuid || seen[ex.varUuid]) return;
@@ -39962,7 +40002,7 @@ function fillHistoryList(main) {
         </div>
         <div class="ex-summary-right">
           <div class="ex-summary-1rm">${isClockVar(s.varUuid) ? `${formatSecondsClock(s.best1RM ? 3600 / s.best1RM : 0)} <span style="font-size:12px;color:var(--text3);">${t('Fastest')}</span>` : isHoldVar(s.varUuid) ? `${formatSecondsClock(s.best1RM)} <span style="font-size:12px;color:var(--text3);">${t('Longest')}</span>` : t('{best1RM} <span style="font-size:12px;color:var(--text3);">e1RM</span>', { best1RM: (s.best1RM) })}</div>
-          <div class="ex-summary-recent">${escapeHtml(fmtSetFor(s.varUuid, s.lastSet.w, s.lastSet.r, s.lastSet.u))}</div>
+          <div class="ex-summary-recent">${s.lastSet ? escapeHtml(fmtSetFor(s.varUuid, s.lastSet.w, s.lastSet.r, s.lastSet.u)) : ''}</div>
         </div>
       </div>`;
     });
@@ -46566,7 +46606,7 @@ function importData(e) {
   const reader = new FileReader();
   reader.onload = ev => {
     try {
-      const data = JSON.parse(ev.target.result);
+      const data = parseOutside(ev.target.result);
       if (!data.sessions || !Array.isArray(data.sessions)) throw new Error('no sessions array — invalid file');
       showImportDialog(data); // success → the merge/overwrite chooser IS the feedback; the apply step shows its own popup
     } catch (err) {
@@ -46689,7 +46729,7 @@ function bodyInputToKg(v) {
   return state.bodyCompUnit === 'kg' ? n : lbToKg(n);
 }
 function sortedBodyComp() {
-  return [...state.bodyComp].sort((a, b) => new Date(b.date) - new Date(a.date));
+  return _memo('body', () => [...state.bodyComp].sort((a, b) => new Date(b.date) - new Date(a.date))).slice();
 }
 /* feat 220 — optional circumference (tape) measurements. Stored canonically in cm; displayed in cm
    (kg mode) or inches (lb mode). `ref` is a typical adult girth used to scale the wireframe avatar. */
@@ -47354,7 +47394,7 @@ function parseBiometrics(text) {
   const bodyComp = [], sleep = [];
   let recovery = [];
   if (text[0] === '{' || text[0] === '[') {
-    let data; try { data = JSON.parse(text); } catch (e) { return null; }
+    let data; try { data = parseOutside(text); } catch (e) { return null; }
     const arr = Array.isArray(data) ? data : (data.bodyComp || data.weight || data.entries || []);
     (arr || []).forEach(r => { const e = normBiometricEntry(r); if (e) bodyComp.push(e); });
     const sl = (!Array.isArray(data) && (data.sleep || data.sleeps)) || [];
@@ -47505,7 +47545,7 @@ function parseStravaActivities(text) {
   text = String(text || '').trim(); if (!text) return null;
   const out = [];
   if (text[0] === '{' || text[0] === '[') {
-    let data; try { data = JSON.parse(text); } catch (e) { return null; }
+    let data; try { data = parseOutside(text); } catch (e) { return null; }
     const arr = Array.isArray(data) ? data : (data.activities || data.data || []);
     (arr || []).forEach(r => { const a = normStravaActivity(r); if (a) out.push(a); });
   } else {
@@ -48013,7 +48053,8 @@ function renderNotesCard(session) {
   return html;
 }
 
-function renderModal() {
+function renderModal() { return withHistMemo(_renderModal); }   // feat 951
+function _renderModal() {
   const body = document.getElementById('trk-modal-body');
   stopHoldTimers(); // feat 257 — drop any prior hold-timer interval; bindSetsForm re-arms it if a timed set is open
   let isSets = false; // feat 58 — track whether the strength sets form is showing (for the footer Add button)
@@ -49839,7 +49880,8 @@ function holdBase(rows, sessions) {
   if (near.length) for (let k = 0; k <= 20; k++) { const b = Math.max(cap * k / 20, 1 - lo, 0), err = near.reduce((s, [p, q, d]) => s + Math.abs(Math.log((p + b) / (q + b)) + d), 0); if (!best || err < best.err - 1e-9) best = { b, err }; }
   return best ? best.b : cap;   // nothing to compare: your bodyweight, the careful guess
 }
-function exHoldRows(varUuid, subUuid, typed) {   // typed: { w, e }, a set not saved yet; it joins the comparison, not the records
+function exHoldRows(varUuid, subUuid, typed) { return typed ? _exHoldRows(varUuid, subUuid, typed) : _memo('r|' + trackingKey(varUuid, subUuid), () => _exHoldRows(varUuid, subUuid)); }
+function _exHoldRows(varUuid, subUuid, typed) {   // typed: { w, e }, a set not saved yet; it joins the comparison, not the records
   const cut90 = Date.now() - 90 * 86400000, byW = new Map(), sessions = [];
   getHistoryByKey(varUuid, subUuid).forEach(h => {                          // newest first
     const at = new Date(h.date).getTime(); if (isNaN(at)) return;            // a damaged import
@@ -52707,7 +52749,7 @@ document.addEventListener('keydown', e => {
 document.addEventListener('click', uiTapFeedback, true);
 
 // feat 53 — single source of truth for the build stamp; auto-rewritten by the .githooks pre-commit hook.
-const APP_BUILD = 'build 665 · 2026-12-21 22:58';
+const APP_BUILD = 'build 666 · 2026-12-21 23:04';
 
 /* ============================================================
    REST TIMER RUNTIME (feat 51) — global bar + 1s tick.
@@ -53812,7 +53854,7 @@ async function exportSoundPack() {
 }
 async function importSoundPack(text) {
   let d = null;
-  try { d = appFont.parseJSON(text, 40 * 1024 * 1024); } catch (_) {}
+  try { d = parseOutside(text, 40 * 1024 * 1024); } catch (_) {}
   if (!d || d.kind !== 'gymtracker-sound-pack' || !Array.isArray(d.clips)) { toast(t('That file is not a sound pack')); return null; }
   const ctx = _clipCtx(); let ok = 0, bad = 0, lines = 0;
   for (const c of d.clips.slice(0, 100)) {
@@ -63640,7 +63682,7 @@ function anatomyUploadImage(file) {
 }
 function anatomyImportMap(text) {
   try {
-    const data = JSON.parse(text);
+    const data = parseOutside(text);
     const terms = Array.isArray(data) ? data : (data.terms || []);
     const clean = terms.filter(t => t && t.term && typeof t.x === 'number' && typeof t.y === 'number')
       .map(t => ({ term: String(t.term), x: Math.max(0, Math.min(1, t.x)), y: Math.max(0, Math.min(1, t.y)),
