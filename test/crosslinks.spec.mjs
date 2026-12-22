@@ -113,7 +113,7 @@ const stepOn = (page, familyId, mega) => page.evaluate(({ familyId, mega }) => {
   rows.forEach(r => { counts[r.uuid] = (counts[r.uuid] || 0) + 1; });
   const romanOf = id => (FAMILIES.find(f => f.id === 'roman-chair').variations.find(v => v.id === id) || {}).uuid;
   return { rows, dupes: Object.keys(counts).filter(u => counts[u] > 1).length, total: rows.length,
-    bwUuid: romanOf('roman-back-ext-bw') };
+    bwUuid: romanOf('roman-back-ext-bw'), sbUuid: FAMILIES.find(f => f.id === 'swiss-ball-work').variations.find(v => v.id === 'sb-back-extension').uuid };
 }, { familyId, mega });
 
 test('feat 500 — on a plan step every exercise is listed exactly once', async ({ page }) => {
@@ -128,11 +128,11 @@ test('feat 500 — on a plan step every exercise is listed exactly once', async 
 });
 
 test('feat 500 — a cross-link row SURVIVES when its own family is filtered out of the step list', async ({ page }) => {
-  // back-extension is 'lower', roman-chair is 'core': with the mega pill on lower the roman rows have no
-  // primary row of their own, so the cross-link is the only way to reach them and must be kept.
+  // back-extension is under Lower body, the Swiss ball under Bands, balls, straps (feat 958; the Roman chair moved to Lower body
+  // too): with the category on Lower body the ball's rows have no primary row of their own, so the cross-link must be kept.
   const r = await stepOn(page, 'back-extension', 'lower');
-  const bw = r.rows.filter(x => x.uuid === r.bwUuid);
-  expect(r.rows.some(x => x.fam === 'roman-chair'), 'its own family is filtered out').toBe(false);
+  const bw = r.rows.filter(x => x.uuid === r.sbUuid);
+  expect(r.rows.some(x => x.fam === 'swiss-ball-work'), 'its own family is filtered out').toBe(false);
   expect(bw.length, 'still reachable exactly once').toBe(1);
   expect(bw[0].kind, 'as the cross-link under the base movement').toBe('secondary');
   expect(bw[0].fam).toBe('back-extension');

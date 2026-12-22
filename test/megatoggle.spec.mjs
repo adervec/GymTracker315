@@ -1,5 +1,5 @@
-// feat 396 — the picker's All/Push/Pull/Lower/Core/Full mega filter is now ONE toggle button: tap cycles to the next
-// category, long-press reverts to All.
+// feat 396 — the picker's category filter is ONE button. feat 958 — a tap opens a sheet of tiles (it used to cycle
+// All/Push/Pull/Lower/Core/Full); a long press still goes back to All.
 import { test, expect } from '@playwright/test';
 
 const APP = '/gym-tracker.html';
@@ -16,38 +16,22 @@ test.beforeEach(async ({ page }) => {
   await page.waitForFunction(() => typeof renderModal === 'function' && typeof MEGA_ORDER !== 'undefined' && typeof modalState !== 'undefined', null, { timeout: 15000 });
 });
 
-test('feat 396 — the mega filter is a single toggle pill, not six', async ({ page }) => {
+test('feat 396, 958 — the category is one button, and a tap opens the tiles', async ({ page }) => {
   const r = await page.evaluate((open) => {
     eval('(' + open + ')')();
-    const pills = [...document.querySelectorAll('.picker .pill[data-mega]')];
-    const toggle = document.getElementById('trk-picker-mega');
-    return { count: pills.length, hasToggle: !!toggle, label: toggle && toggle.textContent.trim(), order: MEGA_ORDER };
+    const toggle = document.getElementById('trk-picker-mega'), label = toggle.textContent.trim();
+    toggle.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); toggle.dispatchEvent(new PointerEvent('pointerup', { bubbles: true }));
+    return { label, order: MEGA_ORDER, tiles: [...document.querySelectorAll('.cat-sheet .cat-grid [data-go]')].map(b => b.dataset.go) };
   }, openPicker.toString());
-  expect(r.count).toBe(1);              // collapsed from six pills to one
-  expect(r.hasToggle).toBe(true);
-  expect(r.label).toBe('All');          // starts on All
-  expect(r.order[0]).toBe('all');
-});
-
-test('feat 396 — a tap cycles to the next category and updates the label', async ({ page }) => {
-  const r = await page.evaluate((open) => {
-    eval('(' + open + ')')();
-    const tap = () => { const b = document.getElementById('trk-picker-mega'); b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); b.dispatchEvent(new PointerEvent('pointerup', { bubbles: true })); };
-    tap(); const after1 = { mega: modalState.pickerMega, label: document.getElementById('trk-picker-mega').textContent.trim() };
-    tap(); const after2 = modalState.pickerMega;
-    return { after1, after2, expect1: MEGA_ORDER[1], expect2: MEGA_ORDER[2] };
-  }, openPicker.toString());
-  expect(r.after1.mega).toBe(r.expect1);                 // all -> push (MEGA_ORDER[1])
-  expect(r.after1.label.toLowerCase()).toContain(r.expect1);
-  expect(r.after2).toBe(r.expect2);                      // push -> pull
+  expect(r.label).toContain('Category'); expect(r.order[0]).toBe('all');
+  expect(r.tiles.length).toBeGreaterThan(10); r.tiles.forEach(x => expect(r.order).toContain(x));
 });
 
 test('feat 396 — a long-press reverts the toggle to All', async ({ page }) => {
   await page.evaluate((open) => {
     eval('(' + open + ')')();
-    // advance off All, then start a hold (no release) on the freshly-rendered button
-    const tap = () => { const b = document.getElementById('trk-picker-mega'); b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); b.dispatchEvent(new PointerEvent('pointerup', { bubbles: true })); };
-    tap(); tap(); // -> pull (not All)
+    // a category chosen, then a hold (no release) on the freshly-rendered button
+    setPickerCat('pull', 'rows', 'all');
     document.getElementById('trk-picker-mega').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
   }, openPicker.toString());
   // trackerPress longMs defaults to 2000ms — wait it out, then the hold should have reset to All

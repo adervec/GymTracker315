@@ -54,3 +54,10 @@ test('a bulk change of the log and a cleared sheet can be taken back; a tap besi
   await page.evaluate(() => { closeLogModal(); deleteWithUndo('gym', 'Corner', { id: 'z', name: 'Corner' }, () => {}); document.getElementById('trk-toast').click(); }); expect(await page.evaluate(() => [state.trash.length, document.getElementById('trk-toast').classList.contains('show'), (state.gyms || []).some(g => g.id === 'z')])).toEqual([1, false, false]);
   expect(await page.evaluate(async () => { state.longPressConfirm = { enabled: true, ms: 1500 }; const b = document.createElement('button'); document.body.appendChild(b); let done = false; holdFirst(b).then(() => { done = true; }); await new Promise(q => setTimeout(q, 50)); return done; })).toBe(false);
 });
+
+test('a message that only tells you something waits until Undo has gone, and is not lost', async ({ page }) => {
+  const bar = page.locator('#trk-toast'); await page.evaluate(() => { deleteWithUndo('gym', 'Corner', { id: 'z', name: 'Corner' }, () => {}); toast('first'); toast('second'); });
+  await expect(bar).toContainText('Deleted: Corner'); await expect(bar.locator('.toast-btn')).toBeVisible();
+  await undo(page); await expect(bar).toHaveText(/second/, { timeout: 5000 }); expect(await page.evaluate(() => [state.gyms.some(g => g.id === 'z'), window._toastNext])).toEqual([true, null]);
+  await page.evaluate(() => { toast('Deleted: x', 300, () => {}, 'Undo'); toast('third'); }); await expect(bar).toHaveText('third');
+});

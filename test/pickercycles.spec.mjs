@@ -26,7 +26,7 @@ test('feat 397 — no multi-pill filter rows remain; each filter is one toggle',
       trend: document.querySelectorAll('.pill[data-trend]').length,
       equipPills: document.querySelectorAll('.pill[data-equip]').length,
       subPills: document.querySelectorAll('.pill[data-sub]').length,
-      toggles: ['cyc-sub', 'cyc-equip', 'cyc-explored', 'cyc-volstatus', 'cyc-trend'].filter(id => document.getElementById(id)).length,
+      toggles: ['trk-picker-sub', 'cyc-equip', 'cyc-explored', 'cyc-volstatus', 'cyc-trend'].filter(id => document.getElementById(id)).length,
     };
   }, openPicker.toString());
   expect(r.explored + r.volstatus + r.trend + r.equipPills + r.subPills).toBe(0); // all the old pill groups gone
@@ -48,10 +48,11 @@ test('feat 397 — the equipment toggle cycles through EQUIPMENT and a hold-rese
 test('feat 397 — the sub-group toggle only appears once a category is chosen (collapses when Mega = All)', async ({ page }) => {
   const r = await page.evaluate((open) => {
     eval('(' + open + ')')('all');
-    const whenAll = !!document.getElementById('cyc-sub');
+    const whenAll = !!document.getElementById('trk-picker-sub');
     eval('(' + open + ')')('push');
-    const whenPush = !!document.getElementById('cyc-sub');
-    const b = document.getElementById('cyc-sub'); b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); b.dispatchEvent(new PointerEvent('pointerup', { bubbles: true }));
+    const whenPush = !!document.getElementById('trk-picker-sub');
+    const b = document.getElementById('trk-picker-sub'); b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); b.dispatchEvent(new PointerEvent('pointerup', { bubbles: true }));
+    document.querySelector('.cat-sheet .cat-grid [data-go]').click();   // feat 958 — it opens the category's groups as tiles
     const afterTap = modalState.pickerSub; // first real sub-group of push
     return { whenAll, whenPush, afterTap };
   }, openPicker.toString());

@@ -3550,19 +3550,6 @@ body.workout-active.on-workout-page .topbar-shortcut-row { display: flex; } /* f
   #search { flex: 1; padding: 11px 13px; font-size: 16px; background: var(--bg3); border: 1px solid var(--border2); border-radius: 10px; color: var(--text); outline: none; }
   #search:focus { border-color: #4a90e2; }
   #clear-btn { padding: 0 13px; background: var(--bg3); border: 1px solid var(--border2); border-radius: 10px; color: var(--text3); font-size: 14px; cursor: pointer; }
-  .mega-filter { display: flex; gap: 5px; margin-top: 8px; overflow-x: auto; padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
-  .mega-pill { flex-shrink: 0; padding: 8px 13px; background: var(--bg3); border: 1px solid var(--border2); border-radius: 10px; color: var(--text2); font-size: 12px; font-weight: 600; text-align: center; cursor: pointer; text-transform: uppercase; letter-spacing: 0.4px; white-space: nowrap; }
-  .mega-pill[data-mega="push"].active { background: #e25555; border-color: #e25555; color: #fff; }
-  .mega-pill[data-mega="pull"].active { background: #4a90e2; border-color: #4a90e2; color: #fff; }
-  .mega-pill[data-mega="lower"].active { background: #5fd068; border-color: #5fd068; color: #0a0a0a; }
-  .mega-pill[data-mega="core"].active { background: #e2944a; border-color: #e2944a; color: #0a0a0a; }
-  .mega-pill[data-mega="all"].active { background: #888; border-color: #888; color: #0a0a0a; }
-  .mega-pill[data-mega="cardio"].active { background: #ff5b8e; border-color: #ff5b8e; color: #fff; }
-  .mega-pill[data-mega="full"].active { background: #aa6fff; border-color: #aa6fff; color: #fff; }
-  .mega-pill[data-mega="mobility"].active { background: #4ad9d9; border-color: #4ad9d9; color: #0a0a0a; }
-  .mega-pill[data-mega="recovery"].active { background: #87cefa; border-color: #87cefa; color: #0a0a0a; }
-  .mega-pill[data-mega="workouts"].active { background: #ffd24a; border-color: #ffd24a; color: #0a0a0a; }
-  .mega-pill[data-mega="head"].active { background: #f0a58c; border-color: #f0a58c; color: #0a0a0a; }
   .equip-filter { display: flex; gap: 5px; margin-top: 7px; overflow-x: auto; padding-bottom: 2px; -webkit-overflow-scrolling: touch; }
   .equip-pill { padding: 5px 10px; background: var(--bg3); border: 1px solid var(--border2); border-radius: 14px; color: var(--text2); font-size: 12px; white-space: nowrap; cursor: pointer; flex-shrink: 0; text-transform: uppercase; letter-spacing: 0.3px; }
   .equip-pill.active { background: var(--bg4); color: var(--text); border-color: #555; }
@@ -4852,7 +4839,20 @@ body.workout-active.on-workout-page .topbar-shortcut-row { display: flex; } /* f
   .pill-row { display: flex; gap: 4px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 6px; -webkit-overflow-scrolling: touch; }
   .pill { flex-shrink: 0; padding: 6px 10px; background: var(--bg3); border: 1px solid var(--border2); border-radius: 6px; color: var(--text3); font-size: 12px; font-weight: 700; cursor: pointer; text-transform: uppercase; letter-spacing: 0.4px; white-space: nowrap; }
   .pill.active { background: var(--accent-bg); color: var(--text); border-color: #5a3a7d; }
-  .mega-toggle { min-width: 52px; text-align: center; } /* feat 396 — single cycling category toggle; min-width keeps it from jumping as the label changes */
+  /* feat 958 — the category buttons, the sheet of tiles they open, and the section headings in a long list */
+  .cat-pill { font-family: inherit; } .cat-pill, .cat-pill ~ .pill, .cat-pill ~ button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; } .picker .pill, #panel-reference .pill, #panel-reference .equip-pill { text-transform: none; letter-spacing: 0; }
+  .cat-sheet { max-width: 460px; }
+  .cat-head { display: flex; align-items: center; gap: 6px; min-height: 44px; margin-bottom: 8px; font-size: 17px; color: var(--text); }
+  .cat-up { width: 44px; height: 44px; margin-inline-start: -10px; border: 0; background: none; color: var(--text); font: inherit; font-size: 26px; line-height: 1; cursor: pointer; }
+  [dir="rtl"] .cat-up { transform: scaleX(-1); }
+  .cat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .cat-tile { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 6px; align-content: center; min-height: 60px; padding: 9px 12px; border: 1px solid var(--border2); border-radius: 12px; background: var(--bg3); color: var(--text); font: inherit; text-align: start; cursor: pointer; }
+  .cat-tile b { font-size: 15px; line-height: 1.25; } .cat-tile i { font-size: 12px; font-style: normal; line-height: 19px; color: var(--text3); }
+  .cat-tile small { grid-column: 1 / -1; font-size: 12px; line-height: 1.3; color: var(--text3); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .cat-tile.on { border-color: var(--accent); background: var(--accent-bg); }
+  .cat-all { width: 100%; min-height: 48px; margin-bottom: 8px; }
+  .picker-sec, .ref-sec { padding: 9px 11px 5px; font-size: 13px; font-weight: 700; color: var(--text2); }
+  .ref-sec { padding-inline: 2px; }
   .pill.equip.active { background: #2d3a1f; color: #fff; border-color: #5d7a3a; }
 
   /* Picker list */
@@ -5170,8 +5170,6 @@ input[type=text], input[type=number], input[type=file], select, textarea {
 .ref-gallery-btn:hover { background: color-mix(in srgb, var(--accent) 24%, transparent) !important; }
 #panel-reference #search { background: var(--input-bg) !important; border-color: var(--border2) !important; color: var(--text) !important; }
 #panel-reference #clear-btn { background: var(--bg3) !important; border-color: var(--border2) !important; color: var(--text2) !important; }
-#panel-reference .mega-pill { background: var(--bg3) !important; border-color: var(--border2) !important; color: var(--text2) !important; }
-#panel-reference .mega-pill.active { background: var(--accent) !important; color: var(--on-accent, #fff) !important; border-color: var(--accent) !important; }   /* feat 955 */
 #panel-reference .equip-pill { background: var(--bg3) !important; border-color: var(--border2) !important; color: var(--text2) !important; }
 #panel-reference .equip-pill.active { background: var(--bg4) !important; color: var(--text) !important; border-color: var(--border) !important; }
 #panel-reference .pill { background: var(--bg3) !important; border-color: var(--border2) !important; color: var(--text2) !important; }
@@ -5626,7 +5624,7 @@ select.wl-in { padding: 7px 6px; }
 @media (pointer: coarse) {
   .drawer-pill, .drawer-btn, .drawer-test-btn, .drawer-mini-input, .vw-select, .reflect-pill, .plan-chip, .plan-page-btn, .plans-search, .hm-lvl, .qp-time, .qp-use, .qp-shuffle, .modal-btn, .wc-btn, .dash-see-log,
   .eh-action-btn, .notes-empty-btn, .notes-edit-btn, .bc-goal-btn, .cal-nav, .picker-scope-btn, .picker-scope-help, .gloss-read-pill, .gloss-cat-pill, .gloss-listen-btn, .gloss-markall, .gloss-order-toggle, .gloss-chart-toggle, .gloss-close, .gloss-chart-link,
-  .sub-summary, .prog-prefill, .target-btn, .ns-use, .ns-why-btn, .rc-hud-btn, .excar-tab, .targets-head, .sp-chip, .sp-toggle, .sp-use, .cst-pill, .pill, .mega-pill, .equip-pill, .trend-tab, .anat-vbtn, .motion-view, .mg-seg-btn, .arch-link, .note-tpl-chip, .pstep-part,
+  .sub-summary, .prog-prefill, .target-btn, .ns-use, .ns-why-btn, .rc-hud-btn, .excar-tab, .targets-head, .sp-chip, .sp-toggle, .sp-use, .cst-pill, .pill, .equip-pill, .trend-tab, .anat-vbtn, .motion-view, .mg-seg-btn, .arch-link, .note-tpl-chip, .pstep-part,
   .drawer-section-header, .drawer-setting-row input:not([type=checkbox]):not([type=radio]):not([type=range]), .drawer-section-content input:not([type=checkbox]):not([type=radio]):not([type=range]), .drawer-section-content select, .house-font-picker select, .house-font-picker button, #settings-search, #settings-search-clear, #settings-drawer-close, #help-close, #trk-export-pdf, #bc-import-btn, #av-hat, #av-hair, button.full,
   .coach-chip, .cardio-input, .trend-excl-chip, .hiit-start, .hist-sel, .hist-q, .gmap-ctrl button, .sp-day-tap, button.sp-c-chev, .ref-view-toggle button, .wbar-btn, .set-chip, .arch-guide-link, .vol-weights-btn, .cst-search, .sp-save, .ref-gallery-btn, .anat-upload, #mg-search, #help-page-search, .wt-open-btn,
   .selected-ex-change, .hr-bar-btn, .plan-pick-btn, .choice-btn, .ref-hide-btn, .ref-media-btn, .suggestion-head, .excar-collapse, .cal-today { min-height: 44px; }
@@ -5647,7 +5645,7 @@ select.wl-in { padding: 7px 6px; }
   .pod-chk { min-height: 44px; align-items: center; } .drawer-section-content input[type=checkbox], .pod-chk input { width: 22px; height: 22px; }
   #panel-tracker.active { display: flex; flex-direction: column; } #panel-tracker > #trk-main { width: 100%; min-width: 0; } #panel-tracker > header:not(.header-collapsed) { order: 9; border-bottom: none; background: none !important; padding: 0 14px 90px; }   /* the PDF button closes the page instead of taking a strip above it */
   .ex-actions:not(.open) .ex-act, .ex-act-toggle { min-height: 44px; min-width: 34px; justify-content: center; }
-  .pill, .mega-pill, .equip-pill, .trend-tab, .gloss-cat-pill, .picker-scope-btn { display: inline-flex; align-items: center; justify-content: center; }
+  .pill, .equip-pill, .trend-tab, .gloss-cat-pill, .picker-scope-btn { display: inline-flex; align-items: center; justify-content: center; }
   .sub-select-wrap { padding-block: 2px; } .sub-select-wrap.open { padding-block: 6px 10px; }
   .excar-tab { flex: 1 1 0; min-width: 0; padding-inline: 2px; justify-content: center; } .excar-tab.active { flex: 0 0 auto; padding-inline: 12px; }
 }
@@ -9771,6 +9769,7 @@ function reconcileVariationParents() {
     // behaviour is unchanged.
     _VAR_SUPPRESS.add(drop);                             // hide the duplicate copy from its own family
     _addSecondaryParent(keep, di.family.id);             // canonical now cross-lists under the dropped copy's family
+    _TWIN_AT.set(di.family.id + '|' + keep, di.variation.id);   // feat 958 — and takes its place in that family's sections
   });
 }
 // feat 301 — apply the additive cross-listings. Run AFTER applyExtraVariations() so EXTRA_VARIATIONS uuids
@@ -10051,24 +10050,314 @@ function captureWorkoutStartLocation(session) {
 
 // Mega categories with display labels
 const MEGA_LABELS = { all: 'All', push: 'Push', pull: 'Pull', lower: 'Lower', core: 'Core', full: 'Full', head: 'Head & Neck', neck: 'Neck', jaw: 'Jaw', mouth: 'Mouth & Throat', face: 'Face & Eyes' };
-const MEGA_ORDER = ['all', 'push', 'pull', 'lower', 'core', 'full', 'head'];
-/* feat 955 — "Head & Neck" is one button over four families' categories (neck, jaw, mouth, face): they had no button at all, so those
-   exercises could only be found by typing their names. Its sub-groups are the parts of the head. */
-function headPart(f) { const m = f && f.mega; return m === 'face' ? (f.sub === 'eyes' ? 'eyes' : 'face') : m === 'mouth' ? (f.sub === 'voice' ? 'voice' : 'mouth') : m === 'neck' || m === 'jaw' ? m : ''; }
-function inMega(f, m) { return m === 'all' || f.mega === m || (m === 'head' && !!headPart(f)); }
-function inSub(f, m, s) { return s === 'all' || (m === 'head' ? headPart(f) === s : f.sub === s); }
-const HEAD_SUBS = [{ id: 'all', label: 'All' }, { id: 'neck', label: 'Neck' }, { id: 'jaw', label: 'Jaw' }, { id: 'face', label: 'Face' }, { id: 'eyes', label: 'Eyes' }, { id: 'mouth', label: 'Mouth & Throat' }, { id: 'voice', label: 'Voice' }];
-
-// Sub-categories per mega
-const SUB_FILTERS = {
-  all: [{ id: 'all', label: 'All' }],
-  push: [{ id: 'all', label: 'All' }, { id: 'chest', label: 'Chest' }, { id: 'shoulders', label: 'Shoulders' }, { id: 'arms', label: 'Triceps' }, { id: 'compound', label: 'Compound' }],
-  pull: [{ id: 'all', label: 'All' }, { id: 'back', label: 'Back' }, { id: 'arms', label: 'Biceps' }],
-  lower: [{ id: 'all', label: 'All' }, { id: 'quads', label: 'Quads' }, { id: 'hamstrings', label: 'Hams' }, { id: 'glutes', label: 'Glutes' }, { id: 'calves', label: 'Calves' }, { id: 'hips', label: 'Hips' }, { id: 'feet', label: 'Feet' }, { id: 'compound', label: 'Compound' }],
-  core: [{ id: 'all', label: 'All' }, { id: 'abs', label: 'Abs' }, { id: 'stability', label: 'Stability' }, { id: 'static', label: 'Static' }, { id: 'breath', label: 'Breath & Pelvic Floor' }],
-  full: [{ id: 'all', label: 'All' }, { id: 'olympic', label: 'Olympic' }, { id: 'crossfit', label: 'CrossFit' }, { id: 'strongman', label: 'Strongman' }, { id: 'specialty', label: 'Specialty' }],
-  head: HEAD_SUBS
+/* feat 958 — THE CATEGORIES a reader browses by, in the picker and on the Reference page: [id, label, [[group, label, the movements in it]]].
+   It is a map over the movements' ids. Their own `mega` and `sub` are left alone, because rest times, the coach's cues, the muscle credit and the
+   clock read those. A movement that is not in the map falls under its own mega and sub (test/categories958 finds one that was forgotten). */
+const CATEGORIES = [
+  ['push', 'Push', [['chest', 'Chest', 'flat-bench-press incline-bench-press decline-bench-press chest-fly pullover'], ['compound', 'Push-ups and dips', 'push-ups dips'], ['shoulders', 'Shoulders', 'shoulder-press lateral-raise front-raise rear-delt'], ['arms', 'Triceps', 'tricep-extension'], ['shoulder-health', 'Shoulder health', 'rotator-cuff serratus-scap']]],
+  ['pull', 'Pull', [['vertical', 'Pull-ups and pulldowns', 'pull-up lat-pulldown'], ['rows', 'Rows', 'row'], ['arms', 'Biceps', 'bicep-curl hammer-curl reverse-curl'], ['forearms', 'Grip and forearms', 'grip-training wrist-curl hand-training'], ['traps', 'Traps', 'shrugs']]],
+  ['lower', 'Lower body', [['squats', 'Squats', 'squat'], ['deadlifts', 'Deadlifts', 'deadlift'], ['lunges', 'Lunges', 'lunge'], ['glutes', 'Glutes', 'hip-thrust glute-accessories'], ['quads', 'Quads', 'leg-press leg-extension atg-knees-over-toes'], ['hamstrings', 'Hamstrings', 'leg-curl'], ['calves', 'Calves and shins', 'calf-raise tibialis'], ['hips', 'Hips, inner thighs', 'hip-training adductor'], ['lower-back', 'Lower back', 'back-extension roman-chair'], ['feet', 'Feet and toes', 'toe-training']]],
+  ['core', 'Core', [['abs', 'Abs', 'abs-dynamic'], ['stability', 'Planks and bracing', 'core-stability'], ['obliques', 'Obliques', 'obliques'], ['static', 'Gymnastics holds', 'gymnastics-core'], ['breath', 'Breath & Pelvic Floor', 'breath-pelvic-training']]],
+  ['full', 'Full body', [['olympic', 'Olympic lifts', 'olympic-lifts'], ['crossfit', 'CrossFit and Hyrox', 'crossfit-moves hyrox'], ['strongman', 'Strongman', 'strongman tire-flip-machine'], ['carries', 'Loaded carries', 'loaded-carries'], ['landmine', 'Landmine', 'landmine-work'], ['methods', 'Bars, tempo, hacks', 'specialty-bars pin-lifts tempo-methods equipment-hacks']]],
+  ['cardio', 'Cardio', [['machine', 'Machines', 'treadmill bike assault-bike rower elliptical stairmaster cardio-machine-extras cardio-machines-extra'], ['outdoor', 'Outdoors', 'outdoor-cardio'], ['conditioning', 'Sleds, burpees, sprints', 'conditioning'], ['plyo', 'Jumps', 'plyometrics plyo-advanced'], ['battle-ropes', 'Battle ropes', 'battle-rope-work'], ['skipping', 'Jump rope', 'jump-rope-skills'], ['boxing', 'Boxing', 'boxing-bag'], ['climbing', 'Climbing', 'climbing']]],
+  ['bells', 'Kettlebells, bags, clubs', [['kettlebell', 'Kettlebell', 'kettlebell-specific'], ['sandbag', 'Sandbag', 'sandbag-work'], ['mace', 'Mace and club', 'mace-club-work'], ['ybell', 'YBell', 'ybell-work']]],
+  ['kit', 'Bands, balls, straps', [['bands', 'Resistance bands', 'resistance-bands'], ['swiss-ball', 'Swiss ball', 'swiss-ball-work'], ['trx', 'TRX and sliders', 'trx-work slider-work'], ['medicine-ball', 'Medicine ball', 'medicine-ball'], ['cable-handles', 'Cable handles', 'cable-attachments'], ['expanders', 'Expanders and twisters', 'specialty-implements'], ['home', 'Home and partner', 'improvised-weights']]],
+  ['mobility', 'Mobility', [['static', 'Stretching', 'static-stretch'], ['dynamic', 'Warm-up moves', 'mobility-warmup'], ['foam', 'Foam rolling', 'foam-rolling'], ['system', 'Ball, band, wrap', 'mobility-system'], ['crawls', 'Crawls and walks', 'movement-flow'], ['martial', 'Tai chi, systema', 'tai-chi systema']]],
+  ['yoga', 'Yoga', [['standing', 'Standing', 'iso-poses']]],
+  ['pilates', 'Pilates', [['mat', 'Mat', 'pilates-mat']]],
+  ['recovery', 'Recovery', [['breathing', 'Breathing', 'breathing'], ['sleep', 'Sleep, food, heat', 'recovery-protocols'], ['corrective', 'Posture and control', 'corrective muscle-control']]],
+  ['head', 'Head & Neck', [['neck', 'Neck', 'neck-training'], ['face', 'Face', 'face-training'], ['jaw', 'Jaw', 'jaw-training'], ['mouth', 'Mouth & Throat', 'mouth-training'], ['voice', 'Voice', 'voice-training'], ['eyes', 'Eyes', 'eye-training']]],
+  ['workouts', 'Workouts', [['templates', 'One-day workouts', 'session-templates'], ['splits', 'Weekly splits', 'workout-templates'], ['wod', 'Classic workouts', 'benchmark-wods'], ['prison', 'Prison workouts', 'prison-workouts'], ['warmup', 'Warm-up routines', 'warmup-templates']]]
+];
+/* feat 958 — THE SECTIONS OF THE BIG MOVEMENTS: movement -> [section, label, its exercises], every exercise in exactly one. Exercises that are
+   done the same way sit together, so a section is also the place to look for a stand-in. */
+const SECTIONS = {
+  'battle-rope-work': [['standing-waves', 'Standing waves', 'br-double-waves br-single-arm-waves br-low-waves br-high-waves br-in-and-outs br-lateral-waves br-stagecoach br-side-to-side-stagecoach br-tsunami-waves br-press-waves br-drummer-waves br-freestyle-waves br-side-facing-waves br-single-arm-side-facing-waves br-cross-body-waves br-single-leg-waves br-unstable-surface-waves br-partner-tsunami-waves'],
+    ['slams', 'Slams', 'br-power-slams br-alternating-slams br-single-arm-slams br-lateral-slams br-v-wave-slams br-a-wave-slams br-side-lunge-slams br-bunny-hop-slams br-jumping-slams'],
+    ['circles', 'Circles', 'br-outside-circles br-inside-circles br-single-arm-circles br-cyclones br-alternating-outside-circles br-figure-eights br-full-circle-wave br-kneel-to-stand-circles'],
+    ['squats-lunges', 'Squats and lunges', 'br-wave-squats br-double-wave-squats br-squat-hold-waves br-squat-to-press br-jump-squat-waves br-wall-sit-crisscross br-cossack-squat-waves br-reverse-lunge-waves br-reverse-lunge-double-waves br-forward-lunge-waves br-lateral-lunge-waves br-split-stance-waves br-jumping-lunge-waves br-step-up-waves br-kneel-to-stand-waves br-rotating-lunge-arc br-skater-impulse-wave'],
+    ['footwork-jumps', 'Footwork and jumps', 'br-jumping-jacks br-lateral-shuffle-waves br-shuffling-double-waves br-forward-back-shuffle-waves br-walking-double-waves br-walking-sidewinders br-cyclone-walks br-quick-feet-waves br-hop-waves br-star-jumps br-180-jumps br-split-jack-double-waves'],
+    ['twists-throws', 'Twists and throws', 'br-rainbows br-russian-twist br-diagonal-chops br-uppercuts br-grappler-throw br-half-kneeling-rainbows br-half-kneeling-smiles br-seated-rainbows br-kneeling-arcs br-split-squat-hip-toss br-jumping-grappler-throw'],
+    ['core', 'Core', 'br-plank-waves br-plank-slams br-plank-snake br-side-plank-waves br-side-on-plank-waves br-two-point-plank-waves br-hollow-hold-waves br-partner-plank-anchor br-plank-pull br-lateral-plank-pull br-plank-midline-pull br-reverse-plank-pull br-seated-leg-kicks br-foot-in-out-waves br-crab-walk-kicks'],
+    ['floor-waves', 'Floor waves', 'br-kneeling-waves br-half-kneeling-waves br-seated-waves br-kneeling-side-facing-waves br-seated-in-out-arcs br-seated-t-waves br-lying-t-waves'],
+    ['pulls', 'Pulls', 'br-chest-pull br-pull-down br-seated-pull br-sled-pull br-half-kneeling-pull br-lateral-pull br-half-kneeling-lateral-pull br-seated-shoulder-pull br-pull-through br-push-pull br-static-hold'],
+    ['shoulders-arms', 'Shoulders and arms', 'br-overhead-press br-alternating-press br-kneeling-press br-kneeling-alternating-press br-front-raise br-lateral-raise-whip br-rear-fly br-endless-biceps br-endless-triceps'],
+    ['burpees-push-ups', 'Burpees and push-ups', 'br-burpee-slams br-waves-and-burpee br-double-waves-push-ups br-up-downs-snakes br-knee-tuck-slam br-knee-tuck-waves']],
+  'mace-club-work': [['mace-swings', 'Mace swings', 'mace-360-detailed mace-10-2 mace-front-pendulum mace-side-pendulum mace-halo mace-rainbow mace-shoulder-cast mace-insides-outsides mace-hand-switch mace-barbarian-swing mace-360-coiled mace-kneeling-360 mace-360-single gada-swing mace-flow'],
+    ['club-swings', 'Club swings', 'clubbell-swing club-order club-front-pendulum club-back-pendulum club-inside-pendulum club-outside-pendulum club-side-swing club-cross-swing club-swipe club-bull-rush club-swipe-complex'],
+    ['club-circles', 'Club circles', 'indian-club-warmup club-head-cast club-single-arm-cast club-double-arm-cast club-inside-cast club-outside-cast club-shield-cast club-order-shield club-rockit club-inside-mill club-outside-mill club-mill-flow double-clubbell-mill club-gama-cast persian-meel mugdar-jori'],
+    ['squats-lunges', 'Squats and lunges', 'mace-front-squat mace-barbarian-squat mace-overhead-squat mace-360-squat mace-cossack-squat mace-reverse-lunge mace-front-lunge mace-lateral-lunge club-pendulum-squat club-barbarian-squat club-clock-squat club-order-shield-squat club-cossack'],
+    ['presses', 'Presses', 'mace-press mace-push-press mace-single-arm-press mace-offset-press mace-kneeling-press mace-z-press mace-10-2-press club-military-press club-torch-press club-booster club-snap-press club-cast-press club-bent-press club-flag-press club-two-hands-anyhow mace-grip-pushup zurkhaneh-sang'],
+    ['chops-strikes', 'Chops and strikes', 'mace-wood-chop mace-grave-digger club-grave-digger mace-shovels mace-tire-strike mace-uppercut mace-bull-skull'],
+    ['pulls-cleans', 'Pulls and cleans', 'mace-deadlift mace-good-morning mace-lawnmower-row mace-renegade-row mace-high-pull mace-clean mace-clean-press mace-snatch mace-pullover'],
+    ['core', 'Core', 'mace-seated-twist mace-side-bend mace-windmill mace-get-up'],
+    ['curls-triceps', 'Curls and triceps', 'mace-curl mace-hammer-curl mace-reverse-curl mace-ballistic-curl club-curl mace-skull-crusher mace-triceps-extension'],
+    ['wrists-forearms', 'Wrists and forearms', 'mace-front-lever-raise mace-side-lever-raise mace-reverse-lever mace-pronation-supination mace-balance club-side-flag']],
+  'kettlebell-specific': [['swings', 'Swings', 'kb-swing-detailed kb-one-arm-swing kb-alt-swing kb-dead-stop-swing kb-american-swing kb-double-swing kb-staggered-swing kb-walking-swing kb-pendulum-swing'],
+    ['squats-lunges', 'Squats and lunges', 'kb-goblet-squat-v kb-front-squat kb-double-front-squat kb-prying-goblet kb-overhead-lunge kb-bottoms-up-goblet-squat kb-overhead-squat kb-double-overhead-squat kb-deck-squat kb-mother-ducker kb-monkey-king'],
+    ['presses-jerks', 'Presses and jerks', 'kb-press kb-push-press kb-double-press kb-see-saw-press kb-tall-kneeling-press kb-bottoms-up-press kb-sots-press kb-bent-press kb-jerk kb-double-jerk kb-push-up'],
+    ['cleans-snatches', 'Cleans and snatches', 'kb-clean-detailed kb-hang-clean kb-dead-clean kb-double-clean kb-hand-to-hand-clean kb-bottoms-up-clean kb-high-pull kb-snatch-detailed kb-hang-snatch kb-dead-snatch kb-half-snatch kb-double-snatch'],
+    ['deadlifts', 'Deadlifts', 'kb-deadlift kb-suitcase-deadlift kb-double-deadlift kb-staggered-deadlift'],
+    ['rows-curls', 'Rows and curls', 'kb-renegade-row kb-upright-row kb-gorilla-high-pull kb-curl kb-bottoms-up-curl'],
+    ['get-ups-windmills', 'Get-ups and windmills', 'kb-turkish-get-up-v kb-half-getup kb-getup-situp kb-turkish-stand kb-bent-arm-getup kb-bottoms-up-getup kb-windmill-v kb-low-windmill kb-armbar kb-bent-arm-bar'],
+    ['carries', 'Carries', 'kb-goblet-carry kb-rack-walk kb-bear-hug-carry kb-cross-carry kb-bottoms-up-carry kb-bottoms-up-hold'],
+    ['core', 'Core', 'kb-wood-chop kb-plank-drag kb-seated-trident kb-pirate-ships spartan-uppercut kb-titanic'],
+    ['halos-circles', 'Halos and circles', 'kb-halo kb-around-the-world kb-figure-8 kb-figure-8-hold'],
+    ['combos', 'Combos', 'kb-clean-and-press-complex kb-clean-press-ladder kb-double-clean-squat-press kb-armor-building kb-swing-clean-snatch kb-swing-lunge-high-pull kb-man-maker kb-long-cycle kb-biathlon kb-barbarian-clean-thrust kb-reaper'],
+    ['juggling', 'Juggling', 'kb-juggle-flip kb-swing-toss kb-clean-flip kb-around-back-pass kb-juggling-flow']],
+  'ybell-work': [['swings-cleans', 'Swings and cleans', 'yb-swing yb-alt-swing yb-deadlift yb-clean yb-clean-press yb-high-pull yb-snatch'],
+    ['squats-lunges', 'Squats and lunges', 'yb-goblet-squat yb-front-squat yb-racked-lunge yb-squat-punch yb-hammer-curl-squat yb-squat-cross-catch'],
+    ['presses', 'Presses', 'yb-overhead-press yb-db-press yb-chest-press yb-push-press yb-arnold-press yb-mb-press yb-punch-press yb-bottoms-up-press yb-cross-catch yb-triceps-extension'],
+    ['push-ups-planks', 'Push-ups and planks', 'yb-push-up yb-push-up-row yb-single-push-up yb-pike-push-up yb-spider-push-up yb-plank yb-plank-drag yb-mountain-climber yb-burpee'],
+    ['rows-curls', 'Rows and curls', 'yb-bent-row yb-single-arm-row yb-pullover yb-biceps-curl yb-hammer-curl yb-concentration-curl'],
+    ['raises-flies-halos', 'Raises, flies, halos', 'yb-lateral-raise yb-front-raise yb-reverse-fly yb-chest-fly yb-halo yb-two-hand-halo'],
+    ['core', 'Core', 'yb-around-body yb-wood-chop yb-russian-twist yb-rotational-punch yb-sit-up yb-situp-press yb-windmill yb-get-up'],
+    ['combos', 'Combos', 'yb-clean-squat-press yb-snatch-windmill yb-grip-change-complex yb-flow']],
+  'sandbag-work': [['floor-to-shoulder', 'Floor to shoulder', 'sbag-shoulder sbag-clean-bear-hug sbag-lap sbag-lap-and-shoulder sbag-clean-press sbag-ground-to-overhead sbag-emom-shoulder sbag-burpee sbag-complex sbag-fill-progression'],
+    ['carries', 'Carries', 'sbag-bear-hug-carry sbag-shoulder-carry sbag-front-rack-carry sbag-zercher-carry sbag-suitcase-carry sbag-overhead-carry sbag-carry-medley sbag-drag sbag-bear-crawl-drag'],
+    ['squats-lunges', 'Squats and lunges', 'sbag-bear-hug-squat sbag-front-squat sbag-back-squat sbag-shouldered-squat sbag-zercher-squat sbag-bear-hug-lunge sbag-shouldered-lunge sbag-split-squat'],
+    ['deadlifts-rows', 'Deadlifts and rows', 'sbag-deadlift sbag-rdl sbag-good-morning sbag-bent-row'],
+    ['presses', 'Presses', 'sbag-strict-press sbag-push-press sbag-floor-press sbag-z-press'],
+    ['throws-swings', 'Throws and swings', 'sbag-swing sbag-over-shoulder-toss sbag-rotational-toss sbag-over-bar-throw'],
+    ['core', 'Core', 'sbag-russian-twist sbag-around-world sbag-hold sbag-get-up']],
+  'specialty-implements': [['power-twister', 'Power twister', 'power-twister-bend power-twister-reverse-bend power-twister-overhead-bend power-twister-behind-neck power-twister-behind-back power-twister-single-arm power-twister-side-bend power-twister-wrist-bend power-twister-iso-hold'],
+    ['chest-expander', 'Chest expander', 'expander-front-pull expander-archer-pull expander-overhead-pulldown expander-back-press expander-curl'],
+    ['spins-rotations', 'Spins and rotations', 'burn-machine-rotation burn-machine-extended burn-machine-overhead bulgarian-bag-spin'],
+    ['maces-clubs-ybell', 'Maces, clubs, YBell', 'steel-mace-360 mace-squat-press macebell-tomahawk indian-club-circle ybell-press']],
+  'equipment-hacks': [['back-shoulders', 'Back and shoulders', 'smith-inverted-row smith-low-row-row incline-bench-reversed cable-rope-climb low-cable-face-pull preacher-rear-delt around-the-world'],
+    ['chest-triceps', 'Chest and triceps', 'pin-press dead-bench bench-decline-pushup preacher-skullcrusher pulldown-tricep-pushdown plate-press'],
+    ['legs-abs', 'Legs and abs', 'wall-sit leg-curl-glute-bridge seated-good-morning hyperext-sissy-squat hyperext-reverse-nordic tibialis-leg-extension pulldown-kneeling-crunch hyperext-decline-situp roman-chair-l-sit']],
+  'resistance-bands': [['glutes-legs', 'Glutes and legs', 'banded-walk-lateral monster-walk banded-hip-thrust band-pull-through band-good-morning band-around-bar overcoming-iso band-glute-bridge banded-monster-walk'],
+    ['back-shoulders', 'Back and shoulders', 'band-pull-apart band-face-pull band-row iron-neck-band band-assisted-pull-up'],
+    ['chest-triceps-core', 'Chest, triceps, core', 'band-bench-press band-tricep-pushdown band-pallof-press reverse-band-bench']],
+  'strongman': [['carries', 'Carries', 'yoke-walk frame-carry keg-carry rickshaw-carry conans-wheel arm-over-arm-sled-pull farmers-walk-heavy sandbag-carry'],
+    ['loads-flips', 'Loads and flips', 'tire-flip atlas-stone-load sandbag-load keg-load sandbag-over-bar power-stairs sandbag-shoulder'],
+    ['presses-deadlifts', 'Presses and deadlifts', 'log-press axle-clean-press circus-db-press axle-deadlift car-deadlift']],
+  'conditioning': [['burpees-climbers', 'Burpees and climbers', 'burpee mountain-climbers squat-thrust eight-count-push-up burpee-pull-up sit-outs'],
+    ['sleds', 'Sleds', 'sled-push sled-drag sled-drag-forward plate-sled-push sled-treadmill-push tank-sled-push wheelbarrow-sled-push wheelbarrow-backward-drag'],
+    ['standing-cardio', 'Standing cardio', 'battle-ropes jump-rope jumping-jacks box-step-overs sledgehammer-swings hula-hoop'],
+    ['runs-sprints', 'Runs and sprints', 'flat-sprints hill-sprint shuttle-run bronco-test carioca other-cardio']],
+  'olympic-lifts': [['cleans', 'Cleans', 'power-clean hang-clean clean-and-jerk squat-clean hang-squat-clean clean-from-blocks db-hang-power-clean kb-clean'],
+    ['snatches', 'Snatches', 'power-snatch hang-power-snatch squat-snatch muscle-snatch snatch-from-blocks snatch-balance kb-snatch'],
+    ['presses-jerks', 'Presses and jerks', 'push-press push-jerk power-jerk split-jerk squat-jerk'],
+    ['pulls-squats', 'Pulls and squats', 'clean-pull snatch-pull barbell-high-pull clean-deadlift jerk-dip-squat frankenstein-squat']],
+  'crossfit-moves': [['thrusters-lifts', 'Thrusters and lifts', 'thruster db-thruster plate-thruster barbell-cluster db-snatch sumo-deadlift-high-pull plate-ground-to-overhead wallball'],
+    ['burpees-jumps', 'Burpees and jumps', 'bar-facing-burpee burpee-box-jump-over devil-press plate-burpee-overhead double-under'],
+    ['climbs-pull-ups', 'Climbs and pull-ups', 'kipping-pull-up rope-climb legless-rope-climb wall-walk muscle-up']],
+  'mobility-system': [['glutes-hips', 'Glutes and hips', 'ms-executive-hip ms-hip-er-flexion ms-single-leg-flexion-er ms-glute-smash ms-high-glute-smash ms-side-hip-smashing ms-lateral-hip-opener ms-gentle-hip-distraction ms-hip-capsule-mob ms-banded-hip-single-leg-squat ms-olympic-wall-squat ms-olympic-wall-squat-er ms-olympic-wall-squat-ir ms-hip-capsule-ir ms-cueing-ir-distraction ms-global-ir ms-ir-workaround ms-executive-hip-workaround'],
+    ['hip-flexors', 'Hip flexors', 'ms-couch-mobilization ms-super-couch ms-trailing-leg-extension ms-reverse-ballerina ms-banded-hip-extension ms-psoas-smash'],
+    ['hamstrings', 'Hamstrings', 'ms-posterior-chain-smash ms-monkey-bar-death ms-posterior-chain-floss ms-banded-classic-pc ms-super-plates ms-voodoo-groin-hamstring'],
+    ['quads-knees', 'Quads and knees', 'ms-quad-smash ms-barbell-quad-smash ms-superfriend-quad-smash ms-suprapatella-smash ms-voodoo-knee ms-terminal-knee-extension ms-tke-voodoo ms-gap-and-smash ms-flexion-gapping-knee'],
+    ['lower-back-belly', 'Lower back, belly', 'ms-low-back-single ms-low-back-double ms-classic-spinal-twist ms-lateral-side-opener ms-oblique-side-smash ms-targeted-gut-smash ms-jilly-gut-smash ms-global-gut-smash'],
+    ['upper-back', 'Upper back', 'ms-tspine-extension ms-tspine-side-to-side ms-tspine-side-roll ms-tspine-double-ball ms-tspine-plate-smash ms-tspine-overhead-bias ms-tspine-ball-extension ms-tspine-barbell ms-tspine-internal-rotation ms-tspine-keg-global ms-tspine-keg-anchor ms-overhead-rib ms-organizing-scapula ms-first-rib'],
+    ['shoulders-lats', 'Shoulders and lats', 'ms-shoulder-rotator-smash ms-shoulder-capsule ms-super-d-capsule ms-overhead-tissue-smash ms-banded-overhead-distraction ms-overhead-er-bias ms-bilateral-shoulder-flexion ms-super-front-rack ms-classic-triceps-lat ms-reverse-sleeper'],
+    ['chest-shoulders', 'Chest and shoulders', 'ms-anterior-compartment-smash ms-barbell-shoulder-smash ms-voodoo-superfriend ms-bilateral-ir ms-banded-bully ms-triple-bully ms-bully-extension ms-sink-mobilization ms-banded-lateral-opener'],
+    ['calves-shins', 'Calves and shins', 'ms-calf-smash ms-roller-calf-smash ms-weighted-calf-smash ms-superfriend-calf-smash ms-barbell-calf-smash ms-bone-saw-calf ms-voodoo-calf ms-classic-calf-mob ms-medial-shin-floss ms-executive-shin-floss ms-shin-double-ball ms-lateral-anterior-shin ms-global-plantar-flexion'],
+    ['ankles-feet', 'Ankles and feet', 'ms-banded-heel-cord-anterior ms-banded-heel-cord-posterior ms-voodoo-ankle ms-ball-whack ms-plantar-smash ms-forefoot-mobilization ms-forefoot-strumming'],
+    ['inner-thighs', 'Inner thighs', 'ms-adductor-smash ms-adductor-barbell-smash ms-super-frog ms-banded-super-frog'],
+    ['arms-wrists', 'Arms and wrists', 'ms-triceps-smash ms-voodoo-elbow ms-banded-elbow-extension ms-banded-elbow-distraction ms-forearm-double-ball ms-banded-wrist']],
+  'static-stretch': [['hamstrings', 'Hamstrings', 'hamstring-stretch standing-forward-fold seated-forward-fold head-to-knee-fold lying-hamstring-stretch wide-leg-forward-fold downward-dog front-splits'],
+    ['hip-flexors', 'Hip flexors', 'couch-stretch half-kneeling-hip-flexor-stretch standing-hip-flexor-stretch lizard-pose lunge-side-bend-stretch edge-of-bed-psoas-stretch supported-bridge-rest constructive-rest'],
+    ['glutes-hips', 'Glutes and hips', 'pigeon-pose lying-figure-4 seated-figure-4-stretch 90-90-stretch cross-body-glute-stretch standing-it-band-stretch side-lying-tfl-stretch'],
+    ['lower-back-belly', 'Lower back, belly', 'child-pose cat-cow knee-to-chest-stretch supine-spinal-twist seated-spinal-twist cobra-stretch sphinx-pose scorpion-stretch'],
+    ['quads-knees', 'Quads and knees', 'standing-quad-stretch kneeling-quad-stretch side-lying-quad-stretch hero-pose'],
+    ['calves-feet', 'Calves and feet', 'wall-calf-stretch bent-knee-calf-stretch step-calf-stretch knee-to-wall-ankle-stretch kneeling-shin-stretch ankle-inversion-stretch toe-squat-stretch plantar-fascia-stretch big-toe-wall-stretch'],
+    ['chest-shoulders', 'Chest and shoulders', 'doorway-pec wall-pec-stretch behind-back-chest-stretch cross-body-shoulder-stretch wall-shoulder-stretch towel-shoulder-rotation-stretch seated-shoulder-extension-stretch cow-face-arms'],
+    ['upper-back', 'Upper back', 'puppy-pose thread-needle upper-back-hug-stretch open-book-stretch'],
+    ['neck-jaw', 'Neck and jaw', 'neck-stretch upper-trap-stretch levator-stretch chin-tuck-stretch front-neck-stretch neck-turn-stretch scalene-stretch jaw-yawn-stretch'],
+    ['inner-thighs', 'Inner thighs', 'butterfly-stretch side-lunge-adductor-stretch frog-stretch kneeling-adductor-rock reclined-butterfly happy-baby garland-pose pancake-stretch legs-up-wall-straddle middle-splits'],
+    ['lats-sides', 'Lats and sides', 'standing-side-bend seated-side-bend prayer-lat-stretch rack-lat-stretch side-lying-rib-stretch'],
+    ['arms-wrists', 'Arms and wrists', 'overhead-triceps-stretch wall-biceps-stretch wrist-flexor-stretch wrist-extensor-stretch kneeling-wrist-stretch finger-thumb-stretch hook-fist-stretch']],
+  'swiss-ball-work': [['crunches-twists', 'Crunches and twists', 'sb-crunch sb-situp sb-weighted-crunch sb-decline-crunch sb-oblique-crunch sb-reverse-crunch sb-leg-raise sb-ball-pass sb-dead-bug sb-russian-twist sb-windshield-wiper'],
+    ['planks-rollouts', 'Planks and rollouts', 'sb-plank-feet sb-plank-forearms sb-side-plank sb-plank-roll-in sb-walkout sb-rollout sb-standing-rollout'],
+    ['tucks-pikes', 'Tucks and pikes', 'sb-knee-tuck sb-pike sb-tuck-to-pike sb-single-leg-pike sb-mountain-climber'],
+    ['glutes-hamstrings', 'Glutes and hamstrings', 'sb-bridge sb-reverse-bridge sb-single-leg-bridge sb-marching-bridge sb-bridge-hold sb-curl-to-bridge sb-single-leg-curl sb-hip-extension sb-reverse-hyper sb-standing-squeeze sb-supine-squeeze'],
+    ['squats-lunges', 'Squats and lunges', 'sb-wall-squat sb-single-leg-wall-squat sb-wall-squat-hold sb-held-squat sb-overhead-squat sb-split-squat sb-lunge-foot-on-ball'],
+    ['push-ups-presses', 'Push-ups and presses', 'sb-push-up-hands sb-push-up-feet sb-wall-push-up sb-atomic-push-up sb-walkout-push-up sb-db-chest-press sb-incline-press sb-db-fly sb-pullover'],
+    ['shoulders-arms', 'Shoulders and arms', 'sb-seated-shoulder-press sb-seated-lateral-raise sb-seated-biceps-curl sb-seated-triceps-ext'],
+    ['back-posture', 'Back and posture', 'sb-back-extension sb-superman sb-prone-cobra sb-prone-ytw'],
+    ['seated-balance', 'Seated balance', 'sb-seated-balance sb-seated-march sb-seated-single-leg sb-seated-bounce sb-pelvic-tilt sb-seated-heel-raise'],
+    ['advanced-balance', 'Advanced balance', 'sb-quadruped-hold sb-bird-dog sb-kneeling-balance sb-tall-kneeling-balance sb-standing-balance'],
+    ['stretching', 'Stretching', 'sb-thoracic-extension sb-lateral-stretch sb-spinal-decompression sb-hip-flexor-stretch sb-chest-opener sb-childs-pose sb-hamstring-stretch sb-seated-rotation']],
+  'trx-work': [['rows-curls', 'Rows and curls', 'trx-row trx-mid-row trx-inverted-row trx-single-arm-row trx-high-row trx-low-high-row trx-explosive-row trx-power-pull trx-biceps-curl'],
+    ['push-ups-presses', 'Push-ups and presses', 'trx-push-up trx-chest-press trx-single-arm-chest-press trx-chest-fly trx-press-rotation trx-clock-press trx-atomic-push-up trx-burpee trx-triceps-extension'],
+    ['squats-lunges', 'Squats and lunges', 'trx-squat trx-single-leg-squat trx-sumo-squat trx-overhead-squat trx-jump-squat trx-split-squat trx-balance-lunge trx-crossing-balance-lunge trx-front-lunge trx-step-back-lunge trx-side-lunge trx-sprinter-start'],
+    ['core', 'Core', 'trx-plank trx-side-plank trx-body-saw trx-fallout trx-knee-tuck trx-pike trx-mountain-climber trx-oblique-crunch trx-reverse-crunch trx-hip-drop'],
+    ['glutes-hamstrings', 'Glutes and hamstrings', 'trx-hamstring-curl trx-hamstring-runner trx-hip-press trx-single-leg-hip-press trx-hip-hinge trx-single-leg-deadlift'],
+    ['rear-delts', 'Rear delts', 'trx-face-pull trx-y-fly trx-t-fly trx-w-fly trx-i-fly trx-reverse-fly'],
+    ['stretching', 'Stretching', 'trx-pec-stretch trx-shoulder-opener trx-lat-stretch trx-thoracic-rotation trx-hip-flexor-stretch trx-hamstring-stretch trx-deep-squat']],
+  'abs-dynamic': [['crunches', 'Crunches', 'crunch weighted-crunch vertical-leg-crunch butterfly-crunch frog-crunch v-crunch plate-toe-touch sicilian-crunch ab-rollout-crunch'],
+    ['cable-machine', 'Cable and machine', 'cable-crunch kneeling-cable-crunch-v standing-cable-crunch band-kneeling-crunch machine-crunch mts-ab-crunch roc-it-ab-crunch lying-ab-crunch-machine ab-coaster cable-hip-flexion'],
+    ['hanging-leg-raises', 'Hanging leg raises', 'hanging-knee-raise captains-chair-knee-raise garhammer-raise hanging-bent-leg-raise hanging-frog-raise partial-hanging-leg-raise hanging-leg-raise toes-to-bar'],
+    ['lying-leg-raises', 'Lying leg raises', 'lying-leg-raise lying-knee-raise lying-bent-leg-raise lying-frog-raise reverse-crunch flutter-kicks scissor-kicks dragon-flag'],
+    ['sit-ups', 'Sit-ups', 'decline-sit-up plate-sit-up butterfly-sit-up janda-sit-up dragon-crunch'],
+    ['v-ups-tucks', 'V-ups and tucks', 'v-up jackknife cocoon seated-leg-tuck hollow-body-hold'],
+    ['obliques', 'Obliques', 'bicycle-crunch cross-body-crunch oblique-crunch heel-touches side-jackknife lying-windshield-wiper']],
+  'gymnastics-core': [['hollow-arch', 'Hollow and arch', 'hollow-body-hold hollow-tuck-hold hollow-rock arch-hold arch-rock dragon-flag'],
+    ['l-sits-v-sits', 'L-sits and V-sits', 'l-sit tuck-l-sit straddle-l-sit hanging-l-sit v-sit-gymnastics v-sit-balance tuck-balance-hold l-sit-scissors l-sit-flutters seated-straddle-lift pike-compression-lift parallette-support-hold'],
+    ['handstands-balances', 'Handstands and balances', 'wall-handstand-hold chest-to-wall-handstand freestanding-handstand-hold handstand-shoulder-taps handstand-walk wall-headstand tripod-headstand crow-pose-hold frog-stand'],
+    ['bridges', 'Bridges', 'back-bridge-hold straight-bridge angled-bridge head-bridge half-bridge bridge-push-up wall-walk-bridge-down wall-walk-bridge-up closing-bridge stand-to-stand-bridge'],
+    ['levers-planches', 'Levers and planches', 'tuck-front-lever-hold front-lever-hold front-lever-raise tuck-front-lever-row ice-cream-maker back-lever-hold planche-lean-hold tuck-planche-hold straddle-planche-hold elbow-lever-hold human-flag-hold']],
+  'core-stability': [['planks', 'Planks', 'plank high-plank-hold rkc-plank weighted-plank-hold long-lever-plank bear-plank-hold reverse-plank-hold'],
+    ['side-planks', 'Side planks', 'side-plank side-plank-hip-dip star-side-plank short-lever-copenhagen'],
+    ['moving-planks', 'Moving planks', 'plank-shoulder-taps plank-up-down plank-leg-lifts stir-the-pot'],
+    ['rollouts', 'Rollouts', 'ab-wheel ab-wheel-wall ab-wheel-incline ab-wheel-band ab-wheel-eccentric ab-wheel-oblique ab-wheel-hold ab-wheel-single-arm ab-wheel-standing barbell-rollout'],
+    ['bracing-drills', 'Bracing drills', 'dead-bug dead-bug-hold plate-dead-bug bird-dog-hold pallof-press pallof-iso-hold mcgill-curl-up stomach-vacuum-hold'],
+    ['get-ups-carries', 'Get-ups and carries', 'turkish-get-up plate-get-up suitcase-iso-hold suitcase-carry kb-windmill'],
+    ['bosu-balance', 'BOSU and balance', 'bosu-squat bosu-push-up bosu-single-leg-hold balance-board-hold']],
+  'obliques': [['twists', 'Twists', 'russian-twist plate-russian-twist cable-core-rotation lifefitness-torso-rotation pallof-rotation landmine-180 hanging-knee-raise-twist'],
+    ['side-bends-planks', 'Side bends, planks', 'side-bend plate-side-bend plate-windmill roc-it-oblique suitcase-deadlift copenhagen-plank side-plank-reach'],
+    ['wood-chops', 'Wood chops', 'cable-wood-chop cable-reverse-chop band-woodchopper plate-woodchop cable-golf-swing spell-caster']],
+  'plyometrics': [['jumps', 'Jumps', 'jump-squat broad-jump tuck-jump star-jump frog-jump kneeling-jump jump-squat-180 single-leg-broad-jump split-squat-jump-bulgarian bounds snap-down'],
+    ['box-jumps', 'Box jumps', 'box-jump seated-box-jump box-jump-over depth-jump depth-drop'],
+    ['hops', 'Hops', 'pogo-hops single-leg-pogo hurdle-hops lateral-hurdle-hops kb-lateral-hop plate-hop-overs single-leg-lateral-hop'],
+    ['footwork-drills', 'Footwork drills', 'high-knees butt-kicks a-skip ladder-two-in-two-out ladder-lateral-in-out ladder-icky-shuffle ladder-single-leg-hop'],
+    ['weighted-jumps', 'Weighted jumps', 'db-jump-squat kb-goblet-jump-squat kb-sumo-jump-squat plate-jump-squat plate-overhead-jump-squat trap-bar-jump']],
+  'plyo-advanced': [['upper-body', 'Upper body', 'incline-plyo-push-up clap-push-up plate-push-up-hop kb-plyo-push-up explosive-pull-up clapping-pull-up medicine-ball-slam medicine-ball-rotational-throw'],
+    ['jumps', 'Jumps', 'skater-jump lateral-box-jump single-leg-box-jump broad-jump-rebound']],
+  'roman-chair': [['back-legs', 'Back and legs', 'roman-back-ext-bw roman-weighted-back-ext roman-single-leg-back-ext roman-twisting-back-ext roman-horizontal-back-ext roman-glute-focus roman-good-morning roman-superman roman-reverse-hyper roman-hip-thrust roman-reverse-nordic'],
+    ['abs-obliques', 'Abs and obliques', 'roman-sit-up roman-weighted-sit-up roman-decline-sit-up ghd-sit-up roman-leg-raise roman-l-sit-hold roman-russian-twist roman-oblique-side-bend']],
+  'squat': [['barbell-squats', 'Barbell squats', 'bb-back-squat front-squat smith-squat safety-bar-squat zercher-squat hatfield-squat overhead-squat jefferson-squat barbell-kneeling-squat sots-press'],
+    ['goblet-dumbbell-cable', 'Goblet, dumbbell, cable', 'goblet-squat dumbbell-squat kb-squat plate-bear-hug-squat plate-overhead-squat cable-squat band-squat db-death-frogs'],
+    ['bodyweight-squats', 'Bodyweight squats', 'bw-squat hindu-squat prisoner-squat supported-squat half-squat-bw close-squat jackknife-squat shoulderstand-squat'],
+    ['one-leg-squats', 'One-leg squats', 'pistol-squat box-pistol-squat shrimp-squat sprinter-squat asymmetric-squat cossack-squat plate-cossack-squat uneven-squat half-one-leg-squat assisted-one-leg-squat dragon-pistol-squat'],
+    ['pause-tempo', 'Pause and tempo', 'pause-squat paused-squat tempo-squat tempo-squat-detailed one-and-quarter-squat sots-front-squat'],
+    ['box-pins-chains', 'Box, pins, chains', 'box-squat box-squat-detailed anderson-squat pin-squat-detailed speed-squat chain-squat banded-squat'],
+    ['heels-raised', 'Heels raised', 'heels-elevated-squat wedge-squat slant-board-squat plate-sissy-squat'],
+    ['squat-holds', 'Squat holds', 'wall-squat-iso single-leg-wall-sit goblet-squat-hold rack-squat-isometric']],
+  'deadlift': [['standard-deadlifts', 'Standard deadlifts', 'conventional-dl sumo-dl trap-bar-dl db-deadlift snatch-grip-dl single-arm-dl hook-assisted-dl plate-deadlift'],
+    ['romanian-swings', 'Romanian deadlifts, swings', 'romanian-dl db-rdl stiff-leg-dl single-leg-rdl kickstand-rdl american-deadlift hook-high-rep-rdl cable-rdl band-rdl plate-rdl kb-swing plate-good-morning plate-jefferson-curl'],
+    ['rack-pause-chains', 'Rack, pause, chains', 'block-pull hook-rack-pull deficit-dl paused-dl speed-deadlift banded-deadlift chain-deadlift rack-pull-isometric']],
+  'lunge': [['lunges-in-place', 'Lunges in place', 'reverse-lunge forward-lunge lateral-lunge curtsy-lunge deficit-reverse-lunge smith-reverse-lunge plate-reverse-lunge cable-lunge band-lunge jump-lunge'],
+    ['split-squats', 'Split squats', 'bulgarian-split-squat stationary-split-squat ffe-split-squat smith-split-squat plate-bulgarian-split split-squat-iso-hold'],
+    ['walking-lunges', 'Walking lunges', 'walking-lunge db-walking-lunge bb-walking-lunge kb-rack-walking-lunge overhead-walking-lunge plate-overhead-lunge plate-lunge-twist'],
+    ['step-ups', 'Step-ups', 'step-up lateral-step-up crossover-step-up lateral-step-down plate-step-up']],
+  'push-ups': [['standard-push-ups', 'Standard push-ups', 'standard-push-up wide-push-up decline-push-up deficit-push-up-v staggered-push-up knuckle-push-up fingertip-push-up sphinx-push-up tiger-bend-push-up band-resisted-pushup prisoner-push-up push-up-bottom-hold'],
+    ['easier-push-ups', 'Easier push-ups', 'incline-push-up kneeling-push-up wall-push-up half-push-up'],
+    ['handstand-pike', 'Handstand and pike', 'pike-push-up-v pike-feet-elevated handstand-push-up half-handstand-push-up close-handstand-push-up uneven-handstand-push-up half-one-arm-handstand-push-up lever-handstand-push-up one-arm-handstand-push-up'],
+    ['one-arm-push-ups', 'One-arm push-ups', 'archer-push-up typewriter-push-up uneven-push-up half-one-arm-push-up lever-push-up one-arm-push-up'],
+    ['explosive-push-ups', 'Explosive push-ups', 'plyo-push-up-clap box-plyo-push-up superman-push-up aztec-push-up'],
+    ['mobility-push-ups', 'Mobility push-ups', 'hindu-push-up spider-man-push-up scorpion-push-up finger-grip-push-up'],
+    ['rings-planches', 'Rings and planches', 'ring-push-up feet-elevated-ring-push-up pseudo-planche-push-up planche-push-up maltese-push-up']],
+  'row': [['barbell-rows', 'Barbell rows', 'bb-bent-row pendlay-row t-bar-row yates-row helms-row seal-row chest-supported-tbar-row meadows-row deficit-pendlay-row hook-bb-row fat-grip-bb-row'],
+    ['dumbbell-rows', 'Dumbbell rows', 'single-arm-db-row chest-supported-db-row kroc-row batwing-row gorilla-row'],
+    ['cable-rows', 'Cable rows', 'seated-cable-row lf-dual-pulley-row lf-dual-pulley-row-1arm freemotion-row freemotion-seated-row freemotion-1arm-seated-row freemotion-alt-row-rotation freemotion-standing-alt-row-rotation freemotion-1arm-lunge-row-rotation cable-high-row shotgun-row'],
+    ['machine-rows', 'Machine rows', 'fixed-chest-supported-row seated-low-row-machine plate-loaded-iso-row mts-iso-row mts-high-row mts-low-row roc-it-row lf-row-neutral lf-row-pronated lf-row-supinated lf-row-single-arm lf-row-grip-cycle'],
+    ['plates-bodyweight', 'Plates and bodyweight', 'inverted-row feet-elevated-inverted-row ring-row plate-bent-row plate-single-arm-row']],
+  'grip-training': [['hangs-holds-pinches', 'Hangs, holds, pinches', 'support-bar-hang towel-hang thick-bar-hold fat-grip-hold fat-grip-thickness-ladder plate-pinch-grip plate-pinch-hold plate-flip farmers-walk-grip fat-grip-work hook-free-top-set'],
+    ['grippers-fingers', 'Grippers and fingers', 'gripper-crush grip-ring-squeeze claw-gripper-press claw-gripper-single claw-gripper-hold finger-trainer-press finger-extension-band thumb-abduction-band'],
+    ['wrist-roller', 'Wrist roller', 'wrist-roller wr-forward-roll wr-reverse-roll wr-underhand-roll wr-two-way wr-arms-extended wr-elbows-bent wr-rack-supported wr-seated-thighs wr-preacher-supported wr-overhead wr-barbell-mounted wr-one-arm wr-fat-grip wr-band-resisted wr-cable wr-eccentric-unroll wr-ladder wr-iso-hold'],
+    ['rice-bucket', 'Rice bucket', 'rice-bucket rice-grab-crush rice-finger-spread rice-twist rice-dig rice-circuit']],
+  'pull-up': [['pull-ups-chin-ups', 'Pull-ups and chin-ups', 'pull-up-pronated chin-up neutral-pull-up wide-grip-pull-up close-grip-chin-up close-grip-pull-up mixed-grip-pull-up weighted-pull-up chest-to-bar-pull-up sternum-chin-up commando-pull-up towel-pull-up fat-grip-pull-up'],
+    ['easier-pull-ups', 'Easier pull-ups', 'band-assisted-pull-up lf-assisted-chin eccentric-pull-up scapular-pull-up half-pull-up jackknife-pull-up vertical-pull'],
+    ['hangs-holds', 'Hangs and holds', 'dead-hang active-hang one-arm-dead-hang flexed-arm-hang chin-up-90-hold'],
+    ['one-arm-pull-ups', 'One-arm pull-ups', 'archer-pull-up typewriter-pull-up around-the-world-pull-up uneven-pull-up half-one-arm-pull-up assisted-one-arm-pull-up one-arm-pull-up'],
+    ['muscle-ups-core', 'Muscle-ups and core', 'muscle-up negative-muscle-up l-sit-pull-up gorilla-chin-crunch hanging-windshield-wiper skin-the-cat']],
+  'bicep-curl': [['barbell-curls', 'Barbell curls', 'bb-curl wide-grip-curl narrow-grip-curl drag-curl 21s'],
+    ['dumbbell-curls', 'Dumbbell curls', 'db-curl incline-curl concentration-curl spider-curl waiter-curl lying-db-curl isometric-curl-hold plate-curl plate-pinch-curl'],
+    ['cable-curls', 'Cable curls', 'cable-curl bayesian-curl freemotion-curl lying-cable-curl crucifix-curl hercules-hold band-biceps-curl'],
+    ['preacher-machine', 'Preacher and machine', 'preacher-curl db-preacher-curl-1arm machine-curl machine-bicep-curl-1arm lifefitness-preacher-curl lifefitness-preacher-curl-1arm freemotion-preacher-curl freemotion-preacher-curl-1arm mts-bicep-curl roc-it-biceps-curl'],
+    ['arm-blaster', 'Arm blaster', 'blaster-bb-curl blaster-ez-curl blaster-db-curl blaster-db-alt-curl blaster-cable-curl blaster-21s']],
+  'tricep-extension': [['pushdowns-kickbacks', 'Pushdowns and kickbacks', 'rope-pushdown straight-bar-pushdown reverse-grip-pushdown reverse-grip-pushdown-1arm freemotion-pushdown freemotion-pushdown-1arm band-pushdown cross-body-cable-extension tricep-kickback cable-tricep-kickback lifefitness-triceps-extension lifefitness-triceps-1arm mts-tricep-extension'],
+    ['overhead-extensions', 'Overhead extensions', 'overhead-rope-ext db-overhead-ext single-arm-overhead-tri straight-bar-overhead-extension ez-bar-overhead-extension katana-extension plate-overhead-ext band-oh-tricep-ext'],
+    ['skull-crushers', 'Skull crushers', 'skull-crusher incline-skull-crusher db-skull-crusher-1arm neutral-db-lying-extension rolling-db-extension lying-cable-tri-extension plate-skullcrusher bodyweight-triceps-extension'],
+    ['push-ups-presses', 'Push-ups and presses', 'jm-press smith-jm-press tate-press close-grip-push-up diamond-push-up']],
+  'shoulder-press': [['barbell-presses', 'Barbell presses', 'bb-ohp seated-barbell-press z-press landmine-press viking-press bradford-press fat-grip-ohp rack-press-isometric'],
+    ['dumbbell-presses', 'Dumbbell presses', 'db-shoulder-press db-standing-press arnold-press standing-arnold-press db-shoulder-press-1arm half-kneeling-press kb-press'],
+    ['machine-presses', 'Machine presses', 'machine-shoulder-press shoulder-press-machine-1arm smith-machine-shoulder-press plate-loaded-iso-shoulder-press mts-shoulder-press roc-it-shoulder-press machine-bn-press'],
+    ['cable-presses', 'Cable presses', 'cable-shoulder-press cable-1arm-shoulder-press cable-standing-shoulder-press cable-1arm-1leg-shoulder-press band-overhead-press'],
+    ['plates-bodyweight', 'Plates and bodyweight', 'plate-strict-press plate-push-press plate-overhead-hold pike-push-up']],
+  'flat-bench-press': [['barbell-dumbbell', 'Barbell and dumbbell', 'bb-flat-bench db-flat-bench close-grip-bench db-bench-1arm db-squeeze-press floor-press paused-bench spoto-press larsen-press board-press chain-bench fat-grip-bench'],
+    ['machine-presses', 'Machine presses', 'fixed-chest-press chest-press-machine-1arm smith-flat-bench plate-loaded-iso-press mts-chest-press roc-it-flat-press'],
+    ['cable-presses', 'Cable presses', 'cable-chest-press cable-seated-chest-press seated-cable-chest-press-1arm cable-alt-chest-press cable-alt-press-rotation'],
+    ['push-ups', 'Push-ups', 'push-up deficit-push-up perfect-pushup-rotating perfect-pushup-wide perfect-pushup-close perfect-pushup-deep']],
+  'neck-training': [['front-of-neck', 'Front of neck', 'neck-flexion-bw neck-flex-weighted neck-plate band-neck-flexion band-harness-neck-flexion lying-chin-nod chin-tuck-head-lift-hold shaker-head-lift front-neck-bridge'],
+    ['back-of-neck', 'Back of neck', 'neck-extension-bw neck-ext-weighted neck-harness-ext neck-harness standing-neck-harness-ext neck-harness-iso-hold band-neck-extension kneeling-neck-nod-turn wrestler-bridge'],
+    ['sides-turns', 'Sides and turns', 'neck-lateral neck-lateral-raise band-harness-lateral-flexion banded-neck-rotation neck-iso-hold neck-harness-band-iso four-way-neck-machine']],
+  'glute-accessories': [['kickbacks-extensions', 'Kickbacks and extensions', 'cable-kickback lifefitness-glute-kickback multi-hip-kickback band-standing-kickback donkey-kick cable-pull-through glute-hyper reverse-hyper'],
+    ['side-glutes', 'Side glutes', 'hip-abduction standing-hip-abduction seated-band-abduction banded-clamshell reverse-clamshell fire-hydrant hip-hike-step'],
+    ['bridges-thrusts', 'Bridges and thrusts', 'banded-glute-bridge kas-glute-bridge frog-pump frog-hip-thrust glute-march single-leg-bridge-hold single-leg-hip-bridge-bench']],
+  'lateral-raise': [['lateral-raises', 'Lateral raises', 'db-lateral seated-db-lateral cable-lateral leaning-cable-lateral behind-back-cable freemotion-lateral cuffed-cable-lateral machine-lateral machine-lateral-1arm band-lateral-raise plate-lateral-raise db-scaption 15-rep-lateral lateral-raise-hold'],
+    ['upright-rows-y-raises', 'Upright rows, Y-raises', 'barbell-upright-row cable-upright-row db-upright-row y-raise cable-y-raise lu-raise']],
+  'rotator-cuff': [['rotations', 'Rotations', 'cable-external-rotation cable-internal-rotation side-lying-er face-pull-l-fly banded-pull-apart-cuff band-90-90-internal-rotation band-sword-draw band-d2-pull-down belly-press-hold plate-halo sleeper-stretch'],
+    ['cuban-presses', 'Cuban presses', 'cuban-press-db cuban-rotation-db cuban-press-single-arm cuban-press-half-kneeling cuban-press-prone cuban-press-ez cuban-press-cable cuban-press-band']],
+  'tibialis': [['shin-raises', 'Shin raises', 'tibialis-raise single-leg-tibialis-raise tibialis-iso-hold toe-walk plate-tibialis db-tibialis-raise kb-tibialis-raise tib-bar solo-tib-bar cable-tibialis-raise banded-tibialis tibialis-raise-machine'],
+    ['ankle-turns', 'Ankle turns', 'banded-ankle-eversion banded-ankle-inversion banded-foot-adduction banded-shin-turn-in seated-shin-turns']],
+  'leg-extension': [['leg-extensions', 'Leg extensions', 'standard-leg-ext single-leg-ext toes-out-leg-ext toes-in-leg-ext mts-leg-extension roc-it-leg-extension band-leg-extension banded-terminal-knee-extension quad-set'],
+    ['quad-squats', 'Quad squats', 'sissy-squat sissy-squat-bench sissy-hack-squat sissy-squat-hold cyclist-squat spanish-squat spanish-squat-hold poliquin-step-up reverse-nordic']],
+  'breath-pelvic-training': [['pelvic-floor', 'Pelvic floor', 'kegel-long-hold pelvic-floor-quick-flicks pelvic-floor-knack kegel-elevator pelvic-floor-breathing kegel-seated kegel-standing kegel-heel-slide kegel-bridge kegel-squat front-kegel after-pee-squeeze kegel-biofeedback pelvic-floor-weights hypopressive-breath'],
+    ['breathing-muscles', 'Breathing muscles', 'inspiratory-muscle-training high-resistance-imt expiratory-muscle-training balloon-breathing-90-90']],
+  'hip-training': [['hip-flexors', 'Hip flexors', 'banded-standing-march banded-psoas-march seated-knee-lift straight-leg-raise standing-psoas-hold kb-hip-march lying-kb-hip-flexion multi-hip-flexion reverse-squat seated-leg-lift-over wall-knee-drive hand-knee-iso-press'],
+    ['hip-rotators', 'Hip rotators', 'seated-banded-hip-er seated-banded-hip-ir 90-90-lift-off prone-heel-squeeze']],
+  'outdoor-cardio': [['runs', 'Runs', 'outdoor-run easy-recovery-run zone-2-run tempo-run track-intervals trail-run'],
+    ['walks-rides', 'Walks and rides', 'outdoor-walk hiking road-cycling mountain-biking'],
+    ['water-snow', 'Water and snow', 'pool-swim swim-intervals open-water-swim kayaking stand-up-paddle cross-country-skiing downhill-skiing skating']]
 };
+const _CAT_OF = new Map(), _SEC_OF = new Map(), _TWIN_AT = new Map();   // _TWIN_AT: movement|exercise -> the hidden copy of it that movement holds
+CATEGORIES.forEach(([m, , gs]) => gs.forEach(([g, , fams]) => fams.split(' ').forEach(f => _CAT_OF.set(f, [m, g]))));
+Object.keys(SECTIONS).forEach(f => SECTIONS[f].forEach(([s, , ids]) => ids.split(' ').forEach(id => _SEC_OF.set(f + '/' + id, s))));
+const MEGA_ORDER = ['all'].concat(CATEGORIES.map(c => c[0]));
+function headPart(f) { const m = f && f.mega; return m === 'face' ? (f.sub === 'eyes' ? 'eyes' : 'face') : m === 'mouth' ? (f.sub === 'voice' ? 'voice' : 'mouth') : m === 'neck' || m === 'jaw' ? m : ''; }
+function catOf(f) { return _CAT_OF.get(f.id) || (headPart(f) ? ['head', headPart(f)] : [f.mega, f.sub]); }
+function inMega(f, m) { return m === 'all' || catOf(f)[0] === m; }
+function inSub(f, m, s) { return s === 'all' || catOf(f)[1] === s; }
+function catRow(m) { return CATEGORIES.find(c => c[0] === m); }
+// i18n-keys: category: Push | category: Chest | category: Push-ups and dips | category: Shoulders | category: Triceps | category: Shoulder health | category: Pull | category: Pull-ups and pulldowns | category: Rows | category: Biceps | category: Grip and forearms | category: Traps | category: Lower body | category: Squats | category: Deadlifts | category: Lunges | category: Glutes | category: Quads | category: Hamstrings | category: Calves and shins | category: Hips, inner thighs | category: Lower back | category: Feet and toes | category: Core | category: Abs | category: Planks and bracing | category: Obliques | category: Gymnastics holds | category: Breath & Pelvic Floor | category: Full body | category: Olympic lifts | category: CrossFit and Hyrox | category: Strongman | category: Loaded carries | category: Landmine | category: Bars, tempo, hacks | category: Cardio | category: Machines | category: Outdoors | category: Sleds, burpees, sprints | category: Jumps | category: Battle ropes | category: Jump rope | category: Boxing | category: Climbing | category: Kettlebells, bags, clubs | category: Kettlebell | category: Sandbag | category: Mace and club | category: YBell | category: Bands, balls, straps | category: Resistance bands | category: Swiss ball | category: TRX and sliders | category: Medicine ball | category: Cable handles | category: Expanders and twisters | category: Home and partner | category: Mobility | category: Stretching | category: Warm-up moves | category: Foam rolling | category: Ball, band, wrap | category: Crawls and walks | category: Tai chi, systema | category: Yoga | category: Standing | category: Pilates | category: Mat | category: Recovery | category: Breathing | category: Sleep, food, heat | category: Posture and control | category: Head & Neck | category: Neck | category: Face | category: Jaw | category: Mouth & Throat | category: Voice | category: Eyes | category: Workouts | category: One-day workouts | category: Weekly splits | category: Classic workouts | category: Prison workouts | category: Warm-up routines
+function tCat(l) { const k = 'category: ' + l, v = t(k); return v === k ? l : v; }   // its own key: "Chest" is also a tape measurement, "Feet" a unit
+function catName(m, s) { const c = catRow(m), g = c && s && s !== 'all' ? c[2].find(x => x[0] === s) : null; return g ? tCat(g[1]) : c ? tCat(c[1]) : t('All'); }
+// which section of a movement an exercise is in: its own, or for one listed from elsewhere the section of the copy it stands in for
+function secOf(famId, v) { return _SEC_OF.get(famId + '/' + (v ? v.id : '')) || _SEC_OF.get(famId + '/' + _TWIN_AT.get(famId + '|' + (v ? v.uuid : ''))) || ''; }
+// the sections there are to choose from inside a category's group: [movement/section, label, movement]
+function secsOf(m, s) { return s === 'all' ? [] : FAMILIES.filter(f => SECTIONS[f.id] && inMega(f, m) && inSub(f, m, s)).flatMap(f => SECTIONS[f.id].map(x => [f.id + '/' + x[0], x[1], f])); }
+function secName(sec) { const [f, s] = String(sec || '').split('/'), x = (SECTIONS[f] || []).find(q => q[0] === s); return x ? x[1] : ''; }
+// a movement's list cut into its sections: [[label, [exercises]]]; what has no section comes last, under ''
+function bySection(famId, list, varOf) { const S = SECTIONS[famId]; if (!S) return [['', list]];
+  return S.map(s => [s[1], list.filter(x => secOf(famId, varOf(x)) === s[0])]).concat([['', list.filter(x => !secOf(famId, varOf(x)))]]).filter(g => g[1].length); }
+
+/* feat 958 — THE CATEGORY SHEET: the categories as tiles, then the groups of the one you tap, then (from the section button) the sections.
+   cur = { m, s, c }: what is chosen now; at = 1, 2 or 3: where to start; done(m, s, c) gets the choice. ref: count what the Reference lists. */
+function categorySheet(cur, at, done, ref) {
+  const own = (f, v) => ref ? !isSuppressedVar(v.uuid) : varVisibleInPicker(f, v), n = new Map(FAMILIES.map(f => [f.id, foldLimbVersions(f.variations.filter(v => own(f, v)))
+    .concat(ref ? [] : secondaryVarsForFamily(f.id).map(q => VAR_INDEX.get(q.uuid)).filter(i => i && own(i.family, i.variation)).map(i => i.variation))]));
+  const sum = (m, s, c) => new Set(FAMILIES.flatMap(f => !inMega(f, m) || !inSub(f, m, s) || (c && !c.startsWith(f.id + '/')) ? [] : n.get(f.id).filter(v => !c || secOf(f.id, v) === c.slice(f.id.length + 1)).map(v => v.uuid))).size;
+  const back = document.createElement('div'), sheet = document.createElement('div'); back.className = 'choice-backdrop'; sheet.className = 'choice-sheet cat-sheet'; sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-modal', 'true');
+  const close = () => { document.removeEventListener('keydown', key); back.classList.remove('open'); setTimeout(() => back.remove(), 200); }, pick = (m, s, c) => { close(); done(m, s, c); };
+  const tile = (go, on, name, count, small, all) => `<button type="button" class="cat-tile${on ? ' on' : ''}${all ? ' cat-all' : ''}" data-go="${escapeAttr(go)}"${on ? ' aria-current="true"' : ''}><b>${escapeHtml(name)}</b><i>${appFont.fmt.number(count)}</i>${small ? `<small>${escapeHtml(small)}</small>` : ''}</button>`;
+  const draw = (lv, m, s) => {
+    const c = catRow(m), many = lv === 3 && new Set(secsOf(m, s).map(x => x[2].id)).size > 1;
+    const title = lv === 1 ? t('Category') : lv === 2 ? catName(m) : catName(m, s);
+    const rows = lv === 1 ? CATEGORIES.map(([id, label, gs]) => [id, tCat(label), sum(id, 'all'), gs.filter(g => sum(id, g[0])).map(g => tCat(g[1])).join(', '), cur.m === id])
+      : lv === 2 ? c[2].map(g => [g[0], tCat(g[1]), sum(m, g[0]), '', cur.m === m && cur.s === g[0]])
+      : secsOf(m, s).map(x => [x[0], x[1], sum(m, s, x[0]), many ? x[2].title : '', cur.c === x[0]]);
+    sheet.setAttribute('aria-label', title);
+    sheet.innerHTML = `<div class="cat-head">${lv > 1 ? `<button type="button" class="cat-up" data-go="^" aria-label="${escapeAttr(t('Back'))}">‹</button>` : ''}<b>${escapeHtml(title)}</b></div>`
+      + tile('*', lv === 1 ? cur.m === 'all' : lv === 2 ? cur.m === m && cur.s === 'all' : cur.c === 'all', lv === 1 ? t('All exercises') : t('All of {name}', { name: title }), lv === 1 ? sum('all', 'all') : sum(m, lv === 2 ? 'all' : s), '', true)
+      + `<div class="cat-grid">${rows.filter(r => r[2]).map(r => tile(r[0], r[4], r[1], r[2], r[3])).join('')}</div>`;
+    sheet.scrollTop = 0;
+    sheet.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => { const go = b.dataset.go;
+      if (go === '^') draw(lv - 1, m, 'all');
+      else if (go === '*') pick(lv === 1 ? 'all' : m, lv === 3 ? s : 'all', 'all');
+      else if (lv === 1) { if (rows.length && catRow(go)[2].filter(g => sum(go, g[0])).length > 1) draw(2, go, 'all'); else pick(go, 'all', 'all'); }
+      else pick(m, lv === 2 ? go : s, lv === 2 ? 'all' : go); }));
+    const f = sheet.querySelector('.cat-tile.on') || sheet.querySelector('.cat-tile'); if (f) f.focus({ preventScroll: true });
+  };
+  const key = e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
+  document.addEventListener('keydown', key); back.addEventListener('click', e => { if (e.target === back) close(); });
+  back.appendChild(sheet); document.body.appendChild(back); draw(catRow(cur.m) || at === 1 ? at : 1, cur.m, cur.s); requestAnimationFrame(() => back.classList.add('open'));
+}
+/* the three buttons that open it: category, group, section (the last two appear when there is something to choose). set(m, s, c) stores a choice. */
+function catPillsHtml(cur) {
+  const pill = (id, on, label, title) => `<button type="button" class="pill cat-pill${on ? ' active' : ''}" id="${id}" aria-haspopup="dialog" title="${escapeAttr(title)}">${escapeHtml(label)} ▾</button>`, c = catRow(cur.m);
+  return pill(cur.id + '-mega', !!c, c ? catName(cur.m) : t('Category'), t('Choose a category. Hold to clear it.'))
+    + (c && c[2].length > 1 ? pill(cur.id + '-sub', cur.s !== 'all', cur.s !== 'all' ? catName(cur.m, cur.s) : t('Group'), t('Choose a group. Hold to clear it.')) : '')
+    + (c && secsOf(cur.m, cur.s === 'all' && c[2].length === 1 ? c[2][0][0] : cur.s).length ? pill(cur.id + '-sec', cur.c !== 'all', cur.c !== 'all' ? secName(cur.c) : t('Section'), t('Choose a section. Hold to clear it.')) : '');
+}
+function bindCatPills(cur, set, ref) {
+  const el = x => document.getElementById(cur.id + '-' + x), only = catRow(cur.m) && catRow(cur.m)[2].length === 1 ? catRow(cur.m)[2][0][0] : cur.s;
+  attachTrackerPress(el('mega'), () => categorySheet(cur, 1, set, ref), () => { if (cur.m !== 'all') set('all', 'all', 'all'); }, t('Clear'));
+  attachTrackerPress(el('sub'), () => categorySheet(cur, 2, set, ref), () => { if (cur.s !== 'all') set(cur.m, 'all', 'all'); }, t('Clear'));
+  attachTrackerPress(el('sec'), () => categorySheet({ ...cur, s: only }, 3, set, ref), () => { if (cur.c !== 'all') set(cur.m, cur.s, 'all'); }, t('Clear'));
+}
 
 const EQUIPMENT = [
   { id: 'all', label: 'All' },
@@ -17843,6 +18132,7 @@ function placeToast() { const kb = document.querySelector('.numpad-sheet.open, .
 function toast(msg, durationMs = 2500, action = null, label = '') {   // feat 953 — label: the action gets its own button (Undo); a tap elsewhere only closes the message
   const t = document.getElementById('trk-toast');
   if (!t) return;
+  if (!label && window._toastAction && t.classList.contains('show') && t.querySelector('.toast-btn')) { window._toastNext = [msg, durationMs, action]; return; }   // feat 958 — it waits its turn: the daily "unread study items" used to wipe Undo off the screen
   placeToast();
   // Force reset: remove show, flush layout, then re-add so the transition fires fresh
   t.classList.remove('show');
@@ -17857,8 +18147,10 @@ function toast(msg, durationMs = 2500, action = null, label = '') {   // feat 95
   window._toastT = setTimeout(() => {
     t.classList.remove('show');
     window._toastAction = null; // a toast that has faded can no longer be acted on
+    toastNext();
   }, durationMs);
 }
+function toastNext() { const n = window._toastNext; window._toastNext = null; if (n) toast(...n); }   // ponytail: one message waits, the newest; a list if two ever matter
 
 // Tap-to-dismiss — single binding after DOM ready
 document.addEventListener('DOMContentLoaded', () => {
@@ -17871,6 +18163,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const a = window._toastAction;
     window._toastAction = null; // one-shot, cleared before running so a throwing action can't re-arm
     if (a) { try { a(); } catch (e) {} }
+    if (!t.classList.contains('show')) toastNext();
   });
 });
 
@@ -49611,6 +49904,7 @@ let modalState = {
   pickerSearch: '',
   pickerMega: 'all',
   pickerSub: 'all',
+  pickerSec: 'all', // feat 958 — 'movement/section', inside the group
   pickerEquip: 'all',
   pickerExplored: 'all', // feat 378 — 'all' | 'explored' (trained before) | 'unexplored' (never trained)
   pickerVolStatus: 'all', // feat 383 — 'all' | 'lagging' | 'neutral' | 'leading' (the primary muscle's recent-volume status)
@@ -50044,6 +50338,10 @@ function planStepPartsHtml(st) {
 // feat 179 — when the active plan step changes, reset the picker's normal filters to "all" so EVERY one of
 // that step's compatible variations shows; the user can then re-narrow and the pills/search STACK with
 // (intersect) the step set rather than being overridden by it.
+// feat 958 — the category, group and section chosen now; a section left over from another group counts as none
+function pickerCat() { const m = modalState.pickerMega || 'all', s = modalState.pickerSub || 'all', c = modalState.pickerSec || 'all', f = c !== 'all' && FAMILIES.find(x => x.id === c.split('/')[0]);
+  return { id: 'trk-picker', m, s, c: f && m !== 'all' && inMega(f, m) && inSub(f, m, s) && secName(c) ? c : 'all' }; }
+function setPickerCat(m, s, c) { modalState.pickerMega = m; modalState.pickerSub = s; modalState.pickerSec = c; renderModal(); }
 function resetPickerNormalFilters() {
   modalState.pickerMega = 'all';
   modalState.pickerSub = 'all';
@@ -50240,14 +50538,16 @@ function filterVariations(scopeOverride) {
   // feat 385 — filter by which way the variation trended last session (e1RM up / down)
   const trendMode = modalState.pickerTrend || 'all';
   const trendMap = trendMode !== 'all' ? buildVarTrendMap() : null;
-  const results = [];
+  const results = [], secNow = pickerCat().c, [secFam, secId] = secNow === 'all' ? ['', ''] : secNow.split('/');   // feat 958
   FAMILIES.forEach(f => {
+    if (secId && f.id !== secFam) return;
     const matchesMega = inMega(f, modalState.pickerMega), matchesSub = inSub(f, modalState.pickerMega, modalState.pickerSub);   // feat 955
     const matchesEquip = modalState.pickerEquip === 'all' || (f.equip || []).includes(modalState.pickerEquip);
     if (!matchesMega || !matchesSub || !matchesEquip) return;
     const favOnly = !!modalState.pickerFavOnly; // feat 178
     const matchingVars = f.variations.filter(v => {
       if (!varVisibleInPicker(f, v)) return false; // feat 23 + 36 (hide flags + active gym) + 167 (suppressed duplicate)
+      if (secId && secOf(f.id, v) !== secId) return false; // feat 958
       if (favOnly && !isFavVar(v.uuid)) return false; // feat 178 — favorites-only filter
       if (touch && failsExplored(v.uuid)) return false; // feat 378 — explored / unexplored
       if (failsRecent(v.uuid)) return false; // feat 498 — done in the last N months
@@ -50266,6 +50566,7 @@ function filterVariations(scopeOverride) {
       const i = VAR_INDEX.get(uuid); if (!i) return;
       const v = i.variation;
       if (!varVisibleInPicker(i.family, v)) return; // honor hide flags via its PRIMARY family
+      if (secId && secOf(f.id, v) !== secId) return; // feat 958
       if (favOnly && !isFavVar(uuid)) return; // feat 178
       if (touch && failsExplored(uuid)) return; // feat 378 — explored / unexplored
       if (failsRecent(uuid)) return; // feat 498
@@ -50307,11 +50608,9 @@ function filterVariations(scopeOverride) {
 // tap advances to the next state, long-press resets to the first ("off"/All) state. One config drives render + bind.
 function _pickerCycleStates(c) {
   if (c.id === 'equip') return EQUIPMENT.map(e => [e.id, e.label]);
-  if (c.id === 'sub') return (SUB_FILTERS[modalState.pickerMega] || [{ id: 'all', label: 'All' }]).map(s => [s.id, s.label]);
   return c.states;
 }
 const PICKER_CYCLES = [
-  { id: 'sub', field: 'pickerSub', off: '▦ Sub-group', title: 'Sub-group — tap to cycle · hold to reset' },
   { id: 'equip', field: 'pickerEquip', off: '🏋 Equipment', title: 'Equipment — tap to cycle · hold to reset' },
   { id: 'explored', field: 'pickerExplored', off: '✓✨ Trained?', title: 'Trained before? — tap to cycle · hold to reset',
     states: [['all', '✓✨ Trained?'], ['explored', '✓ Explored'], ['unexplored', '✨ New']] },
@@ -50329,7 +50628,6 @@ const PICKER_CYCLES = [
 function pickerCyclePillHtml(id) {
   const c = PICKER_CYCLES.find(x => x.id === id); if (!c) return '';
   const states = _pickerCycleStates(c);
-  if (states.length <= 1) return ''; // a dimension with only the "all" option (e.g. Sub when Mega = All) collapses away
   const offId = states[0][0], cur = modalState[c.field], active = cur !== offId, st = states.find(s => s[0] === cur);
   return `<div class="pill cyc-toggle ${active ? 'active' : ''}" id="cyc-${c.id}" title="${escapeAttr(c.title)}">${active && st ? st[1] : c.off}</div>`;
 }
@@ -50367,7 +50665,7 @@ function annunceStepDesc() {
 // feat 536 — every filter that is not at its "all" state, as [id, label], for the active-filter chips.
 function pickerActiveFilters() {
   const out = [];
-  if (modalState.pickerMega !== 'all') out.push(['mega', MEGA_LABELS[modalState.pickerMega] || modalState.pickerMega]);
+  const cat = pickerCat(); if (cat.m !== 'all') out.push(cat.c !== 'all' ? ['sec', secName(cat.c)] : cat.s !== 'all' ? ['sub', catName(cat.m, cat.s)] : ['mega', catName(cat.m)]);   // feat 958 — one chip, for the narrowest of the three: taking it away steps back out
   if (modalState.pickerFavOnly) out.push(['fav', '★ Favorites']);
   PICKER_CYCLES.forEach(c => {
     const st = _pickerCycleStates(c), cur = modalState[c.field];
@@ -50377,13 +50675,14 @@ function pickerActiveFilters() {
 }
 function clearPickerFilter(id) {
   const all = id === '*';
-  if (all || id === 'mega') { modalState.pickerMega = 'all'; modalState.pickerSub = 'all'; }
+  if (all || id === 'mega') modalState.pickerMega = 'all';
+  if (all || id === 'mega' || id === 'sub') modalState.pickerSub = 'all';
+  if (all || id === 'mega' || id === 'sub' || id === 'sec') modalState.pickerSec = 'all';
   if (all || id === 'fav') modalState.pickerFavOnly = false;
   PICKER_CYCLES.forEach(c => { if (all || id === c.id) modalState[c.field] = _pickerCycleStates(c)[0][0]; });
 }
 function renderPicker() {
   _pickHay = new Map(); // feat 533 — a fresh search index each time the picker opens / fully re-renders
-  const subFilters = SUB_FILTERS[modalState.pickerMega] || [{id:'all',label:'All'}];
   // feat 107 — escape hatch: if you misclicked "Change exercise", get back to the current one.
   const backCurrent = (pending.varUuid && !modalState.isEditing && !modalState.supersetMode)
     ? `<button type="button" class="picker-back-current" id="trk-picker-back-current">${t('← Back to {p1}', { p1: (escapeHtml(displayName(pending.varUuid, pending.subUuid))) })}</button>`
@@ -50433,10 +50732,9 @@ function renderPicker() {
         <div><code>"single arm"</code> ${t('exact phrase')} · <code>/^cable.*row$/</code> ${t('pattern on the name')}</div>
       </div>` : ''}
       <div class="pill-row">
-        <div class="pill mega-toggle ${modalState.pickerMega !== 'all' ? 'active' : ''}" id="trk-picker-mega" data-mega="${modalState.pickerMega}" title="${escapeAttr(t('Category — tap to cycle · hold to reset to All'))}">${escapeHtml(MEGA_LABELS[modalState.pickerMega] || modalState.pickerMega)}${modalState.pickerMega === 'all' ? '' : ' ▸'}</div>
-        ${pickerCyclePillHtml('sub')}
+        ${catPillsHtml(pickerCat())}
         ${pickerCyclePillHtml('equip')}
-        ${(() => { const n = pickerActiveFilters().filter(([id]) => !['mega', 'sub', 'equip'].includes(id)).length;
+        ${(() => { const n = pickerActiveFilters().filter(([id]) => !['mega', 'sub', 'sec', 'equip'].includes(id)).length;
           return `<div class="pill pf-toggle ${modalState.pickerFiltersOpen || n ? 'active' : ''}" id="trk-picker-filters" aria-expanded="${!!modalState.pickerFiltersOpen}" title="${escapeAttr(t('More filters'))}">⚙ Filters${n ? ' · ' + n : ''} ${modalState.pickerFiltersOpen ? '▴' : '▾'}</div>`; })()}
         <div class="pill pill-dice" id="trk-picker-random" title="${escapeAttr(t('Pick a random exercise from the filtered list'))}" aria-label="${escapeAttr(t('Random pick'))}">🎲</div>
       </div>
@@ -50642,7 +50940,7 @@ function renderPickerResults() {
   const trend = buildVarTrendMap(); // feat 332 — discrete e1RM trend per variation
   const lastVar = buildFamilyLastVarMap(); // feat 381 — the variation used last / the time before, per movement
   const vul = buildVulnerableRecordSet(); // feat 424 — 🎯 records within reach
-  const shown = results.reduce((s, r) => s + r.variations.length + (r.secondaryVars ? r.secondaryVars.length : 0), 0);
+  const shown = new Set(results.flatMap(r => r.variations.map(v => v.uuid).concat((r.secondaryVars || []).map(s => s.v.uuid)))).size;   // feat 958 — an exercise listed in two movements counts once
   // feat 179 — with a plan step active the pills STACK with the step set, so report how many of the step's
   // compatible variations are currently visible: "X of Y step-compatible variations shown".
   const stepSet = activePlanStepFilterSet();
@@ -50705,8 +51003,7 @@ function renderPickerResults() {
         : coach + best + usual + results.map(r => `
           <div class="picker-family-group">
             <div class="picker-family-header">${escapeHtml(r.family.title)}</div>
-            ${r.variations.map(v => varRow(v, r.family)).join('')}
-            ${(r.secondaryVars || []).map(s => `
+            ${(_q ? [['', r.variations.concat(r.secondaryVars || [])]] : bySection(r.family.id, r.variations.concat(r.secondaryVars || []), x => x.v || x)).map(([label, xs], gi) => (label ? `<div class="picker-sec">${escapeHtml(label)}</div>` : gi ? `<div class="picker-sec">${t('Also listed here')}</div>` : '') + xs.map(s => !s.v ? varRow(s, r.family) : `
               <div class="picker-var secondary" data-varuuid="${s.v.uuid}">
                 <div class="picker-var-main">
                   <div class="picker-var-name">${hl(s.v.title)}</div>
@@ -50714,7 +51011,7 @@ function renderPickerResults() {
                 </div>
                 <div class="picker-var-right"><span class="picker-var-badges">${modeBadgeHtml(s.v.uuid)}${lastDoneBadge(s.v.uuid, lastVar.get(VAR_INDEX.get(s.v.uuid) ? VAR_INDEX.get(s.v.uuid).family.id : r.family.id))}${spotterBadge(s.v, VAR_INDEX.get(s.v.uuid) ? VAR_INDEX.get(s.v.uuid).family : r.family)}${vul.has(s.v.uuid) ? vulnerableBadge() : ''}${pickerTrendBadge(trend.get(s.v.uuid))}${touchBadgeHtml(touch.get(s.v.uuid))}</span>${favStarHtml(isFavVar(s.v.uuid), `data-fav-var="${s.v.uuid}"`)}<div class="picker-var-arrow">›</div></div>
               </div>
-            `).join('')}
+            `).join('')).join('')}
             <div class="picker-add-var" data-add-var-fam="${r.family.id}">${t('+ Add custom variation')}</div>
           </div>
         `).join('')}
@@ -50766,13 +51063,8 @@ function bindPicker() {
     modalState.planStepPart = i === modalState.planStepPart ? null : i; const box = document.querySelector('.pstep-parts'), x = box ? box.scrollLeft : 0;
     renderModal(); const now = document.querySelector('.pstep-parts'); if (now) now.scrollLeft = x; }));
   document.getElementById('trk-picker-steps-all')?.addEventListener('click', () => { modalState.pickerStepsOpen = !modalState.pickerStepsOpen; renderModal(); });
-  // feat 396 — the mega filter is one toggle: tap cycles All→Push→Pull→Lower→Core→Full→All; hold reverts to All
-  const megaBtn = document.getElementById('trk-picker-mega');
-  if (megaBtn) attachTrackerPress(megaBtn,
-    () => { const i = MEGA_ORDER.indexOf(modalState.pickerMega); modalState.pickerMega = MEGA_ORDER[(i + 1) % MEGA_ORDER.length]; modalState.pickerSub = 'all'; renderModal(); },
-    () => { if (modalState.pickerMega === 'all') return; modalState.pickerMega = 'all'; modalState.pickerSub = 'all'; renderModal(); },
-    'Reset to All');
-  bindPickerCycles(); // feat 397 — sub · equip · explored · volume · trend are all single cycling toggles (tap = next, hold = reset)
+  bindCatPills(pickerCat(), setPickerCat);   // feat 958
+  bindPickerCycles(); // feat 397 — equip · explored · volume · trend are all single cycling toggles (tap = next, hold = reset)
   document.getElementById('trk-picker-fav')?.addEventListener('click', () => { modalState.pickerFavOnly = !modalState.pickerFavOnly; renderModal(); }); // feat 178
   document.getElementById('trk-picker-filters')?.addEventListener('click', () => { modalState.pickerFiltersOpen = !modalState.pickerFiltersOpen; renderModal(); }); // feat 536
   document.querySelectorAll('[data-pf-clear]').forEach(b => b.addEventListener('click', () => { clearPickerFilter(b.dataset.pfClear); renderModal(); }));
@@ -54649,7 +54941,7 @@ document.addEventListener('keydown', e => {
 document.addEventListener('click', uiTapFeedback, true);
 
 // feat 53 — single source of truth for the build stamp; auto-rewritten by the .githooks pre-commit hook.
-const APP_BUILD = 'build 674 · 2026-12-22 14:57';
+const APP_BUILD = 'build 675 · 2026-12-22 15:31';
 
 /* ============================================================
    REST TIMER RUNTIME (feat 51) — global bar + 1s tick.
@@ -57003,19 +57295,7 @@ setTimeout(() => {
     <input type="text" id="ref-search" placeholder="Search exercises, muscles, cues..." autocomplete="off">
     <button id="ref-clear-btn">✕</button>
   </div>
-  <div class="mega-filter" id="ref-mega-filter">
-    <div class="mega-pill active" data-mega="all">All</div>
-    <div class="mega-pill" data-mega="push">Push</div>
-    <div class="mega-pill" data-mega="pull">Pull</div>
-    <div class="mega-pill" data-mega="lower">Lower</div>
-    <div class="mega-pill" data-mega="core">Core</div>
-    <div class="mega-pill" data-mega="cardio">Cardio</div>
-    <div class="mega-pill" data-mega="full">Full Body</div>
-    <div class="mega-pill" data-mega="head">Head &amp; Neck</div>
-    <div class="mega-pill" data-mega="mobility">Mobility</div>
-    <div class="mega-pill" data-mega="recovery">Recovery</div>
-    <div class="mega-pill" data-mega="workouts">Workouts</div>
-  </div>
+  <div class="filter-pills" id="ref-filters"></div>
   <div class="equip-filter" id="ref-equip-filter">
     <div class="equip-pill active" data-equip="all">All Equip</div>
     <div class="equip-pill" data-equip="machine">Machine</div>
@@ -57025,7 +57305,6 @@ setTimeout(() => {
     <div class="equip-pill" data-equip="cable">Cable</div>
     <div class="equip-pill" data-equip="bodyweight">Bodyweight</div>
   </div>
-  <div class="filter-pills" id="ref-filters"></div>
 </header>
 
 <main>
@@ -62805,7 +63084,6 @@ Object.keys(subvariations).forEach(k => applySubOptEdits(k, subvariations[k]));
 const main = document.getElementById('ref-exercises');
 const search = document.getElementById('ref-search');
 const clearBtn = document.getElementById('ref-clear-btn');
-const megaFilter = document.getElementById('ref-mega-filter');
 const equipFilter = document.getElementById('ref-equip-filter');
 const filterPills = document.getElementById('ref-filters');
 const resultsCount = document.getElementById('ref-results-count');
@@ -63258,41 +63536,18 @@ let currentSub = 'all';
 let currentEquip = 'all';
 let currentSearch = '';
 
-const subFiltersByMega = {
-  all: [],
-  push: [{id:'all',label:'All'},{id:'chest',label:'Chest'},{id:'shoulders',label:'Shoulders'},{id:'arms',label:'Triceps'},{id:'compound',label:'Compound'}],
-  pull: [{id:'all',label:'All'},{id:'back',label:'Back'},{id:'arms',label:'Biceps/Forearm'}],
-  lower: [{id:'all',label:'All'},{id:'compound',label:'Compound'},{id:'quads',label:'Quads'},{id:'hamstrings',label:'Hams'},{id:'glutes',label:'Glutes'},{id:'calves',label:'Calves'},{id:'hips',label:'Hips'},{id:'feet',label:'Feet'},{id:'lower-back',label:'Low Back'}],
-  core: [{id:'all',label:'All'},{id:'abs',label:'Abs'},{id:'stability',label:'Stability'},{id:'breath',label:'Breath & Pelvic Floor'}],
-  cardio: [{id:'all',label:'All'},{id:'machine',label:'Machines'},{id:'conditioning',label:'Conditioning'},{id:'plyo',label:'Plyometrics'}],
-  full: [{id:'all',label:'All'},{id:'olympic',label:'Olympic'},{id:'crossfit',label:'CrossFit'},{id:'strongman',label:'Strongman'},{id:'specialty',label:'Specialty'}],
-  mobility: [{id:'all',label:'All'},{id:'dynamic',label:'Dynamic'},{id:'static',label:'Static'},{id:'foam',label:'Foam Roll'}],
-  recovery: [{id:'all',label:'All'},{id:'breathing',label:'Breathing'},{id:'corrective',label:'Corrective'},{id:'sleep',label:'Sleep'}],
-  workouts: [{id:'all',label:'All'},{id:'splits',label:'Splits'},{id:'templates',label:'Templates'},{id:'wod',label:'WODs'},{id:'warmup',label:'Warmups'}],
-  head: HEAD_SUBS
-};
-
+let currentSec = 'all';
 function resetRefFilters() {
-  if (currentMega === 'all' && currentSub === 'all' && currentEquip === 'all') return;
-  currentMega = currentSub = currentEquip = 'all';
-  document.querySelectorAll('#panel-reference .mega-pill').forEach(p => p.classList.toggle('active', p.dataset.mega === 'all'));
+  if (currentMega === 'all' && currentSub === 'all' && currentSec === 'all' && currentEquip === 'all') return;
+  currentMega = currentSub = currentSec = currentEquip = 'all';
   document.querySelectorAll('#panel-reference .equip-pill').forEach(p => p.classList.toggle('active', p.dataset.equip === 'all'));
   renderSubFilters();
 }
-function renderSubFilters() {
-  const filters = subFiltersByMega[currentMega] || [];
-  if (filters.length === 0) { filterPills.style.display = 'none'; return; }
-  filterPills.style.display = 'flex';
-  filterPills.innerHTML = filters.map(f => `<div class="pill ${f.id === currentSub ? 'active' : ''}" data-filter="${f.id}">${f.label}</div>`).join('');
-  filterPills.querySelectorAll('.pill').forEach(p => {
-    p.addEventListener('click', () => { currentSub = p.dataset.filter; renderSubFilters(); renderRef(); });
-  });
-}
+// feat 958 — the same three buttons and the same sheet as the picker's
+function renderSubFilters() { const cur = { id: 'ref', m: currentMega, s: currentSub, c: currentSec }; filterPills.innerHTML = catPillsHtml(cur); bindCatPills(cur, setRefCat, true); }
+function setRefCat(m, s, c) { currentMega = m; currentSub = s || 'all'; currentSec = c || 'all'; renderSubFilters(); renderRef(); }
 
-function megaBadge(mega) {
-  const labels = { push:'Push', pull:'Pull', lower:'Lower', core:'Core', cardio:'Cardio', full:'Full Body', mobility:'Mobility', recovery:'Recovery', workouts:'Workout', neck:'Neck', jaw:'Jaw', face:'Face & Eyes', mouth:'Mouth & Throat' };
-  return `<span class="mega-badge ${mega}">${labels[mega] || mega}</span>`;
-}
+function megaBadge(f) { return `<span class="mega-badge ${f.mega}">${escapeHtml(catName(catOf(f)[0]))}</span>`; }   // feat 958 — the category it is filed under
 
 function exerciseMatchesSearch(ex, q) {
   if (!q) return true;
@@ -63406,6 +63661,7 @@ function renderRef() {
   if (typeof currentPage !== 'undefined' && currentPage !== 'reference') { if (main.firstChild) main.textContent = ''; return; }
   const filtered = exercises.map(ex => {
     const matchesMega = inMega(ex, currentMega), matchesSub = inSub(ex, currentMega, currentSub);   // feat 955
+    if (currentSec !== 'all') { if (currentSec.split('/')[0] !== ex.id) return null; ex = { ...ex, variations: (ex.variations || []).filter(v => secOf(ex.id, v) === currentSec.split('/')[1]) }; }   // feat 958
     const matchesEquip = currentEquip === 'all' || (ex.equip && ex.equip.includes(currentEquip));
     const matchesSearch = exerciseMatchesSearch(ex, currentSearch);
     if (!matchesMega || !matchesSub || !matchesEquip || !matchesSearch) return null;
@@ -63441,7 +63697,7 @@ function renderRef() {
         <div class="chevron">▶</div>
         <div class="badge-row">
           ${importanceBadge(ex.id, ex.mega)}
-          ${megaBadge(ex.mega)}
+          ${megaBadge(ex)}
           <button class="ref-hide-btn" onclick="event.stopPropagation();refToggleMovementHidden('${ex.id}', this)">${isMovementHidden(ex.id) ? '🙈 Movement hidden' : '👁 Hide movement'}</button>
           <button class="ref-media-btn mov" data-media-uuid="${ex.id}" data-media-label="🎬 Movement" onclick="event.stopPropagation();openExerciseMedia('${ex.id}')">🎬 Movement${getExerciseMedia(ex.id).length ? ` (${getExerciseMedia(ex.id).length})` : ''}</button>
         </div>
@@ -63460,7 +63716,7 @@ function renderRef() {
           <div class="section">
             <div class="section-title var">${t('Variations ({length}) — Tap to expand', { length: (ex.variations.length) })}</div>
             <div class="variations-wrap">
-              ${ex.variations.map(v => {
+              ${bySection(ex.id, ex.variations, v => v).map(([label, vs]) => (label ? `<div class="ref-sec">${escapeHtml(label)}</div>` : '') + vs.map(v => {
                 const subKey = ex.id + '::' + v.id;
                 const sub = subvariations[subKey];
                 return `
@@ -63516,7 +63772,7 @@ function renderRef() {
                     ${!pending.varUuid ? `<button class="ref-log-btn" onclick="event.stopPropagation();refLogExercise('${v.uuid || ''}')">${t('▶ Log this exercise')}</button>` : ''}
                   </div>
                 </div>
-              `; }).join('')}
+              `; }).join('')).join('')}
             </div>
           </div>
         ` : ''}`);
@@ -63549,11 +63805,11 @@ function refMetaBadges(uuid, movId) {
 }
 function renderRefTree(filtered) {
   return `<div class="ref-tree">` + filtered.map(ex => {
-    const vars = (ex.variations || []).map(v => `
+    const vars = bySection(ex.id, ex.variations || [], v => v).map(([label, vs]) => (label ? `<div class="ref-sec">${escapeHtml(label)}</div>` : '') + vs.map(v => `
       <div class="rt-var ${v.uuid && isVarHidden(v.uuid) ? 'is-hidden' : ''}" onclick="refDrillTo('${ex.id}','${ex.id}-${v.id}')">
         <span class="rt-var-title">${v.title}</span>
         <span class="rt-meta">${v.uuid ? refMetaBadges(v.uuid, ex.id) : ''}</span>
-      </div>`).join('');
+      </div>`).join('')).join('');
     return `<div class="rt-mov ${isMovementHidden(ex.id) ? 'is-hidden' : ''}">
       <div class="rt-mov-head" onclick="this.parentElement.classList.toggle('open')">
         <span class="rt-chev">▶</span>
@@ -63574,7 +63830,7 @@ function renderRefTable(filtered) {
       rows.push(`<tr class="${v.uuid && isVarHidden(v.uuid) ? 'is-hidden' : ''}" onclick="refDrillTo('${ex.id}','${ex.id}-${v.id}')">
         <td class="rtb-mov">${ex.title}</td>
         <td class="rtb-var">${v.title}</td>
-        <td class="rtb-grp">${megaBadge(ex.mega)}</td>
+        <td class="rtb-grp">${megaBadge(ex)}</td>
         <td class="rtb-meta">${meta || '<span class="rtb-dash">—</span>'}</td>
       </tr>`);
     });
@@ -63621,16 +63877,7 @@ function onSubChange(sel, uuid) {
 search.addEventListener('input', e => { currentSearch = e.target.value.trim().toLowerCase(); renderRef(); });
 clearBtn.addEventListener('click', () => { search.value = ''; currentSearch = ''; renderRef(); search.focus(); });
 document.getElementById('ref-gallery-btn')?.addEventListener('click', () => { if (typeof navTo === 'function') navTo('media-gallery'); }); // feat 239 — Reference → Media Gallery
-megaFilter.querySelectorAll('.mega-pill').forEach(pill => {
-  pill.addEventListener('click', () => {
-    megaFilter.querySelectorAll('.mega-pill').forEach(p => p.classList.remove('active'));
-    pill.classList.add('active');
-    currentMega = pill.dataset.mega;
-    currentSub = 'all';
-    renderSubFilters();
-    renderRef();
-  });
-});
+renderSubFilters();   // feat 958
 equipFilter.querySelectorAll('.equip-pill').forEach(pill => {
   pill.addEventListener('click', () => {
     equipFilter.querySelectorAll('.equip-pill').forEach(p => p.classList.remove('active'));
@@ -66198,7 +66445,7 @@ function goPanel(panelId) {
 }
 function openInReference(search, mega) {
   goPanel('panel-reference');
-  if (mega) { const pill = document.querySelector('#ref-mega-filter .mega-pill[data-mega="' + mega + '"]'); if (pill) pill.click(); }
+  if (mega) setRefCat(mega);   // feat 958
   const input = document.getElementById('ref-search');
   if (input) { input.value = search || ''; input.dispatchEvent(new Event('input', { bubbles: true })); }
   window.scrollTo(0, 0);
