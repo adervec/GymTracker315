@@ -184,9 +184,9 @@ test('weights in between are filled in from the curve, a hand-written weight lis
   expect(await page.evaluate(() => pending.sets[0].w)).toBe(35);
 });
 
-test('not for workouts against the clock, where longer is worse; lifts keep their e1RM table', async ({ page }) => {
+test('a workout against the clock is no hold (its own table: clock948); lifts keep their e1RM table', async ({ page }) => {
   await open(page, 'fran', [[9, [['', 400]]], [2, [['', 360]]]], 'table', 'w', false);
-  expect(await page.evaluate(() => [exMode(pending.varUuid).mode, isHoldVar(pending.varUuid), !!document.getElementById('trk-wt-expand')])).toEqual(['time', false, false]);
+  expect(await page.evaluate(() => [exMode(pending.varUuid).mode, isHoldVar(pending.varUuid), !!document.getElementById('trk-wt-expand')])).toEqual(['time', false, true]);
   await open(page, 'bb-flat-bench', [[9, [[135, 5]]], [2, [[145, 5]]]], 'chart');
   const r = await page.evaluate(() => { const s = document.querySelector('.wt-sheet'); return { by: s.querySelectorAll('[data-wt-by]').length, plots: [...s.querySelectorAll('svg[data-wt-plot]')].map(x => x.dataset.wtPlot), head: [...s.querySelectorAll('.wt-table th')].map(x => x.textContent.replace(/ [▾▴]$/, '')) }; });
   expect(r.by).toBe(0); expect(r.plots[0]).toBe('e1'); expect(r.head.slice(0, 2)).toEqual(['Weight', 'Best e1RM']);

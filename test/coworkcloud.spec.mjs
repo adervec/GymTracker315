@@ -46,6 +46,15 @@ test('feat 589 — sending writes the manifest, every channel and the brief into
   expect(r.last).toMatch(/nothing had changed/);
 });
 
+test('feat 948 — a log line from just before a send is not taken for a time that send wrote', async ({ page }) => {
+  const r = await page.evaluate(async () => {
+    logInfo('Something happened');                                        // half a second before the first send, more than a second before the next
+    await new Promise(r => setTimeout(r, 500)); await coworkExportNow(true); const first = _cloud.writes;
+    await new Promise(r => setTimeout(r, 1200)); await coworkExportNow(true); return _cloud.writes - first;
+  });
+  expect(r, 'nothing changed: nothing sent again').toBe(0);
+});
+
 test('feat 589 — a reply is taken, archived to processed, recorded in applied.json, and never taken twice', async ({ page }) => {
   const r = await page.evaluate(async () => {
     state.coworkReview = { analysis: false };                                 // apply as it arrives, to see the effect

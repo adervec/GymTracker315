@@ -3863,7 +3863,7 @@ body.workout-active.on-workout-page .topbar-shortcut-row { display: flex; } /* f
   .set-obj-tag.obj-inhuman, .wt-obj.obj-inhuman { background: linear-gradient(135deg, #6a2a7a, #a03060); color: #fff; border: 1px solid #8a4a9a; }
 
   /* Record hint shown next to the bottom-most set */
-  .record-hint { grid-column: 2 / 4; font-size: 12px; color: #88b0ff; background: #161a26; border: 1px solid #2a3340; border-left: 3px solid #88b0ff; padding: 5px 8px; border-radius: 5px; justify-self: stretch; margin-top: 4px; font-variant-numeric: tabular-nums; line-height: 1.4; }
+  .record-hint { grid-column: 2 / 4; font-size: 12px; color: var(--text2); background: var(--bg3); border: 1px solid var(--border2); border-inline-start: 3px solid var(--info-ink); padding: 5px 8px; border-radius: 5px; justify-self: stretch; margin-top: 4px; font-variant-numeric: tabular-nums; line-height: 1.4; }
   .record-hint b { color: var(--text); font-weight: 700; }
   .record-hint .hint-action { font-size: 12px; color: var(--info-ink); font-weight: 700; margin-inline-end: 4px; }
   .record-hint .hint-when { font-size: 12px; color: var(--text3); margin-inline-start: 4px; }
@@ -5357,6 +5357,7 @@ input[type=text], input[type=number], input[type=file], select, textarea {
 .wt-back .wt-sheet > .choice-actions { flex-direction: row; } .wt-back .choice-actions .choice-btn { flex: 1; } /* side by side: a row more for the chart */
 .wt-sum { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 0 0 8px; } /* feat 946 — a hold done at one weight: its row, as four tiles */
 .wt-sum[hidden] { display: none; }
+.wt-table td.wt-better { color: var(--good-ink); }
 .wt-sum div { background: var(--bg3); border-radius: 8px; padding: 7px 4px; text-align: center; font-size: 12px; color: var(--text3); min-width: 0; }
 .wt-sum b { display: block; font-size: 15px; color: var(--text); font-variant-numeric: tabular-nums; }
 .wt-table.wt-hold th { white-space: normal; vertical-align: bottom; text-transform: none; letter-spacing: 0; } html:not([lang^="en"]) .wt-table.wt-hold .wt-date { white-space: normal; } /* long words for "12 days ago" wrap instead of pushing a column off the phone */ .wt-table.wt-hold th, .wt-table.wt-hold td { padding-inline: 3px; }
@@ -12368,6 +12369,10 @@ function buildMorningBrief(nowMs) {
         const R = exHoldRows(ex.varUuid, ex.subUuid), S = R.sessions.find(s => s.date === last.date); if (!S) return { exercise: name, sets: 0 };
         return { exercise: name, sets: S.n, hold: true, topSet: fmtHoldSet(S.best.w, S.best.e), totalSeconds: Math.round(S.tot), pr: !!S.rec && isStrengthHold(ex.varUuid), record: S.rec ? fmtHoldSet(S.rec.w, S.rec.e) : null, firstTime: R.sessions[R.sessions.length - 1] === S };
       }
+      if (isClockVar(ex.varUuid)) {   // feat 948 — a workout against the clock: its time (it had no sets at all)
+        const S = exClockRows(ex.varUuid, ex.subUuid).sessions, i = S.findIndex(s => s.date === last.date); if (i < 0) return { exercise: name, sets: 0 };
+        return { exercise: name, sets: S[i].n, timedWorkout: 'lower is better', time: formatSecondsClock(S[i].long), pr: !!S[i].rec, firstTime: i === S.length - 1, timeBefore: S[i + 1] ? formatSecondsClock(S[i + 1].long) : null };
+      }
       const sets = (ex.sets || []).filter(s => parseFloat(s.w) > 0 && parseFloat(s.r) > 0);
       if (!sets.length) return { exercise: name, sets: 0 };
       const top = sets.reduce((b, s) => (estimated1RMSet(s) > estimated1RMSet(b) ? s : b), sets[0]);
@@ -12388,16 +12393,16 @@ function buildMorningBrief(nowMs) {
 
   // ---- every lift trained in the last 90 days
   const lifts = safe(() => allTrackedKeys().map(k => {
-    const H = isHoldVar(k.varUuid) ? exHoldRows(k.varUuid, k.subUuid) : null, s = H ? H.sessions.filter(x => x.eq >= 1).map(x => ({ date: x.date, e: x.eq })) : seriesOf(k.varUuid, k.subUuid);   // feat 946 — a hold: seconds, as if at one weight
+    const H = isHoldVar(k.varUuid) ? exHoldRows(k.varUuid, k.subUuid) : null, race = isClockVar(k.varUuid), s = race ? getHistoryByKey(k.varUuid, k.subUuid).map(h => ({ date: h.date, e: h.topSet.oneRM })) : H ? H.sessions.filter(x => x.eq >= 1).map(x => ({ date: x.date, e: x.eq })) : seriesOf(k.varUuid, k.subUuid);   // feat 946 — a hold: seconds, as if at one weight
     if (!s.length || !within(s[0].date, 90) || (H && !isStrengthHold(k.varUuid))) return null;
     const max = arr => arr.reduce((m, x) => Math.max(m, x.e), 0);
     const win = (a, b) => s.filter(x => { const d = ago(x.date); return d >= a && d < b; });
     const best = max(s), b30 = max(win(0, 30)), p30 = max(win(30, 60)), before30 = max(s.filter(x => ago(x.date) >= 30));
     const pl = safe(() => detectPlateau(k.varUuid, k.subUuid), null);
-    const tier = best > 0 && !H ? safe(() => objectiveSetTier(k.varUuid, { w: best, r: 1 }), null) : null; // estimated1RM(w,1) === w
+    const tier = best > 0 && !H && !race ? safe(() => objectiveSetTier(k.varUuid, { w: best, r: 1 }), null) : null; // estimated1RM(w,1) === w
     return { exercise: displayName(k.varUuid, k.subUuid), lastDone: String(s[0].date).slice(0, 10), daysSince: ago(s[0].date),
       sessions90: s.filter(x => within(x.date, 90)).length, sessions30: win(0, 30).length,
-      bestHold: H ? holdSetTxt(H, best) : null, bestE1RM: H ? null : Math.round(best), best30: b30 ? Math.round(b30) : null, prior30: p30 ? Math.round(p30) : null,
+      bestHold: H ? holdSetTxt(H, best) : null, ...(race ? { timedWorkout: 'lower is better', bestTime: formatSecondsClock(3600 / best) } : {}), bestE1RM: H || race ? null : Math.round(best), best30: b30 && !race ? Math.round(b30) : null, prior30: p30 && !race ? Math.round(p30) : null,
       trend30Pct: (b30 && p30) ? r1((b30 / p30 - 1) * 100) : null,
       // BEATEN, not merely matched: a lift re-hitting the same top weight for weeks is a stall, and calling it
       // "an all-time best this month" would contradict the very plateau the user is asking about
@@ -12623,8 +12628,8 @@ async function coworkCloudReady(tap) {
 // dates in the data are not.
 let _coworkRunAt = 0;
 async function _coworkWriteFile(path, text) {
-  const local = state.coworkLocal || (state.coworkLocal = {}), done = local.written || (local.written = {}), since = (_coworkRunAt || Date.now()) - 1000;
-  const h = coworkHashText(String(text).replace(/"requestHash":\s*("[^"]*"|-?\d+)/g, '').replace(/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z/g, m => Date.parse(m) >= since ? '' : m));
+  const local = state.coworkLocal || (state.coworkLocal = {}), done = local.written || (local.written = {}), since = _coworkRunAt || Date.now();
+  const h = coworkHashText(String(text).replace(/"requestHash":\s*("[^"]*"|-?\d+)/g, '').replace(/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z/g, m => Date.parse(m) >= (m.includes('.') ? since : Math.floor(since / 1000) * 1000) ? '' : m));   // feat 948 — a time written without its milliseconds may read up to a second early; one second for all of them dropped a log line from just before the send, which came back in the next one as a change
   if (done[path] === h) return false;
   await coworkCloud().write(coworkCloudName(path), text, /\.md$/.test(path) ? 'text/markdown' : 'application/json');
   done[path] = h;
@@ -12946,11 +12951,12 @@ function reviewSessionDigest(s) {
   const ptsByKey = {}; ((score && score.breakdown) || []).forEach(b => { ptsByKey[b.varUuid + '|' + (b.subUuid || '')] = b; });
   const exercises = (s.exercises || []).map(ex => {
     if (ex.cardio) return { name: displayName(ex.varUuid, ex.subUuid), cardio: safe(() => cardioSummary(ex.cardio), '') };
-    const sets = (ex.sets || []).map(x => x.w + '×' + x.r + (x.u ? (x.u === 'st' ? ' steps' : ' ' + x.u) : '') + (x.rpe ? ' @' + x.rpe : ''));
+    const timed = exMode(ex.varUuid).mode === 'time', say = x => timed ? fmtSetFor(ex.varUuid, x.w, x.r) : x.w + '×' + x.r + (x.u ? (x.u === 'st' ? ' steps' : ' ' + x.u) : '');   // feat 948 — a time reads as a time, not as reps
+    const sets = (ex.sets || []).map(x => say(x) + (x.rpe ? ' @' + x.rpe : ''));
     const prior = safe(() => getHistoryByKey(ex.varUuid, ex.subUuid).filter(h => new Date(h.date).getTime() < sd), []);
     const b = ptsByKey[ex.varUuid + '|' + (ex.subUuid || '')];
     return { name: displayName(ex.varUuid, ex.subUuid), sets, grade: b ? gradeFor(b.points) : null, verdict: b ? b.label : null,
-      lastTime: prior[0] && prior[0].topSet ? prior[0].topSet.w + '×' + prior[0].topSet.r + ' on ' + String(prior[0].date).slice(0, 10) : null,
+      lastTime: prior[0] && prior[0].topSet ? (timed ? say(prior[0].topSet) : prior[0].topSet.w + '×' + prior[0].topSet.r) + ' on ' + String(prior[0].date).slice(0, 10) : null, ...(isClockVar(ex.varUuid) ? { timedWorkout: 'lower is better' } : {}),
       superset: ex.supersetId || null };
   });
   const rec = safe(() => (state.recoveryLog || []).find(r => recoveryDayKey(r.date) === new Date(s.date).toDateString()), null);
@@ -17503,6 +17509,7 @@ function bwInUnit() { const kg = getCurrentBodyweightKg(); return kg ? (state.un
 function setScorer(varUuid) {
   const M = exMode(varUuid), m = M.mode;
   if (m === 'distance') return (w, r) => (parseFloat(w) > 0 ? parseFloat(w) : 1) * (parseFloat(r) || 0);   // feat 911 — load × distance; the distance alone with nothing carried (it was Epley over metres). ponytail: a set with no load and one with a little do not compare
+  if (isClockVar(varUuid)) return (w, r) => { const s = parseFloat(r) || 0; return s > 0 ? 3600 / s : 0; };   // feat 948 — times per hour: faster is better
   if (m === 'time' || M.load === 'none') return (w, r) => parseFloat(r) || 0; // feat 519 — a crunch is better by reps
   if (m === 'bodyweight') {
     const base = bwInUnit(); // ponytail: today's bodyweight scores past sets too — a per-set bodyweight snapshot if that ever matters
@@ -18523,6 +18530,13 @@ function getProgressionSuggestion(varUuid, subUuid) {
   // feat 517 — a hold is measured in seconds, a bodyweight lift on bodyweight + added: say it that way
   const tm = exMode(varUuid).mode === 'time', dm = exMode(varUuid).mode === 'distance', F = t => fmtSetFor(varUuid, t.w, t.r, t.u);
   const metric = dm ? 'load × distance' : tm ? 'longest hold' : exMode(varUuid).load === 'none' ? 'reps' : 'est. 1RM', addOne = dm ? 'go a little farther' : tm ? 'add a few seconds' : 'add a rep'; // feat 519
+  if (isClockVar(varUuid)) {   // feat 948 — the shorter time is the better one (a faster Fran read "Down 3.9%")
+    const a = history[0].topSet, b = history[1] && history[1].topSet, d = b ? Math.round(b.r - a.r) : 0;
+    if (!b) return { label: 'Baseline time', text: `Last time: <b>${F(a)}</b>. Next time, try to <b>beat ${F(a)}</b>: take a few seconds off.` };
+    if (d > 0) return { label: 'Progressing ✓', text: `<b>${formatSecondsClock(d)}</b> faster than the time before. Last time: <b>${F(a)}</b>. Next time, beat <b>${F(a)}</b>.` };
+    if (!d) return { label: 'Same time', text: `Same as the time before (<b>${F(a)}</b>). Try to take a few seconds off.` };
+    return { label: formatSecondsClock(-d) + ' slower', text: `Slower than the time before (<b>${F(b)}</b>). Check sleep, food, stress. Next time, aim for <b>${F(b)}</b> again.` };
+  }
   if (history.length === 1) {
     const recent = history[0];
     return {
@@ -39091,7 +39105,7 @@ function scoreExerciseVsPrior(topOneRM, prior) {
 // feat 542 — the LIVE grade of the exercise on screen: its sets so far today (saved + typed), scored exactly
 // like the end-of-workout grade, plus the cheapest next tier at the weight you are on.
 // what a set of this exercise scores in the grades: its e1RM; for a hold, its seconds as if at one weight (feat 946: 45 lb held for less time than ever was "S, PR +108%")
-function gradeScorer(varUuid, subUuid) { if (!isHoldVar(varUuid)) return estimated1RM; const H = exHoldRows(varUuid, subUuid); return (w, r) => H.val({ w: parseFloat(w) || 0, e: parseFloat(r) || 0 }); }
+function gradeScorer(varUuid, subUuid) { if (isClockVar(varUuid)) return setScorer(varUuid); if (!isHoldVar(varUuid)) return estimated1RM; const H = exHoldRows(varUuid, subUuid); return (w, r) => H.val({ w: parseFloat(w) || 0, e: parseFloat(r) || 0 }); }
 function exerciseLiveGrade(varUuid, subUuid) {
   if (!varUuid || isCardioVar(varUuid)) return null;
   const score = gradeScorer(varUuid, subUuid), most = isHoldVar(varUuid) ? 900 : 30;
@@ -39772,7 +39786,7 @@ function historyAggregate() {
       if (!exPassesHistoryFilter(ex, f)) return;
       const key = trackingKey(ex.varUuid, ex.subUuid);
       if (!stats[key]) stats[key] = { varUuid: ex.varUuid, subUuid: ex.subUuid, count: 0, lastDate: 0, best1RM: 0, lastSet: null };
-      const score = isHoldVar(ex.varUuid) ? (w, r) => parseFloat(r) || 0 : estimated1RM;   // feat 946 — a hold: its longest
+      const score = isClockVar(ex.varUuid) ? setScorer(ex.varUuid) : isHoldVar(ex.varUuid) ? (w, r) => parseFloat(r) || 0 : estimated1RM;   // feat 946 — a hold: its longest; feat 948 — against the clock: its fastest
       stats[key].count += ex.sets.length;
       setCount += ex.sets.length; counted = true;
       if (sd > stats[key].lastDate) {
@@ -39885,8 +39899,8 @@ function fillHistoryList(main) {
           <div class="ex-summary-meta">${t('{family} · {count} sets · last {lastDate}', { family: (escapeHtml(family)), count: (s.count), lastDate: (fmtDate(s.lastDate)) })}</div>
         </div>
         <div class="ex-summary-right">
-          <div class="ex-summary-1rm">${isHoldVar(s.varUuid) ? `${formatSecondsClock(s.best1RM)} <span style="font-size:12px;color:var(--text3);">${t('Longest')}</span>` : t('{best1RM} <span style="font-size:12px;color:var(--text3);">e1RM</span>', { best1RM: (s.best1RM) })}</div>
-          <div class="ex-summary-recent">${s.lastSet.w}×${s.lastSet.r}</div>
+          <div class="ex-summary-1rm">${isClockVar(s.varUuid) ? `${formatSecondsClock(s.best1RM ? 3600 / s.best1RM : 0)} <span style="font-size:12px;color:var(--text3);">${t('Fastest')}</span>` : isHoldVar(s.varUuid) ? `${formatSecondsClock(s.best1RM)} <span style="font-size:12px;color:var(--text3);">${t('Longest')}</span>` : t('{best1RM} <span style="font-size:12px;color:var(--text3);">e1RM</span>', { best1RM: (s.best1RM) })}</div>
+          <div class="ex-summary-recent">${escapeHtml(fmtSetFor(s.varUuid, s.lastSet.w, s.lastSet.r, s.lastSet.u))}</div>
         </div>
       </div>`;
     });
@@ -39971,9 +39985,9 @@ function renderExerciseDetail(main, key) {
   const allHistory = getHistoryByKey(key.varUuid, key.subUuid);
   const history = cutoff ? allHistory.filter(h => new Date(h.date).getTime() >= cutoff) : allHistory;
   const suggestion = getProgressionSuggestion(key.varUuid, key.subUuid);
-  const longest = isHoldVar(key.varUuid), est = longest && new Set(history.flatMap(h => h.sets.map(s => parseFloat(s.w) || 0))).size > 1 ? '~' : '';   // feat 946 — at more than one weight the list compares as if at one
+  const race = isClockVar(key.varUuid), longest = isHoldVar(key.varUuid), est = longest && new Set(history.flatMap(h => h.sets.map(s => parseFloat(s.w) || 0))).size > 1 ? '~' : '';   // feat 946 — at more than one weight the list compares as if at one
   const best1RM = longest ? Math.max(0, ...history.flatMap(h => h.sets.map(s => parseFloat(s.r) || 0))) : history.reduce((max, h) => Math.max(max, h.topSet.oneRM), 0);
-  const dM = exMode(key.varUuid).mode, dT = n => dM === 'time' ? formatSecondsClock(n) : n; // feat 517 — a hold's score is seconds
+  const dM = exMode(key.varUuid).mode, dT = n => race ? formatSecondsClock(n ? 3600 / n : 0) : dM === 'time' ? formatSecondsClock(n) : n; // feat 517 — a hold's score is seconds
   const bestTop = dM === 'distance' ? history.reduce((b, h) => (!b || h.topSet.oneRM > b.oneRM) ? h.topSet : b, null) : null;   // feat 911 — a carry's best is a set, not a number
   const totalSets = history.reduce((s, h) => s + h.sets.length, 0);
   const info = VAR_INDEX.get(key.varUuid);
@@ -39991,7 +40005,7 @@ function renderExerciseDetail(main, key) {
   <div style="font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:12px;">${escapeHtml(family)}${info ? ` · ${BP_LABELS[info.bp] || info.bp}` : ''}</div>
   ${rangeChip}
   <div class="stats-grid">
-    <div class="stat-tile"><div class="stat-label">${dM === 'distance' ? t('Best set') : dM === 'time' ? 'Longest hold' : exMode(key.varUuid).load === 'none' ? 'Most reps' : 'Best e1RM'}</div><div class="stat-value">${dM === 'distance' ? (bestTop ? escapeHtml(fmtSetFor(key.varUuid, bestTop.w, bestTop.r, bestTop.u)) : '—') : dT(best1RM)}</div><div class="stat-sub">${dM === 'distance' ? (bestTop ? escapeHtml(distEst(key.varUuid, bestTop.r, bestTop.u)) : '') : dM === 'time' ? 'm:ss' : exMode(key.varUuid).load === 'none' ? 'reps' : state.unit + (dM === 'bodyweight' ? ' incl. bodyweight' : '')}</div></div>
+    <div class="stat-tile"><div class="stat-label">${dM === 'distance' ? t('Best set') : race ? t('Fastest') : dM === 'time' ? 'Longest hold' : exMode(key.varUuid).load === 'none' ? 'Most reps' : 'Best e1RM'}</div><div class="stat-value">${dM === 'distance' ? (bestTop ? escapeHtml(fmtSetFor(key.varUuid, bestTop.w, bestTop.r, bestTop.u)) : '—') : dT(best1RM)}</div><div class="stat-sub">${dM === 'distance' ? (bestTop ? escapeHtml(distEst(key.varUuid, bestTop.r, bestTop.u)) : '') : dM === 'time' ? 'm:ss' : exMode(key.varUuid).load === 'none' ? 'reps' : state.unit + (dM === 'bodyweight' ? ' incl. bodyweight' : '')}</div></div>
     <div class="stat-tile"><div class="stat-label">${t('Total Sets')}</div><div class="stat-value">${totalSets}</div><div class="stat-sub">${t('{length} sessions', { length: (history.length) })}</div></div>
   </div>
   ${suggestion ? `<div class="suggestion">
@@ -40005,14 +40019,16 @@ function renderExerciseDetail(main, key) {
     let deltaHtml = '<div class="eh-delta same">·</div>';
     if (prev) {
       const diff = longest ? Math.round(h.topSet.oneRM - prev.topSet.oneRM) : h.topSet.oneRM - prev.topSet.oneRM;
-      if (diff > 0) deltaHtml = `<div class="eh-delta up">${dM === 'distance' ? '▲' : '+' + diff + (dM === 'time' ? 's' : '')}</div>`;
+      const sec = race ? Math.round(h.topSet.r - prev.topSet.r) : 0;   // feat 948 — seconds taken off, or added
+      if (race) deltaHtml = `<div class="eh-delta ${sec < 0 ? 'up' : sec > 0 ? 'down' : 'same'}">${sec < 0 ? '−' + -sec + 's' : sec > 0 ? '+' + sec + 's' : '—'}</div>`;
+      else if (diff > 0) deltaHtml = `<div class="eh-delta up">${dM === 'distance' ? '▲' : '+' + diff + (dM === 'time' ? 's' : '')}</div>`;
       else if (diff < 0) deltaHtml = `<div class="eh-delta down">${dM === 'distance' ? '▼' : diff + (dM === 'time' ? 's' : '')}</div>`;
       else deltaHtml = `<div class="eh-delta same">—</div>`;
     }
     html += `<div class="eh-row">
       <div class="eh-date">${fmtDate(h.date)}</div>
       <div class="eh-top-set">${fmtSetFor(key.varUuid, h.topSet.w, h.topSet.r, h.topSet.u)}</div>
-      <div class="eh-1rm">${dM === 'distance' ? escapeHtml(distEst(key.varUuid, h.topSet.r, h.topSet.u)) : est + dT(h.topSet.oneRM)}</div>
+      <div class="eh-1rm">${race || (longest && !est) ? '' : dM === 'distance' ? escapeHtml(distEst(key.varUuid, h.topSet.r, h.topSet.u)) : est + dT(h.topSet.oneRM)}</div>
       ${deltaHtml}
       <div class="eh-actions">
         <button class="eh-action-btn edit" data-edit-session="${h.date}" data-varuuid="${key.varUuid}" ${key.subUuid ? `data-subuuid="${key.subUuid}"` : ''}>${t('Edit')}</button>
@@ -41363,10 +41379,12 @@ function getSeriesForKey(varUuid, subUuid) {
     const R = exHoldRows(varUuid, subUuid), out = R.sessions.filter(s => s.eq >= 1).reverse().map(s => ({ date: s.at, oneRM: s.eq, max: s.max }));   // max: for the averages with lifts, because seconds rise much faster than strength
     out.hold = R.rows.length > 1 ? t('Best hold, as if at {w}', { w: holdWeightTxt(R.ref) }) : exMode(varUuid).load === 'none' ? t('Longest') : t('Longest hold'); return out;
   }
-  return history.slice().reverse().map(h => ({
+  const pts = history.slice().reverse().map(h => ({
     date: new Date(h.date).getTime(),
     oneRM: h.topSet.oneRM
   }));
+  if (isClockVar(varUuid)) { pts.forEach(p => { p.sec = 3600 / p.oneRM; }); pts.clock = t('Time (percent: speed)'); }   // feat 948 — judged by speed, drawn as times
+  return pts;
 }
 
 // Compute trend metrics for a series of {date, oneRM} points
@@ -41421,8 +41439,8 @@ function trendChartSvg(points, opts) {
     ticks += `<text class="tc-x" x="${X(d).toFixed(1)}" y="${H - 6}" text-anchor="${anchor}">${escapeHtml(label(d))}</text>`; }
   const line = sm.map((v, i) => `${i ? 'L' : 'M'}${X(pts[i].date).toFixed(1)} ${Y(v).toFixed(1)}`).join(' ');
   const area = `${line} L${X(x1).toFixed(1)} ${Y(lo).toFixed(1)} L${X(x0).toFixed(1)} ${Y(lo).toFixed(1)} Z`;
-  const dir = sm[sm.length - 1] > sm[0] * 1.005 ? 'up' : sm[sm.length - 1] < sm[0] * 0.995 ? 'down' : 'flat';
-  let bi = 0; vals.forEach((v, i) => { if (v >= vals[bi]) bi = i; });
+  const dir = sm[sm.length - 1] > sm[0] * 1.005 ? (opts.low ? 'down' : 'up') : sm[sm.length - 1] < sm[0] * 0.995 ? (opts.low ? 'up' : 'down') : 'flat';   // feat 948 — low: the smaller value is the better one
+  let bi = 0; vals.forEach((v, i) => { if (opts.low ? v <= vals[bi] : v >= vals[bi]) bi = i; });
   const last = pts[pts.length - 1], unit = opts.index || opts.clock ? '' : (opts.unit || '');
   const dots = pts.map((p, i) => `<circle class="tc-dot" cx="${X(p.date).toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="1.9"><title>${escapeHtml(appFont.fmt.date(new Date(p.date)) + ' · ' + fmtV(p.v) + (unit ? ' ' + unit : ''))}</title></circle>`).join('');
   return `<svg class="trend-chart tc-${dir}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${escapeAttr(t('Trend from {from} to {to}', { from: appFont.fmt.date(new Date(x0)), to: appFont.fmt.date(new Date(x1)) }))}">
@@ -42036,9 +42054,9 @@ function renderTrendCard(item) {
         <div class="trend-card-rate">${t('per week')}</div>
       </div>
     </div>
-    ${trendChartSvg(item.series.map(p => ({ date: p.date, v: p.oneRM })), { unit: state.unit, index: !!item.index, clock: !!item.series.hold })}
+    ${trendChartSvg(item.series.map(p => ({ date: p.date, v: item.series.clock ? p.sec : p.oneRM })), { unit: state.unit, index: !!item.index, clock: !!(item.series.hold || item.series.clock), low: !!item.series.clock })}
     <div class="tc-foot">
-      <span>${item.index ? t('Index: 100 = where each exercise started') : item.series.hold ? escapeHtml(item.series.hold) : t('e1RM, {unit}', { unit: state.unit })}</span>
+      <span>${item.index ? t('Index: 100 = where each exercise started') : item.series.hold || item.series.clock ? escapeHtml(item.series.hold || item.series.clock) : t('e1RM, {unit}', { unit: state.unit })}</span>
       <span>${t('{sign}{p2}% since the first session', { sign: (tv.totalPct >= 0 ? '+' : ''), p2: (tv.totalPct.toFixed(1)) })}</span>
     </div>
   </div>`;
@@ -49424,7 +49442,7 @@ function renderSetsForm() {
     // timer. The active set offers "Start hold" instead: it logs weight 0 through the canonical path (wTs, cue).
     const holdTimerHtml = (holdStartMs && holdStartMs > 0) ? holdTimerBtnHtml(i, holdStartMs)
       : (M.mode === 'time' && !modalState.isEditing && !s.ts && (s.w === '' || s.w == null) && i === activeSetIndex(pending.sets))
-        ? `<button type="button" class="hold-start-btn" data-hold-begin="${i}" title="${escapeAttr(t('Start the hold timer — no weight needed'))}">${t('⏱ Start hold <span class="ht-tap">— bodyweight</span>')}</button>`
+        ? `<button type="button" class="hold-start-btn" data-hold-begin="${i}" title="${escapeAttr(isClockVar(pending.varUuid) ? t('Start the clock') : t('Start the hold timer — no weight needed'))}">${isClockVar(pending.varUuid) ? '⏱ ' + t('Start the clock') : t('⏱ Start hold <span class="ht-tap">— bodyweight</span>')}</button>`
         : '';
     // feat 457 — each set is one block (row + its hold timer + its sub-variation select) so newest-first can
     // flip the VISUAL order with flex column-reverse without touching DOM order. Every positional lookup in
@@ -49553,9 +49571,9 @@ function renderSetsForm() {
       // and the e1RM-based tiles go — Epley over seconds is meaningless. +1 s beats a hold like +1 rep beats a set.
       // feat 517 — and a bodyweight lift: 0 added is pure bodyweight and a negative is assistance, both real sets;
       // its Epley tiles go too (they ran on added load, so every pure-bodyweight set "weighed" 0). Carries likewise.
-      const tm = M.mode === 'time', bwm = M.mode === 'bodyweight', dm = M.mode === 'distance', noE1 = M.mode !== 'standard';
+      const tm = M.mode === 'time', bwm = M.mode === 'bodyweight', dm = M.mode === 'distance', noE1 = M.mode !== 'standard', race = isClockVar(pending.varUuid);   // feat 948 — race: a workout against the clock, beaten by a second less
       const okW = w => w > 0 || ((tm || dm) && w === 0) || (bwm && isFinite(w));   // feat 911 — a crawl carries nothing
-      const beat = t => (t && okW(t.w)) ? { w: t.w, r: (parseFloat(t.r) || 0) + 1 } : null;
+      const beat = t => (t && okW(t.w)) ? { w: t.w, r: race ? Math.max(1, Math.ceil(t.r) - 1) : (parseFloat(t.r) || 0) + 1 } : null;
       const wInc = state.unit === 'lb' ? 5 : 2.5, wCap = exMaxW(pending.varUuid);
       const heavier = t => (t && okW(t.w) && !(M.load === 'none') && !(M.load === 'vest' && !(t.w > 0))) // feat 519
         ? ((wCap && t.w + wInc > wCap) ? beat(t) : { w: t.w + wInc, r: 1 }) : null; // −20 assist → −15: less help
@@ -49575,12 +49593,12 @@ function renderSetsForm() {
       // feat 504 — the 5th slot is the axis the tile advances along: Max wt climbs weight, the rest climb reps
       const defs = [['↩', 'Prev top', T.prevTop, null, 'reps'], ['🏆', 'Best e1RM', T.bestE1, null, 'reps'],
         ['🎯', 'Wt PR', P.vuln, P.vuln && P.vuln.odds, 'reps'], ['🚀', 'e1RM PR', P.e1, P.e1 && P.e1.odds, 'reps'],
-        ['🏋️', (tm || dm) ? 'Heaviest' : 'Max wt', T.maxW, null, (tm || dm) ? 'reps' : 'weight'], ['🔁', tm ? 'Longest' : dm ? t('Farthest') : 'Max reps', T.maxR, null, 'reps']];
+        ['🏋️', (tm || dm) ? 'Heaviest' : 'Max wt', T.maxW, null, (tm || dm) ? 'reps' : 'weight'], ['🔁', race ? t('Fastest') : tm ? 'Longest' : dm ? t('Farthest') : 'Max reps', T.maxR, null, 'reps']];
       // feat 516 — one tile per base weight, and it is the HARDEST ask at that weight. First-come used to win,
       // so Prev top (+1 over last time) hid Max reps (+1 over the record) whenever both sat at one weight —
       // always, for a bodyweight hold — and the record ended up above every tile on screen.
       const hardest = new Map();
-      defs.forEach(d => { const t = d[2]; if (t && okW(t.w) && !(hardest.has(t.w) && hardest.get(t.w)[2].r >= t.r)) hardest.set(t.w, d); });
+      defs.forEach(d => { const t = d[2]; if (t && okW(t.w) && !(hardest.has(t.w) && (race ? hardest.get(t.w)[2].r <= t.r : hardest.get(t.w)[2].r >= t.r))) hardest.set(t.w, d); });
       const seen = new Set(), btns = [];
       let hits = 0, prs = 0;
       const sortKeys = noE1 ? [['order', 'order'], ['w', 'weight'], ['r', tm ? 'time' : dm ? 'distance' : 'reps']]
@@ -49604,7 +49622,7 @@ function renderSetsForm() {
       const R = exWeightRows(pending.varUuid, pending.subUuid); // feat 504 — `prs` is now counted per TILE, above
       const wtBtn = (R.rows.length && !noE1) // feat 517 — its columns are e1RM + Epley odds: meaningless off the barbell model
         ? `<button type="button" class="wt-open-btn" id="trk-wt-expand" title="Sortable table of every weight logged — records, 90-day bests &amp; PR odds${prs ? ' · ' + prs + ' PR' + (prs === 1 ? '' : 's') + ' this session' : ''}">📊 All weights${prs ? `<span class="wt-pr-badge">${t.n('🏅 {prs} PR today', '🏅 {prs} PRs today', (prs), { prs: (prs) })}</span>` : ' — records &amp; PR odds'}</button>`
-        : isHoldVar(pending.varUuid) ? (B.maxR   // feat 946 — any hold logged: holds have their own table, of times, not e1RM (and 🛠 Fix weights is inside it)
+        : isHoldVar(pending.varUuid) || race ? (B.maxR   // feat 946 — any hold logged: holds have their own table, of times, not e1RM (and 🛠 Fix weights is inside it)
           ? `<button type="button" class="wt-open-btn" id="trk-wt-expand">${t('📊 All times: table and chart')}${prs ? `<span class="wt-pr-badge">${t.n('🏅 {prs} PR today', '🏅 {prs} PRs today', (prs), { prs: (prs) })}</span>` : ''}</button>` : '')
         : (R.rows.length ? `<button type="button" class="wt-open-btn" id="trk-fixw-open">${t('🛠 Fix weights')}</button>` : ''); // feat 572 — a carry or a pull-up has no All-weights table, so Fix weights gets its own button
       if (!btns.length && !wtBtn) return '';
@@ -49656,7 +49674,7 @@ function exBestSets(varUuid, subUuid, beforeDate) {
   const hist = getHistoryByKey(varUuid, subUuid); // recent-first
   const cutoff = beforeDate ? new Date(beforeDate).getTime() : Infinity;
   let prevTop = null, bestE1 = null, maxW = null, maxR = null;
-  const asst = exMode(varUuid).mode === 'bodyweight';
+  const asst = exMode(varUuid).mode === 'bodyweight', clock = isClockVar(varUuid);   // feat 948 — against the clock the record is the shortest time
   const w0 = exMode(varUuid).mode === 'time' || exMode(varUuid).mode === 'distance' || asst; // feat 516 — a plank at weight 0 is still a set; skipping it hid every record (feat 517: a pull-up at 0 / −assist too)
   hist.forEach(h => {
     (h.sets || []).forEach(s => {
@@ -49667,7 +49685,7 @@ function exBestSets(varUuid, subUuid, beforeDate) {
       if (!maxW || w > maxW.w || (w === maxW.w && r > maxW.r)) maxW = { w, r };
       // feat 517 — on a bodyweight lift an ASSISTED set is not a rep record once an unassisted one exists
       const splitAsst = maxR && asst && (maxR.w < 0) !== (w < 0); // one assisted, one not → the unassisted one wins
-      if (!maxR || (splitAsst ? w >= 0 : (r > maxR.r || (r === maxR.r && w > maxR.w)))) maxR = { w, r };
+      if (!maxR || (clock ? r < maxR.r : splitAsst ? w >= 0 : (r > maxR.r || (r === maxR.r && w > maxR.w)))) maxR = { w, r };
     });
     if (!prevTop && new Date(h.date).getTime() < cutoff && h.topSet) {
       const w = parseFloat(h.topSet.w) || 0, r = parseFloat(h.topSet.r) || 0;
@@ -49743,6 +49761,9 @@ const _holdF = new Map();
 function holdF(s) { s = Math.round(s * 10) / 10; let f = _holdF.get(s); if (f) return f; let lo = 0.02, hi = 1.09; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (holdT(m) > s) lo = m; else hi = m; } _holdF.set(s, f = (lo + hi) / 2); return f; }
 // a timed exercise where longer is better: not a workout against the clock (Fran, Murph, the prison ladders), not a cardio bout
 function isHoldVar(varUuid) { const i = VAR_INDEX.get(varUuid); return !!i && i.family.mega !== 'workouts' && exMode(varUuid).mode === 'time' && !isCardioVar(varUuid); }
+/* feat 948 — a workout against the clock (Fran, Murph, a Hyrox kilometre, the prison ladders): the work is fixed, so the SHORTER time is the better one.
+   Its sets are scored by speed (setScorer), so a faster time ranks higher in every tag, trend and record. */
+function isClockVar(varUuid) { const i = VAR_INDEX.get(varUuid); return !!i && i.family.mega === 'workouts' && exMode(varUuid).mode === 'time'; }
 // …and one meant to grow: not a stretch held for its minute, a foam roll, a breathing drill, a sauna or a night's sleep
 function isStrengthHold(varUuid) { const i = VAR_INDEX.get(varUuid); return isHoldVar(varUuid) && exMode(varUuid).load !== 'none' && !['mobility', 'recovery'].includes(i.family.mega) && !/stretch|child.s pose/i.test(i.variation.title); }
 // the weights really worked at: not one whose longest hold was matched with more weight on
@@ -50005,6 +50026,7 @@ function exTargetProgress(varUuid, subUuid, w, r, axis, inc) {
   const m = exMode(varUuid).mode;
   if (!(w > 0) && !(w === 0 && (m === 'time' || m === 'distance')) && !(m === 'bodyweight' && isFinite(w))) return { n: 0, w: w, r: need };
   const sets = exSessionSets(varUuid, subUuid);
+  if (isClockVar(varUuid)) { const fast = Math.min(...sets.map(st => st.r).filter(r => r > 0)), k = fast <= need ? Math.floor(need - fast) + 1 : 0; return { n: k, w: w, r: Math.max(1, need - k) }; }   // feat 948 — each second faster is a rung
   if (axis === 'weight') {
     const step = inc > 0 ? inc : 1;
     let best = -Infinity; // feat 517 — a −20 assist base must not count as "beaten" by an empty session
@@ -50465,12 +50487,33 @@ function holdView(R, by, loads) {
     empty: () => t('Log this in at least two sessions to see a chart.'), pick: asc => asc.length - 1,   // the latest session
     head: r => appFont.fmt.date(new Date(r.date)) + ' · ' + fmtHoldSet(r.best.w, r.best.e), load: r => loads && (cmp || r.best.w) ? r.best.w : null });
 }
+/* feat 948 — a workout against the clock, session by session: that day's time, what it took off the one before, and the record as it
+   stood then. The second chart turns it round (your first time = 100), so that better goes up. */
+function exClockRows(varUuid, subUuid) {
+  const cut90 = Date.now() - 90 * 864e5, sessions = [];
+  getHistoryByKey(varUuid, subUuid).forEach(h => {                          // newest first
+    const at = new Date(h.date).getTime(), e = parseFloat(h.topSet && h.topSet.r) || 0; if (isNaN(at) || !(e > 0)) return;
+    const p = sessions[sessions.length - 1], S = p && p.date === h.date ? p : { at, date: h.date, long: Infinity, n: 0 };
+    if (e < S.long) { S.long = e; S.best = { w: 0, r: e, e, date: h.date }; }
+    S.n += h.sets.length; if (S !== p) sessions.push(S);
+  });
+  if (!sessions.length) return { rows: [], sessions, ref: 0 };
+  let fast = Infinity; const first = sessions[sessions.length - 1], min = L => L.reduce((b, S) => !b || S.long < b.e ? S.best : b, null);
+  sessions.slice().reverse().forEach((S, i, L) => { S.chg = i ? S.long - L[i - 1].long : null; S.rec = i && S.long < fast ? S.best : null; S.gain = 100 * first.long / S.long; fast = Math.min(fast, S.long); });
+  return { rows: [{ w: 0, best: min(sessions), last: sessions[0].best, d90: min(sessions.filter(S => S.at >= cut90)), first: first.best }], sessions, ref: 0, recent: true };
+}
+// i18n-keys: Time
+function clockView(R) {
+  const read = t('Use the left and right arrow keys to read each point.'), V = holdView(R, 's', false), title = () => t('Time each session (lower is faster)');
+  return Object.assign(V, { slide: () => 0, top: { id: 'race', opt: { clock: true }, title, aria: () => title() + '. ' + read, series: [['long', 'Time', 'Time', '--s1']] },
+    slides: [{ id: 'gain', title: () => t('Speed (your first time = 100)'), series: [['gain', () => t('Speed (your first time = 100)'), () => '', '--s2']], opt: {} }] });
+}
 function holdSetTxt(R, s) { return (R.rows.length > 1 && !R.sessions.some(S => S.holds.some(x => x.w === R.ref && x.e === Math.round(s))) ? '~' : '') + formatSecondsClock(s) + (R.rows.length > 1 ? ' ' + t('at {w}', { w: holdWeightTxt(R.ref) }) : ''); }   // "0:44", or "0:44 at 35 lb" when it is held at more than one weight
 function fmtHoldSet(w, s) { return (w ? w + '×' : '') + formatSecondsClock(s); }
 // a value of any series, in words
 function _wtFmt(k, v, V, r) {
   return v == null ? '—' : (k === 'pw' || k === 'pv') ? Math.round(v) + '%' : (k === 'bestR' || k === 'lastR') ? t.n('{count} rep', '{count} reps', v, { count: v }) : (k === 'dPR' || k === 'dLast') ? (v === 0 ? t('today') : agoDays(v))
-    : k === 'n' ? t.n('{n} set', '{n} sets', v, { n: v }) : k === 'eq' ? (r && r.best.w === V.ref ? '' : '~') + formatSecondsClock(v) : k === 'top' ? holdWeightTxt(v) : V.top.opt.clock ? formatSecondsClock(v) : String(Math.round(v));
+    : k === 'n' ? t.n('{n} set', '{n} sets', v, { n: v }) : k === 'eq' ? (r && r.best.w === V.ref ? '' : '~') + formatSecondsClock(v) : k === 'top' ? holdWeightTxt(v) : k === 'gain' ? String(Math.round(v)) : V.top.opt.clock ? formatSecondsClock(v) : String(Math.round(v));
 }
 // the plot's frame: the same left and right margins for both plots, so they line up
 // what a line says at its right-hand end, and the margin that takes the longest of them
@@ -50548,11 +50591,11 @@ function wtChartHtml(rows, width, V) {
     ${_wtPlotSvg(asc, _wtShown(top.series, V), X, Object.assign({ h: innerHeight < 700 ? 150 : 190, id: top.id, aria: escapeAttr(top.aria(asc)) }, top.opt))}
     ${legend(top.series)}${overlapNote}
     <div class="wt-car" role="group" aria-label="${escapeAttr(t('Second chart'))}">
-      <button type="button" class="wt-car-btn" data-wt-car="-1" aria-label="${escapeAttr(t('Previous chart'))}">‹</button>
+      ${V.slides.length > 1 ? `<button type="button" class="wt-car-btn" data-wt-car="-1" aria-label="${escapeAttr(t('Previous chart'))}">‹</button>` : ''}
       <div class="wt-chart-title" id="wt-car-title">${escapeHtml(V.slideTitle(sl))}</div>
-      <button type="button" class="wt-car-btn" data-wt-car="1" aria-label="${escapeAttr(t('Next chart'))}">›</button>
+      ${V.slides.length > 1 ? `<button type="button" class="wt-car-btn" data-wt-car="1" aria-label="${escapeAttr(t('Next chart'))}">›</button>` : ''}
     </div>
-    <div class="wt-car-dots">${V.slides.map((x, i) => `<button type="button" class="wt-car-dot${i === cur ? ' on' : ''}" data-wt-slide="${i}" aria-label="${escapeAttr(V.slideTitle(x))}" aria-current="${i === cur}"></button>`).join('')}</div>
+    <div class="wt-car-dots">${V.slides.length < 2 ? '' : V.slides.map((x, i) => `<button type="button" class="wt-car-dot${i === cur ? ' on' : ''}" data-wt-slide="${i}" aria-label="${escapeAttr(V.slideTitle(x))}" aria-current="${i === cur}"></button>`).join('')}</div>
     ${legend(sl.series)}
     ${_wtPlotSvg(asc, _wtShown(sl.series, V), X, Object.assign({ h: 120, id: sl.id, aria: escapeAttr(V.slideAria(sl)), suffix: sl.suffix }, sl.opt))}
     <div class="wt-readout" aria-live="polite"></div></div>`;
@@ -50641,7 +50684,7 @@ function bindWtChart(root, rows, onLoad, keepSel, V) {
 let _hdBy = 'w';                                          // feat 946 — holds: the table by weight or by session; sticks while the app is open
 function showWeightTablePopup() {
   // feat 946 — a hold fills the same sheet with times: by weight when it has been held at more than one, and always by session
-  const hold = isHoldVar(pending.varUuid), R = (hold ? exHoldRows : exWeightRows)(pending.varUuid, pending.subUuid);
+  const race = isClockVar(pending.varUuid), hold = race || isHoldVar(pending.varUuid), R = (race ? exClockRows : hold ? exHoldRows : exWeightRows)(pending.varUuid, pending.subUuid);   // feat 948 — race: a workout against the clock, by session only
   if (!R.rows.length) return;
   const cmp = hold && R.rows.length > 1, multi = cmp || (hold && !!R.rows[0].w), loads = !hold || exMode(pending.varUuid).load !== 'none', bySess = () => hold && (!multi || _hdBy === 's' || (!cmp && _wtView === 'chart'));   // multi: something to list by weight; cmp: weights to compare
   if (!hold) R.rows.forEach(r => { r.obj = objectiveSetTier(pending.varUuid, { w: r.w, r: r.best.r }); }); // feat 440 — 🌍 read at each weight's best reps
@@ -50653,7 +50696,7 @@ function showWeightTablePopup() {
   const tot = (r) => r.n ? `<td>${formatSecondsClock(r.tot)}<span class="wt-date">${t.n('{n} set', '{n} sets', r.n, { n: r.n })}</span></td>` : '<td>—</td>';
   const odds = (p) => p == null ? '<td>—</td>' : `<td class="wt-idx" style="${_wtPctColor(p)}">${p}%</td>`;
   const LIFT = [['w', 'Weight'], ['best', 'Best e1RM'], ['last', 'Last'], ['d90', '90d best'], ...(hasObj ? [['obj', '🌍']] : []), ['pw', 'PR wt'], ['pv', 'PR all']];
-  const cols = () => !hold ? LIFT : bySess()
+  const cols = () => !hold ? LIFT : race ? [['at', t('Date')], ['long', t('Time')], ['chg', t('Difference')]] : bySess()
     ? [['at', t('Date')], [cmp ? 'bh' : 'long', cmp ? t('Best hold') : t('Longest')], ['tot', t('Total')]].concat(cmp ? [['eq', t('As if at {w}', { w: holdWeightTxt(R.ref) })]] : [])
     : [['w', t('Weight ({u})', { u: escapeHtml(state.unit || 'lb') })], ['best', t('Longest')], ['last', t('Last')], ['d90', t('90d best')], ['pw', t('PR odds')], ['tot', t('Total')]];
   const close = () => { back.classList.remove('open'); setTimeout(() => back.remove(), 200); };
@@ -50665,13 +50708,14 @@ function showWeightTablePopup() {
     + `<button type="button" class="wt-proj-toggle" data-wt-rungs title="${escapeAttr(t('List the weights this exercise can really be set to'))}">${exWeightRungs(pending.varUuid) ? t('✏️ Edit my weight list') : t('✏️ Set the weight list')}</button>`; // feat 575
   const sorted = (rows) => rows.slice().sort((a, b) => (_wtSortVal(a, _wtSort.col) - _wtSortVal(b, _wtSort.col)) * _wtSort.dir);
   const rec = (r) => { const m = `<span title="${escapeAttr(t('A new record at that weight'))}">🏅</span>`; return !r.rec ? '' : r.rec === r.best ? ' ' + m : `<span class="wt-date">${m} ${fmtHoldSet(r.rec.w, r.rec.e)}</span>`; };   // the medal stands beside the hold that set the record
-  const tbody = () => bySess() ? sorted(R.sessions).map(r => `<tr><td class="wt-w">${fd(r.date)}</td><td>${fmtHoldSet(r.best.w, r.best.e)}${rec(r)}</td>${tot(r)}${cmp ? `<td>${r.eq < 1 ? '—' : (r.best.w === R.ref ? '' : '~') + formatSecondsClock(r.eq)}</td>` : ''}</tr>`).join('')
+  const chg = d => d == null ? '—' : !d ? '0:00' : (d < 0 ? '−' : '+') + formatSecondsClock(Math.abs(d));
+  const tbody = () => race ? sorted(R.sessions).map(r => `<tr><td class="wt-w">${fd(r.date)}</td><td>${formatSecondsClock(r.long)}${r.rec ? ` <span title="${escapeAttr(t('A new record'))}">🏅</span>` : ''}</td><td class="${r.chg < 0 ? 'wt-better' : ''}">${chg(r.chg)}</td></tr>`).join('') : bySess() ? sorted(R.sessions).map(r => `<tr><td class="wt-w">${fd(r.date)}</td><td>${fmtHoldSet(r.best.w, r.best.e)}${rec(r)}</td>${tot(r)}${cmp ? `<td>${r.eq < 1 ? '—' : (r.best.w === R.ref ? '' : '~') + formatSecondsClock(r.eq)}</td>` : ''}</tr>`).join('')
     : hold ? sorted(hideProj() ? R.rows : R.rows.concat(gaps)).map(r => `<tr${loads ? ` data-wt-w="${r.w}" tabindex="0"` : ''}${r.proj ? ' class="wt-proj"' : ''}><td class="wt-w">${r.w || 'BW'}</td><td>${held(r.best)}</td><td>${held(r.last)}</td><td>${held(r.d90)}</td>${odds(r.pw)}${tot(r)}</tr>`).join('')
     : sorted(hideProj() ? R.rows : R.rows.concat(gaps))
     .map(r => `<tr data-wt-w="${r.w}"${r.proj ? ' class="wt-proj"' : ''}><td class="wt-w">${r.w}</td><td>${cell(r.best)}</td><td>${cell(r.last)}</td><td>${cell(r.d90)}</td>${hasObj ? `<td>${r.obj ? `<span class="wt-obj obj-${r.obj.key}">${r.obj.label}</span>` : '—'}</td>` : ''}<td class="wt-idx" style="${_wtPctColor(r.pw)}">${r.pw}%</td><td class="wt-idx" style="${_wtPctColor(r.pv)}">${r.pv}%</td></tr>`).join('');
   const medal = () => R.sessions.some(s => s.rec) ? ' 🏅 ' + (multi ? t('A new record at that weight') : t('A new record')) : '', from = () => R.recent ? t('PR odds: the chance of beating your longest next time, worked out from your holds of the last 90 days.') : t('No odds: nothing here in the last 90 days.');
-  const note = v => !hold ? '' : !bySess() ? from() : (cmp ? t('As if at {w}: about how long that hold would have lasted at {w}, so a heavy and a light session can be compared. An estimate.', { w: holdWeightTxt(R.ref) }) : one ? from() : '') + (v === 'chart' ? '' : medal());
-  const one = hold && !multi ? R.rows[0] : null, sum = one ? `<div class="wt-sum">${[[t('Longest'), one.best], [t('Last'), one.last], [t('90d best'), one.d90]].map(([l, x]) => `<div>${l}<b>${x ? formatSecondsClock(x.e) : '—'}</b>${x ? fmtAgo(x.date) : ''}</div>`).join('')}<div>${t('PR odds')}<b${one.pw == null ? '' : ` style="${_wtPctColor(one.pw)}"`}>${one.pw == null ? '—' : one.pw + '%'}</b></div></div>` : '';   // one weight, or none: its row, above the sessions
+  const note = v => !hold ? '' : !bySess() ? from() : (cmp ? t('As if at {w}: about how long that hold would have lasted at {w}, so a heavy and a light session can be compared. An estimate.', { w: holdWeightTxt(R.ref) }) : one && !race ? from() : '') + (v === 'chart' ? '' : medal());
+  const one = hold && !multi ? R.rows[0] : null, sum = one ? `<div class="wt-sum">${[[race ? t('Fastest') : t('Longest'), one.best], [t('Last'), one.last], [t('90d best'), one.d90], ...(race ? [[t('First'), one.first]] : [])].map(([l, x]) => `<div>${l}<b>${x ? formatSecondsClock(x.e) : '—'}</b>${x ? fmtAgo(x.date) : ''}</div>`).join('')}${race ? '' : `<div>${t('PR odds')}<b${one.pw == null ? '' : ` style="${_wtPctColor(one.pw)}"`}>${one.pw == null ? '—' : one.pw + '%'}</b></div>`}</div>` : '';   // one weight, or none: its row, above the sessions
   back.innerHTML = `<div class="choice-sheet wt-sheet"><div class="choice-title">${t('All weights — tap one to load it')}</div>
     ${multi ? `<div class="wt-view-toggle" role="tablist" aria-label="${escapeAttr(t('List by'))}"><button type="button" role="tab" data-wt-by="w">${t('By weight')}</button><button type="button" role="tab" data-wt-by="s">${t('By session')}</button></div>` : ''}
     <div class="wt-view-toggle" role="tablist" aria-label="${escapeAttr(t('Show as'))}"><button type="button" role="tab" data-wt-view="table">${t('Table')}</button><button type="button" role="tab" data-wt-view="chart">${t('Chart')}</button></div>
@@ -50693,7 +50737,7 @@ function showWeightTablePopup() {
     const cw = back.querySelector('.wt-chart-wrap'); cw.hidden = v !== 'chart';
     const which = bySess() ? 's' : 'w';
     if (v === 'chart' && cw.dataset.drawn !== which) {
-      const V = hold ? holdView(R, which, loads) : null, rows = bySess() ? R.sessions : R.rows, box = document.createElement('div');   // a fresh box: the last view's handlers go with it
+      const V = race ? clockView(R) : hold ? holdView(R, which, loads) : null, rows = bySess() ? R.sessions : R.rows, box = document.createElement('div');   // a fresh box: the last view's handlers go with it
       cw.replaceChildren(box); box.innerHTML = wtChartHtml(rows, cw.clientWidth || 420, V); cw.dataset.drawn = which;
       bindWtChart(box, rows, load, null, V);
     }
@@ -51008,6 +51052,10 @@ document.addEventListener('click', (e) => {
   if (el.closest('#trk-copy-last, #trk-modal-clear')) { const f = document.getElementById('trk-modal-footer'); if (f) { f.classList.remove('more'); const m = document.getElementById('trk-footer-more'); if (m) m.setAttribute('aria-expanded', 'false'); } }
 }, true);
 function recordHintText(wNum, rNum) {
+  if (isClockVar(pending.varUuid)) {   // feat 948 — no weight and no "best at": the time to beat
+    const b = exBestSets(pending.varUuid, pending.subUuid).maxR; if (!b) return null;
+    return `<span class="hint-action">🏅 ${t('Fastest')}</span> <b>${formatSecondsClock(b.r)}</b> <span class="hint-go">→ <b>${formatSecondsClock(Math.max(1, Math.ceil(b.r) - 1))}</b> 🏆</span>`;
+  }
   const hM = exMode(pending.varUuid), dm = hM.mode === 'distance', tm = hM.mode === 'time' || dm;   // feat 911 — a distance reads like a time: in its own words, never "×21"
   const rTxt = n => dm ? distTxt(n, distUnitFor(pending.varUuid)) : tm ? formatSecondsClock(n) : n + ' reps';
   if (wNum > 0 && (rNum == null || rNum <= 0)) {
@@ -52597,7 +52645,7 @@ document.addEventListener('keydown', e => {
 document.addEventListener('click', uiTapFeedback, true);
 
 // feat 53 — single source of truth for the build stamp; auto-rewritten by the .githooks pre-commit hook.
-const APP_BUILD = 'build 662 · 2026-12-21 22:00';
+const APP_BUILD = 'build 663 · 2026-12-21 22:29';
 
 /* ============================================================
    REST TIMER RUNTIME (feat 51) — global bar + 1s tick.
@@ -53237,19 +53285,20 @@ function coachSay(id, text, opts) {
 // "205 for 8", or "40 seconds" on a hold — a set, said aloud
 function coachSetSpoken(varUuid, w, r) {
   const hold = (typeof exMode === 'function') && exMode(varUuid).mode === 'time', W = parseFloat(w), R = parseFloat(r);
-  if (hold) return R + ' seconds' + (W > 0 ? ' at ' + W : '');
+  const min = Math.floor(R / 60), sec = Math.round(R % 60);   // feat 948 — "6 minutes 40 seconds", not "400 seconds"
+  if (hold) return (R < 90 ? R + ' seconds' : min + (min === 1 ? ' minute' : ' minutes') + (sec ? ' ' + sec + ' seconds' : '')) + (W > 0 ? ' at ' + W : '');
   if ((typeof exMode === 'function') && exMode(varUuid).mode === 'distance') return (W > 0 ? W + ' for ' : '') + R + ' ' + ({ st: 'steps', yd: 'yards', ft: 'feet' }[distUnitFor(varUuid)] || 'metres');   // feat 911
   return (W > 0 ? W + ' for ' : '') + R + (W > 0 ? '' : ' reps');
 }
 // The best set of the last session that has this exercise (not today's) — what there is to beat.
 function coachLastBest(varUuid, subUuid) {
   const active = (typeof getActiveSession === 'function') ? getActiveSession() : null;
-  const sess = (state.sessions || []).filter(x => x && x !== active).slice().sort((a, b) => new Date(b.date) - new Date(a.date));
+  const sess = (state.sessions || []).filter(x => x && x !== active).slice().sort((a, b) => new Date(b.date) - new Date(a.date)), score = setScorer(varUuid);
   for (const se of sess) {
     let best = null;
     (se.exercises || []).forEach(ex => {
       if (ex.varUuid !== varUuid || ex.cardio || (subUuid && ex.subUuid && ex.subUuid !== subUuid)) return;
-      (ex.sets || []).forEach(st => { const w = parseFloat(st.w) || 0, r = parseFloat(st.r) || 0; if (!(r > 0)) return; const e1 = w > 0 ? estimated1RM(w, r) : r; if (!best || e1 > best.e) best = { w, r, e: e1 }; });
+      (ex.sets || []).forEach(st => { const w = parseFloat(st.w) || 0, r = parseFloat(st.r) || 0; if (!(r > 0)) return; const e1 = score(w, r) || r; if (!best || e1 > best.e) best = { w, r, e: e1 }; });
     });
     if (best) return best;
   }
@@ -53258,6 +53307,7 @@ function coachLastBest(varUuid, subUuid) {
 function coachSayTarget(varUuid, subUuid) {
   if (!coachEventCfg('target.open').on) return false;
   const b = coachLastBest(varUuid, subUuid); if (!b) return false;
+  if (isClockVar(varUuid)) return coachSay('target.open', 'Last time: ' + coachSetSpoken(varUuid, b.w, b.r) + '. Try to go faster.');   // feat 948 — the coaches' own lines ask for more
   return coachSay('target.open', coachLine('target.open', { set: coachSetSpoken(varUuid, b.w, b.r) }));
 }
 // Where the plan stands once the current exercise's step is done: { done, total } (the current step counted as done).
@@ -53934,7 +53984,7 @@ function startHoldCue(i) {
     try { const w0 = parseFloat(s.w) || 0, rec = { reps: 0 };   // the longest hold at exactly this load (0 = bodyweight), earlier sets of this session included
       getHistoryByKey(pending.varUuid, pending.subUuid).forEach(h => h.sets.forEach(q => { if ((parseFloat(q.w) || 0) === w0 && +q.r > rec.reps) rec.reps = +q.r; }));
       pending.sets.forEach((q, j) => { if (j !== i && q.ts != null && (parseFloat(q.w) || 0) === w0 && +q.r > rec.reps) rec.reps = +q.r; });
-      if (rec.reps > 0) _holdCue.t3 = setTimeout(() => { if (!alive()) return; const c = pending.sets[i]; if (!c || c.wTs == null || c.ts != null) return; _holdCue.prAt = Date.now(); say('New record!'); }, (rec.reps + 1) * 1000 - 20); } catch (_) {}
+      if (rec.reps > 0 && !isClockVar(pending.varUuid)) _holdCue.t3 = setTimeout(() => { if (!alive()) return; const c = pending.sets[i]; if (!c || c.wTs == null || c.ts != null) return; _holdCue.prAt = Date.now(); say('New record!'); }, (rec.reps + 1) * 1000 - 20); } catch (_) {}
     let n = 0;
     _holdCue.iv = setInterval(() => {                    // count up: 1, 2, 3… every `every` seconds
       if (!alive()) return;
