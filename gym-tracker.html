@@ -2860,7 +2860,7 @@ body.workout-active.on-workout-page .topbar-shortcut-row { display: flex; } /* f
   .trend-peek { display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 8px; padding: 7px 11px; background: var(--bg2); border: 1px solid var(--border2); border-radius: 8px; cursor: pointer; font-family: inherit; text-align: left; }
   .trend-peek .tp-spark { flex: 0 0 auto; display: flex; }
   .trend-peek .tp-spark .spark { width: 116px; height: 26px; }
-  .trend-peek .tp-stats { flex: 1; min-width: 0; font-size: 12px; color: var(--text2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .trend-peek .tp-stats { flex: 1; min-width: 0; font-size: 12px; color: var(--text2); } /* feat 946 — wraps: the change in percent was cut off on a phone */
   .trend-peek .tp-cur { color: var(--text); font-size: 13px; }
   .trend-peek .tp-unit { font-size: 12px; color: var(--text3); }
   .trend-peek .tp-delta.tp-up { color: var(--good-ink); } .trend-peek .tp-delta.tp-down { color: var(--warn-ink); } .trend-peek .tp-delta.tp-flat { color: var(--text3); }
@@ -5298,7 +5298,7 @@ input[type=text], input[type=number], input[type=file], select, textarea {
 .tb-streak { position: absolute; top: -5px; right: -4px; min-width: 13px; height: 13px; padding: 0 3px; border-radius: 7px; background: #3fb950; color: #04140a; font-size: 8.5px; font-weight: 900; line-height: 13px; text-align: center; } /* feat 504 */
 /* feat 482 — the tiny sort chips under the target tiles */
 .tgt-sort-row { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; margin-top: 6px; font-size: 12px; color: var(--text3); }
-.wt-pr-badge { display: inline-block; margin-left: 8px; padding: 1px 7px; border-radius: 999px; background: rgba(63,185,80,0.18); border: 1px solid rgba(63,185,80,0.5); color: var(--good-ink); font-size: 12px; font-weight: 800; }
+.wt-pr-badge { display: inline-block; margin-inline-start: 8px; padding: 1px 7px; border-radius: 999px; background: rgba(63,185,80,0.18); border: 1px solid rgba(63,185,80,0.5); color: var(--good-ink); font-size: 12px; font-weight: 800; }
 /* feat 481 — the live rest-cue HUD inside the log sheet: what the target is, where it came from, and the
    controls to bend it without a trip to Settings. Filled every second by refreshRestCueHud (DOM only). */
 .rc-hud { display: none; align-items: center; flex-wrap: wrap; gap: 6px; margin: 8px 0 2px; padding: 5px 8px;
@@ -5322,9 +5322,9 @@ input[type=text], input[type=number], input[type=file], select, textarea {
    table view this chart is a twin of. Two charts, never one dual-axis plot: e1RM (in the unit) and PR odds (%)
    are different scales, so they stack on a SHARED weight axis instead. */
 .wt-chart { --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; }
-[data-theme="light"] .wt-chart { --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100; --s5: #e87ba4; }
+[data-theme="light"] .wt-chart { --s1: #2a78d6; --s2: #d4541f; --s3: #14855c; --s4: #9a6700; --s5: #c0407a; } /* feat 946 — darker: every line at least 3 to 1 on white */
 .wt-view-toggle { display: flex; gap: 4px; margin: 0 0 8px; background: var(--bg3); border-radius: 8px; padding: 3px; }
-.wt-view-toggle button { flex: 1; border: 0; background: transparent; color: var(--text2); font: inherit; font-size: 12px; font-weight: 700; padding: 6px 0; border-radius: 6px; cursor: pointer; }
+.wt-view-toggle button { flex: 1; min-height: 44px; border: 0; background: transparent; color: var(--text2); font: inherit; font-size: 13px; font-weight: 700; padding: 6px 0; border-radius: 6px; cursor: pointer; }
 .wt-view-toggle button.on { background: var(--bg2); color: var(--text); box-shadow: 0 1px 2px var(--shadow); }
 .wt-chart-wrap { margin: 4px 0 10px; }
 .wt-note { font-size: 12px; color: var(--text3); margin-bottom: 2px; }
@@ -5342,8 +5342,26 @@ input[type=text], input[type=number], input[type=file], select, textarea {
 .wt-car-dots { display: flex; justify-content: center; gap: 6px; margin: 4px 0 5px; }
 .wt-car-dot { width: 8px; height: 8px; padding: 0; border-radius: 50%; border: 0; background: var(--border2); cursor: pointer; }
 .wt-car-dot.on { background: var(--accent); }
+.wt-car-dot { position: relative; } .wt-car-dot::after { content: ''; position: absolute; inset: -31px -3px -5px; }
+@media (pointer: coarse) { .wt-leg, .wt-car-btn, .wt-ro-load, .wt-proj-toggle { min-height: 44px; } .wt-car-btn { min-width: 44px; } } /* feat 946 — a thumb's size */
 .wt-ro-row.off { opacity: 0.5; }
-.wt-key { display: inline-block; width: 14px; height: 2px; border-radius: 1px; }
+.wt-key { display: inline-block; width: 14px; height: 2px; border-radius: 1px; background: var(--k); }
+.wt-key.dash { background: repeating-linear-gradient(90deg, var(--k) 0 4px, transparent 4px 7px); } /* feat 946 — a line worked out rather than logged */
+.wt-key.m0, .wt-key.m1, .wt-key.m2 { position: relative; } /* feat 946 — each line has a dot of its own shape too: round, square, diamond */
+.wt-key.m0::after, .wt-key.m1::after, .wt-key.m2::after { content: ''; position: absolute; left: 4px; top: -2px; width: 6px; height: 6px; background: var(--k); border-radius: 50%; }
+.wt-key.m1::after { border-radius: 0; } .wt-key.m2::after { border-radius: 0; transform: rotate(45deg); }
+.wt-chart .tick[text-anchor="end"], .wt-chart .end { direction: ltr; } /* feat 946 — in a right-to-left language the anchor swapped sides and the labels lay on the lines */
+.wt-back .wt-sheet { align-self: flex-start; display: flex; flex-direction: column; } /* feat 946 — the tabs stay under the finger when the height changes, and the table or chart takes the room that is left */
+.wt-back .wt-sheet > * { flex: none; } .wt-back .wt-sheet > .wt-table-wrap, .wt-back .wt-sheet > .wt-chart-wrap { flex: 0 1 auto; min-height: 140px; max-height: none; overflow: hidden auto; }
+.wt-back .wt-sheet > .wt-table-wrap { overflow-x: auto; }
+.wt-back .wt-sheet > .choice-actions { flex-direction: row; } .wt-back .choice-actions .choice-btn { flex: 1; } /* side by side: a row more for the chart */
+.wt-sum { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 0 0 8px; } /* feat 946 — a hold done at one weight: its row, as four tiles */
+.wt-sum[hidden] { display: none; }
+.wt-sum div { background: var(--bg3); border-radius: 8px; padding: 7px 4px; text-align: center; font-size: 12px; color: var(--text3); min-width: 0; }
+.wt-sum b { display: block; font-size: 15px; color: var(--text); font-variant-numeric: tabular-nums; }
+.wt-table.wt-hold th { white-space: normal; vertical-align: bottom; text-transform: none; letter-spacing: 0; } html:not([lang^="en"]) .wt-table.wt-hold .wt-date { white-space: normal; } /* long words for "12 days ago" wrap instead of pushing a column off the phone */ .wt-table.wt-hold th, .wt-table.wt-hold td { padding-inline: 3px; }
+@media (max-width: 380px) { .wt-back .wt-sheet { padding-inline: 12px; } .wt-back .wt-sheet > .choice-actions { margin-inline: -12px; padding-inline: 12px; } .wt-table.wt-hold th, .wt-table.wt-hold td { padding-inline: 2px; } }
+.wt-table th button { all: unset; cursor: pointer; } .wt-table th button:focus-visible, .wt-table tr:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .wt-chart svg { display: block; width: 100%; height: auto; overflow: visible; touch-action: pan-y; cursor: crosshair; }
 .wt-chart svg:focus { outline: none; }
 .wt-chart svg:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
@@ -5352,7 +5370,9 @@ input[type=text], input[type=number], input[type=file], select, textarea {
 .wt-chart .tick { fill: var(--text3); font-size: 10px; font-variant-numeric: tabular-nums; }
 .wt-chart .end { fill: var(--text2); font-size: 10px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .wt-chart .xhair { stroke: var(--text3); stroke-width: 1; }
-.wt-readout { margin-top: 10px; border-top: 1px solid var(--border); padding-top: 8px; font-size: 12px; color: var(--text2); }
+.wt-readout { position: sticky; bottom: 0; z-index: 1; background: var(--bg2); margin-top: 10px; border-top: 1px solid var(--border); padding: 8px 0 4px; font-size: 12px; color: var(--text2); } /* feat 946 — always in view, whichever plot is touched (on a phone it was under the buttons) */
+.wt-chart svg { scroll-margin-bottom: 190px; }
+.wt-car ~ .wt-legend { flex-wrap: nowrap; } .wt-car ~ .wt-legend .wt-leg { flex: 1; text-align: start; border-radius: 12px; } /* two names on one row */
 .wt-ro-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
 .wt-ro-w { font-size: 15px; font-weight: 800; color: var(--text); }
 .wt-ro-row { display: flex; align-items: center; gap: 7px; padding: 1px 0; }
@@ -5382,8 +5402,8 @@ input[type=text], input[type=number], input[type=file], select, textarea {
 .wl-src-preview { font-size: 12px; color: var(--text3); margin: -2px 0 8px; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 select.wl-in { padding: 7px 6px; }
 .wt-proj-toggle { margin: 0 0 6px; padding: 4px 10px; border-radius: 8px; border: 1px solid var(--border2); background: transparent; color: var(--text2); font: inherit; font-size: 12px; cursor: pointer; }
-.wt-table tbody tr { cursor: pointer; }
-.wt-table tbody tr:active { background: var(--bg3); }
+.wt-table tbody tr[data-wt-w] { cursor: pointer; }
+.wt-table tbody tr[data-wt-w]:active { background: var(--bg3); }
 .wt-table .wt-date { display: block; font-size: 12px; color: var(--text3); font-weight: 400; }
 .wt-table .wt-reps { font-size: 12px; color: var(--text2); font-weight: 600; margin-left: 2px; } /* feat 440 — the reps behind each e1RM */
 .wt-obj { display: inline-block; font-size: 12px; padding: 1px 5px; border-radius: 4px; font-weight: 700; white-space: nowrap; } /* feat 440 — 🌍 tier chip in the table */
@@ -10593,7 +10613,7 @@ function trainingReadiness(nowMs) {
   if ((state.sessions || []).filter(s => new Date(s.date).getTime() <= nowMs).length < 3) return null;
   const rec = compositeRecovery(nowMs);
   if (rec == null) return null;
-  const plateauCount = findPlateaus().length;
+  const plateauCount = findPlateaus().filter(p => !p.hold).length;   // feat 946 — lifts only: a plank that has not grown says little about recovery
   const trend = rpeTrend(nowMs);
   let score = rec * 100;
   score -= Math.min(24, plateauCount * 6);                            // each stalled lift dents it, capped at 4
@@ -12262,7 +12282,7 @@ function findLogAnomalies(nowMs) {
     ex.sets.forEach((st, i) => {
       const w = parseFloat(st.w), r = parseFloat(st.r);
       if (!(w > 0) || !(r > 0)) return;
-      const e = estimated1RM(w, Math.min(r, 12)) || 0;
+      const e = isHoldVar(ex.varUuid) ? 0 : estimated1RM(w, Math.min(r, 12)) || 0;   // feat 946 — a hold has no e1RM to jump
       // feat 513 — a stable per-SET id (two checks on one set share it), and a set the user confirmed as right
       // stops being flagged. The best-so-far below still counts it: if the user says 300 kg was real, it was a PR.
       const id = 'set-' + coworkHashText([s.date, ex.varUuid, ex.subUuid || '', i, w, r].join('|'));
@@ -12340,9 +12360,13 @@ function buildMorningBrief(nowMs) {
     durationMin: last.endedAt ? Math.round((new Date(last.endedAt) - new Date(last.date)) / 60000) : null,
     endReason: last.endReason || null,
     plan: last.planId ? (((state.plans || []).find(p => p.id === last.planId)) || {}).name || null : null,
-    exercises: (last.exercises || []).map(ex => {
+    exercises: (last.exercises || []).filter((ex, i, L) => !(isHoldVar(ex.varUuid) && L.findIndex(e => e.varUuid === ex.varUuid && (e.subUuid || null) === (ex.subUuid || null)) < i)).map(ex => {   // feat 946 — a hold done alone and in a superset is one line
       const name = displayName(ex.varUuid, ex.subUuid);
       if (ex.cardio) return { exercise: name, cardio: true, minutes: ex.cardio.elapsedMin || null, distance: ex.cardio.distance || null };
+      if (isHoldVar(ex.varUuid)) {   // feat 946 — a hold: the best one and whether it is a record, in seconds (it had an e1RM, and none at all without weight)
+        const R = exHoldRows(ex.varUuid, ex.subUuid), S = R.sessions.find(s => s.date === last.date); if (!S) return { exercise: name, sets: 0 };
+        return { exercise: name, sets: S.n, hold: true, topSet: fmtHoldSet(S.best.w, S.best.e), totalSeconds: Math.round(S.tot), pr: !!S.rec && isStrengthHold(ex.varUuid), record: S.rec ? fmtHoldSet(S.rec.w, S.rec.e) : null, firstTime: R.sessions[R.sessions.length - 1] === S };
+      }
       const sets = (ex.sets || []).filter(s => parseFloat(s.w) > 0 && parseFloat(s.r) > 0);
       if (!sets.length) return { exercise: name, sets: 0 };
       const top = sets.reduce((b, s) => (estimated1RMSet(s) > estimated1RMSet(b) ? s : b), sets[0]);
@@ -12363,22 +12387,22 @@ function buildMorningBrief(nowMs) {
 
   // ---- every lift trained in the last 90 days
   const lifts = safe(() => allTrackedKeys().map(k => {
-    const s = seriesOf(k.varUuid, k.subUuid);
-    if (!s.length || !within(s[0].date, 90)) return null;
+    const H = isHoldVar(k.varUuid) ? exHoldRows(k.varUuid, k.subUuid) : null, s = H ? H.sessions.filter(x => x.eq >= 1).map(x => ({ date: x.date, e: x.eq })) : seriesOf(k.varUuid, k.subUuid);   // feat 946 — a hold: seconds, as if at one weight
+    if (!s.length || !within(s[0].date, 90) || (H && !isStrengthHold(k.varUuid))) return null;
     const max = arr => arr.reduce((m, x) => Math.max(m, x.e), 0);
     const win = (a, b) => s.filter(x => { const d = ago(x.date); return d >= a && d < b; });
     const best = max(s), b30 = max(win(0, 30)), p30 = max(win(30, 60)), before30 = max(s.filter(x => ago(x.date) >= 30));
     const pl = safe(() => detectPlateau(k.varUuid, k.subUuid), null);
-    const tier = best > 0 ? safe(() => objectiveSetTier(k.varUuid, { w: best, r: 1 }), null) : null; // estimated1RM(w,1) === w
+    const tier = best > 0 && !H ? safe(() => objectiveSetTier(k.varUuid, { w: best, r: 1 }), null) : null; // estimated1RM(w,1) === w
     return { exercise: displayName(k.varUuid, k.subUuid), lastDone: String(s[0].date).slice(0, 10), daysSince: ago(s[0].date),
       sessions90: s.filter(x => within(x.date, 90)).length, sessions30: win(0, 30).length,
-      bestE1RM: Math.round(best), best30: b30 ? Math.round(b30) : null, prior30: p30 ? Math.round(p30) : null,
+      bestHold: H ? holdSetTxt(H, best) : null, bestE1RM: H ? null : Math.round(best), best30: b30 ? Math.round(b30) : null, prior30: p30 ? Math.round(p30) : null,
       trend30Pct: (b30 && p30) ? r1((b30 / p30 - 1) * 100) : null,
       // BEATEN, not merely matched: a lift re-hitting the same top weight for weeks is a stall, and calling it
       // "an all-time best this month" would contradict the very plateau the user is asking about
       newAllTimeBest30: b30 > 0 && b30 > before30,
       tier: tier ? tier.label : null,
-      plateau: pl ? { sessions: pl.sessions, spanDays: pl.spanDays, bestE1RM: pl.bestE1RM } : null };
+      plateau: pl ? { sessions: pl.sessions, spanDays: pl.spanDays, bestE1RM: pl.hold ? null : pl.bestE1RM, hold: pl.hold || null } : null };
   }).filter(Boolean).sort((a, b) => a.daysSince - b.daysSince).slice(0, BRIEF_LIFT_LIMIT), []);
 
   // ---- muscle balance (3-week average weekly sets vs each muscle's target)
@@ -12501,6 +12525,7 @@ function buildMorningBriefMd(b) {
     lw.exercises.forEach(e => {
       if (e.cardio) { L.push('- ' + e.exercise + ' — cardio' + (e.minutes ? ', ' + e.minutes + ' min' : '')); return; }
       if (!e.sets) { L.push('- ' + e.exercise + ' — no completed sets'); return; }
+      if (e.hold) { L.push('- ' + e.exercise + ': ' + e.sets + ' sets, best hold ' + e.topSet + (e.pr ? ', **PR** ' + e.record : e.firstTime ? ', first time logged' : '')); return; }
       L.push('- ' + e.exercise + ' — ' + e.sets + ' sets, top ' + e.topSet + ' (e1RM ' + e.e1RM + ')' +
         (e.pr ? ' — **PR** (was ' + e.priorBestE1RM + ')' : e.firstTime ? ' — first time logged' : ''));
     });
@@ -12510,10 +12535,10 @@ function buildMorningBriefMd(b) {
   if (b.lifts.length) {
     L.push('## Lifts trained in the last 90 days', '', '| Exercise | Last done | Best e1RM | 30-day trend | Tier | Note |', '|---|---|---|---|---|---|');
     b.lifts.forEach(l => {
-      const note = l.plateau ? 'plateau: ~' + l.plateau.bestE1RM + ' for ' + l.plateau.sessions + ' sessions'
+      const note = l.plateau ? 'plateau: ~' + (l.plateau.hold || l.plateau.bestE1RM) + ' for ' + l.plateau.sessions + ' sessions'
         : l.newAllTimeBest30 ? 'new all-time best this month'
         : (l.trend30Pct === 0 && l.sessions30 >= 3) ? 'flat for 30 days (' + l.sessions30 + ' sessions, no gain)' : '';
-      L.push('| ' + l.exercise + ' | ' + l.lastDone + ' (' + l.daysSince + 'd) | ' + l.bestE1RM + ' | ' + pct(l.trend30Pct) + ' | ' + (l.tier || '—') + ' | ' + note + ' |');
+      L.push('| ' + l.exercise + ' | ' + l.lastDone + ' (' + l.daysSince + 'd) | ' + (l.bestHold ? 'hold ' + l.bestHold : l.bestE1RM) + ' | ' + pct(l.trend30Pct) + ' | ' + (l.tier || '—') + ' | ' + note + ' |');
     });
     L.push('');
   }
@@ -17575,8 +17600,9 @@ function subTrainedMap(varUuid) {
   }));
   return m;
 }
+function daysBack(d) { const a = new Date(d), b = new Date(); return Math.round((new Date(b.getFullYear(), b.getMonth(), b.getDate()) - new Date(a.getFullYear(), a.getMonth(), a.getDate())) / 864e5); }   // feat 946 — whole local days: last night was yesterday, also at nine in the morning
 function fmtAgo(d) {
-  const days = Math.floor((Date.now() - new Date(d).getTime()) / 864e5);
+  const days = daysBack(d);
   return days <= 0 ? t('today') : days === 1 ? t('yesterday') : days < 14 ? agoD(days) : days < 70 ? agoWk(Math.round(days / 7)) : agoMo(Math.round(days / 30));
 }
 function getHistoryByKey(varUuid, subUuid) {
@@ -17584,17 +17610,22 @@ function getHistoryByKey(varUuid, subUuid) {
   const history = [];
   const score = setScorer(varUuid); // feat 517
   const conv = distConverter(varUuid);   // feat 911 — distances arrive in the unit this exercise is shown in
+  const hold = isHoldVar(varUuid); let H = null;
   state.sessions.forEach(s => {
     s.exercises.forEach(ex => {
       if (ex.cardio || !ex.sets || ex.sets.length === 0) return; // strength-only — cardio has no top set (feat 6)
       const exKey = trackingKey(ex.varUuid, ex.subUuid);
       if (exKey === key) {
         const sets = conv ? ex.sets.map(conv) : ex.sets;
-        const topSet = sets.reduce((top, set) => {
+        const h = { date: s.date, sets, volume: exerciseVolume(ex), hold };
+        /* feat 946 — a hold's top set is its best one on the popup's scale (seconds as if at one weight), not its longest: a heavier, shorter
+           hold read as a step back in the tags, the grades and the history list. Worked out when it is first asked for. */
+        if (hold) Object.defineProperty(h, 'topSet', { enumerable: true, get() { H = H || exHoldRows(varUuid, subUuid); let b = null, bm = -1; sets.forEach(x => { const e = parseFloat(x.r) || 0, m = e > 0 ? H.max({ w: parseFloat(x.w) || 0, e }) : 0; if (m > bm) { bm = m; b = x; } }); return { ...b, oneRM: bm > 0 ? Math.round(H.val({ w: parseFloat(b.w) || 0, e: parseFloat(b.r) }) * 10) / 10 : 0 }; } });
+        else h.topSet = sets.reduce((top, set) => {
           const oneRM = score(set.w, set.r);
           return (!top || oneRM > top.oneRM) ? { ...set, oneRM } : top;
         }, null);
-        history.push({ date: s.date, sets, topSet, volume: exerciseVolume(ex) });
+        history.push(h);
       }
     });
   });
@@ -17604,7 +17635,7 @@ function getHistoryByKey(varUuid, subUuid) {
 // feat 263 — PLATEAU / STALL detection. A lift's per-session best estimated 1RM (RPE-adjusted via
 // feat 261 when present, else raw Epley) is tracked over the recent window; a stall is flagged when it
 // hasn't set a new high for several sessions and is essentially flat. Pure read over the log.
-function sessionBestE1RM(h) { return (h.sets || []).reduce((m, s) => Math.max(m, estimated1RMSet(s)), 0); }
+function sessionBestE1RM(h) { return h.hold ? 0 : (h.sets || []).reduce((m, s) => Math.max(m, estimated1RMSet(s)), 0); }   // feat 946 — a hold has none: Epley read its seconds as reps (45 lb for a minute "was" 135)
 // Shared stall test over a recent-first [{date, e}] e1RM series. Stalled when the high is 3+ sessions
 // old AND the recent window is roughly flat (±2%) AND it spans ≥ ~2 weeks (so a single off day or two
 // close sessions never trip it).
@@ -17626,10 +17657,12 @@ function _plateauFromSeries(rows) {
 function detectPlateau(varUuid, subUuid) {
   const hist = getHistoryByKey(varUuid, subUuid); // recent-first
   if (!hist || hist.length < 4) return null;
+  if (hist[0].hold) { if (!isStrengthHold(varUuid)) return null; const R = exHoldRows(varUuid, subUuid), p = _plateauFromSeries(R.sessions.filter(s => s.eq >= 1).map(s => ({ date: s.date, e: s.eq }))); return p && { ...p, hold: holdSetTxt(R, p.bestE1RM) }; }   // feat 946 — seconds, as if at one weight; a stretch held for its minute is not stalled
   return _plateauFromSeries(hist.map(h => ({ date: h.date, e: sessionBestE1RM(h) })));
 }
 // feat 264 — plateau at the VARIATION level (any sub-option), to align with the var-keyed progression engine.
 function detectPlateauVar(varUuid) {
+  if (isHoldVar(varUuid)) { const s = (state.sessions || []).filter(s => (s.exercises || []).some(e => e.varUuid === varUuid && e.sets && e.sets.length)).sort((a, b) => new Date(b.date) - new Date(a.date))[0]; return s ? detectPlateau(varUuid, s.exercises.find(e => e.varUuid === varUuid).subUuid) : null; }   // feat 946 — a hold: the version done last
   const rows = [];
   (state.sessions || []).forEach(s => {
     let best = 0;
@@ -17642,6 +17675,7 @@ function detectPlateauVar(varUuid) {
 // A plateau wrapped with display copy (deload / variation-swap nudge). Null when not stalled.
 function plateauAdvice(varUuid, subUuid) {
   const p = detectPlateau(varUuid, subUuid); if (!p) return null;
+  if (p.hold) return { ...p, title: t('Possible plateau'), text: t('your best hold has stayed near {hold} for {n} sessions (about {days} days). For a few weeks, try a heavier or harder version for less time, or more holds a little short of your longest.', { hold: p.hold, n: p.sessions, days: p.spanDays }) };
   return { ...p, title: 'Possible plateau', text: `top e1RM has held near ${p.bestE1RM}${state.unit} for ${p.sessions} session${p.sessions === 1 ? '' : 's'} (~${p.spanDays}d). Try a deload (−10% next time) or swap a variation for a few weeks to restart progress.` };
 }
 // Every distinct tracked lift in the log → used to roll up all current stalls.
@@ -17706,8 +17740,9 @@ function getBestWeightAtReps(varUuid, subUuid, reps) {
 // score is delta% in e1RM vs the comparison baseline (top set from PREVIOUS session).
 function getOverloadScore(varUuid, subUuid, set, currentSessionDate) {
   if (!set.r || (!set.w && exMode(varUuid).mode === 'standard')) return null; // feat 517 — a plank / pull-up at 0 added is a real set
-  const setOneRM = setScorer(varUuid)(set.w, set.r);
-  const history = getHistoryByKey(varUuid, subUuid);
+  const x = isHoldVar(varUuid) ? { w: parseFloat(set.w) || 0, e: parseFloat(set.r) || 0 } : null, H = x && x.e > 0 ? exHoldRows(varUuid, subUuid, x) : null;   // feat 946 — a hold: as if at one weight
+  const setOneRM = H ? H.val(x) : setScorer(varUuid)(set.w, set.r);
+  const history = H ? H.sessions.filter(S => S.eq >= 1).map(S => ({ date: S.date, topSet: { oneRM: S.eq } })) : getHistoryByKey(varUuid, subUuid);
   // Only compare to sessions BEFORE the current one — never the future
   const currentDate = new Date(currentSessionDate).getTime();
   const prior = history.filter(h => new Date(h.date).getTime() < currentDate);
@@ -18491,24 +18526,26 @@ function getProgressionSuggestion(varUuid, subUuid) {
     const recent = history[0];
     return {
       label: 'Baseline set',
-      text: `Last logged: <b>${F(recent.topSet)}</b>. Next session, try to <b>beat ${F(recent.topSet)}</b> — ${addOne}, then add weight.`
+      text: `Last logged: <b>${F(recent.topSet)}</b>. Next session, try to <b>beat ${F(recent.topSet)}</b> — ${addOne}${exMode(varUuid).load === 'none' ? '' : ', then add weight'}.`
     };
   }
-  const recent = history[0];
-  const prev = history[1];
+  const H = history[0].hold ? exHoldRows(varUuid, subUuid) : null, days = H ? H.sessions.filter(s => s.eq >= 1) : [], two = days.length > 1 ? days.slice(0, 2).map(s => ({ topSet: { ...s.best, oneRM: s.eq } })) : null;   // feat 946 — a hold: the best of each session as if at one weight, so a heavier, shorter one is not "down 60%"
+  const recent = two ? two[0] : history[0];
+  const prev = two ? two[1] : history[1];
   const recentOneRM = recent.topSet.oneRM;
   const prevOneRM = prev.topSet.oneRM;
+  if (two && recent.topSet.w !== prev.topSet.w && Math.abs(recentOneRM / prevOneRM - 1) < 0.03) return { label: 'About the same', text: `<b>${F(recent.topSet)}</b> is worth about the same as last time's <b>${F(prev.topSet)}</b>. Next time, beat <b>${F(recent.topSet)}</b>.` };   // feat 946 — the curve is not finer than that
   if (recentOneRM > prevOneRM) {
     const delta = Math.round(((recentOneRM - prevOneRM) / prevOneRM) * 1000) / 10;
     return {
       label: 'Progressing ✓',
-      text: `Up <b>${delta}%</b> ${metric} from last session. Top set: <b>${F(recent.topSet)}</b>. Next time, beat <b>${F(recent.topSet)}</b>.`
+      text: `Up <b>${delta}%</b> ${H && H.rows.length > 1 ? 'as if at ' + escapeHtml(holdWeightTxt(H.ref)) : metric} from last session. Top set: <b>${F(recent.topSet)}</b>. Next time, beat <b>${F(recent.topSet)}</b>.`
     };
   }
   if (recentOneRM === prevOneRM) {
     return {
       label: 'Stalled',
-      text: `Same top set as last time (<b>${F(recent.topSet)}</b>). Try harder: ${addOne}, or drop weight 5% to rebuild form. If stalled 2+ weeks, consider deload.`
+      text: tm ? `Same as last time (<b>${F(recent.topSet)}</b>). Try a few seconds more${recent.topSet.w ? ', or a little more weight for less time' : ''}.` : `Same top set as last time (<b>${F(recent.topSet)}</b>). Try harder: ${addOne}, or drop weight 5% to rebuild form. If stalled 2+ weeks, consider deload.`
     };
   }
   const delta = Math.round(((prevOneRM - recentOneRM) / prevOneRM) * 1000) / 10;
@@ -18588,7 +18625,7 @@ function _weekStrengthAgg(sessions) {
       const info = VAR_INDEX.get(ex.varUuid), m = (info && info.family) ? (info.family.mega || 'other') : 'other';
       (ex.sets || []).forEach(set => {
         sets++; volume += (parseFloat(set.w) || 0) * (parseFloat(set.r) || 0); mega[m] = (mega[m] || 0) + 1;
-        const e = estimated1RMSet(set);
+        const e = isHoldVar(ex.varUuid) ? 0 : estimated1RMSet(set);   // feat 946 — a hold is never the week's top lift: it has no e1RM
         if (e > 0 && (!topLift || e > topLift.e1rm)) topLift = { name: displayName(ex.varUuid, ex.subUuid), e1rm: Math.round(e), w: set.w, r: set.r };
       });
     });
@@ -26967,7 +27004,7 @@ RS_MOTIONS['battle-rope'] = (eq, o) => {
       latRaise: raise(H(10, -62, 30), H(6, 4, 82), 0.52, 0.56, 0.86), frontRaise: raise(H(16, -61, 14), H(62, 4, 14), 0.42, 0.5, 0.94), rearFly: raise(H(44, -40, 12), H(10, -10, 80), 0.44, 0.52, 0.96),
       ohp: [[0, [ohpLo, ohpLo]], [0.42, [ohpHi, ohpHi]], [0.52, [ohpHi, ohpHi]], [1, [ohpLo, ohpLo]]], altPress: [[0, [ohpHi, ohpLo]], [0.06, [ohpHi, ohpLo]], [0.5, [ohpLo, ohpHi]], [0.56, [ohpLo, ohpHi]], [1, [ohpHi, ohpLo]]],
       pushPull: [[0, [H(18, -22, 18), H(18, -22, 18)]], [0.5, [H(62, -16, 14), H(62, -16, 14)]], [1, [H(18, -22, 18), H(18, -22, 18)]]],
-      tri: [[0, [H(18, -28, 16, [-1, 0.2, 0.3]), H(20, -60, 16, [-1, 0.2, 0.3])]], [0.5, [H(20, -60, 16, [-1, 0.2, 0.3]), H(18, -28, 16, [-1, 0.2, 0.3])]], [1, [H(18, -28, 16, [-1, 0.2, 0.3]), H(20, -60, 16, [-1, 0.2, 0.3])]]],
+      tri: [[0, same(H(18, -28, 16, [-1, 0.2, 0.3]))], [0.45, same(H(20, -60, 16, [-1, 0.2, 0.3]))], [0.55, same(H(20, -60, 16, [-1, 0.2, 0.3]))], [1, same(H(18, -28, 16, [-1, 0.2, 0.3]))]],
       bi: [[0, [H(18, -60, 16, [-1, -0.2, 0.3]), H(18, -60, 16, [-1, -0.2, 0.3])]], [0.5, [H(28, -16, 16, [-1, -0.2, 0.3]), H(28, -16, 16, [-1, -0.2, 0.3])]], [1, [H(18, -60, 16, [-1, -0.2, 0.3]), H(18, -60, 16, [-1, -0.2, 0.3])]]],
       hold: [[0, [H(56, -24, 14), H(56, -24, 14)]], [0.5, [H(56, -22, 14), H(56, -22, 14)]], [1, [H(56, -24, 14), H(56, -24, 14)]]],
       pull: [[0, [H(60, -22, 6), H(14, -28, 18, [-1, -0.3, 0.5])]], [0.5, [H(14, -28, 18, [-1, -0.3, 0.5]), H(60, -22, 6)]], [1, [H(60, -22, 6), H(14, -28, 18, [-1, -0.3, 0.5])]]],
@@ -27004,7 +27041,7 @@ RS_MOTIONS['battle-rope'] = (eq, o) => {
     const one = ['one', 'slam1', 'circ1', 'snake1', 'sideVert1', 'crossBody', 'pullPlank', 'pullPlankLat', 'pullMid', 'pullRev', 'impulse'].includes(pat);
     /* the clock. Seconds to one cycle of the arms, at the pace the drill is really done: quick waves about two a second, a slam about one, a throw to each side and back about two */
     const cs = { dbl: 0.68, high: 0.66, low: 0.46, stage: 0.62, tsunami: 0.95, uppercut: 0.86, press: 1, drummer: 1.9, freestyle: 1.3, sideVert: 0.72, tWave: 0.62, stageSide: 1.2, slamLat: 2.3, slamAlt: 1.4, grappler: 1.9, rainbow: 1.9, smile: 1.7, twist: 1.9, arc: 2, chop: 1.1, latRaise: 1.3, frontRaise: 1.9, rearFly: 1.7,
-      ohp: 2, altPress: 2, pushPull: 1.1, fig8: 1.5, fullCircle: 1.4, lat: 0.74, cross: 1.2, hold: 3, pull: 1.3, pullThrough: 4, pullShoulder: 1.6, tri: 1, bi: 1.8, kick: 0.56, crabKick: 1.4 }[pat] || { S: 1.15, C: 0.8, Z: 0.64, P: 1.5 }[style] || 0.56;
+      ohp: 2, altPress: 2, pushPull: 1.1, fig8: 1.5, fullCircle: 1.4, lat: 0.74, cross: 1.2, hold: 3, pull: 1.3, pullThrough: 4, pullShoulder: 1.6, tri: 1.6, bi: 1.8, kick: 0.56, crabKick: 1.4 }[pat] || { S: 1.15, C: 0.8, Z: 0.64, P: 1.5 }[style] || 0.56;
     const mv = MOVE[pos] && MOVE[pos](), EZ = { i: x => x * x, o: x => 1 - (1 - x) * (1 - x), l: x => x };
     /* where a position puts the hands: [forward, up, out] added to every rel target */
     const OFF = { seatLean: [-4, 18, 0], seat: [0, pat === 'tWave' ? 0 : 12, 4], halfKneel: [0, 0, pat === 'alt' ? 12 : 0] }[pos], sh = a => !OFF || !a || !a.rel ? a : Object.assign({}, a, { to: [a.to[0] + OFF[0], a.to[1] + OFF[1], a.to[2] + OFF[2]] });
@@ -27068,7 +27105,7 @@ RS_MOTIONS['battle-rope'] = (eq, o) => {
       const tail = (h, dir, z) => { const pt = t => { const u = _rsClamp(t / 0.7, 0, 1), v = Math.max(0, t - 0.55); return [h[0] + dir * (3 * Math.sin(Math.PI * u) + 95 * v * (v + 0.4)), 3 + (h[1] - 3) * (1 - u) ** 1.2, h[2] + (z || 0) * t]; }; for (let k = 0; k < 9; k++) rope(pt(k / 9), pt((k + 1) / 9)); };
       if (style === 'F') feet.forEach((f, i) => seg(f, [AN[0], AN[1], (i ? -1 : 1) * 8], i, 12, pat === 'feetIO' ? 'Z' : 'V', { crest: pat === 'feetIO' ? 0 : i * 0.5, sag: 1 }));
       else if (pat === 'tri') { const bx = [AN[0], AN[1], 0]; hands.forEach((h, i) => rope(h, [bx[0] - 4, bx[1] + 2, (i ? -1 : 1) * 10])); out.push(['cap', [bx[0] - 4, bx[1] + 3, -12], [bx[0] - 4, bx[1] + 3, 12], 2.4, 2.4, 'wood', 0.2]);
-        out.push(['cap', [bx[0], bx[1], -70], [bx[0], bx[1], 70], 1.8, 1.8, 'steel'], ['cap', [bx[0], 0, 70], [bx[0], bx[1], 70], 3, 3, 'machine'], ['cap', [bx[0], 0, -70], [bx[0], bx[1], -70], 3, 3, 'machine']); rope([AN[0] + 1, AN[1] + 3, -10], [AN[0] + 8, 3, -14]); rope([AN[0] + 1, AN[1] + 3, 10], [AN[0] + 8, 3, 14]); }   /* over the bar, the rest of it hanging down behind */
+        out.push(['cap', [bx[0], bx[1], -70], [bx[0], bx[1], 70], 1.8, 1.8, 'steel'], ['cap', [bx[0], 0, 70], [bx[0], bx[1], 70], 3, 3, 'machine'], ['cap', [bx[0], 0, -70], [bx[0], bx[1], -70], 3, 3, 'machine']); const up2 = 24 + Math.max(0, still[1] - hands[0][1]); [-1, 1].forEach(sd => rope([AN[0] + 1, AN[1] + 3, sd * 10], [AN[0] + 7, up2 + 12, sd * 4])); rope([AN[0] + 7, up2 + 12, -4], [AN[0] + 7, up2 + 12, 4]); out.push(['disc', [AN[0] + 7, up2, 0], 11, 'x', 'iron', 5]); }   /* over the bar and down behind, a plate tied to the far end that rises as the arms push down */
       else if (pat === 'bi') { const m = [(hands[0][0] + hands[1][0]) / 2 + 4, Math.min(hands[0][1], hands[1][1]), 0], kb = [m[0] + 2, m[1] - 44, 0];   /* the rope tied to a kettlebell that hangs below the hands */
         hands.forEach(h => rope(h, [kb[0], kb[1] + 14, 0])); out.push(['ball', kb, 11, 'iron'], ['cap', [kb[0], kb[1] + 10, -6], [kb[0], kb[1] + 14, 0], 1.6, 1.6, 'iron'], ['cap', [kb[0], kb[1] + 14, 0], [kb[0], kb[1] + 10, 6], 1.6, 1.6, 'iron']); }
       else if (o.partner === 'rope') { const q2 = rsPoseAt(spec, (s + 0.5) % 1), J2 = rsRigFrame({ keys: [[0, q2]] }, 0), X2 = J2.xf || (q => q), PW = q => [360 - q[0], q[1], -(q[2] || 0)], h2 = PW(X2(J2.arms[0].grip)), h1 = hands[0], ph = 2 * Math.PI * cyc;
@@ -27097,7 +27134,7 @@ RS_MOTIONS['battle-rope'] = (eq, o) => {
     /* phase names follow what the hands do in each half of a stroke */
     const meanY = A => { const t = A.filter(a => a && a.rel); return t.length ? t.reduce((v, a) => v + a.to[1], 0) / t.length : 0; }, meanX = A => { const t = A.filter(a => a && a.rel); return t.length ? t.reduce((v, a) => v + a.to[0], 0) / t.length : 0; };
     const meanZ = A => { const t = A.map((a, i) => a && a.rel ? (i ? -1 : 1) * (a.to[2] + RS.shHalf) : null).filter(v => v != null); return t.length ? t.reduce((v, z) => v + z, 0) / t.length : 0; }, spread = A => A[0] && A[1] && A[0].rel && A[1].rel ? A[0].to[2] + A[1].to[2] : 0;
-    const WORD = { ohp: { up: ['Press', 'Press the rope ends overhead, the rope taut.'], down: kneelPress ? ['Drop', 'Drop the ends back to the waist.'] : ['Lower', 'Bring them back to the shoulders under control.'] },
+    const WORD = { rearFly: { up: ['Open', 'Sweep the arms out to the sides, squeezing the shoulder blades together.'], down: ['Return', 'Bring them back together in front, under control.'] }, ohp: { up: ['Press', 'Press the rope ends overhead, the rope taut.'], down: kneelPress ? ['Drop', 'Drop the ends back to the waist.'] : ['Lower', 'Bring them back to the shoulders under control.'] },
       latRaise: { up: ['Raise', 'Raise the arms out to the sides to shoulder height.'], down: ['Whip', 'Whip them down toward the knees, the knees softening.'] }, frontRaise: { up: ['Raise', 'Raise the straight arms to shoulder height, the rope taut.'], down: ['Lower', 'Lower them at the same steady pace.'] },
       press: { up: ['Press', 'Drive both arms forward and up, the legs extending.'], down: ['Back', 'Pull them back to the waist, bending the knees again.'] }, pushPull: { fwd: ['Push', 'Drive the rope ends straight forward.'], back: ['Pull', 'Pull them straight back, the shoulder blades squeezing.'] },
       tri: { down: ['Push down', 'Extend the elbows, pushing the rope down; the elbows stay at the sides.'], up: ['Up', 'Let it back up under control.'] }, bi: { up: ['Curl', 'Curl the weight up, the elbows at the sides.'], down: ['Lower', 'Lower it under control.'] },
@@ -27126,7 +27163,7 @@ RS_MOTIONS['battle-rope'] = (eq, o) => {
     const RW = rows ? rows.map(([k, a, b]) => typeof k === 'number' ? half(k, a, b, (b - a) * T) : k === 'up' ? ['Stand', (b - a) * T, a, b, { quads: 0.8, glutes: 0.7 }, 'Stand up with the ropes, straight back into it.'] : [FLAB[k][0], (b - a) * T, a, b, { pecs: 0.7, abs: 0.8, delts: 0.6, quads: 0.5 }, FLAB[k][1], ['reach', 'squat', 'kick', 'grab'].includes(k) ? 1 : 0])
       : mv && mv.R ? mv.R.map(([a, b, n, c]) => { const q = mv.T || 1; return [n, (b - a) / q * T, a / q, b / q, mu, c, 1]; }) : Array.from({ length: C * nPer }, (_, k) => half(k, k / (C * nPer), (k + 1) / (C * nPer), T / (C * nPer)));
     const cam = o.partner === 'rope' ? { dx: -128, k: 0.5 } : o.partner === 'anchor' || o.sled ? { dx: -96, k: 0.6 } : pat === 'pullRev' ? { dx: 42, k: 0.74 } : o.bar ? { dx: -31, k: 0.74 } : pos === 'sidePlank' ? { dx: -92, k: 0.8 } : { dx: -64, k: 0.74 };
-    if (sag === 2.6) cam.eye = { yaw: 15, pitch: 27 };   /* from higher up, or a snake along the floor looks like a straight rope */
+    if (style === 'Z' && pat !== 'pushPull' || pat === 'feetIO') cam.eye = { yaw: 15, pitch: 27 };   /* from higher up, or a snake along the floor looks like a straight rope */
     return Object.assign(spec, { cam }, _mSeq(RW, [0, Math.min(1, RW.length - 1)]));
   }
   const body = { pelvis: [-12, 78], trunk: 70, legs: Object.assign(_mFeet(20), { toeOut: 16 }) }, up = { f: 62, a: 6, e: 46 }, dn = { f: 18, a: 6, e: 62 };
@@ -35788,6 +35825,12 @@ function progRound(varUuid, w) {
 // The next target for a lift: { current{w,r}, next{w,r}, action, note } — or null with no history.
 function suggestProgression(varUuid) {
   const top = recentTopSet(varUuid); if (!top) return null;
+  if (isHoldVar(varUuid)) {   // feat 946 — seconds are not reps (a minute at 65 lb asked for "70×12"): a little longer up to a minute, then a little heavier and shorter
+    const s = (state.sessions || []).filter(s => (s.exercises || []).some(e => e.varUuid === varUuid && e.sets && e.sets.length)).sort((a, b) => new Date(b.date) - new Date(a.date))[0], sub = s && s.exercises.find(e => e.varUuid === varUuid).subUuid, R = exHoldRows(varUuid, sub), S = R.sessions[0]; if (!S || !S.best.w) return null;
+    const wk = typeof mesoCurrentWeek === 'function' ? mesoCurrentWeek() : null, cur = { w: S.best.w, r: S.best.e }; if (wk && wk.phase === 'Deload') return { current: cur, next: { w: progRound(varUuid, Math.round(cur.w * 0.9)), r: cur.r }, action: 'deload', note: 'Deload week — back off ~10% and keep it crisp' };
+    const up = Math.round((cur.w + progLoadStep(varUuid, cur.w)) * 10) / 10, p = R.proj(up).best;
+    return cur.r >= 60 ? { current: cur, next: { w: up, r: Math.max(10, Math.min(cur.r - 5, p ? p.r : 30)) }, action: 'add-load', note: 'A minute or more: add a little weight for a shorter hold' } : { current: cur, next: { w: cur.w, r: cur.r + 5 }, action: 'add-reps', tag: 'add time', note: 'Hold it about 5 seconds longer; from a minute on, add weight instead' };
+  }
   const { lo, hi } = progRepRange(top.r), meso = (typeof mesoCurrentWeek === 'function') ? mesoCurrentWeek() : null;
   if (meso && meso.phase === 'Deload') {
     return { current: top, next: { w: progRound(varUuid, Math.round(top.w * 0.9)), r: lo }, action: 'deload', note: `Deload week — back off ~10% and keep it crisp` };
@@ -35837,13 +35880,14 @@ function progressionList(maxDays) {
 const PROG_ACTION = { 'add-load': { cls: 'load', icon: '⬆', label: 'add load' }, 'add-reps': { cls: 'reps', icon: '➕', label: 'add a rep' }, deload: { cls: 'deload', icon: '⬇', label: 'deload' }, hold: { cls: 'hold', icon: '＝', label: 'hold' } };
 function renderProgressionPage(main) {
   if (!main) return;
+  const say = (p, x) => isHoldVar(p.varUuid) ? fmtHoldSet(x.w, x.r) : x.w + '×' + x.r;   // feat 946
   const list = progressionList(120), meso = (typeof mesoCurrentWeek === 'function') ? mesoCurrentWeek() : null, unit = state.unit;
   const rows = list.map(p => {
     const vi = VAR_INDEX.get(p.varUuid), name = vi ? vi.variation.title : (p.varUuid || 'Unknown');
     const a = PROG_ACTION[p.action] || PROG_ACTION.hold;
     return `<div class="pr-row pr-${a.cls}">
       <div class="pr-main"><div class="pr-name">${escapeHtml(name)}</div><div class="pr-note">${escapeHtml(p.note)}</div></div>
-      <div class="pr-nums"><span class="pr-cur">${p.current.w}×${p.current.r}</span><span class="pr-arrow">→</span><span class="pr-next">${p.next.w}×${p.next.r}</span><span class="pr-tag pr-${a.cls}">${a.icon} ${a.label}</span></div>
+      <div class="pr-nums"><span class="pr-cur">${say(p, p.current)}</span><span class="pr-arrow">→</span><span class="pr-next">${say(p, p.next)}</span><span class="pr-tag pr-${a.cls}">${a.icon} ${p.tag || a.label}</span></div>
     </div>`;
   }).join('');
   main.innerHTML = `
@@ -37704,11 +37748,13 @@ function renderTrendPeek(varUuid, subUuid) {
   if (!varUuid) return '';
   const hist = getHistoryByKey(varUuid, subUuid); // recent-first
   if (!hist || hist.length < 2) return '';
-  const tv = e1rmTrend(hist.slice().reverse().map(h => Math.round(sessionBestE1RM(h)))); // chronological
+  const H = hist[0].hold ? exHoldRows(varUuid, subUuid) : null;   // feat 946 — a hold's trend is its best hold, compared at one weight
+  const tv = e1rmTrend(H ? H.sessions.filter(s => s.eq >= 1).reverse().map(s => s.eq) : hist.slice().reverse().map(h => Math.round(sessionBestE1RM(h)))); // chronological
   if (!tv) return '';
+  const est = H && H.rows.length > 1, say = v => H ? (est ? '~' : '') + formatSecondsClock(v) : v;
   return `<button type="button" class="trend-peek tp-${tv.dir}" id="trk-trend-peek" title="${escapeAttr(t('Open full trends for this exercise'))}">
     <span class="tp-spark">${sparklineSvg(tv.recent, { w: 116, h: 26 })}</span>
-    <span class="tp-stats"><b class="tp-cur">${tv.latest}</b> <span class="tp-unit">${t('{unit} e1RM', { unit: (state.unit) })}</span> · best ${tv.best} · <span class="tp-delta tp-${tv.dir}">${tv.pct >= 0 ? '+' : ''}${tv.pct}%</span></span>
+    <span class="tp-stats"><b class="tp-cur">${say(tv.latest)}</b> <span class="tp-unit">${H ? (est ? t('as if at {w}', { w: holdWeightTxt(H.ref) }) : '') : t('{unit} e1RM', { unit: (state.unit) })}</span> · ${t('best {v}', { v: say(tv.best) })} · <span class="tp-delta tp-${tv.dir}">${tv.pct >= 0 ? '+' : ''}${tv.pct}%</span></span>
     <span class="tp-arrow">›</span>
   </button>`;
 }
@@ -37721,7 +37767,7 @@ function exHistoryPreviewHtml(varUuid, subUuid) {
   return hist.map(h => {
     const lbl = appFont.fmt.date(new Date(h.date));
     const sets = (h.sets || []).map(s => fmtSetFor(varUuid, s.w, s.r, s.u)).join(' · ');
-    return `<div class="excar-hist-row"><span class="excar-hist-date">${lbl}</span><span class="excar-hist-sets">${escapeHtml(sets)}</span><span class="excar-hist-vol">${(h.volume || 0).toLocaleString(uiLocale())} ${unit}</span></div>`;
+    return `<div class="excar-hist-row"><span class="excar-hist-date">${lbl}</span><span class="excar-hist-sets">${escapeHtml(sets)}</span><span class="excar-hist-vol">${h.hold ? t('{time} in total', { time: formatSecondsClock(h.sets.reduce((s, x) => s + (parseFloat(x.r) || 0), 0)) }) : (h.volume || 0).toLocaleString(uiLocale()) + ' ' + unit}</span></div>`;
   }).join('');
 }
 // feat 246 — interactive plan-guide bindings (steps · pick · skip · opts · footer), shared by the workout
@@ -37818,7 +37864,7 @@ function workoutReviewSlides() {
       const eg = prog[0];
       const name = (typeof displayName === 'function') ? displayName(eg.varUuid) : '';
       slides.push({ icon: '⬆', label: 'Progress', nav: 'progression',
-        html: `<div class="wo-rev-big">${prog.length}<span> ${t.n('lift ready', 'lifts ready', (prog.length))}</span></div><div class="wo-rev-sub">e.g. <b>${escapeHtml(name)}</b> — ${eg.action === 'add-load' ? 'add load' : 'add a rep'}.</div>` });
+        html: `<div class="wo-rev-big">${prog.length}<span> ${t.n('lift ready', 'lifts ready', (prog.length))}</span></div><div class="wo-rev-sub">e.g. <b>${escapeHtml(name)}</b> — ${eg.tag || (eg.action === 'add-load' ? 'add load' : 'add a rep')}.</div>` });
     }
   }
   // Last workout
@@ -38998,13 +39044,16 @@ function scoreExerciseVsPrior(topOneRM, prior) {
 }
 // feat 542 — the LIVE grade of the exercise on screen: its sets so far today (saved + typed), scored exactly
 // like the end-of-workout grade, plus the cheapest next tier at the weight you are on.
+// what a set of this exercise scores in the grades: its e1RM; for a hold, its seconds as if at one weight (feat 946: 45 lb held for less time than ever was "S, PR +108%")
+function gradeScorer(varUuid, subUuid) { if (!isHoldVar(varUuid)) return estimated1RM; const H = exHoldRows(varUuid, subUuid); return (w, r) => H.val({ w: parseFloat(w) || 0, e: parseFloat(r) || 0 }); }
 function exerciseLiveGrade(varUuid, subUuid) {
   if (!varUuid || isCardioVar(varUuid)) return null;
+  const score = gradeScorer(varUuid, subUuid), most = isHoldVar(varUuid) ? 900 : 30;
   const session = getActiveSession();
   let top = 0, lastW = 0;
   sessionSetsForExercise(session, pending, varUuid, subUuid).forEach(st => {
     const w = parseFloat(st.w), r = parseFloat(st.r);
-    if (w > 0 && r > 0) { top = Math.max(top, estimated1RM(w, r)); lastW = w; }
+    if (w > 0 && r > 0) { top = Math.max(top, score(w, r)); lastW = w; }
   });
   if (!top) return null;
   const sd = session ? new Date(session.date).getTime() : Date.now();
@@ -39012,9 +39061,9 @@ function exerciseLiveGrade(varUuid, subUuid) {
   let next = null;
   const rung = sc.ladder.find(([pts]) => pts > sc.points);
   if (rung && lastW > 0) {
-    let r = Math.max(1, Math.ceil(30 * (rung[1] / lastW - 1)));
-    while (r <= 30 && estimated1RM(lastW, r) < rung[1]) r++;
-    if (r <= 30) next = { grade: gradeFor(rung[0]), w: lastW, r };
+    let r = most > 30 ? 1 : Math.max(1, Math.ceil(30 * (rung[1] / lastW - 1)));
+    while (r <= most && score(lastW, r) < rung[1]) r++;
+    if (r <= most) next = { grade: gradeFor(rung[0]), w: lastW, r };
   }
   return { points: sc.points, grade: gradeFor(sc.points), label: sc.label, pct: sc.pct, next };
 }
@@ -39068,9 +39117,10 @@ function computeWorkoutScore(session) {
     // Find the top set 1RM in this session for this exercise
     let topOneRM = 0;
     let topSet = null;
+    const score = gradeScorer(ex.varUuid, ex.subUuid);   // feat 946
     ex.sets.forEach(s => {
       if (s.w && s.r) {
-        const oneRM = estimated1RM(s.w, s.r);
+        const oneRM = score(s.w, s.r);
         if (oneRM > topOneRM) { topOneRM = oneRM; topSet = s; }
       }
     });
@@ -39174,7 +39224,7 @@ function recommendRest(varUuid, subUuid, session, pending) {
     if (sc) mult *= (sc.level === 'pr' || sc.level === 'progress') ? 1.2 : sc.level === 'mild' ? 1.1
                   : (sc.level === 'mild-down' || sc.level === 'down') ? 0.92 : 1.0;
     const best = getHistoryByKey(varUuid, subUuid).reduce((m, h) => Math.max(m, h.topSet ? h.topSet.oneRM : 0), 0);
-    if (best > 0) { const ratio = estimated1RM(prev.w, prev.r) / best; if (ratio >= 0.95) mult *= 1.1; else if (ratio <= 0.7) mult *= 0.9; }
+    if (best > 0) { const ratio = gradeScorer(varUuid, subUuid)(prev.w, prev.r) / best; if (ratio >= 0.95) mult *= 1.1; else if (ratio <= 0.7) mult *= 0.9; }
     const r = parseFloat(prev.r);
     if (r <= 5) mult *= 1.1; else if (r >= 15) mult *= 0.9;
     mult = Math.max(0.8, Math.min(1.4, mult));
@@ -39374,7 +39424,8 @@ function sessionDeltaSummaryHtml(session) {
   const prs = []; let topUp = null, downs = 0;
   (session.exercises || []).forEach(ex => {
     if (ex.cardio) return;
-    let top = 0; (ex.sets || []).forEach(s => { if (s.w && s.r) { const o = estimated1RM(s.w, s.r); if (o > top) top = o; } });
+    const score = gradeScorer(ex.varUuid, ex.subUuid);   // feat 946
+    let top = 0; (ex.sets || []).forEach(s => { if (s.w && s.r) { const o = score(s.w, s.r); if (o > top) top = o; } });
     if (!top) return;
     const hist = getHistoryByKey(ex.varUuid, ex.subUuid).filter(h => new Date(h.date).getTime() < sd);
     if (!hist.length) return; // first time — no delta
@@ -39675,13 +39726,14 @@ function historyAggregate() {
       if (!exPassesHistoryFilter(ex, f)) return;
       const key = trackingKey(ex.varUuid, ex.subUuid);
       if (!stats[key]) stats[key] = { varUuid: ex.varUuid, subUuid: ex.subUuid, count: 0, lastDate: 0, best1RM: 0, lastSet: null };
+      const score = isHoldVar(ex.varUuid) ? (w, r) => parseFloat(r) || 0 : estimated1RM;   // feat 946 — a hold: its longest
       stats[key].count += ex.sets.length;
       setCount += ex.sets.length; counted = true;
       if (sd > stats[key].lastDate) {
         stats[key].lastDate = sd;
-        stats[key].lastSet = ex.sets.reduce((top, set) => { const o = estimated1RM(set.w, set.r); return (!top || o > top.oneRM) ? { ...set, oneRM: o } : top; }, null);
+        stats[key].lastSet = ex.sets.reduce((top, set) => { const o = score(set.w, set.r); return (!top || o > top.oneRM) ? { ...set, oneRM: o } : top; }, null);
       }
-      ex.sets.forEach(set => { const o = estimated1RM(set.w, set.r); if (o > stats[key].best1RM) stats[key].best1RM = o; });
+      ex.sets.forEach(set => { const o = score(set.w, set.r); if (o > stats[key].best1RM) stats[key].best1RM = o; });
     });
     if (counted) sessionCount++;
   });
@@ -39787,7 +39839,7 @@ function fillHistoryList(main) {
           <div class="ex-summary-meta">${t('{family} · {count} sets · last {lastDate}', { family: (escapeHtml(family)), count: (s.count), lastDate: (fmtDate(s.lastDate)) })}</div>
         </div>
         <div class="ex-summary-right">
-          <div class="ex-summary-1rm">${t('{best1RM} <span style="font-size:12px;color:var(--text3);">e1RM</span>', { best1RM: (s.best1RM) })}</div>
+          <div class="ex-summary-1rm">${isHoldVar(s.varUuid) ? `${formatSecondsClock(s.best1RM)} <span style="font-size:12px;color:var(--text3);">${t('Longest')}</span>` : t('{best1RM} <span style="font-size:12px;color:var(--text3);">e1RM</span>', { best1RM: (s.best1RM) })}</div>
           <div class="ex-summary-recent">${s.lastSet.w}×${s.lastSet.r}</div>
         </div>
       </div>`;
@@ -39873,7 +39925,8 @@ function renderExerciseDetail(main, key) {
   const allHistory = getHistoryByKey(key.varUuid, key.subUuid);
   const history = cutoff ? allHistory.filter(h => new Date(h.date).getTime() >= cutoff) : allHistory;
   const suggestion = getProgressionSuggestion(key.varUuid, key.subUuid);
-  const best1RM = history.reduce((max, h) => Math.max(max, h.topSet.oneRM), 0);
+  const longest = isHoldVar(key.varUuid), est = longest && new Set(history.flatMap(h => h.sets.map(s => parseFloat(s.w) || 0))).size > 1 ? '~' : '';   // feat 946 — at more than one weight the list compares as if at one
+  const best1RM = longest ? Math.max(0, ...history.flatMap(h => h.sets.map(s => parseFloat(s.r) || 0))) : history.reduce((max, h) => Math.max(max, h.topSet.oneRM), 0);
   const dM = exMode(key.varUuid).mode, dT = n => dM === 'time' ? formatSecondsClock(n) : n; // feat 517 — a hold's score is seconds
   const bestTop = dM === 'distance' ? history.reduce((b, h) => (!b || h.topSet.oneRM > b.oneRM) ? h.topSet : b, null) : null;   // feat 911 — a carry's best is a set, not a number
   const totalSets = history.reduce((s, h) => s + h.sets.length, 0);
@@ -39905,7 +39958,7 @@ function renderExerciseDetail(main, key) {
     const prev = history[i + 1];
     let deltaHtml = '<div class="eh-delta same">·</div>';
     if (prev) {
-      const diff = h.topSet.oneRM - prev.topSet.oneRM;
+      const diff = longest ? Math.round(h.topSet.oneRM - prev.topSet.oneRM) : h.topSet.oneRM - prev.topSet.oneRM;
       if (diff > 0) deltaHtml = `<div class="eh-delta up">${dM === 'distance' ? '▲' : '+' + diff + (dM === 'time' ? 's' : '')}</div>`;
       else if (diff < 0) deltaHtml = `<div class="eh-delta down">${dM === 'distance' ? '▼' : diff + (dM === 'time' ? 's' : '')}</div>`;
       else deltaHtml = `<div class="eh-delta same">—</div>`;
@@ -39913,7 +39966,7 @@ function renderExerciseDetail(main, key) {
     html += `<div class="eh-row">
       <div class="eh-date">${fmtDate(h.date)}</div>
       <div class="eh-top-set">${fmtSetFor(key.varUuid, h.topSet.w, h.topSet.r, h.topSet.u)}</div>
-      <div class="eh-1rm">${dM === 'distance' ? escapeHtml(distEst(key.varUuid, h.topSet.r, h.topSet.u)) : dT(h.topSet.oneRM)}</div>
+      <div class="eh-1rm">${dM === 'distance' ? escapeHtml(distEst(key.varUuid, h.topSet.r, h.topSet.u)) : est + dT(h.topSet.oneRM)}</div>
       ${deltaHtml}
       <div class="eh-actions">
         <button class="eh-action-btn edit" data-edit-session="${h.date}" data-varuuid="${key.varUuid}" ${key.subUuid ? `data-subuuid="${key.subUuid}"` : ''}>${t('Edit')}</button>
@@ -41260,6 +41313,10 @@ function linearRegression(points) {
 // Build a series of {date, oneRM} top-set points for a given tracking key
 function getSeriesForKey(varUuid, subUuid) {
   const history = getHistoryByKey(varUuid, subUuid);
+  if (history.length && history[0].hold) {   // feat 946 — a hold: seconds, compared at one weight; `hold` says so on the card (it read "e1RM, lb")
+    const R = exHoldRows(varUuid, subUuid), out = R.sessions.filter(s => s.eq >= 1).reverse().map(s => ({ date: s.at, oneRM: s.eq, max: s.max }));   // max: for the averages with lifts, because seconds rise much faster than strength
+    out.hold = R.rows.length > 1 ? t('Best hold, as if at {w}', { w: holdWeightTxt(R.ref) }) : exMode(varUuid).load === 'none' ? t('Longest') : t('Longest hold'); return out;
+  }
   return history.slice().reverse().map(h => ({
     date: new Date(h.date).getTime(),
     oneRM: h.topSet.oneRM
@@ -41308,9 +41365,9 @@ function trendChartSvg(points, opts) {
   const vals = pts.map(p => p.v), sm = trendSmooth(vals);
   let lo = Math.min(...vals, ...(opts.index ? [100] : [])), hi = Math.max(...vals, ...(opts.index ? [100] : []));
   if (hi - lo < 1e-6) { lo -= 1; hi += 1; }
-  const step = _niceStep(hi - lo, 3); lo = Math.floor(lo / step) * step; hi = Math.ceil(hi / step) * step;
+  const step = (opts.clock ? _clockStep : _niceStep)(hi - lo, 3); lo = Math.floor(lo / step) * step; hi = Math.ceil(hi / step) * step;
   const x0 = pts[0].date, x1 = pts[pts.length - 1].date, X = d => L + (x1 > x0 ? (d - x0) / (x1 - x0) : 0.5) * (W - L - R), Y = v => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
-  const fmtV = v => (Math.abs(v) >= 100 || Number.isInteger(v)) ? Math.round(v).toLocaleString(uiLocale()) : (Math.round(v * 10) / 10).toLocaleString(uiLocale());
+  const fmtV = v => opts.clock ? formatSecondsClock(v) : (Math.abs(v) >= 100 || Number.isInteger(v)) ? Math.round(v).toLocaleString(uiLocale()) : (Math.round(v * 10) / 10).toLocaleString(uiLocale());
   let grid = '';
   for (let v = lo; v <= hi + step / 2; v += step) grid += `<line class="tc-grid${opts.index && Math.abs(v - 100) < 1e-6 ? ' base' : ''}" x1="${L}" x2="${W - R}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"/><text class="tc-y" x="${L - 4}" y="${(Y(v) + 3).toFixed(1)}" text-anchor="end">${fmtV(v)}</text>`;
   const span = x1 - x0, nT = span > 0 ? 4 : 1, label = d => span > 330 * 864e5 ? appFont.fmt.custom(new Date(d), { month: 'short', year: '2-digit' }) : appFont.fmt.custom(new Date(d), { month: 'short', day: 'numeric' });
@@ -41320,7 +41377,7 @@ function trendChartSvg(points, opts) {
   const area = `${line} L${X(x1).toFixed(1)} ${Y(lo).toFixed(1)} L${X(x0).toFixed(1)} ${Y(lo).toFixed(1)} Z`;
   const dir = sm[sm.length - 1] > sm[0] * 1.005 ? 'up' : sm[sm.length - 1] < sm[0] * 0.995 ? 'down' : 'flat';
   let bi = 0; vals.forEach((v, i) => { if (v >= vals[bi]) bi = i; });
-  const last = pts[pts.length - 1], unit = opts.index ? '' : (opts.unit || '');
+  const last = pts[pts.length - 1], unit = opts.index || opts.clock ? '' : (opts.unit || '');
   const dots = pts.map((p, i) => `<circle class="tc-dot" cx="${X(p.date).toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="1.9"><title>${escapeHtml(appFont.fmt.date(new Date(p.date)) + ' · ' + fmtV(p.v) + (unit ? ' ' + unit : ''))}</title></circle>`).join('');
   return `<svg class="trend-chart tc-${dir}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${escapeAttr(t('Trend from {from} to {to}', { from: appFont.fmt.date(new Date(x0)), to: appFont.fmt.date(new Date(x1)) }))}">
     ${grid}${ticks}<path class="tc-area" d="${area}"/>${dots}<path class="tc-line" d="${line}"/>
@@ -41378,6 +41435,7 @@ function buildGroupedSeries(groupFn) {
   // so the line crashed every day the heavy lift was missing.
   const groups = new Map(); // groupId → Map(date → [index values])
   const base = new Map();   // exercise key → its first top e1RM
+  const holds = new Map(), holdMax = (ex, s) => { const k = ex.varUuid + '|' + (ex.subUuid || ''); if (!holds.has(k)) holds.set(k, isStrengthHold(ex.varUuid) ? new Map(exHoldRows(ex.varUuid, ex.subUuid).sessions.map(S => [S.date, S.max])) : new Map()); return holds.get(k).get(s.date) || 0; };   // feat 946 — a hold: the most it says you could hold for six seconds (Epley read its seconds as reps)
   state.sessions.slice().sort((a, b) => new Date(a.date) - new Date(b.date)).forEach(s => {
     const dateMs = new Date(s.date).getTime();
     s.exercises.forEach(ex => {
@@ -41385,7 +41443,7 @@ function buildGroupedSeries(groupFn) {
       if (!info) return;
       const gid = groupFn(info, ex);
       if (!gid) return;
-      const topSet = ex.sets.reduce((top, set) => {
+      const topSet = isHoldVar(ex.varUuid) ? holdMax(ex, s) : ex.sets.reduce((top, set) => {
         const oneRM = estimated1RM(set.w, set.r);
         return (!top || oneRM > top) ? oneRM : top;
       }, 0);
@@ -41475,9 +41533,9 @@ function computeOverallProgress() {
   const allSeries = keys.map(k => {
     const series = getSeriesForKey(k.varUuid, k.subUuid);
     if (series.length < 2) return null;
-    const baseline = series[0].oneRM;
+    const of = p => p.max || p.oneRM, baseline = of(series[0]);   // feat 946 — a hold: the force it shows
     if (baseline <= 0) return null;
-    return series.map(p => ({ date: p.date, val: (p.oneRM / baseline) * 100 }));
+    return series.map(p => ({ date: p.date, val: (of(p) / baseline) * 100 }));
   }).filter(Boolean);
 
   if (allSeries.length === 0) return null;
@@ -41813,12 +41871,12 @@ function renderPlateauCard() {
   if (!stalls.length) return '';
   const rows = stalls.slice(0, 8).map(p => `<div class="plateau-row">
     <div class="plateau-ex">${escapeHtml(displayName(p.varUuid, p.subUuid))}</div>
-    <div class="plateau-detail">${t('~{bestE1RM}{unit} e1RM · flat {sessions} sess (~{spanDays}d)', { bestE1RM: (p.bestE1RM), unit: (state.unit), sessions: (p.sessions), spanDays: (p.spanDays) })}</div>
+    <div class="plateau-detail">${p.hold ? t('hold of {hold} · flat {sessions} sess (~{spanDays}d)', { hold: p.hold, sessions: p.sessions, spanDays: p.spanDays }) : t('~{bestE1RM}{unit} e1RM · flat {sessions} sess (~{spanDays}d)', { bestE1RM: (p.bestE1RM), unit: (state.unit), sessions: (p.sessions), spanDays: (p.spanDays) })}</div>
   </div>`).join('');
   const more = stalls.length > 8 ? `<div class="plateau-more">${t('+{p1} more', { p1: (stalls.length - 8) })}</div>` : '';
   return `<div class="card plateau-card">
     <div class="card-title" style="margin:0 0 4px;">${t('🧱 Possible plateaus')}</div>
-    <div class="plateau-sub">${t('These lifts\' estimated 1RM hasn\'t set a new high lately. A deload (−10% for a session or two) or a variation swap often restarts progress.')}</div>
+    <div class="plateau-sub">${t('No new best here lately. A lighter session or two (about 10% less) or a variation swap often restarts progress.')}</div>
     <div class="plateau-list">${rows}${more}</div>
   </div>`;
 }
@@ -41932,9 +41990,9 @@ function renderTrendCard(item) {
         <div class="trend-card-rate">${t('per week')}</div>
       </div>
     </div>
-    ${trendChartSvg(item.series.map(p => ({ date: p.date, v: p.oneRM })), { unit: state.unit, index: !!item.index })}
+    ${trendChartSvg(item.series.map(p => ({ date: p.date, v: p.oneRM })), { unit: state.unit, index: !!item.index, clock: !!item.series.hold })}
     <div class="tc-foot">
-      <span>${item.index ? t('Index: 100 = where each exercise started') : t('e1RM, {unit}', { unit: state.unit })}</span>
+      <span>${item.index ? t('Index: 100 = where each exercise started') : item.series.hold ? escapeHtml(item.series.hold) : t('e1RM, {unit}', { unit: state.unit })}</span>
       <span>${t('{sign}{p2}% since the first session', { sign: (tv.totalPct >= 0 ? '+' : ''), p2: (tv.totalPct.toFixed(1)) })}</span>
     </div>
   </div>`;
@@ -48387,7 +48445,7 @@ function buildVarTrendMap() {
   (state.sessions || []).forEach(s => {
     const d = new Date(s.date), key = d.toDateString(), ms = d.getTime();
     (s.exercises || []).forEach(ex => {
-      if (!ex.varUuid || ex.cardio || !ex.sets || !ex.sets.length) return;
+      if (!ex.varUuid || ex.cardio || !ex.sets || !ex.sets.length || isHoldVar(ex.varUuid)) return;   // feat 946 — a hold has no e1RM to trend
       let best = 0; ex.sets.forEach(set => { const e = estimated1RMSet(set); if (e > best) best = e; });
       if (best <= 0) return;
       let m = byVar.get(ex.varUuid); if (!m) { m = new Map(); byVar.set(ex.varUuid, m); }
@@ -49499,7 +49557,9 @@ function renderSetsForm() {
       const R = exWeightRows(pending.varUuid, pending.subUuid); // feat 504 — `prs` is now counted per TILE, above
       const wtBtn = (R.rows.length && !noE1) // feat 517 — its columns are e1RM + Epley odds: meaningless off the barbell model
         ? `<button type="button" class="wt-open-btn" id="trk-wt-expand" title="Sortable table of every weight logged — records, 90-day bests &amp; PR odds${prs ? ' · ' + prs + ' PR' + (prs === 1 ? '' : 's') + ' this session' : ''}">📊 All weights${prs ? `<span class="wt-pr-badge">${t.n('🏅 {prs} PR today', '🏅 {prs} PRs today', (prs), { prs: (prs) })}</span>` : ' — records &amp; PR odds'}</button>`
-        : (R.rows.length ? `<button type="button" class="wt-open-btn" id="trk-fixw-open">${t('🛠 Fix weights')}</button>` : ''); // feat 572 — holds have no All-weights table, so Fix weights gets its own button
+        : isHoldVar(pending.varUuid) ? (B.maxR   // feat 946 — any hold logged: holds have their own table, of times, not e1RM (and 🛠 Fix weights is inside it)
+          ? `<button type="button" class="wt-open-btn" id="trk-wt-expand">${t('📊 All times: table and chart')}${prs ? `<span class="wt-pr-badge">${t.n('🏅 {prs} PR today', '🏅 {prs} PRs today', (prs), { prs: (prs) })}</span>` : ''}</button>` : '')
+        : (R.rows.length ? `<button type="button" class="wt-open-btn" id="trk-fixw-open">${t('🛠 Fix weights')}</button>` : ''); // feat 572 — a carry or a pull-up has no All-weights table, so Fix weights gets its own button
       if (!btns.length && !wtBtn) return '';
       _tgtTotal = btns.length; _tgtHits = hits;   // read by targetsAutoCollapse on the next live update
       const open = targetsOpen();
@@ -49612,6 +49672,86 @@ function exWeightRows(varUuid, subUuid) {
   });
   return { rows, cap, allBest };
 }
+/* feat 946 — HOLDS GET THEIR OWN TABLE AND CHART. "All weights" was hidden for them: its numbers are e1RM and Epley odds, which mean
+   nothing over seconds, and its rows skip weight 0, so a plank or a dead hang had none at all. Here TIME is the number: the longest,
+   the last and the 90-day best at each weight (0 = just you), the total held, and the odds of a longer one there.
+   Weights are compared on Rohmert's endurance curve, not Epley: holdT is how long a force can be held, holdF the way back; f is the
+   force as a fraction of the most you could hold for six seconds (30 s is 73% of it, a minute 53%, two minutes 34%).
+   Rohmert's curve, T = -90 + 126/f - 36/f^2 + 6/f^3 seconds (Rohmert 1960, as tabulated by Ma et al. 2011, Int J Ind Ergon). Tried on
+   13 published sets of grip, finger-hang, elbow and gym-lift holds, predicting one hold from another, it was 8 to 10% out in load for
+   holds under 30 s, where the power law of Frey Law and Avin (2010, Ergonomics 53:109-129, 194 studies, time ∝ load^-1.98) was 38% out
+   or more; from 30 s to 3 min the two agree within about 11%. Trust it from 5 s to 5 min. Nearly all that data is single joints, so
+   planks and wall sits are an estimate. One person's hold at one weight varies about 15% from day to day (9 to 18% in most studies).
+   What a hold loads besides the weight on it is written down nowhere (all of a plate pinch is plates, much of a dead hang is you), so
+   holdBase works it out from your own records, between nothing and your bodyweight. It compares only holds done within three weeks of
+   each other, when your strength was about the same: from bests months apart, someone moving up in plates seemed to stand still. A
+   weight whose longest hold was matched with more weight on is left out (holdHard): that one was stopped early, a warm-up or a target time.
+   Odds: your usual next hold there, from a line through your last eight days at that weight (from four days on; before that, the best
+   of them less the luck in a best of several), pulled toward what the other weights say (2 = as much say as two days there). HOLD_SPREAD
+   and HOLD_LUCK were set on made-up lifters of known ability, so that records shown at 65% fell about 65% of the time. Everything is per
+   session too, because a hold done at one weight (or none) has little to show by weight. */
+const HOLD_SPREAD = 0.1, HOLD_LUCK = 0.08;   // the width of a hold's day-to-day scatter on a log scale, and how much of it a record holds
+const holdT = f => -90 + 126 / f - 36 / (f * f) + 6 / (f * f * f);
+const _holdF = new Map();
+function holdF(s) { s = Math.round(s * 10) / 10; let f = _holdF.get(s); if (f) return f; let lo = 0.02, hi = 1.09; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (holdT(m) > s) lo = m; else hi = m; } _holdF.set(s, f = (lo + hi) / 2); return f; }
+// a timed exercise where longer is better: not a workout against the clock (Fran, Murph, the prison ladders), not a cardio bout
+function isHoldVar(varUuid) { const i = VAR_INDEX.get(varUuid); return !!i && i.family.mega !== 'workouts' && exMode(varUuid).mode === 'time' && !isCardioVar(varUuid); }
+// …and one meant to grow: not a stretch held for its minute, a foam roll, a breathing drill, a sauna or a night's sleep
+function isStrengthHold(varUuid) { const i = VAR_INDEX.get(varUuid); return isHoldVar(varUuid) && exMode(varUuid).load !== 'none' && !['mobility', 'recovery'].includes(i.family.mega) && !/stretch|child.s pose/i.test(i.variation.title); }
+// the weights really worked at: not one whose longest hold was matched with more weight on
+const holdHard = rows => rows.filter(r => !rows.some(q => q.w > r.w && q.best.e >= r.best.e));
+function holdBase(rows, sessions) {
+  const lo = Math.min(...rows.map(r => r.w)), cap = Math.max(bwInUnit() || (state.unit === 'kg' ? 80 : 180), 1 - lo), hard = holdHard(rows), near = [];
+  const top = sessions.slice(0, 60).map(S => hard.map(r => S.holds.reduce((m, x) => x.w === r.w && !(m && m.e >= x.e) ? x : m, null)).filter(x => x && x.e > 5 && x.e <= 300));   // each session's longest at every such weight, where the curve can be trusted
+  top.forEach((A, i) => { for (let j = i; j < top.length && sessions[i].at - sessions[j].at <= 21 * 864e5; j++) A.forEach(x => top[j].forEach(y => { const [p, q] = x.w < y.w ? [x, y] : [y, x];
+    if (p.w < q.w && p.e > q.e && (i < j || p === x)) near.push([p.w, q.w, Math.log(holdF(q.e) / holdF(p.e))]); })); });   // a pair: the lighter one lasted longer
+  let best = null;
+  if (near.length) for (let k = 0; k <= 20; k++) { const b = Math.max(cap * k / 20, 1 - lo, 0), err = near.reduce((s, [p, q, d]) => s + Math.abs(Math.log((p + b) / (q + b)) + d), 0); if (!best || err < best.err - 1e-9) best = { b, err }; }
+  return best ? best.b : cap;   // nothing to compare: your bodyweight, the careful guess
+}
+function exHoldRows(varUuid, subUuid, typed) {   // typed: { w, e }, a set not saved yet; it joins the comparison, not the records
+  const cut90 = Date.now() - 90 * 86400000, byW = new Map(), sessions = [];
+  getHistoryByKey(varUuid, subUuid).forEach(h => {                          // newest first
+    const at = new Date(h.date).getTime(); if (isNaN(at)) return;            // a damaged import
+    const p = sessions[sessions.length - 1], S = p && p.date === h.date ? p : { at, date: h.date, holds: [], tot: 0, n: 0, top: 0 };   // one workout is one session, also when it was done alone and in a superset
+    (h.sets || []).forEach(x => {
+      const w = parseFloat(x.w) || 0, r = parseFloat(x.r) || 0; if (!(r > 0)) return;
+      const hit = { e: r, r, w, date: h.date };
+      let row = byW.get(w); if (!row) byW.set(w, row = { w, best: null, last: null, d90: null, tot: 0, n: 0, days: new Map() });
+      if (!row.best || r > row.best.e) row.best = hit;
+      if (!row.last || (row.last.date === h.date && r > row.last.e)) row.last = hit;
+      if (at >= cut90) { row.days.set(h.date, Math.max(row.days.get(h.date) || 0, r)); if (!row.d90 || r > row.d90.e) row.d90 = hit; }
+      row.tot += r; row.n++; S.tot += r; S.n++; S.top = Math.max(S.top, w); S.holds.push(hit);
+    });
+    if (S.n && S !== p) sessions.push(S);
+  });
+  const rows = [...byW.values()]; if (!rows.length) return { rows, sessions, ref: 0, proj: null, recent: false, val: x => x.e, max: x => x.e };
+  const fit = !typed || rows.some(r => r.w === typed.w && r.best.e >= typed.e) ? rows : rows.filter(r => r.w !== typed.w).concat({ w: typed.w, best: typed });
+  const base = holdBase(fit, typed ? [{ at: Date.now(), holds: [typed] }].concat(sessions) : sessions), max = x => (x.w + base) / holdF(x.e);   // the most you could hold for six seconds, your own share included
+  const eq = (x, to) => { const f = (to + base) / max(x); return x.w === to ? x.e : f > 1.09 ? 0 : Math.max(0, holdT(f)); };   // what that hold is worth in seconds at another weight; 0: too heavy to hold
+  sessions.forEach(S => { S.best = S.holds.reduce((b, x) => !b || max(x) > max(b) ? x : b, null); S.max = max(S.best); S.long = Math.max(...S.holds.map(x => x.e)); });
+  const work = holdHard(rows).sort((a, b) => (b.n - a.n) || (a.w - b.w)), known = work.length > 1; let ref = work[0].w;    // the weight you work at most often
+  if (sessions.some(S => work.some(r => r.w === S.best.w) && eq(S.best, ref) < 3)) ref = Math.min(...work.map(r => r.w));   // unless some of your holds could not have been done there
+  const seen = new Map(), recent = rows.filter(r => r.d90);
+  sessions.slice().reverse().forEach(S => {                                 // oldest first, so a record is one that was a record that day
+    S.eq = eq(S.best, ref);
+    S.rec = S.holds.filter(x => seen.has(x.w) && x.e > seen.get(x.w) && ![...seen].some(([w, e]) => w > x.w && e >= x.e) && !S.holds.some(q => q.w > x.w && q.e >= x.e))   // a warm-up held a second longer is no record
+      .reduce((b, x) => !b || max(x) > max(b) ? x : b, null);
+    S.holds.forEach(x => seen.set(x.w, Math.max(seen.get(x.w) || 0, x.e)));
+  });
+  const curve = w => Math.max(0, ...(recent.length ? recent : rows).map(r => eq(r.d90 || r.best, w))), lim = 1.5 * Math.max(...rows.map(r => r.best.e)), topW = Math.max(...rows.map(r => r.w));
+  rows.forEach(r => {
+    const c = Math.min(lim, curve(r.w)), D = [...r.days.values()].filter(s => s >= c / 2 || !recent.some(q => q.w > r.w && q.d90.e >= s)), n = D.length, m = Math.min(8, n);   // its days, newest first, without those that were only a warm-up
+    const g = n > 3 ? linearRegression(D.slice(0, 8).map((s, i) => ({ x: -i, y: Math.log(s) }))) : null;
+    const own = g ? Math.exp(g.intercept + g.slope * (0.7 - 0.3 * (m - 1) / 2)) : Math.max(0, ...D);   // where the line is heading next time, with 0.7 of its slope
+    r.pred = n ? Math.exp((n * Math.log(own) + 2 * Math.log(Math.max(c, own))) / (n + 2)) : recent.length ? c : null;
+    const luck = g ? 0 : HOLD_LUCK * [0, 0, 0.56, 0.85][n];                 // the best of n days stands this many spreads above a usual one
+    r.pw = recent.length ? Math.round(100 / (1 + Math.exp(-(Math.log(Math.max(0.1, r.pred)) - luck - Math.log(r.best.e + 1)) / HOLD_SPREAD))) : null;   // nothing in 90 days: no odds
+  });
+  // a weight never held: only where the numbers can carry it (not above the heaviest while your own share is a guess, not past ten minutes)
+  const proj = w => { const c = curve(w), p = c < 3 || c > 600 || (!known && w > topW) ? 0 : c, e = p >= 30 ? Math.round(p / 5) * 5 : Math.round(p); return { w, proj: true, best: p ? { e, r: e, w, date: null } : null, last: null, d90: null, tot: 0, n: 0, pred: p || null, pw: null }; };
+  return { rows, sessions, ref, base, proj, recent: recent.length > 0, val: x => eq(x, ref), max };
+}
 /* feat 565 — the weights never logged, filled in. With 4+ logged weights that all sit on one obvious step (every gap
    a multiple of the smallest one), each missing rung, and the rungs on up to the ⚖️ max, gets a PROJECTED row: the
    reps the projection e1RM (R.cap) predicts there, and its PR odds. Funky stacks show no clear step, so no rows,
@@ -49701,22 +49841,20 @@ function openWeightListEditor(start, logged, onSave, varUuid) {
 }
 function exWeightGaps(R, varUuid) {
   const ws = R.rows.map(r => r.w).sort((a, b) => a - b);
-  const projRow = (w) => { const r = Math.max(1, Math.round(30 * (R.cap / w - 1))); const odds = need => Math.round(100 / (1 + Math.exp(-((30 * (R.cap / w - 1)) - need) / 1.5)));
-    return { w, proj: true, best: { e: estimated1RM(w, r), r, date: null }, last: null, d90: null, pw: odds(1), pv: odds(e1NeedAt(w, R.allBest)) }; };
+  const projRow = R.proj || ((w) => { const r = Math.max(1, Math.round(30 * (R.cap / w - 1))); const odds = need => Math.round(100 / (1 + Math.exp(-((30 * (R.cap / w - 1)) - need) / 1.5)));
+    return { w, proj: true, best: { e: estimated1RM(w, r), r, date: null }, last: null, d90: null, pw: odds(1), pv: odds(e1NeedAt(w, R.allBest)) }; });   // feat 946 — holds bring their own
   const mine = exWeightRungs(varUuid);
   if (mine) { if (!ws.length) return []; const have = new Set(ws.map(w => Math.round(w * 100))); return mine.filter(w => !have.has(Math.round(w * 100))).map(projRow); }   // your list: every weight on it you have not logged yet
   if (ws.length < 4) return [];
   const step = Math.min(...ws.slice(1).map((w, i) => w - ws[i]));
   const onStep = d => Math.abs(d / step - Math.round(d / step)) < 1e-6;
   if (!(step > 0) || !ws.every(w => onStep(w - ws[0]))) return [];
-  const top = Math.max(ws[ws.length - 1], exMaxW(varUuid) || 0), have = new Set(ws.map(w => Math.round(w / step)));
+  const top = Math.max(ws[ws.length - 1], exMaxW(varUuid) || 0), have = new Set(ws.map(w => Math.round((w - ws[0]) / step)));
   const out = [];
-  for (let k = Math.round(ws[0] / step); k * step <= top + 1e-9; k++) {
+  for (let k = 1; ws[0] + k * step <= top + 1e-9; k++) {   // feat 946 — counted from the lightest weight: 25, 35, 55 is missing 45, not 50
     if (have.has(k)) continue;
     if (out.length >= 40) return [];
-    const w = Math.round(k * step * 100) / 100, r = Math.max(1, Math.round(30 * (R.cap / w - 1)));
-    const odds = need => Math.round(100 / (1 + Math.exp(-((30 * (R.cap / w - 1)) - need) / 1.5)));
-    out.push({ w, proj: true, best: { e: estimated1RM(w, r), r, date: null }, last: null, d90: null, pw: odds(1), pv: odds(e1NeedAt(w, R.allBest)) });
+    const p = projRow(Math.round((ws[0] + k * step) * 100) / 100); if (p.best) out.push(p);   // feat 946 — a hold: not the weights too heavy to hold
   }
   return out;
 }
@@ -50197,11 +50335,12 @@ function prefillTargetWeight(w) {
 let _wtSort = { col: 'w', dir: -1 };
 function _wtSortVal(row, col) {
   return col === 'w' ? row.w
-    : col === 'best' ? row.best.e
+    : col === 'best' ? (row.best ? row.best.e : -1)
+    : col === 'bh' ? row.eq
     : col === 'last' ? (row.last ? new Date(row.last.date).getTime() : -1)
     : col === 'd90' ? (row.d90 ? row.d90.e : -1)
     : col === 'obj' ? (row.obj ? row.obj.tier : -1) // feat 440
-    : col === 'pw' ? row.pw : row.pv;
+    : row[col] == null ? -1 : row[col];              // pw, pv; feat 946 — a hold's total, a session's date
 }
 const _wtPctColor = (p) => `color:hsl(${Math.round(Math.max(0, Math.min(100, p)) * 1.2)},65%,var(--pct-l, 52%));font-weight:700;`; // feat 439 — 0% red → 100% green
 /* ---- feat 515 — the All-weights CHART view ----
@@ -50223,10 +50362,74 @@ let _wtSlide = 0;                                         // which bottom chart 
 const _wtHidden = new Set();                              // series switched off in the legend — sticks while the app is open
 function _wtVal(row, key) {
   if (key === 'bestR' || key === 'lastR') { const x = row[key === 'bestR' ? 'best' : 'last'], r = x ? +x.r : NaN; return r > 0 ? r : null; }
-  if (key === 'dPR' || key === 'dLast') { const x = row[key === 'dPR' ? 'best' : 'last']; if (!x || !x.date) return null; const d = Math.floor((Date.now() - new Date(x.date).getTime()) / 86400000); return d >= 0 ? d : 0; }
-  if (key === 'pw' || key === 'pv') return (row[key] == null || isNaN(row[key])) ? null : row[key];
-  const x = row[key]; return (x && x.e > 0) ? x.e : null;
+  if (key === 'dPR' || key === 'dLast') { const x = row[key === 'dPR' ? 'best' : 'last']; if (!x || !x.date) return null; return Math.max(0, daysBack(x.date)); }
+  const x = row[key]; if (typeof x === 'number') return isNaN(x) ? null : x;   // PR odds; feat 946 — a total, a prediction
+  return (x && x.e > 0) ? x.e : null;
 }
+/* feat 946 — what a view of the chart is made of: the x axis, the top plot, the carousel under it, and how a point is said and loaded.
+   WT_LIFT is the lifts' (feats 515 / 576, unchanged); holdView builds the two for holds. A series is [key, name, end label, colour,
+   dashed]; a name is an English key or a function that has already translated it. */
+// i18n-keys: Best e1RM | 90-day best | Last session | Odds of a PR at this weight | Odds of a new overall best | Most reps ever | Reps last time | Days since the record at this weight | Days since you last did this weight | Best | Wt | All
+const WT_LIFT = {
+  xv: r => r.w, ticks: (a, b) => _wtTicks(a, b, 5).filter(v => v >= a && v <= b), label: v => v,
+  top: { id: 'e1', series: WT_SERIES_E1, opt: {}, title: () => t('Estimated 1RM at each weight ({u})', { u: escapeHtml(state.unit || 'lb') }),
+    aria: asc => 'Estimated 1RM by weight: best, 90-day best and last session, ' + asc.length + ' weights from ' + asc[0].w + ' to ' + asc[asc.length - 1].w + ' ' + escapeHtml(state.unit || 'lb') + '. The table view lists every value.' },
+  slides: WT_SLIDES, slideTitle: sl => _wtSlideTitle(sl.id), slide: i => i == null ? _wtSlide : (_wtSlide = i),
+  slideAria: sl => sl.id === 'reps' ? 'Reps by weight: the most ever and the last time. The table view lists every value.'
+    : sl.id === 'days' ? 'Days since the record and since the last set, by weight. The table view lists every value.'
+    : 'PR odds by weight, 0 to 100 percent. The table view lists every value.',
+  empty: () => 'Log at least two different weights to see them charted.',
+  pick: asc => { let top = 0; asc.forEach((r, i) => { if ((_wtVal(r, 'best') || 0) > (_wtVal(asc[top], 'best') || 0)) top = i; }); return top; },   // the best e1RM: the headline
+  head: r => r.w + ' ' + (state.unit || 'lb') + (r.obj ? ' · ' + r.obj.label : ''), load: r => r.w,
+  src: x => x.w + '×' + x.r,
+};
+const _hdSlide = { w: 0, s: 0 }, _hdHidden = new Set();   // the carousel's place in each of the hold views, and the holds' own switched-off lines
+const _wtName = x => typeof x === 'function' ? x() : t(x);
+const _wtShown = (s, V) => { const off = V && V.hidden || _wtHidden, on = s.filter(([k]) => !off.has(k)); return on.length ? on : s; };   // a line switched off in one view may be the only one of another: it shows there
+// ticks for seconds: whole, familiar steps of a clock
+function _clockStep(span, n) { const raw = Math.max(1, span) / n; return [1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 900, 1800, 3600].find(x => x >= raw) || Math.ceil(raw / 3600) * 3600; }
+function _hdTicks(lo, hi, n) {
+  const step = _clockStep(hi - lo, n), out = [];
+  for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-6; v += step) out.push(v);
+  return out;
+}
+function holdWeightTxt(w) { return w ? w + ' ' + (state.unit || 'lb') : t('bodyweight'); }
+// i18n-keys: Longest | 90-day best | Last session | What your recent holds predict | Predicted | Odds of a longer hold at this weight | Total time at this weight | Total time | Total | As if | Sets | Heaviest weight | Heaviest | Last | 90d | PR
+function holdView(R, by, loads) {
+  const u = escapeHtml(state.unit || 'lb'), cmp = R.rows.length > 1, clock = { clock: true }, read = t('Use the left and right arrow keys to read each point.');
+  const base = { ref: R.ref, hidden: _hdHidden, slide: i => i == null ? _hdSlide[by] : (_hdSlide[by] = i), slideTitle: sl => sl.title(), slideAria: sl => sl.title() + '. ' + read, src: x => fmtHoldSet(x.w, x.e) };
+  if (by === 'w') return Object.assign(base, {
+    xv: r => r.w, label: v => v || 'BW', ticks: (a, b) => R.rows.map(r => r.w).sort((x, y) => x - y).reduce((k, w) => !k.length || w - k[k.length - 1] >= (b - a) / 8 ? k.concat(w) : k, []),   // the weights you use, not round numbers
+   
+    top: { id: 'hold', opt: clock, title: () => t('Hold time at each weight ({u})', { u }), aria: () => t('Hold time at each weight ({u})', { u }) + '. ' + read,
+      series: [['best', 'Longest', 'Longest', '--s1'], ['d90', '90-day best', '90d', '--s2'], ['last', 'Last session', 'Last', '--s3'], ['pred', 'What your recent holds predict', 'Predicted', '--s4', true]] },
+    slides: [{ id: 'hpr', title: () => t('Odds of a longer hold at each weight'), series: [['pw', 'Odds of a longer hold at this weight', 'PR', '--s5']], opt: { pct: true, lo: 0, hi: 100 } },
+      { id: 'htot', title: () => t('Total time at each weight'), series: [['tot', 'Total time at this weight', 'Total', '--s1']], opt: { clock: true, lo: 0 } },
+      { id: 'days', title: () => _wtSlideTitle('days'), series: WT_SERIES_DAYS, opt: { lo: 0 }, suffix: 'd' }],
+    empty: () => t('Log at least two different weights to see them charted.'), pick: asc => asc.findIndex(r => r.w === R.ref), head: r => holdWeightTxt(r.w), load: r => loads ? r.w : null });   // opens on the weight you hold most often
+  const asIf = () => t('Best hold, as if at {w}', { w: holdWeightTxt(R.ref) });
+  return Object.assign(base, {
+    xv: r => r.at, ticks: (a, b) => [0, 1, 2, 3].map(i => a + (b - a) * i / 3), label: (v, X) => escapeHtml(appFont.fmt.custom(new Date(v), X.b - X.a > 330 * 864e5 ? { month: 'short', year: 'numeric' } : { month: 'short', day: 'numeric' })),
+    top: { id: 'sess', opt: clock, title: () => cmp ? asIf() : t('Longest each session'), aria: () => (cmp ? asIf() : t('Longest each session')) + '. ' + read,
+      series: cmp ? [['eq', asIf, 'As if', '--s1'], ['long', 'Longest', 'Longest', '--s3']] : [['long', 'Longest', 'Longest', '--s1']] },
+    slides: [{ id: 'stot', title: () => t('Total time each session'), series: [['tot', 'Total time', 'Total', '--s2']], opt: { clock: true, lo: 0 } },
+      { id: 'sn', title: () => t('Sets each session'), series: [['n', 'Sets', 'Sets', '--s3']], opt: { lo: 0, whole: true } },
+      ...(cmp ? [{ id: 'stop', title: () => t('Heaviest weight each session ({u})', { u }), series: [['top', 'Heaviest weight', 'Heaviest', '--s4']], opt: {} }] : [])],
+    empty: () => t('Log this in at least two sessions to see a chart.'), pick: asc => asc.length - 1,   // the latest session
+    head: r => appFont.fmt.date(new Date(r.date)) + ' · ' + fmtHoldSet(r.best.w, r.best.e), load: r => loads && (cmp || r.best.w) ? r.best.w : null });
+}
+function holdSetTxt(R, s) { return (R.rows.length > 1 && !R.sessions.some(S => S.holds.some(x => x.w === R.ref && x.e === Math.round(s))) ? '~' : '') + formatSecondsClock(s) + (R.rows.length > 1 ? ' ' + t('at {w}', { w: holdWeightTxt(R.ref) }) : ''); }   // "0:44", or "0:44 at 35 lb" when it is held at more than one weight
+function fmtHoldSet(w, s) { return (w ? w + '×' : '') + formatSecondsClock(s); }
+// a value of any series, in words
+function _wtFmt(k, v, V, r) {
+  return v == null ? '—' : (k === 'pw' || k === 'pv') ? Math.round(v) + '%' : (k === 'bestR' || k === 'lastR') ? t.n('{count} rep', '{count} reps', v, { count: v }) : (k === 'dPR' || k === 'dLast') ? (v === 0 ? t('today') : agoDays(v))
+    : k === 'n' ? t.n('{n} set', '{n} sets', v, { n: v }) : k === 'eq' ? (r && r.best.w === V.ref ? '' : '~') + formatSecondsClock(v) : k === 'top' ? holdWeightTxt(v) : V.top.opt.clock ? formatSecondsClock(v) : String(Math.round(v));
+}
+// the plot's frame: the same left and right margins for both plots, so they line up
+// what a line says at its right-hand end, and the margin that takes the longest of them
+const _wtEnd = (s, v, opt) => _wtName(s[2]) + (document.documentElement.dir === 'rtl' ? '\u200e ' : ' ') + (opt.clock ? formatSecondsClock(v) : s[0] === 'top' ? v : Math.round(v)) + (opt.pct ? '%' : (opt.suffix || ''));
+function _wtAxis(asc, W, V) { const sl = V.slides[V.slide()] || V.slides[0], ends = [[V.top.series, V.top.opt], [sl.series, Object.assign({ suffix: sl.suffix }, sl.opt)]].flatMap(([g, opt]) => _wtShown(g, V).map(s => { const r = asc.slice().reverse().find(r => _wtVal(r, s[0]) != null); return r ? _wtEnd(s, _wtVal(r, s[0]), opt).length : 0; }));
+  const ML = asc.some(r => r.tot >= 3600) ? 50 : 38, MR = Math.min(110, Math.max(62, 10 + 6 * Math.max(0, ...ends))), a = V.xv(asc[0]), b = V.xv(asc[asc.length - 1]); return { W, ML, MR, xv: V.xv, a, b, V, xs: v => ML + ((v - a) / ((b - a) || 1)) * (W - ML - MR) }; }
 // clean tick values across [lo, hi] (1-2-5 steps)
 function _wtTicks(lo, hi, n) {
   const span = Math.max(1e-9, hi - lo), raw = span / Math.max(1, n), mag = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / mag;
@@ -50234,7 +50437,12 @@ function _wtTicks(lo, hi, n) {
   for (let v = Math.ceil(lo / step) * step; v <= hi + step * 1e-6; v += step) out.push(Math.round(v * 1000) / 1000);
   return out;
 }
-// One plot. rows ascending by weight; X is shared by both plots so they line up vertically.
+// feat 946 — each line has a dot of its own shape (round, square, diamond) beside its colour
+const _wtShape = (s, V) => { const g = [V.top.series, ...V.slides.map(x => x.series)].find(g => g.includes(s)) || [s]; return g.indexOf(s) % 3; };
+function _wtMark(shape, x, y, r, cv, bare) {
+  const p = `fill="var(${cv})"${bare ? '' : ' stroke="var(--bg2)" stroke-width="2"'}`, X = x.toFixed(1), Y = y.toFixed(1), q = r * 0.95;
+  return shape === 1 ? `<rect x="${(x - q).toFixed(1)}" y="${(y - q).toFixed(1)}" width="${(2 * q).toFixed(1)}" height="${(2 * q).toFixed(1)}" ${p}/>` : shape === 2 ? `<rect transform="rotate(45 ${X} ${Y})" x="${(x - q).toFixed(1)}" y="${(y - q).toFixed(1)}" width="${(2 * q).toFixed(1)}" height="${(2 * q).toFixed(1)}" ${p}/>` : `<circle cx="${X}" cy="${Y}" r="${r}" ${p}/>`; }
+// One plot. rows ascending along x; X (_wtAxis) is shared by both plots so they line up vertically.
 function _wtPlotSvg(rows, series, X, opt) {
   const { W, ML, MR } = X, H = opt.h, MT = 8, MB = 20, PH = H - MT - MB;
   let lo = opt.lo, hi = opt.hi;
@@ -50243,26 +50451,30 @@ function _wtPlotSvg(rows, series, X, opt) {
     const fixedLo = opt.lo;
     lo = vals.length ? Math.min(...vals) : 0; hi = vals.length ? Math.max(...vals) : 1; const pad = Math.max(1, (hi - lo) * 0.08); lo -= pad; hi += pad;
     if (fixedLo != null) lo = fixedLo;                           // feat 576 — reps and days start at 0
+    else if (opt.clock) lo = Math.max(0, lo);
   }
-  const yt = _wtTicks(lo, hi, 4); lo = Math.min(lo, yt[0]); hi = Math.max(hi, yt[yt.length - 1]);
+  const say = v => opt.clock ? formatSecondsClock(v) : v;          // feat 946 — seconds read as a clock
+  const yt = (opt.clock ? _hdTicks : _wtTicks)(lo, hi, 4).filter(v => !opt.whole || Number.isInteger(v)); lo = Math.min(lo, yt[0]); hi = Math.max(hi, yt[yt.length - 1]);
   const ys = v => MT + PH - ((v - lo) / ((hi - lo) || 1)) * PH;
   const grid = yt.map(t => `<line class="grid" x1="${ML}" x2="${W - MR}" y1="${ys(t)}" y2="${ys(t)}"/>` +
-    `<text class="tick" x="${ML - 6}" y="${ys(t) + 3.5}" text-anchor="end">${t}${opt.pct ? '%' : ''}</text>`).join('');
-  const xt = _wtTicks(rows[0].w, rows[rows.length - 1].w, 5).filter(t => t >= rows[0].w && t <= rows[rows.length - 1].w);
+    `<text class="tick" x="${ML - 6}" y="${ys(t) + 3.5}" text-anchor="end">${say(t)}${opt.pct ? '%' : ''}</text>`).join('');
+  const xt = X.V.ticks(X.a, X.b).map(v => [v, X.V.label(v, X)]).filter((x, i, L) => !i || String(x[1]) !== String(L[i - 1][1]));   // feat 946 — two days of holds: each date once
+  const tight = (W - ML - MR) / Math.max(1, rows.length - 1) < 10;   // feat 946 — many sessions: small dots, so they do not rub out the line
   const xAxis = `<line class="axis" x1="${ML}" x2="${W - MR}" y1="${MT + PH}" y2="${MT + PH}"/>` +
-    xt.map(t => `<text class="tick" x="${X.xs(t)}" y="${MT + PH + 14}" text-anchor="middle">${t}</text>`).join('');
+    xt.map(([v, l]) => `<text class="tick" x="${X.xs(v)}" y="${MT + PH + 14}" text-anchor="middle">${l}</text>`).join('');
   const paths = [], dots = [], ends = [];
-  series.slice().reverse().forEach(([k, , short, cv]) => {          // the headline series (first) is drawn last, on top
+  series.slice().reverse().forEach(S => {  // the headline series (first) is drawn last, on top
+    const [k, , , cv, dashed] = S, shape = _wtShape(S, X.V);
     let d = '', prev = false, lastPt = null;
     rows.forEach(r => {
       const v = _wtVal(r, k);
       if (v == null) { prev = false; return; }                     // a gap is a gap — never bridged across a missing value
-      const x = X.xs(r.w), y = ys(v);
+      const x = X.xs(X.xv(r)), y = ys(v);
       d += (prev ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1); prev = true; lastPt = { x, y, v };
-      dots.push(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4" fill="var(${cv})" stroke="var(--bg2)" stroke-width="2"/>`);
+      if (!dashed) dots.push(_wtMark(shape, x, y, tight ? 2 : 4, cv, tight));
     });
-    if (d) paths.push(`<path d="${d}" fill="none" stroke="var(${cv})" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`);
-    if (lastPt) ends.push({ y: lastPt.y, txt: short + ' ' + Math.round(lastPt.v) + (opt.pct ? '%' : (opt.suffix || '')), pri: series.findIndex(x => x[0] === k) });
+    if (d) paths.push(`<path d="${d}" fill="none" stroke="var(${cv})" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"${dashed ? ' stroke-dasharray="5 5"' : ''}/>`);   // feat 946 — dashed: worked out, not logged
+    if (lastPt) ends.push({ y: lastPt.y, txt: escapeHtml(_wtEnd(S, lastPt.v, opt)), pri: series.findIndex(x => x[0] === k) });
   });
   // end labels where they fit; when two converge, keep the HEADLINE series' label (series order) and drop the rest
   // rather than stacking them away from their lines — the legend and the readout carry the dropped ones
@@ -50272,180 +50484,206 @@ function _wtPlotSvg(rows, series, X, opt) {
     ${grid}${xAxis}<line class="xhair" x1="0" x2="0" y1="${MT}" y2="${MT + PH}" visibility="hidden"/>${paths.join('')}${dots.join('')}
     <g class="wt-hl"></g>${endTxt}</svg>`;
 }
-function wtChartHtml(rows, width) {
-  const asc = rows.slice().sort((a, b) => a.w - b.w);
-  if (asc.length < 2) return '<div class="excar-empty">Log at least two different weights to see them charted.</div>';
-  const W = Math.max(280, Math.round(width)), ML = 38, MR = 62;
-  const w0 = asc[0].w, w1 = asc[asc.length - 1].w;
-  const X = { W, ML, MR, xs: w => ML + ((w - w0) / ((w1 - w0) || 1)) * (W - ML - MR) };
+function wtChartHtml(rows, width, V) {
+  V = V || WT_LIFT;
+  const asc = rows.slice().sort((a, b) => V.xv(a) - V.xv(b));
+  if (asc.length < 2) return `<div class="excar-empty">${V.empty()}</div>`;
+  const X = _wtAxis(asc, Math.max(280, Math.round(width)), V);
   // feat 576 — every legend entry is a switch: the lines overlap heavily, so any of them can be turned off. The
   // last one showing in a plot stays on (an empty plot helps nobody).
-  const legend = s => `<div class="wt-legend">${s.map(([k, name, , cv]) => `<button type="button" class="wt-leg${_wtHidden.has(k) ? ' off' : ''}" data-wt-series="${k}" aria-pressed="${!_wtHidden.has(k)}" title="${escapeAttr(_wtHidden.has(k) ? t('Show this line') : t('Hide this line'))}"><i class="wt-key" style="background:var(${cv})"></i>${escapeHtml(name)}</button>`).join('')}</div>`;
-  const shown = s => s.filter(([k]) => !_wtHidden.has(k));
-  const u = escapeHtml(state.unit || 'lb');
-  const same = asc.filter(r => { const v = shown(WT_SERIES_E1).map(([k]) => _wtVal(r, k)).filter(x => x != null).map(Math.round); return v.length > 1 && new Set(v).size < v.length; }).length;
-  const overlapNote = same >= Math.ceil(asc.length * 0.3) ? `<div class="wt-note">${t('Lines overlap wherever the values are equal — tap a weight to see every value, or tap a name above to hide that line.')}</div>` : '';
-  const sl = WT_SLIDES[_wtSlide] || WT_SLIDES[0];
-  const aria2 = sl.id === 'reps' ? 'Reps by weight: the most ever and the last time. The table view lists every value.'
-    : sl.id === 'days' ? 'Days since the record and since the last set, by weight. The table view lists every value.'
-    : 'PR odds by weight, 0 to 100 percent. The table view lists every value.';
+  const legend = s => { const on = _wtShown(s, V); return s.length < 2 ? '' : `<div class="wt-legend">${s.map(x => { const [k, name, , cv, dashed] = x, off = !on.includes(x); return `<button type="button" class="wt-leg${off ? ' off' : ''}" data-wt-series="${k}" aria-pressed="${!off}" title="${escapeAttr(off ? t('Show this line') : t('Hide this line'))}"><i class="wt-key ${dashed ? 'dash' : 'm' + _wtShape(x, V)}" style="--k:var(${cv})"></i>${escapeHtml(_wtName(name))}</button>`; }).join('')}</div>`; };
+  const top = V.top, said = v => top.opt.clock ? formatSecondsClock(v) : Math.round(v);
+  const same = asc.filter(r => { const v = _wtShown(top.series, V).map(([k]) => _wtVal(r, k)).filter(x => x != null).map(said); return v.length > 1 && new Set(v).size < v.length; }).length;
+  const overlapNote = same >= Math.ceil(asc.length * 0.3) ? `<div class="wt-note">${t('Lines overlap wherever the values are equal: tap a point to see every value, or tap a name here to hide its line.')}</div>` : '';
+  const cur = V.slides[V.slide()] ? V.slide() : 0, sl = V.slides[cur];
   return `<div class="wt-chart">
-    <div class="wt-chart-title">${t('Estimated 1RM at each weight ({u})', { u: (u) })}</div>${legend(WT_SERIES_E1)}${overlapNote}
-    ${_wtPlotSvg(asc, shown(WT_SERIES_E1), X, { h: 190, id: 'e1', aria: 'Estimated 1RM by weight: best, 90-day best and last session, ' + asc.length + ' weights from ' + w0 + ' to ' + w1 + ' ' + u + '. The table view lists every value.' })}
+    <div class="wt-chart-title">${escapeHtml(top.title())}</div>
+    ${_wtPlotSvg(asc, _wtShown(top.series, V), X, Object.assign({ h: innerHeight < 700 ? 150 : 190, id: top.id, aria: escapeAttr(top.aria(asc)) }, top.opt))}
+    ${legend(top.series)}${overlapNote}
     <div class="wt-car" role="group" aria-label="${escapeAttr(t('Second chart'))}">
       <button type="button" class="wt-car-btn" data-wt-car="-1" aria-label="${escapeAttr(t('Previous chart'))}">‹</button>
-      <div class="wt-chart-title" id="wt-car-title">${_wtSlideTitle(sl.id)}</div>
+      <div class="wt-chart-title" id="wt-car-title">${escapeHtml(V.slideTitle(sl))}</div>
       <button type="button" class="wt-car-btn" data-wt-car="1" aria-label="${escapeAttr(t('Next chart'))}">›</button>
     </div>
-    <div class="wt-car-dots">${WT_SLIDES.map((x, i) => `<button type="button" class="wt-car-dot${i === _wtSlide ? ' on' : ''}" data-wt-slide="${i}" aria-label="${escapeAttr(_wtSlideTitle(x.id))}" aria-current="${i === _wtSlide}"></button>`).join('')}</div>
+    <div class="wt-car-dots">${V.slides.map((x, i) => `<button type="button" class="wt-car-dot${i === cur ? ' on' : ''}" data-wt-slide="${i}" aria-label="${escapeAttr(V.slideTitle(x))}" aria-current="${i === cur}"></button>`).join('')}</div>
     ${legend(sl.series)}
-    ${_wtPlotSvg(asc, shown(sl.series), X, Object.assign({ h: 120, id: sl.id, aria: aria2, suffix: sl.suffix }, sl.opt))}
+    ${_wtPlotSvg(asc, _wtShown(sl.series, V), X, Object.assign({ h: 120, id: sl.id, aria: escapeAttr(V.slideAria(sl)), suffix: sl.suffix }, sl.opt))}
     <div class="wt-readout" aria-live="polite"></div></div>`;
 }
 // The hover/tap/keyboard layer. One selection drives a crosshair across BOTH plots and a docked readout listing every
 // series at that weight — a readout rather than a floating tooltip, because the sheet scrolls and phones have no hover.
 // Loading is the readout's button, never the tap itself, so exploring the chart cannot change the set by accident.
-function bindWtChart(root, rows, onLoad, keepSel) {
-  const asc = rows.slice().sort((a, b) => a.w - b.w);
+function bindWtChart(root, rows, onLoad, keepSel, V) {
+  V = V || WT_LIFT;
+  const asc = rows.slice().sort((a, b) => V.xv(a) - V.xv(b));
   const svgs = [...root.querySelectorAll('svg[data-wt-plot]')]; if (!svgs.length) return;
-  const W = parseFloat(svgs[0].getAttribute('width')), ML = 38, MR = 62;
-  const w0 = asc[0].w, w1 = asc[asc.length - 1].w, xs = w => ML + ((w - w0) / ((w1 - w0) || 1)) * (W - ML - MR);
-  const ro = root.querySelector('.wt-readout'), u = state.unit || 'lb';
+  const W = parseFloat(svgs[0].getAttribute('width')), X = _wtAxis(asc, W, V), xs = r => X.xs(V.xv(r));
+  const ro = root.querySelector('.wt-readout');
   const fd = d => appFont.fmt.date(new Date(d));
   let sel = 0;
-  const slide = () => WT_SLIDES[_wtSlide] || WT_SLIDES[0];
-  const fmtV = (k, v) => v == null ? '—' : (k === 'pw' || k === 'pv') ? Math.round(v) + '%' : (k === 'bestR' || k === 'lastR') ? t.n('{count} rep', '{count} reps', v, { count: v }) : (k === 'dPR' || k === 'dLast') ? (v === 0 ? t('today') : agoDays(v)) : String(Math.round(v));
+  const slide = () => V.slides[V.slide()] || V.slides[0];
+  const loadIt = r => { const w = V.load(r); if (w != null) onLoad(w); };
   const show = (i) => {
-    sel = Math.max(0, Math.min(asc.length - 1, i)); const r = asc[sel], x = xs(r.w);
+    sel = Math.max(0, Math.min(asc.length - 1, i)); const r = asc[sel], x = xs(r);
     svgs.forEach(svg => {
       const xh = svg.querySelector('.xhair'); xh.setAttribute('x1', x); xh.setAttribute('x2', x); xh.setAttribute('visibility', 'visible');
     });
     ro.textContent = '';
     const head = document.createElement('div'); head.className = 'wt-ro-head';
-    const w = document.createElement('span'); w.className = 'wt-ro-w'; w.textContent = r.w + ' ' + u + (r.obj ? ' · ' + r.obj.label : '');
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'wt-ro-load'; b.textContent = t('Load {w}', { w: (r.w) });
-    b.addEventListener('click', () => onLoad(r.w));
-    head.append(w, b); ro.append(head);
+    const w = document.createElement('span'); w.className = 'wt-ro-w'; w.textContent = V.head(r);
+    head.append(w);
+    if (V.load(r) != null) { const b = document.createElement('button'); b.type = 'button'; b.className = 'wt-ro-load'; b.textContent = t('Load {w}', { w: V.load(r) || 'BW' }); b.addEventListener('click', () => loadIt(r)); head.append(b); }
+    ro.append(head);
     root._wtSel = sel;
-    [...WT_SERIES_E1, ...slide().series].forEach(([k, name, , cv]) => {
+    [V.top.series, slide().series].forEach(g => { const on = _wtShown(g, V); g.forEach(x => {
+      const [k, name, , cv, dashed] = x;
       const v = _wtVal(r, k), row = document.createElement('div'); row.className = 'wt-ro-row';
-      const key = document.createElement('i'); key.className = 'wt-key'; key.style.background = 'var(' + cv + ')';
+      const key = document.createElement('i'); key.className = 'wt-key ' + (dashed ? 'dash' : 'm' + _wtShape(x, V)); key.style.setProperty('--k', 'var(' + cv + ')');
       const val = document.createElement('span'); val.className = 'wt-ro-v';
-      val.textContent = fmtV(k, v);
-      if (_wtHidden.has(k)) row.classList.add('off');
+      val.textContent = _wtFmt(k, v, V, r);
+      if (!on.includes(x)) row.classList.add('off');
       const lab = document.createElement('span'); lab.className = 'wt-ro-k';
-      const src = (k === 'best' || k === 'd90' || k === 'last') ? r[k] : null;
-      lab.textContent = name + (src && src.r ? ' · ' + src.w + '×' + src.r + (src.date ? ', ' + fd(src.date) : '') : '');
+      const src = (k === 'best' || k === 'd90' || k === 'last') ? r[k] : k === 'eq' ? r.best : null;   // the set behind the number
+      lab.textContent = _wtName(name) + (src && src.r ? ' · ' + V.src(src) + (src.date && k !== 'eq' ? ', ' + fd(src.date) : '') : '');
       row.append(key, val, lab); ro.append(row);
-    });
+    }); });
   };
   // readouts the set behind an e1RM need its weight, which exWeightRows keys by
   asc.forEach(r => ['best', 'last', 'd90'].forEach(k => { if (r[k] && r[k].w == null) r[k].w = r.w; }));
   const nearest = (svg, clientX) => {
     const rect = svg.getBoundingClientRect(), x = (clientX - rect.left) * (W / (rect.width || W));
-    let best = 0, dist = Infinity; asc.forEach((r, i) => { const d = Math.abs(xs(r.w) - x); if (d < dist) { dist = d; best = i; } });
+    let best = 0, dist = Infinity; asc.forEach((r, i) => { const d = Math.abs(xs(r) - x); if (d < dist) { dist = d; best = i; } });
     return best;
   };
   svgs.forEach(svg => {
-    svg.addEventListener('pointermove', e => show(nearest(svg, e.clientX)));
-    svg.addEventListener('pointerdown', e => show(nearest(svg, e.clientX)));
+    svg.addEventListener('pointermove', e => { if (!(root._wtPin && e.pointerType === 'mouse')) show(nearest(svg, e.clientX)); });
+    svg.addEventListener('pointerleave', () => { root._wtPin = false; });
+    svg.addEventListener('pointerdown', e => { root._wtPin = true; show(nearest(svg, e.clientX)); });   // feat 946 — a clicked point stays while the mouse travels to the Load button
     svg.addEventListener('keydown', e => {
       if (e.key === 'ArrowRight') { e.preventDefault(); show(sel + 1); }
       else if (e.key === 'ArrowLeft') { e.preventDefault(); show(sel - 1); }
-      else if (e.key === 'Enter') { e.preventDefault(); onLoad(asc[sel].w); }
+      else if (e.key === 'Enter') { e.preventDefault(); loadIt(asc[sel]); }
     });
   });
   // feat 576 — legend switches and the carousel redraw the chart in place, keeping the selected weight
   if (!root._wtBound) {
     root._wtBound = true;
-    const redraw = () => { const keep = root._wtSel; root.innerHTML = wtChartHtml(rows, W); bindWtChart(root, rows, onLoad, keep); };
+    const redraw = at => { const keep = root._wtSel, had = root.contains(document.activeElement); root.innerHTML = wtChartHtml(rows, W, V); bindWtChart(root, rows, onLoad, keep, V); const b = had && root.querySelector(at); if (b) b.focus({ preventScroll: true }); if (/car|slide/.test(at)) root.querySelectorAll('svg[data-wt-plot]')[1].scrollIntoView({ block: 'nearest' }); };   // feat 946 — the button pressed keeps the focus
+    const turn = by => { const n = V.slides.length; V.slide(((V.slides[V.slide()] ? V.slide() : 0) + by + n) % n); redraw('[data-wt-car="' + by + '"]'); };
     root.addEventListener('click', (e) => {
       const lg = e.target.closest('[data-wt-series]');
       if (lg) {
-        const k = lg.dataset.wtSeries, group = [WT_SERIES_E1, ...WT_SLIDES.map(x => x.series)].find(g => g.some(x => x[0] === k)) || [];
-        if (_wtHidden.has(k)) _wtHidden.delete(k);
-        else if (group.filter(x => !_wtHidden.has(x[0])).length > 1) _wtHidden.add(k);
+        const k = lg.dataset.wtSeries, group = [V.top.series, ...V.slides.map(x => x.series)].find(g => g.some(x => x[0] === k)) || [], off = V.hidden || _wtHidden, on = _wtShown(group, V);
+        if (!on.some(x => x[0] === k)) off.delete(k);
+        else if (on.length > 1) { group.forEach(x => on.includes(x) ? off.delete(x[0]) : off.add(x[0])); off.add(k); }   // feat 946 — from what is on screen
         else { toast(t('One line stays on')); return; }
-        redraw(); return;
+        redraw('[data-wt-series="' + k + '"]'); return;
       }
       const cb = e.target.closest('[data-wt-car]');
-      if (cb) { _wtSlide = (_wtSlide + (+cb.dataset.wtCar) + WT_SLIDES.length) % WT_SLIDES.length; redraw(); return; }
+      if (cb) { turn(+cb.dataset.wtCar); return; }
       const dot = e.target.closest('[data-wt-slide]');
-      if (dot) { _wtSlide = +dot.dataset.wtSlide; redraw(); return; }
+      if (dot) { V.slide(+dot.dataset.wtSlide); redraw('[data-wt-slide="' + dot.dataset.wtSlide + '"]'); return; }
     });
     // a sideways swipe on the second chart turns the carousel
     let sx = null;
     root.addEventListener('touchstart', (e) => { sx = e.target.closest('.wt-car, .wt-car-dots') ? e.touches[0].clientX : null; }, { passive: true });
-    root.addEventListener('touchend', (e) => { if (sx == null) return; const dx = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) > 40) { _wtSlide = (_wtSlide + (dx < 0 ? 1 : -1) + WT_SLIDES.length) % WT_SLIDES.length; redraw(); } }, { passive: true });
+    root.addEventListener('touchend', (e) => { if (sx == null) return; const dx = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) > 40) turn(dx < 0 ? 1 : -1); }, { passive: true });
   }
-  // open on the weight that holds the best e1RM — the headline, so the readout is useful before any touch
-  let top = 0; asc.forEach((r, i) => { if ((_wtVal(r, 'best') || 0) > (_wtVal(asc[top], 'best') || 0)) top = i; });
-  show(keepSel != null ? keepSel : top);
+  show(keepSel != null ? keepSel : V.pick(asc));   // opens on the view's headline point, so the readout is useful before any touch
 }
+let _hdBy = 'w';                                          // feat 946 — holds: the table by weight or by session; sticks while the app is open
 function showWeightTablePopup() {
-  const R = exWeightRows(pending.varUuid, pending.subUuid);
+  // feat 946 — a hold fills the same sheet with times: by weight when it has been held at more than one, and always by session
+  const hold = isHoldVar(pending.varUuid), R = (hold ? exHoldRows : exWeightRows)(pending.varUuid, pending.subUuid);
   if (!R.rows.length) return;
-  R.rows.forEach(r => { r.obj = objectiveSetTier(pending.varUuid, { w: r.w, r: r.best.r }); }); // feat 440 — 🌍 read at each weight's best reps
-  _wtSort = { col: 'w', dir: -1 };
+  const cmp = hold && R.rows.length > 1, multi = cmp || (hold && !!R.rows[0].w), loads = !hold || exMode(pending.varUuid).load !== 'none', bySess = () => hold && (!multi || _hdBy === 's' || (!cmp && _wtView === 'chart'));   // multi: something to list by weight; cmp: weights to compare
+  if (!hold) R.rows.forEach(r => { r.obj = objectiveSetTier(pending.varUuid, { w: r.w, r: r.best.r }); }); // feat 440 — 🌍 read at each weight's best reps
+  const sort0 = () => { _wtSort = { col: bySess() ? 'at' : 'w', dir: -1 }; }; sort0();
   const fd = (d) => appFont.fmt.date(new Date(d));
   const cell = (x) => x ? `${x.date ? '' : '~'}${Math.round(x.e)}<span class="wt-reps">×${x.r}</span><span class="wt-date">${x.date ? fd(x.date) : 'projected'}</span>` : '—'; // feat 440 — reps of the set behind each e1RM
   const hasObj = R.rows.some(r => r.obj); // biometrics present → show the 🌍 column
-  const COLS = [['w', 'Weight'], ['best', 'Best e1RM'], ['last', 'Last'], ['d90', '90d best'], ...(hasObj ? [['obj', '🌍']] : []), ['pw', 'PR wt'], ['pv', 'PR all']];
+  const held = (x) => x ? `${x.date ? '' : '~'}${formatSecondsClock(x.e)}<span class="wt-date">${x.date ? fmtAgo(x.date) : t('projected')}</span>` : '—';   // how long ago, not the date: six columns have to fit a phone, and the chart names the day
+  const tot = (r) => r.n ? `<td>${formatSecondsClock(r.tot)}<span class="wt-date">${t.n('{n} set', '{n} sets', r.n, { n: r.n })}</span></td>` : '<td>—</td>';
+  const odds = (p) => p == null ? '<td>—</td>' : `<td class="wt-idx" style="${_wtPctColor(p)}">${p}%</td>`;
+  const LIFT = [['w', 'Weight'], ['best', 'Best e1RM'], ['last', 'Last'], ['d90', '90d best'], ...(hasObj ? [['obj', '🌍']] : []), ['pw', 'PR wt'], ['pv', 'PR all']];
+  const cols = () => !hold ? LIFT : bySess()
+    ? [['at', t('Date')], [cmp ? 'bh' : 'long', cmp ? t('Best hold') : t('Longest')], ['tot', t('Total')]].concat(cmp ? [['eq', t('As if at {w}', { w: holdWeightTxt(R.ref) })]] : [])
+    : [['w', t('Weight ({u})', { u: escapeHtml(state.unit || 'lb') })], ['best', t('Longest')], ['last', t('Last')], ['d90', t('90d best')], ['pw', t('PR odds')], ['tot', t('Total')]];
   const close = () => { back.classList.remove('open'); setTimeout(() => back.remove(), 200); };
-  const back = document.createElement('div'); back.className = 'choice-backdrop';
-  const head = () => COLS.map(([k, l]) => `<th data-wt-col="${k}" class="${_wtSort.col === k ? 'on' : ''}">${l}${_wtSort.col === k ? (_wtSort.dir < 0 ? ' ▾' : ' ▴') : ''}</th>`).join('');
-  let gaps = exWeightGaps(R, pending.varUuid); // feat 565 — projected rows for the weights in between
+  const back = document.createElement('div'); back.className = 'choice-backdrop wt-back';
+  const head = () => cols().map(([k, l]) => { const on = _wtSort.col === k; return `<th data-wt-col="${k}" class="${on ? 'on' : ''}"${on ? ` aria-sort="${_wtSort.dir < 0 ? 'descending' : 'ascending'}"` : ''}><button type="button">${l}${on ? (_wtSort.dir < 0 ? ' ▾' : ' ▴') : ''}</button></th>`; }).join('');
+  let gaps = loads && (!hold || multi) ? exWeightGaps(R, pending.varUuid) : []; // feat 565 — projected rows for the weights in between
   const hideProj = () => !!(state.wtHideProj && state.wtHideProj[pending.varUuid]);
   const projBtn = () => (gaps.length ? `<button type="button" class="wt-proj-toggle" data-wt-proj>${hideProj() ? `Show ${gaps.length} projected weight${gaps.length === 1 ? '' : 's'}` : 'Hide projected weights'}</button>` : '')
     + `<button type="button" class="wt-proj-toggle" data-wt-rungs title="${escapeAttr(t('List the weights this exercise can really be set to'))}">${exWeightRungs(pending.varUuid) ? t('✏️ Edit my weight list') : t('✏️ Set the weight list')}</button>`; // feat 575
-  const tbody = () => (hideProj() ? R.rows : R.rows.concat(gaps)).slice().sort((a, b) => (_wtSortVal(a, _wtSort.col) - _wtSortVal(b, _wtSort.col)) * _wtSort.dir)
+  const sorted = (rows) => rows.slice().sort((a, b) => (_wtSortVal(a, _wtSort.col) - _wtSortVal(b, _wtSort.col)) * _wtSort.dir);
+  const rec = (r) => { const m = `<span title="${escapeAttr(t('A new record at that weight'))}">🏅</span>`; return !r.rec ? '' : r.rec === r.best ? ' ' + m : `<span class="wt-date">${m} ${fmtHoldSet(r.rec.w, r.rec.e)}</span>`; };   // the medal stands beside the hold that set the record
+  const tbody = () => bySess() ? sorted(R.sessions).map(r => `<tr><td class="wt-w">${fd(r.date)}</td><td>${fmtHoldSet(r.best.w, r.best.e)}${rec(r)}</td>${tot(r)}${cmp ? `<td>${r.eq < 1 ? '—' : (r.best.w === R.ref ? '' : '~') + formatSecondsClock(r.eq)}</td>` : ''}</tr>`).join('')
+    : hold ? sorted(hideProj() ? R.rows : R.rows.concat(gaps)).map(r => `<tr${loads ? ` data-wt-w="${r.w}" tabindex="0"` : ''}${r.proj ? ' class="wt-proj"' : ''}><td class="wt-w">${r.w || 'BW'}</td><td>${held(r.best)}</td><td>${held(r.last)}</td><td>${held(r.d90)}</td>${odds(r.pw)}${tot(r)}</tr>`).join('')
+    : sorted(hideProj() ? R.rows : R.rows.concat(gaps))
     .map(r => `<tr data-wt-w="${r.w}"${r.proj ? ' class="wt-proj"' : ''}><td class="wt-w">${r.w}</td><td>${cell(r.best)}</td><td>${cell(r.last)}</td><td>${cell(r.d90)}</td>${hasObj ? `<td>${r.obj ? `<span class="wt-obj obj-${r.obj.key}">${r.obj.label}</span>` : '—'}</td>` : ''}<td class="wt-idx" style="${_wtPctColor(r.pw)}">${r.pw}%</td><td class="wt-idx" style="${_wtPctColor(r.pv)}">${r.pv}%</td></tr>`).join('');
+  const medal = () => R.sessions.some(s => s.rec) ? ' 🏅 ' + (multi ? t('A new record at that weight') : t('A new record')) : '', from = () => R.recent ? t('PR odds: the chance of beating your longest next time, worked out from your holds of the last 90 days.') : t('No odds: nothing here in the last 90 days.');
+  const note = v => !hold ? '' : !bySess() ? from() : (cmp ? t('As if at {w}: about how long that hold would have lasted at {w}, so a heavy and a light session can be compared. An estimate.', { w: holdWeightTxt(R.ref) }) : one ? from() : '') + (v === 'chart' ? '' : medal());
+  const one = hold && !multi ? R.rows[0] : null, sum = one ? `<div class="wt-sum">${[[t('Longest'), one.best], [t('Last'), one.last], [t('90d best'), one.d90]].map(([l, x]) => `<div>${l}<b>${x ? formatSecondsClock(x.e) : '—'}</b>${x ? fmtAgo(x.date) : ''}</div>`).join('')}<div>${t('PR odds')}<b${one.pw == null ? '' : ` style="${_wtPctColor(one.pw)}"`}>${one.pw == null ? '—' : one.pw + '%'}</b></div></div>` : '';   // one weight, or none: its row, above the sessions
   back.innerHTML = `<div class="choice-sheet wt-sheet"><div class="choice-title">${t('All weights — tap one to load it')}</div>
-    <div class="wt-view-toggle" role="tablist"><button type="button" role="tab" data-wt-view="table">${t('Table')}</button><button type="button" role="tab" data-wt-view="chart">${t('Chart')}</button></div>
-    <div class="wt-table-wrap"><div class="wt-proj-bar">${projBtn()}</div><table class="wt-table"><thead><tr>${head()}</tr></thead><tbody>${tbody()}</tbody></table></div>
+    ${multi ? `<div class="wt-view-toggle" role="tablist" aria-label="${escapeAttr(t('List by'))}"><button type="button" role="tab" data-wt-by="w">${t('By weight')}</button><button type="button" role="tab" data-wt-by="s">${t('By session')}</button></div>` : ''}
+    <div class="wt-view-toggle" role="tablist" aria-label="${escapeAttr(t('Show as'))}"><button type="button" role="tab" data-wt-view="table">${t('Table')}</button><button type="button" role="tab" data-wt-view="chart">${t('Chart')}</button></div>
+    ${sum}<div class="wt-table-wrap"><div class="wt-proj-bar"></div><table class="wt-table${hold ? ' wt-hold' : ''}"><thead><tr></tr></thead><tbody></tbody></table></div>${hold ? '<div class="wt-note" data-wt-note></div>' : ''}
     <div class="wt-chart-wrap" hidden></div>
-    <div class="choice-actions"><button class="choice-btn" type="button" data-wt-fix>${t('🛠 Fix weights')}</button><button class="choice-btn" type="button">${t('Close')}</button></div></div>`;
+    <div class="choice-actions">${R.rows.some(r => r.w) ? `<button class="choice-btn" type="button" data-wt-fix>${t('🛠 Fix weights')}</button>` : ''}<button class="choice-btn" type="button">${t('Close')}</button></div></div>`;
+  const fill = () => { const had = back.contains(document.activeElement); back.querySelector('.wt-proj-bar').innerHTML = loads && !bySess() ? projBtn() : ''; back.querySelector('thead tr').innerHTML = head(); back.querySelector('tbody').innerHTML = tbody(); if (had && !back.contains(document.activeElement)) (back.querySelector('th.on button') || back.querySelector('.wt-sheet')).focus({ preventScroll: true }); };
   // feat 515 — Table | Chart. The chart is drawn when first shown (it needs the sheet's real width).
   const load = (w) => { close(); prefillTargetWeight(w); };
   const setView = (v) => {
     _wtView = v;
-    back.querySelector('.choice-title').textContent = v === 'chart' ? 'All weights — tap a point to inspect it' : 'All weights — tap one to load it';
+    back.querySelector('.choice-title').textContent = !hold ? (v === 'chart' ? 'All weights — tap a point to inspect it' : 'All weights — tap one to load it')
+      : v === 'chart' ? t('All times: tap a point to read it') : bySess() ? t('All times, session by session') : loads ? t('All times: tap a weight to load it') : t('By weight');
+    const byRow = back.querySelector('[data-wt-by]'); if (byRow) byRow.parentElement.style.display = v === 'chart' && !cmp ? 'none' : '';   // one weight: the chart is the sessions
+    back.querySelectorAll('[data-wt-by]').forEach(b => { const on = b.dataset.wtBy === (bySess() ? 's' : 'w'); b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+    const nt = back.querySelector('[data-wt-note]'); if (nt) { nt.textContent = note(v); nt.hidden = !nt.textContent || (v === 'chart' && R.recent && !(bySess() && cmp)); }
     back.querySelectorAll('[data-wt-view]').forEach(b => { const on = b.dataset.wtView === v; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
-    back.querySelector('.wt-table-wrap').hidden = v !== 'table';
+    back.querySelector('.wt-table-wrap').hidden = v !== 'table'; const sm = back.querySelector('.wt-sum'); if (sm) sm.hidden = v !== 'table';
     const cw = back.querySelector('.wt-chart-wrap'); cw.hidden = v !== 'chart';
-    if (v === 'chart' && !cw.dataset.drawn) {
-      cw.innerHTML = wtChartHtml(R.rows, cw.clientWidth || 420); cw.dataset.drawn = '1';
-      bindWtChart(cw, R.rows, load);
+    const which = bySess() ? 's' : 'w';
+    if (v === 'chart' && cw.dataset.drawn !== which) {
+      const V = hold ? holdView(R, which, loads) : null, rows = bySess() ? R.sessions : R.rows, box = document.createElement('div');   // a fresh box: the last view's handlers go with it
+      cw.replaceChildren(box); box.innerHTML = wtChartHtml(rows, cw.clientWidth || 420, V); cw.dataset.drawn = which;
+      bindWtChart(box, rows, load, null, V);
     }
   };
   back.addEventListener('click', (e) => {
     const vb = e.target.closest('[data-wt-view]');
     if (vb) { setView(vb.dataset.wtView); return; }
+    const bb = e.target.closest('[data-wt-by]');
+    if (bb) { _hdBy = bb.dataset.wtBy; sort0(); fill(); setView(_wtView); return; }
     if (e.target.closest('.wt-chart-wrap')) return; // the chart's own layer handles its taps
     if (e.target.closest('[data-wt-proj]')) { // feat 565 — per exercise, kept (some stacks are not even steps)
       state.wtHideProj = state.wtHideProj || {};
       if (hideProj()) delete state.wtHideProj[pending.varUuid]; else state.wtHideProj[pending.varUuid] = true;
-      saveState(); back.querySelector('.wt-proj-bar').innerHTML = projBtn(); back.querySelector('tbody').innerHTML = tbody(); return;
+      saveState(); fill(); return;
     }
     if (e.target.closest('[data-wt-rungs]')) { // feat 575 — the machine's real weights, by hand (feat 580: an editor, not a comma list)
       const v = pending.varUuid, cur = exWeightRungs(v) || R.rows.map(r => r.w).concat(gaps.map(g => g.w)).sort((a, b) => a - b);
       openWeightListEditor(cur, R.rows.map(r => r.w), (list) => {   // feat 595 — `v` lets it offer other exercises' weights
         setExWeightRungs(v, list);
-        gaps = exWeightGaps(R, v);
-        back.querySelector('.wt-proj-bar').innerHTML = projBtn(); back.querySelector('tbody').innerHTML = tbody();
+        gaps = exWeightGaps(R, v); fill();
         toast(exWeightRungs(v) ? t('Weight list saved') : t('Back to the automatic list'));
       }, v);
       return;
     }
     const th = e.target.closest('[data-wt-col]');
-    if (th) { const c = th.dataset.wtCol; _wtSort = { col: c, dir: _wtSort.col === c ? -_wtSort.dir : -1 }; back.querySelector('thead tr').innerHTML = head(); back.querySelector('tbody').innerHTML = tbody(); return; }
+    if (th) { const c = th.dataset.wtCol; _wtSort = { col: c, dir: _wtSort.col === c ? -_wtSort.dir : -1 }; fill(); return; }
     const tr = e.target.closest('[data-wt-w]');
     if (tr) { close(); prefillTargetWeight(parseFloat(tr.dataset.wtW)); return; }
     if (e.target.closest('[data-wt-fix]')) { close(); showFixWeightsPopup(); return; } // feat 429
     if (e.target === back || e.target.classList.contains('choice-btn')) close();
   });
-  document.body.appendChild(back);
+  back.addEventListener('keydown', (e) => {   // feat 946 — by keyboard: Enter on a row loads it
+    if (e.key === 'Enter' && e.target.matches('tr[data-wt-w]')) { e.preventDefault(); e.target.click(); }
+  });
+  fill(); document.body.appendChild(back);
   setView(_wtView);                                     // reopen in whichever view was used last
+  const sh = back.querySelector('.wt-sheet'); sh.tabIndex = -1; sh.style.outline = 'none'; sh.focus({ preventScroll: true });
   requestAnimationFrame(() => back.classList.add('open'));
 }
 /* ---- feat 429 — fix logged weights: rescale history where the machine's TOTAL weight was recorded
@@ -50581,7 +50819,7 @@ function showFixWeightsPopup() {
     }
     let pred, to, what, label;
     if (mode === 'squash') { to = num('#fixw-squash'); if (isNaN(to)) return { msg: t('Enter the weight to squash to') }; pred = w => w > to; what = `over ${to}${U} down to ${to}${U}`; label = t('⤵ Squash to {to}{unit}', { to, unit: U }); }
-    else { const from = num('#fixw-from'); to = num('#fixw-to'); if (isNaN(from) || isNaN(to) || from === to) return { msg: t('Enter two different weights') }; pred = w => Math.abs(w - from) < 1e-9; what = `at ${from}${U} to ${to}${U}`; label = t('✏️ Change {from} to {to}{unit}', { from, to, unit: U }); }
+    else { const from = num('#fixw-from'); to = num('#fixw-to'); if (isNaN(from) || isNaN(to) || from === to) return { msg: t('Enter two different weights') }; if (to < 0 && exMode(pending.varUuid).mode === 'time') return { msg: t('Enter a weight of 0 or more') };   /* feat 946 — a hold has no band help */ pred = w => Math.abs(w - from) < 1e-9; what = `at ${from}${U} to ${to}${U}`; label = t('✏️ Change {from} to {to}{unit}', { from, to, unit: U }); }
     const p = setVariationWeightsWhere(pending.varUuid, pred, to, false);
     if (!p.sets) return { msg: t('No logged sets match') };
     return { ok: true, msg: `${pl(p.sets, 'set')} in ${pl(p.sessions, 'session')} ${what}.`, label,
@@ -51883,6 +52121,7 @@ function revealLastSetRow() {
 // Compares the best set being saved against the trend it's coming into (feat 332). Empty for non-e1RM sets
 // (time/bodyweight/cardio score 0). Phrased for a text dialog.
 function saveSetsTrendComment(varUuid, validSets) {
+  if (isHoldVar(varUuid)) return '';   // feat 946
   const inc = Math.round((validSets || []).reduce((m, s) => Math.max(m, estimated1RMSet(s)), 0));
   if (!(inc > 0)) return '';
   const t = variationTrend(varUuid); // the trend coming in (pending sets aren't saved yet, so they're excluded)
@@ -52260,6 +52499,7 @@ document.querySelector('#trk-modal > .modal-footer')?.addEventListener('click', 
 });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
+    const pop = [...document.querySelectorAll('.choice-backdrop.open')].pop(); if (pop) { pop.click(); return; }   // feat 946 — the popup on top, never the page behind it
     const av = document.getElementById('anat-viewer'); // feat 455 — the chart viewer sits above everything
     if (av && av.classList.contains('open')) { if (typeof closeAnatomyViewer === 'function') closeAnatomyViewer(); return; }
     const gr = document.getElementById('guide-reader');
@@ -52310,7 +52550,7 @@ document.addEventListener('keydown', e => {
 document.addEventListener('click', uiTapFeedback, true);
 
 // feat 53 — single source of truth for the build stamp; auto-rewritten by the .githooks pre-commit hook.
-const APP_BUILD = 'build 661 · 2026-12-21 19:22';
+const APP_BUILD = 'build 662 · 2026-12-21 20:58';
 
 /* ============================================================
    REST TIMER RUNTIME (feat 51) — global bar + 1s tick.

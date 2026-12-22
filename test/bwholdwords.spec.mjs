@@ -30,14 +30,14 @@ const open = (page, mode, sessions, cur, bwDaysAgo = 1) => page.evaluate(({ mode
 }, { mode, sessions, cur, bwDaysAgo });
 
 test('feat 517 — a hold page says time, never reps or e1RM', async ({ page }) => {
-  // last time a 60 s bodyweight plank, before that 10 lb × 45 s — the plank is the longer hold, so it is "up"
+  // last time a 60 s bodyweight plank, before that 10 lb × 45 s — the plank is the better hold, so it is "up"
   const r = await open(page, 'time', [[0, 60, 2], [10, 45, 9]], [[10, '']]);
   const sheet = r.text.slice(0, r.text.indexOf('Save Sets'));
   expect(sheet).not.toMatch(/\breps?\b|e1RM|1RM/i);
-  expect(sheet).toMatch(/Up 33\.3% longest hold/);
+  expect(sheet, 'feat 946 — two weights are compared at one: a minute without the +10 lb is worth about the same as 45 s with it').toMatch(/1:00 is worth about the same as last time's 10×0:45/i);
   expect(sheet).toMatch(/🏅 10lb 0:45 .*→ 0:46 🏆/);     // the record hint under the open set
   expect(r.sort).toEqual(['order', 'weight', 'time']);
-  expect(r.wt, 'the All-weights table is all e1RM + Epley odds — not offered for a hold').toBe(false);
+  expect(r.wt, 'feat 946 — a hold has its own table and chart, of times (test/holdtable.spec.mjs)').toBe(true);
 });
 
 test('feat 517 — a hold at weight 0 gets an overload tag scored in seconds', async ({ page }) => {

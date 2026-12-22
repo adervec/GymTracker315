@@ -232,25 +232,21 @@ test('feat 572 — the three fixes are mutually exclusive, with one button that 
   expect(r.confirm).not.toMatch(/Multiply/);
 });
 
-test('feat 572 — a hold (no All-weights table) still has a way in to Fix weights', async ({ page }) => {
+test('feat 572 / 946 — Fix weights is in the hold table for a hold, and on the page for a pull-up, which has no table', async ({ page }) => {
   await page.goto('/gym-tracker.html', { waitUntil: 'load' });
   await page.waitForFunction(() => typeof showFixWeightsPopup === 'function' && VAR_INDEX.size > 0, null, { timeout: 15000 });
   const r = await page.evaluate(() => {
-    let hold; for (const [u] of VAR_INDEX) { if (exMode(u).mode === 'time') { hold = u; break; } }
-    if (!hold) return { none: true };
-    state.sessions = [{ id: 'h1', date: new Date(Date.now() - 3 * 864e5).toISOString(), endedAt: new Date(Date.now() - 3 * 864e5 + 3600e3).toISOString(),
-      exercises: [{ varUuid: hold, subUuid: null, sets: [{ w: 25, r: 40 }, { w: 45, r: 30 }] }] }];
-    saveState();
-    pending = { varUuid: hold, subUuid: null, sets: [{ w: '', r: '' }] };
-    openLogModal(); modalState.showPicker = false; renderModal();
-    const table = !!document.getElementById('trk-wt-expand'), btn = document.getElementById('trk-fixw-open');
-    if (btn) btn.click();
-    const opened = !!document.querySelector('.choice-backdrop #fixw-mode');
-    document.querySelectorAll('.choice-backdrop').forEach(b => b.remove()); closeLogModal();
-    return { table, hasBtn: !!btn, opened };
+    const go = pick => { let v = null; for (const [u] of VAR_INDEX) if (pick(exMode(u), u)) { v = u; break; }
+      state.sessions = [{ id: 'h1', date: new Date(Date.now() - 3 * 864e5).toISOString(), endedAt: new Date(Date.now() - 3 * 864e5 + 3600e3).toISOString(),
+        exercises: [{ varUuid: v, subUuid: null, sets: [{ w: 25, r: 40 }, { w: 45, r: 30 }] }] }];
+      saveState(); pending = { varUuid: v, subUuid: null, sets: [{ w: '', r: '' }] };
+      openLogModal(); modalState.showPicker = false; renderModal();
+      const table = document.getElementById('trk-wt-expand'), btn = document.getElementById('trk-fixw-open'), out = { found: !!v, table: !!table, btn: !!btn };
+      if (table) { table.click(); document.querySelector('.choice-backdrop [data-wt-fix]')?.click(); } else if (btn) btn.click();
+      out.opened = !!document.querySelector('.choice-backdrop #fixw-mode');
+      document.querySelectorAll('.choice-backdrop').forEach(b => b.remove()); closeLogModal(); return out; };
+    return { hold: go((M, u) => isHoldVar(u) && M.load !== 'none'), pullup: go(M => M.mode === 'bodyweight' && M.load === 'assist') };
   });
-  expect(r.none).toBeUndefined();
-  expect(r.table).toBe(false);     // the e1RM table makes no sense for a hold
-  expect(r.hasBtn).toBe(true);
-  expect(r.opened).toBe(true);
+  expect(r.hold).toEqual({ found: true, table: true, btn: false, opened: true });
+  expect(r.pullup).toEqual({ found: true, table: false, btn: true, opened: true });
 });
