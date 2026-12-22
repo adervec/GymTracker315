@@ -52749,7 +52749,7 @@ document.addEventListener('keydown', e => {
 document.addEventListener('click', uiTapFeedback, true);
 
 // feat 53 — single source of truth for the build stamp; auto-rewritten by the .githooks pre-commit hook.
-const APP_BUILD = 'build 666 · 2026-12-21 23:04';
+const APP_BUILD = 'build 667 · 2026-12-21 23:07';
 
 /* ============================================================
    REST TIMER RUNTIME (feat 51) — global bar + 1s tick.
@@ -55051,6 +55051,7 @@ initShakeNav(); // feat 348 — opt-in shake-to-open-current-exercise (no-op unl
    stopped here: an empty page for up to a minute, and no rest timer until the next reload. If the page cannot be drawn yet it is drawn as soon as
    everything has loaded, a tenth of a second later. (And it is drawn once now, not twice.) */
 try { navTo('workout', { replace: true }); } catch (_) { document.addEventListener('DOMContentLoaded', () => navTo('workout', { replace: true }), { once: true }); }
+try { checkAppMilestones(); bindAppMilestones(); } catch (_) {}   // once at the start, as render() does it: before anything compares the state with an earlier copy
 // feat 105 — probe audio output now and whenever devices change, for the headphone-only gate
 try { probeAudioOutput(); if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) navigator.mediaDevices.addEventListener('devicechange', probeAudioOutput); } catch (_) {}
 try { loadAnatomyImage(); } catch (_) {} // feat 118 — warm-load the custom anatomy chart from IndexedDB

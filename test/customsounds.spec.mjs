@@ -261,7 +261,7 @@ test('feat 587 — a sound pack carries every clip and each line\'s words and so
   expect(r.evilKeys).toEqual(['progress']);
   expect(r.evilMeta.name).toBe('‹img src=x onerror=1 ');                 // a name is text, never markup
   expect(r.evilMeta.vol).toBe(1);
-  expect(r.evilLine).toEqual(['voice', 'b x /b', undefined]);            // an unknown sound choice is ignored; words are cleaned
+  expect(r.evilLine).toEqual(['voice', '‹b x‹/b', undefined]);            // an unknown sound choice is ignored; words are cleaned
   expect(r.junk).toEqual([null, null, null]);
   await wipeClips(page);
 });
