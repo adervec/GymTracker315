@@ -5358,6 +5358,8 @@ input[type=text], input[type=number], input[type=file], select, textarea {
 .wt-sum { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 0 0 8px; } /* feat 946 — a hold done at one weight: its row, as four tiles */
 .save-failed { position: fixed; inset-inline: 0; bottom: 0; z-index: 9000; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: var(--danger, #b3261e); color: #fff; font-size: 14px; line-height: 1.45; }
 .save-failed span { flex: 1 1 220px; } .save-failed .choice-btn { flex: 0 0 auto; width: auto; min-height: 44px; }
+.key-list dl { display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; align-items: center; margin: 4px 0 14px; font-size: 14px; }
+.key-list dt, .key-list dd { margin: 0; } .key-list kbd { display: inline-block; min-width: 26px; padding: 3px 8px; border: 1px solid var(--border2); border-bottom-width: 2px; border-radius: 6px; background: var(--bg3); color: var(--text); font: inherit; font-size: 13px; text-align: center; }
 .wt-sum[hidden] { display: none; }
 .wt-table td.wt-better { color: var(--good-ink); }
 .wt-sum div { background: var(--bg3); border-radius: 8px; padding: 7px 4px; text-align: center; font-size: 12px; color: var(--text3); min-width: 0; }
@@ -14244,11 +14246,11 @@ async function _cloudOAuthHandleRedirect() {
   if (!pending || (!code && !err)) return false;
   if (!cloudOriginAllowed()) { // feat 132 — never complete a token exchange on an unauthorized origin (e.g. a fork)
     try { localStorage.removeItem(CLOUD_OAUTH_PENDING_KEY); } catch (_) {}
-    try { history.replaceState(null, '', cloudRedirectUri()); } catch (_) {}
+    try { history.replaceState(history.state, '', cloudRedirectUri() + location.hash); } catch (_) {}
     return false;
   }
   try { localStorage.removeItem(CLOUD_OAUTH_PENDING_KEY); } catch (_) {}
-  try { history.replaceState(null, '', cloudRedirectUri()); } catch (_) {} // scrub ?code from the address bar
+  try { history.replaceState(history.state, '', cloudRedirectUri() + location.hash); } catch (_) {} // scrub ?code from the address bar
   if (err) { cloudSetMeta({ lastError: 'authorization ' + err }); cloudStatus('⚠ Cloud connect cancelled'); return true; }
   try {
     const tok = await cloudOAuthExchange(pending.provider, code, pending.verifier, pending.redirectUri);
@@ -19535,7 +19537,7 @@ function promptDialog(opts) {
     const ok = () => { const v = input.value.trim(); finish(v || null); };
     sheet.querySelector('[data-pd="ok"]').addEventListener('click', ok);
     sheet.querySelector('[data-pd="cancel"]').addEventListener('click', () => finish(null));
-    input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); ok(); } else if (e.key === 'Escape') finish(null); });
+    input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); ok(); } else if (e.key === 'Escape') { e.preventDefault(); finish(null); } });
     back.appendChild(sheet);
     back.addEventListener('click', e => { if (e.target === back) finish(null); });
     document.body.appendChild(back);
@@ -34012,7 +34014,6 @@ function openGearSheet(id, ids, use) {   // use: offer the exercises it is for (
   if (!still) S.iv = setInterval(() => { if (!S.held && document.body.contains(el)) { S.yaw += 0.022; stage(); } }, 60);
 }
 document.addEventListener('click', e => { const b = e.target && e.target.closest && e.target.closest('[data-gear]'); if (b) { e.preventDefault(); openGearSheet(b.dataset.gear, (b.dataset.gearSet || '').split(',').filter(Boolean), !!b.dataset.gearUse); } });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && _gearSheet) closeGearSheet(); });
 /* GEAR:END */
 function renderEquipmentPage(main) {
   if (!main) return;
@@ -34043,17 +34044,72 @@ function _menuPrimary(id) {
   while (PAGES[id] && PAGES[id].kind === 'menu' && n++ < 6) id = PAGES[id].primary || (PAGES[id].children || [])[0];
   return id;
 }
+/* ---- feat 952 — BACK, ADDRESSES AND COMING BACK (house standards 36 and 39). The phone's Back left the app from any page, also with a sheet
+   open over it, and a reload always landed on Workout. Now each page is an entry in the browser's history with its own address (#/history).
+   Back closes what lies on top first, then goes a page back with the scroll where it was, and leaves the app only from the first page. A reload, or
+   a tab the phone had dropped, comes back to the same page, place and open exercise. Opened from its icon the app still starts on Workout (feat 241).
+   Every entry holds { gt: its number, page, y: scroll, sheet }. Entry 0 only catches the last Back. Chrome skips an entry made before the
+   reader has touched the page, so entry 1 is made at the first tap or key. _histI is the entry the browser is on, _navI the one the app wants to
+   be on: they differ for a moment after the app's own Back button, which moves at once and lets the browser catch up. ---- */
+const _openEl = id => { const e = document.getElementById(id); return e && e.classList.contains('open') ? e : null; };
+const LAYERS = [   // what can lie over a page, from the top down: [is it there?, close it]. Escape and Back both go through this one list.
+  [() => _hiit && !_hiit.done && !_hiit.paused, () => hiitPause()],                 // an interval block is paused, never thrown away
+  [() => isAnatomyViewerOpen(), () => closeAnatomyViewer()], [() => _gearSheet, () => closeGearSheet()], [() => isGuideOpen(), () => closeGuide()],
+  [() => [...document.querySelectorAll('.choice-backdrop.open')].pop(), e => e.click()],
+  [() => _openEl('osk-kb'), () => { const a = document.activeElement; if (a && a.blur) a.blur(); oskClose(); }], [() => _openEl('trk-numpad'), () => closeNumpad(true)],
+  [() => _openEl('media-wizard'), () => closeMediaWizard()], [() => document.getElementById('cst-pop'), e => e.remove()], [() => _openEl('motion-modal'), () => closeMotionCarousel()],
+  [() => _openEl('media-modal'), () => closeExerciseMedia()], [() => _openEl('strava-modal'), () => closeStravaModal()], [() => _openEl('trk-notes-modal'), () => closeNotesModal()],
+  [() => _openEl('nav-tree'), () => closeNavTree()], [() => _openEl('sound-menu'), () => closeSoundMenu()], [() => _openEl('settings-drawer'), () => closeSettingsDrawer()], [() => _openEl('help-panel'), () => closeHelp()],
+  [() => _openEl('trk-modal'), () => { closeLogModal(); render(); }],
+  [() => currentPage !== 'glossary' && currentPage !== 'anatomy' && _openEl('ref-gloss-panel'), () => closeGloss()],
+  [() => currentPage === 'history' && historyView === 'detail', () => { historyView = 'list'; historyKey = null; render(); }],   // a view inside a page: back to its list
+  [() => currentPage === 'plan-creator' && document.querySelector('#optpick-back, #plan-hist-back, #plan-back-btn'), e => e.click()],
+];
+function closeTopLayer() { for (const [is, shut] of LAYERS) { let e = null; try { e = is(); } catch (_) {} if (e) { shut(e); return true; } } return false; }
+let _navI = 0, _histI = 0, _histT = 0;
+function _histNote(o, addr) { try { window.history.replaceState({ ...(window.history.state || {}), ...o }, '', addr); } catch (_) {} }
+function _histPush(id) { _histNote({ y: Math.round(window.scrollY) }); try { window.history.pushState({ gt: _histI + 1, page: id }, '', '#/' + id); _navI = ++_histI; } catch (_) {} }
+function _backReady() { if (_histI === 0) _histPush(currentPage); }
+function _histStep(d) { if (_navI + d < 1) return; _navI += d; clearTimeout(_histT); _histT = setTimeout(() => { if (_histI !== _navI) window.history.go(_navI - _histI); }, 0); }
+function _pageFromAddr() { const m = /^#\/([\w-]+)/.exec(location.hash), d = m && PAGES[m[1]]; return d && d.kind !== 'menu' && d.render ? m[1] : null; }
+window.addEventListener('popstate', e => {
+  const s = e.state;
+  if (!s || s.gt == null) { const id = _pageFromAddr(); if (id) { _navI = ++_histI; navTo(id, { replace: true }); } return; }   // a link to #/history, or an address typed
+  const back = s.gt < _histI; _histI = s.gt;
+  if (_histI === _navI) { if (s.page !== currentPage) _histNote({ page: currentPage }, '#/' + currentPage); return; }             // the browser catching up with the app
+  if (back && closeTopLayer()) { window.history.forward(); return; }                                                                   // something lay on top: the page stays
+  _navI = _histI;
+  if (back && _histI === 0) { window.history.back(); return; }                                                                         // nothing left to go back to: leave
+  const id = PAGES[s.page] ? s.page : 'workout';
+  if (back) { if (_pageBack[_pageBack.length - 1] === id) _pageBack.pop(); _pageFwd.push(currentPage); } else { _pageBack.push(currentPage); if (_pageFwd[_pageFwd.length - 1] === id) _pageFwd.pop(); }
+  currentPage = id; _persistPage(); _pageEntry = true; renderCurrentPage(); requestAnimationFrame(() => window.scrollTo(0, s.y || 0));
+});
+['click', 'keydown'].forEach(n => document.addEventListener(n, _backReady, { capture: true, once: true }));
+let _scrollNote = 0;
+window.addEventListener('scroll', () => { clearTimeout(_scrollNote); _scrollNote = setTimeout(() => { if (_histI === _navI) _histNote({ y: Math.round(window.scrollY) }); }, 250); }, { passive: true });
+// the first page: the one in the address, with what was open on it; Workout otherwise. ?do= comes from a home-screen shortcut
+function openFirstPage() {
+  if (_pageFromAddr() && _pageFromAddr() !== 'workout' && document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', openFirstPage, { once: true }); return; }   // some pages need the scripts further down
+  try { window.history.scrollRestoration = 'manual'; } catch (_) {}
+  const s = window.history.state, was = s && s.gt != null ? s : null, todo = new URLSearchParams(location.search).get('do');
+  if (was) _navI = _histI = was.gt; else _histNote({ gt: 0 });
+  navTo(todo ? 'workout' : _pageFromAddr() || 'workout', { replace: true });
+  if (todo) { _histNote({}, location.pathname + '#/workout'); if (todo === 'start' && !getActiveSession()) startWorkout(); return; }
+  const rest = () => { if (was && was.sheet && pending.varUuid && getActiveSession()) openLogModal(); if (was && was.y) requestAnimationFrame(() => window.scrollTo(0, was.y)); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', rest, { once: true }); else rest();
+}
 function navTo(id, opts) {
   opts = opts || {};
   let def = PAGES[id]; if (!def) return;
   if (def.kind === 'menu') { id = _menuPrimary(id); def = PAGES[id]; if (!def) return; } // feat 221 — forward to content
   if (def.open && !def.render && def.kind !== 'menu') { def.open(); return; } // legacy opener — keep current page
   if (typeof modalState !== 'undefined' && modalState.open) closeLogModal(); // feat 427 — navigating anywhere closes the Exercise sheet, same as its ✕ (Workout/Plan tabs included)
+  if (opts.replace) _histNote({ gt: _histI, page: id }, '#/' + id); else if (id !== currentPage) { _backReady(); _histPush(id); }   // feat 952
   if (!opts.replace && id !== currentPage) { _pageBack.push(currentPage); if (_pageBack.length > _PAGE_CAP) _pageBack.shift(); _pageFwd.length = 0; }
   currentPage = id; _persistPage(); _pageEntry = true; renderCurrentPage();
 }
-function navBack() { if (!_pageBack.length) { const par = pageDef(currentPage).parent; if (par) navTo(par, { replace: true }); return; } _pageFwd.push(currentPage); currentPage = _pageBack.pop(); _persistPage(); renderCurrentPage(); }
-function navForward() { if (!_pageFwd.length) return; _pageBack.push(currentPage); currentPage = _pageFwd.pop(); _persistPage(); renderCurrentPage(); }
+function navBack() { if (!_pageBack.length) { const par = pageDef(currentPage).parent; if (par) navTo(par, { replace: true }); return; } _pageFwd.push(currentPage); currentPage = _pageBack.pop(); _histStep(-1); _persistPage(); renderCurrentPage(); }
+function navForward() { if (!_pageFwd.length) return; _pageBack.push(currentPage); currentPage = _pageFwd.pop(); _histStep(1); _persistPage(); renderCurrentPage(); }
 // feat 182/191/192 — top-bar Back: if the log-sets sheet is open, Back closes it (restores the page behind it);
 // otherwise pages (incl. Reference) live in the router history, so Back is just navBack().
 function topbarBack() { if (typeof modalState !== 'undefined' && modalState.open) { closeLogModal(); render(); return; } navBack(); }
@@ -47804,6 +47860,7 @@ function openLogModal() {
   document.getElementById('trk-modal').classList.add('open');
   _lockBodyForSheet(); // feat 419 — a page, not an overlay: no backdrop, and the page behind cannot touch-scroll (iOS-proof)
   _markExercisePage(); // feat 192
+  _histNote({ sheet: true });   // feat 952 — a reload opens it again
   if (typeof repCountArm === 'function' && repCountEnabled()) repCountArm(); // feat 616 — counting carries the 🎤 commands too
   else if (typeof exVoiceArm === 'function') exVoiceArm(); // feat 436 — the page's voice control (if enabled) listens while the sheet is open
 }
@@ -47878,7 +47935,7 @@ function closeLogModal() {
   if (typeof exVoiceDisarm === 'function') exVoiceDisarm(); // feat 436 — mic off with the sheet
   if (typeof repCountDisarm === 'function') repCountDisarm(); // feat 616
   if (typeof closeNumpad === 'function') closeNumpad(true); // feat 57 — don't leave the numpad sheet open
-  document.getElementById('trk-modal').classList.remove('open');
+  document.getElementById('trk-modal').classList.remove('open'); _histNote({ sheet: false });
   document.getElementById('trk-modal-backdrop').classList.remove('open');
   _unlockBodyForSheet();
   // Pending is intentionally NOT cleared
@@ -52697,18 +52754,26 @@ document.querySelector('#trk-modal > .modal-footer')?.addEventListener('click', 
   updateSaveBtn(); if (b.title) toast(b.title, 4000);
 });
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') {
-    const pop = [...document.querySelectorAll('.choice-backdrop.open')].pop(); if (pop) { pop.click(); return; }   // feat 946 — the popup on top, never the page behind it
-    const av = document.getElementById('anat-viewer'); // feat 455 — the chart viewer sits above everything
-    if (av && av.classList.contains('open')) { if (typeof closeAnatomyViewer === 'function') closeAnatomyViewer(); return; }
-    const gr = document.getElementById('guide-reader');
-    if (gr && gr.classList.contains('open')) { if (typeof closeGuide === 'function') closeGuide(); return; }
-    if (document.getElementById('help-panel').classList.contains('open')) closeHelp();
-    else if (document.getElementById('trk-notes-modal').classList.contains('open')) closeNotesModal();
-    else if (document.getElementById('trk-modal').classList.contains('open')) { closeLogModal(); render(); } // feat 137
-  }
+  if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === 'Escape') { if (!closeTopLayer() && currentPage !== 'workout') navBack(); return; }   // feat 952 — closes what is on top (one thing), else goes back
+  /* feat 952 — THE KEYS (house standard 43): the same in every app of this maker. Never while a text field has the focus. */
+  const ae = document.activeElement; if (ae && (ae.isContentEditable || /^(TEXTAREA|SELECT)$/.test(ae.tagName) || (ae.tagName === 'INPUT' && !/^(button|checkbox|radio|range)$/.test(ae.type)))) return;
+  const seen = s => [...document.querySelectorAll(s)].find(x => x.offsetParent && x.getClientRects().length), pop = document.querySelector('.choice-backdrop.open');
+  if (e.key === '?') { e.preventDefault(); if (pop && pop.querySelector('.key-list')) pop.click(); else showKeyList(); }
+  else if (pop) return;
+  else if (e.key === '/') { e.preventDefault(); let box = seen('#trk-picker-input, #plans-search, input[type="search"], #ref-gloss-search, #ref-search'); if (!box) { navTo('reference'); box = document.getElementById('ref-search'); } box.focus(); box.select(); }
+  else if (e.key === ' ' && !(ae && ae !== document.body && ae.matches('button, a, input, summary, [role="button"], [tabindex]'))) { const play = seen('[data-rs-play]'); if (_hiit && !_hiit.done) { e.preventDefault(); hiitToggle(); } else if (play) { e.preventDefault(); play.click(); } }
+  else if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !(ae && ae !== document.body && ae.matches('[tabindex], input, [role="tab"], svg'))) {   // the page before or after in this section
+    const bar = !_openEl('trk-modal') && seen('.reflect-pills'); if (!bar) return; const L = [...bar.children], i = L.findIndex(x => x.classList.contains('active')), d = (e.key === 'ArrowRight') === (document.documentElement.dir !== 'rtl') ? 1 : -1; if (L[i + d]) { e.preventDefault(); L[i + d].click(); } }
 });
-
+function showKeyList() {
+  const rows = [['?', t('Show or hide this list')], ['/', t('Search')], ['Esc', t('Close what is on top, or go back')], [t('Space'), t('Start or pause the animation or the intervals on screen')], ['← →', t('The page before or after in this section')], ['0–9 . :', t('Type into the number pad')], ['Enter', t('Next box on the number pad')]];
+  const back = document.createElement('div'); back.className = 'choice-backdrop';
+  back.innerHTML = `<div class="choice-sheet key-list" role="dialog" aria-label="${escapeAttr(t('Keys'))}"><div class="choice-title">${t('Keys')}</div><dl>${rows.map(([k, l]) => `<dt><kbd>${escapeHtml(k)}</kbd></dt><dd>${escapeHtml(l)}</dd>`).join('')}</dl><div class="choice-actions"><button class="choice-btn" type="button">${t('Close')}</button></div></div>`;
+  const close = () => { back.classList.remove('open'); setTimeout(() => back.remove(), 200); };
+  back.addEventListener('click', e => { if (e.target === back || e.target.classList.contains('choice-btn')) close(); });
+  document.body.appendChild(back); requestAnimationFrame(() => back.classList.add('open'));
+}
 /* ============================================================
    feat 452 — DESKTOP MODE. A fine pointer + hover is a mouse-driven desktop (touch phones/tablets report a
    coarse pointer / no hover). We expose that as `body.desktop` (drives the centered, denser layout above) and,
@@ -52749,7 +52814,7 @@ document.addEventListener('keydown', e => {
 document.addEventListener('click', uiTapFeedback, true);
 
 // feat 53 — single source of truth for the build stamp; auto-rewritten by the .githooks pre-commit hook.
-const APP_BUILD = 'build 667 · 2026-12-21 23:07';
+const APP_BUILD = 'build 668 · 2026-12-21 23:10';
 
 /* ============================================================
    REST TIMER RUNTIME (feat 51) — global bar + 1s tick.
@@ -55050,7 +55115,7 @@ initShakeNav(); // feat 348 — opt-in shake-to-open-current-exercise (no-op unl
 /* feat 950 — with a workout running, the page draws the muscle map, whose shapes are in a script further down. A reload in the middle of a workout
    stopped here: an empty page for up to a minute, and no rest timer until the next reload. If the page cannot be drawn yet it is drawn as soon as
    everything has loaded, a tenth of a second later. (And it is drawn once now, not twice.) */
-try { navTo('workout', { replace: true }); } catch (_) { document.addEventListener('DOMContentLoaded', () => navTo('workout', { replace: true }), { once: true }); }
+try { openFirstPage(); } catch (_) { document.addEventListener('DOMContentLoaded', openFirstPage, { once: true }); }   // feat 952 — a reload comes back to the page in the address
 try { checkAppMilestones(); bindAppMilestones(); } catch (_) {}   // once at the start, as render() does it: before anything compares the state with an earlier copy
 // feat 105 — probe audio output now and whenever devices change, for the headphone-only gate
 try { probeAudioOutput(); if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) navigator.mediaDevices.addEventListener('devicechange', probeAudioOutput); } catch (_) {}
@@ -63920,8 +63985,6 @@ function openAnatomyViewer(activeTerm) {
     ov.querySelector('#anat-viewer-close').addEventListener('click', closeAnatomyViewer);
     ov.querySelector('#anat-zoom-in').addEventListener('click', () => { _anatZoomIdx = Math.min(ANAT_ZOOMS.length - 1, _anatZoomIdx + 1); _anatApplyZoom(); });
     ov.querySelector('#anat-zoom-out').addEventListener('click', () => { _anatZoomIdx = Math.max(0, _anatZoomIdx - 1); _anatApplyZoom(); });
-    // the phone Back button / swipe-back closes it — the natural escape when an overlay covers the app nav
-    window.addEventListener('popstate', () => { if (isAnatomyViewerOpen()) { _anatViewerPushed = false; _anatHideViewer(); } });
   }
   const box = ov.querySelector('#anat-viewer-zoom');
   box.innerHTML = anatomyBodyHtml(activeTerm);
@@ -63930,7 +63993,7 @@ function openAnatomyViewer(activeTerm) {
   ov.querySelector('#anat-viewer-scroll').scrollTop = 0;
   ov.classList.add('open');
   document.body.style.overflow = 'hidden';
-  try { history.pushState({ anatViewer: 1 }, ''); _anatViewerPushed = true; } catch (e) {}
+  _backReady();   // feat 952 — Back closes it (LAYERS)
 }
 function _anatHideViewer() {
   const ov = document.getElementById('anat-viewer'); if (!ov) return;
@@ -63940,8 +64003,7 @@ function _anatHideViewer() {
 }
 function closeAnatomyViewer() {
   if (!isAnatomyViewerOpen()) return;
-  _anatHideViewer();                                                      // hide first — a hotspot tap opens the
-  if (_anatViewerPushed) { _anatViewerPushed = false; try { history.back(); } catch (e) {} } // glossary underneath
+  _anatHideViewer();
 }
 function toggleGlossChart() {
   glossChartOpen = !glossChartOpen;
@@ -63969,12 +64031,6 @@ document.getElementById('ref-gloss-clear').addEventListener('click', () => {
   glossSearch = '';
   renderGlossary();
   document.getElementById('ref-gloss-search').focus();
-});
-// Close on Escape
-document.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && document.getElementById('ref-gloss-panel').classList.contains('open')) {
-    if (currentPage === 'glossary' || currentPage === 'anatomy') navBack(); else closeGloss(); // feat 190
-  }
 });
 renderGlossCats();
 renderGlossary();
@@ -64270,22 +64326,17 @@ function openGuide(gid) {
       + '<iframe class="guide-reader-frame" id="guide-reader-frame" title="Guide" referrerpolicy="no-referrer"></iframe>';
     document.body.appendChild(ov);
     ov.querySelector('#guide-reader-back').addEventListener('click', closeGuide);
-    // The phone/browser Back button (and the swipe-back gesture) closes the reader — the
-    // natural "escape" on mobile, since the reader covers the app's top nav.
-    window.addEventListener('popstate', function () { if (isGuideOpen()) { _guidePushedState = false; _guideHide(); } });
   }
   ov.querySelector('#guide-reader-title').textContent = tpl.getAttribute('data-title') || 'Guide';
   const lb = ov.querySelector('#guide-reader-listen'); if (lb) lb.onclick = function () { startGuidePodcast(gid); }; // feat 275 — listen to this guide
   ov.querySelector('#guide-reader-frame').srcdoc = '<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' + tpl.innerHTML + buildGuideTheme();
   ov.classList.add('open');
   document.body.style.overflow = 'hidden';
-  if (!wasOpen) { try { history.pushState({ guideReader: 1 }, ''); _guidePushedState = true; } catch (e) {} }
+  _backReady();   // feat 952 — Back closes it (LAYERS)
 }
 function closeGuide() {
   if (!isGuideOpen()) return;
   _guideHide();
-  // pop the history entry we pushed on open so the device Back button stays in sync
-  if (_guidePushedState) { _guidePushedState = false; try { history.back(); } catch (e) {} }
 }
 renderCoaching();
 bindCoaching();

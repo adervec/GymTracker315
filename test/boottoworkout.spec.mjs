@@ -1,11 +1,11 @@
-// feat 241 — a refresh / PWA restart always lands on the Workout page. The router (currentPage) is the source
+// feat 241 — a PWA start always lands on the Workout page (feat 952: a refresh comes back to the page in the address). The router (currentPage) is the source
 // of truth; the legacy gt_panel restore used to re-surface a stale non-tracker panel (e.g. the Reference) on
 // boot, leaving a blank/wrong screen until you tapped the brand. Boot now navigates straight to Workout.
 import { test, expect } from '@playwright/test';
 
 const APP = '/gym-tracker.html';
 
-test('feat 241 — a refresh lands on Workout even after last browsing the Reference', async ({ page }) => {
+test('feat 241 — a fresh start lands on Workout even after last browsing the Reference; a refresh comes back to it (feat 952)', async ({ page }) => {
   await page.goto(APP, { waitUntil: 'load' });
   await page.waitForFunction(() => typeof navTo === 'function' && typeof switchPanel === 'function', null, { timeout: 15000 });
   // browse to the Reference (this persists the legacy gt_panel='panel-reference' that used to hijack boot)
@@ -14,15 +14,18 @@ test('feat 241 — a refresh lands on Workout even after last browsing the Refer
   expect(before.page).toBe('reference');
   expect(before.gt_panel).toBe('panel-reference');
   expect(before.active).toBe('panel-reference');
-  // a hard refresh
-  await page.reload({ waitUntil: 'load' });
+  // a refresh keeps the page that is in the address (house standard 36)
+  await page.reload({ waitUntil: 'load' }); await page.waitForFunction(() => currentPage === 'reference', null, { timeout: 15000 });
+  expect(await page.evaluate(() => document.querySelector('.panel.active')?.id)).toBe('panel-reference');
+  // opened again from its icon or a bookmark: no page in the address
+  await page.goto('about:blank'); await page.goto(APP, { waitUntil: 'load' });
   await page.waitForFunction(() => typeof currentPage !== 'undefined', null, { timeout: 15000 });
   const after = await page.evaluate(() => ({
     page: currentPage,
     active: document.querySelector('.panel.active')?.id,
     trkContent: /\S/.test(document.getElementById('trk-main')?.textContent || ''),
   }));
-  expect(after.page).toBe('workout');          // …yet a refresh opens to Workout
+  expect(after.page).toBe('workout');          // …yet a fresh start opens to Workout
   expect(after.active).toBe('panel-tracker');  // the tracker panel is surfaced (not the stale Reference)
   expect(after.trkContent).toBe(true);         // …and it actually rendered (no blank screen)
 });

@@ -3,6 +3,9 @@
   "date": "2026-12-21",
   "items": [
    "Reloading in the middle of a workout no longer shows an empty page, and the rest timer keeps going.",
+   "The phone's Back button stays in the app: it closes the open sheet first, then goes back a page to where you had scrolled. It leaves the app only from the first page.",
+   "Every page has its own address, and a reload comes back to the page, the place and the exercise you had open.",
+   "Hold the app's icon on your home screen for shortcuts: Start workout, Plans, History. On a computer, press ? for the list of keys.",
    "The app stays quick with years of training in it: with five years of workouts the Log page opens about three times faster.",
    "If the browser runs out of room and cannot save, the app now says so and offers a backup. It used to say nothing.",
    "Holds have their own table and chart now. On a plank, a dead hang, a plate pinch or anything else you log by time, \"All times\" shows your longest, last and 90-day best and the odds of beating your longest: by weight when you have added any, and session by session with the records marked. The chart draws your times against the weight, with a dashed line for what your recent holds predict. A heavy, short hold and a light, long one can now be compared, so adding weight no longer looks like a step back, and holds no longer get a one-rep max worked out from their seconds.",
