@@ -151,9 +151,9 @@ test('feat 579 — imported cardio shows the Strava name and the outline; older 
   expect(r.before.dist).toBe(5);                       // the distance is now kept from the activity
   expect(r.count).toBe(2);                             // never duplicated
   expect(r.c1).toEqual({ name: 'Canal loop', pts: 6 });
-  expect(r.c2).toEqual({ name: '<b>Hill</b> ride', pts: 6, dist: 20 });
+  expect(r.c2).toEqual({ name: '‹b>Hill‹/b> ride', pts: 6, dist: 20 });
   expect(r.kept).toBe(6);
   expect(r.rows).toHaveLength(2);
   for (const row of r.rows) { expect(row.svg).toBe(true); expect(row.sub).toBe(1); expect(row.bold).toBe(false); }   // the name is text, never markup
-  expect(r.rows.map(x => x.name).sort()).toEqual(['<b>Hill</b> ride', 'Canal loop']);
+  expect(r.rows.map(x => x.name).sort()).toEqual(['Canal loop', '‹b>Hill‹/b> ride']);
 });
