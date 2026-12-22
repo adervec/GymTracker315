@@ -2722,7 +2722,7 @@ RS_MOTIONS['neck'] = (eq, o) => {
       seg(sL, j, 0.7, 'iron'); seg(sR, j, 0.7, 'iron'); out.push(['ball', x(j), 1.6, 'steel']); seg(j, [pc[0], pc[1] + 10, 0], 0.7, 'iron');
       out.push(['disc', x(pc), 11, 'z', 'p10', 2.8]); }
     return out; };
-  let base, A = null, B = null, Mid = null, lab, cue, t = iso ? [1.0, 1.0, 1.0, 5.0] : [2.4, 0.8, 2.0, 1.0], props, track = 'head', cam, noPath, m = { traps: 0.7 }, view0, faceX = null;   // Mid: the middle key's own values, where it is not halfway
+  let base, A = null, B = null, Mid = null, lab, cue, t = iso ? [1.0, 1.0, 1.0, 5.0] : [2.4, 0.8, 2.0, 1.0], props, track = 'head', cam, noPath, m = { neck: 0.6, neckBack: 0.4 }, mSide = null, view0, faceX = null;   /* feat 956 — every neck drill lit the traps; now the front, the back or the side of the neck, whichever works */   // Mid: the middle key's own values, where it is not halfway
   const FACE = { k: 3.0, dx: 8, dy: 559, fx: 0 }, SAT = { k: 3.0, dx: 8, dy: 396, fx: 0 }, MOUTH = { k: 4.2, dx: -8, dy: 619, fx: 0 };   /* feat 905 — the face close-up (the head and shoulders fill the frame), stood and sat; closer still for work inside the mouth */
   /* feat 905 — THE MOUTH AT WORK, sat, close on the face (seen from the front unless the work shows better side on). The fields
      are the rig's own (mo, lip, puff, suck, tongue, tz, tup, palate) and blend key to key. jaw 'tongue': the tongue pressed up
@@ -2793,7 +2793,7 @@ RS_MOTIONS['neck'] = (eq, o) => {
   if (pos === 'stretch') {   // feat 855 — the side neck stretch: the ear tilts toward one shoulder, that side's hand over the head adding a gentle pull
     /* feat 938 — seat: sitting on a bench, the other hand holding the underside of the seat to keep that shoulder down (the upper trap stretch) */
     base = o.seat ? { pelvis: [0, 56], trunk: 90, look: 0, legs: { to: [40, RS.ankleY, 14], pole: [0.3, 1, 0.2] } } : _mStand(); A = { hs: 0 }; B = { hs: 36 };
-    const at = b => headAt(b)(1.5, (HR + 1.6) * 0.72, -(HR + 1.6) * 0.72);
+    const at = b => headAt(b)(1.5, (HR + 1.6) * 0.72, -(HR + 1.6) * 0.72); m = { neck: 0.8, traps: 0.6 }; mSide = { neck: -1, traps: -1 };
     base.arms = b => [{ to: at(b), pole: [0.15, 0.55, 1] }, o.seat ? { to: [2, 44, 17], pole: [0.3, 0, 1] } : { f: 0, a: 4, e: 6 }];
     if (o.seat) props = rsProp.seat(-14, 18, 50);
     t = [2.0, 1.0, 2.0, 6.0]; lab = ['Return', 'Tall', 'Tilt', 'Hold'];
@@ -2805,23 +2805,23 @@ RS_MOTIONS['neck'] = (eq, o) => {
     cue = ['Lift the head back to level slowly.', 'Sit or stand tall, the shoulders down.', 'Draw the chin straight back, then nod it down toward the chest.', 'Hold where the back of the neck stretches; breathe.'];
   } else if (pos === 'levator') {   /* feat 936 — the levator stretch: the head turned about 45 degrees and dropped, the nose toward the armpit, the hand
        on the back of the head adding a gentle pull (it was drawn as the side tilt) */
-    base = _mStand(); A = { hy: 0, look: 0 }; B = { hy: 42, look: 32, hs: 8 };
+    base = _mStand(); A = { hy: 0, look: 0 }; B = { hy: 42, look: 32, hs: 8 }; m = { neckBack: 0.9, traps: 0.4 }; mSide = { neckBack: -1, traps: -1 };
     const at = b => headAt(b)(-(HR + 1.6) * 0.55, (HR + 1.6) * 0.7, -(HR + 1.6) * 0.3);
     base.arms = b => [{ to: at(b), pole: [0.2, 0.6, 1] }, { f: 0, a: 4, e: 6 }];
     t = [2.0, 1.0, 2.0, 6.0]; lab = ['Return', 'Tall', 'Turn and drop', 'Hold'];
     cue = ['Lift the head back to the middle slowly.', 'Sit or stand tall, one hand on the back of the head.', 'Turn the head toward the other shoulder and drop the nose toward that armpit; the hand adds a gentle pull.', 'Hold, the other shoulder kept down. Then the other side.'];
   } else if (pos === 'front') {   /* feat 936 — the front neck stretch: the hands on the collarbones holding the skin down, the chin lifting toward the
        ceiling, the mouth closed (it was drawn as the side tilt) */
-    base = _mStand(); A = { look: 0 }; B = { look: -34 };
+    base = _mStand(); A = { look: 0 }; B = { look: -34 }; m = { neck: 1 };
     base.arms = { to: [14, 138, 6], pole: [0.2, -1, 0.5] };
     t = [2.0, 1.0, 2.0, 5.0]; lab = ['Return', 'Hands set', 'Look up', 'Hold'];
     cue = ['Bring the head back to level slowly.', 'Stand tall, both hands flat on the collarbones.', 'Lift the chin toward the ceiling, the lips closed; the hands keep the chest still.', 'Hold where the front of the neck stretches; no pain at the back of it.'];
   } else if (pos === 'tuck') {   /* feat 855 — the chin tuck: the head stays level and never nods down (the rig cannot yet slide the head straight back) */
-    base = _mStand(); A = { look: 0, glide: 0 }; B = { look: 0, glide: 4 }; t = [1.5, 1.0, 1.5, 4.0];   /* feat 938 — and now it does: glide slides the head 4 cm straight back */
+    base = _mStand(); A = { look: 0, glide: 0 }; B = { look: 0, glide: 4 }; m = { neck: 0.7, neckBack: 0.4 }; t = [1.5, 1.0, 1.5, 4.0];   /* feat 938 — and now it does: glide slides the head 4 cm straight back */
     lab = ['Release', 'Tall', 'Glide back', 'Double chin'];
     cue = ['Let the head glide forward again to neutral.', 'Sit or stand tall, eyes level, shoulders relaxed.', 'Glide the head straight back, the chin level: no nodding down, no looking up.', 'Hold 3-5 s with a double chin, the back of the neck long.'];
   } else if (pos === 'supine') {   // face up on a bench, the head off the end: flexion
-    base = { pelvis: [20, 51], trunk: 177, legs: { to: [60, RS.ankleY, 24], pole: [0.4, 1, 0.3] } }; A = { look: -30 }; B = { look: 48 };
+    base = { pelvis: [20, 51], trunk: 177, legs: { to: [60, RS.ankleY, 24], pole: [0.4, 1, 0.3] } }; A = { look: -30 }; B = { look: 48 }; m = { neck: 1 };
     const at = b => headAt(b)(HR + 1.6, 3, 0);
     base.arms = b => imp === 'plate' ? { to: (q => [q[0], q[1] + 1.5, 9])(at(b)), pole: [0.3, 1, 0.8] } : { to: [6, 63, 7], pole: [0.2, 1, 0.6] };
     props = J => { const hf = headOf(J); return rsProp.bench(-30, 62, 45).concat(imp === 'plate' ? [['disc', hf(HR + 1.6, 3, 0), 11, sub(hf(1, 0, 0), hf(0, 0, 0)), 'p10', 3.4]] : []); };
@@ -2829,7 +2829,7 @@ RS_MOTIONS['neck'] = (eq, o) => {
     cue = [imp === 'plate' ? 'Lower the head back slowly, the plate held on the forehead with both hands.' : 'Lower the head back slowly over the end of the bench.', 'Just past level: a gentle stretch, never a hang.',
       imp === 'plate' ? 'Nod the chin to the chest, the plate pinned to the forehead.' : 'Nod the chin to the chest.', 'Pause with the chin tucked; the shoulders stay on the bench.'];
   } else if (pos === 'prone') {   // face down, the head off the end: extension
-    base = { pelvis: [-24, 51], trunk: 3, legs: { to: [-110, 49, 10], pole: [0, -1, 0.2] } }; A = { look: 42 }; B = { look: -24 };
+    base = { pelvis: [-24, 51], trunk: 3, legs: { to: [-110, 49, 10], pole: [0, -1, 0.2] } }; A = { look: 42 }; B = { look: -24 }; m = { neckBack: 1, traps: 0.4 };
     const at = b => headAt(b)(-(HR + 1.6), 2, 0);
     base.arms = b => imp === 'plate' ? { to: (q => [q[0], q[1] + 1.5, 9])(at(b)), pole: [-0.3, 1, 0.8] } : { to: [20, 30, 17], pole: [-0.3, -1, 0.6] };
     props = J => { const hf = headOf(J); return rsProp.bench(-112, 26, 45).concat(imp === 'plate' ? [['disc', hf(-(HR + 1.6), 2, 0), 11, sub(hf(1, 0, 0), hf(0, 0, 0)), 'p10', 3.4]] : []); };
@@ -2837,7 +2837,7 @@ RS_MOTIONS['neck'] = (eq, o) => {
     cue = [imp === 'plate' ? 'Let the head lower toward the floor, the plate held on the back of the head.' : 'Let the head lower toward the floor under control.', 'Chin toward the chest at the bottom: a stretch, not a drop.',
       imp === 'plate' ? 'Lift the head to look ahead; the plate rides on the back of the head.' : 'Lift the head to look ahead.', 'Pause level with the bench; no cranking back.'];
   } else if (pos === 'side') {   // on the side, the head off the end: the ear toward the ceiling
-    const c = 62; base = { pelvis: [14, c], trunk: 178, roll: 90, rollC: c, look: 0, legs: { to: [100, c, 7], pole: [0, 1, 0] } }; A = { hs: 24 }; B = { hs: -34 };
+    const c = 62; base = { pelvis: [14, c], trunk: 178, roll: 90, rollC: c, look: 0, legs: { to: [100, c, 7], pole: [0, 1, 0] } }; A = { hs: 24 }; B = { hs: -34 }; m = { neck: 1, neckBack: 0.5 }; mSide = { neck: -1, neckBack: -1 };
     const at = b => headAt(b)(1, 1.5, -(HR + 2.6));
     base.arms = b => [{ to: [-12, c + 30, 17], pole: [0.2, 0.4, 1] }, imp === 'plate' ? { to: (q => [q[0], q[1], -q[2]])(at(b)), pole: [0.4, 1, 0.6] } : { to: [6, c + 8, 17], pole: [0.2, 1, 0.4] }];
     props = J => { const hf = headOf(J), x = J.xf || (q => q); return rsProp.bench(-34, 112, 45).concat(imp === 'plate' ? [['disc', x(hf(1, 1.5, -(HR + 1.6))), 11, sub(x(hf(0, 0, -1)), x(hf(0, 0, 0))), 'p10', 3.4]] : []); };
@@ -2847,13 +2847,13 @@ RS_MOTIONS['neck'] = (eq, o) => {
   } else if (pos === 'seat' || pos === 'hinge') {   // the head harness, a plate hanging from it: extension, or held level
     base = pos === 'seat' ? { pelvis: [0, 56], trunk: 52, legs: { to: [40, RS.ankleY, 16], pole: [0.3, 1, 0.2] }, arms: { to: [31, 55, 15], pole: [-0.2, -1, 0.7] } }
       : { pelvis: [-28, 86], trunk: 38, legs: { to: [4, RS.ankleY, 14], pole: [1, 0.1, 0.35] }, arms: { to: [-2, 60, 15], pole: [-0.2, -1, 0.7] } };
-    A = { look: iso ? 6 : 52 }; B = { look: iso ? -4 : -12 };
+    A = { look: iso ? 6 : 52 }; B = { look: iso ? -4 : -12 }; m = { neckBack: 1, traps: 0.4 };
     props = J => (pos === 'seat' ? rsProp.bench(-34, 16, 50) : []).concat(harness(J, true));
     lab = iso ? ['Ease off', 'Settle', 'Brace', 'Hold'] : ['Lower', 'Chin down', 'Raise', 'Head up'];
     cue = iso ? ['Ease off without letting the plate swing.', 'Chain straight, the plate still.', 'Bring the head level, eyes on a spot ahead.', 'Hold still: the plate hangs, the head does not move.']
       : ['Let the plate draw the head down slowly, chin toward the chest.', 'A stretch at the bottom; the chain hangs still, no swinging.', 'Raise the head to look ahead, extending against the harness.', 'Pause with the head in line, not thrown back.'];
   } else if (pos === 'band') {   // the harness tied to a post by a band: held, nodded or tilted against it
-    const side = !!o.lat || !!o.rot, ext = !!o.ext, loop = imp === 'band'; base = _mStand({ trunk: side ? 88 : ext ? 92 : 85 });
+    const side = !!o.lat || !!o.rot, ext = !!o.ext, loop = imp === 'band'; base = _mStand({ trunk: side ? 88 : ext ? 92 : 85 }); m = iso ? { neck: 0.9, neckBack: 0.9 } : o.rot ? { neck: 1, neckBack: 0.4 } : side ? { neck: 0.9, neckBack: 0.5 } : ext ? { neckBack: 1, traps: 0.4 } : { neck: 1 };
     A = o.rot ? { hy: 0 } : side ? { hs: 0, look: 0 } : { look: iso ? -2 : 0 }; B = o.rot ? { hy: 62 } : side ? { hs: -26, look: 0 } : { look: iso ? 2 : ext ? -30 : 36 };
     props = J => { const hf = headOf(J), a = side ? hf(0, 2, -(HR + (loop ? 0.4 : 0.7))) : hf((ext ? 1 : -1) * (HR + (loop ? 0.4 : 0.7)), 2, 0), post = side ? [J.head[0], 0, -84] : [ext ? 82 : -82, 0, 0], tip = [post[0], a[1], post[2]];
       return rsProp.tower(post[0], 176, post[2]).concat(harness(J, false, null, loop), [['cap', a, tip, loop ? 1.0 : 1.2, loop ? 1.0 : 1.2, 'band']], loop ? [] : [['ball', a, 1.6, 'steel']]); };
@@ -2868,12 +2868,12 @@ RS_MOTIONS['neck'] = (eq, o) => {
     base = { trunk: -40, pelvis: [0, 0], fix: b => { const c = headAt(Object.assign({}, b, { pelvis: [0, 0] }))(0, 0, 0); b.pelvis = [HX - c[0], HY - c[1]];
       b.legs = { to: [b.pelvis[0] - 70, RS.ankleY, 10], pole: [0, 1, 0.2] }; b.arms = { to: [HX - 12, 3, 19], pole: [-0.3, 1, 0.8] }; } };
     A = { look: iso ? -22 : 6 }; B = { look: iso ? -18 : -28 };   /* feat 855 — the roll ran backwards: the mat now meets the hairline at the start (the neck flexed) and the brow as the neck extends */
-    props = () => rsProp.mat(-66, 94);
+    props = () => rsProp.mat(-66, 94); m = { neck: 1, neckBack: 0.4 }; cam = { k: 1.15, dx: -20, dy: -14, eye: { yaw: -48, pitch: 14 } };
     lab = iso ? ['Ease off', 'Set', 'Brace', 'Hold'] : ['Roll back', 'On the hairline', 'Roll forward', 'On the brow'];
     cue = iso ? ['Lower the knees to the mat to finish.', 'Forehead on the padded mat, hands flat beside the head.', 'Lift the knees: weight shared between the forehead and the feet.', 'Hold still. The hands stay ready to take the weight.']
       : ['Roll back toward the hairline, slowly, the hands ready.', 'Weight on the forehead and feet, hips high.', 'Roll forward toward the brow; the neck extends.', 'Small range, slow and pain-free. Knees down to finish.'];
   } else if (pos === 'machine') {   // feat 668 — the 4-way neck machine: the forehead against a pad on a lever, a stack behind
-    base = { pelvis: [0, 56], trunk: 88, legs: { to: [40, RS.ankleY, 15], pole: [0.3, 1, 0.2] }, arms: { to: [16, 50, 21], pole: [-0.2, -1, 0.8] } }; A = { look: -12 }; B = { look: 34 };
+    base = { pelvis: [0, 56], trunk: 88, legs: { to: [40, RS.ankleY, 15], pole: [0.3, 1, 0.2] }, arms: { to: [16, 50, 21], pole: [-0.2, -1, 0.8] } }; A = { look: -12 }; B = { look: 34 }; m = { neck: 1 };
     props = J => { const hf = headOf(J), pc = hf(HR + 2.6, 2, 0), pv = [J.neck[0] + 2, J.neck[1] + 4], out = [['cap', [pc[0], pc[1], -5], [pc[0], pc[1], 5], 3, 3, 'pad']];
       [-1, 1].forEach(z => { out.push(['cap', [pc[0], pc[1], z * 5], [pc[0], pc[1], z * 17], 1.3, 1.3, 'machine'], ['cap', [pc[0], pc[1], z * 17], [pv[0], pv[1], z * 17], 1.5, 1.5, 'machine'], ['ball', [pv[0], pv[1], z * 17], 2.4, 'steel']); });
       out.push(['cap', [pv[0], pv[1], -17], [pv[0], pv[1], -28], 1.8, 1.8, 'machine'], ['cap', [pv[0], 0, -28], [pv[0], pv[1] + 34, -28], 3, 3, 'machine'], ['cap', [-42, 0, -28], [-42, 124, -28], 3, 3, 'machine'],
@@ -2898,7 +2898,7 @@ RS_MOTIONS['neck'] = (eq, o) => {
       : j === 'side' ? ['Let the jaw slide back to the middle.', 'Palm on the side of the jaw, head level.', 'Slide the lower jaw sideways into the hand.', 'Hold, then the other side. Gentle effort only.']
       : ['Release the bite completely; let the jaw hang.', 'Teeth apart, tongue on the roof of the mouth.', o.gum ? 'Chew the gum on the back teeth, both sides.' : 'Bite down evenly on the back teeth.', o.gum ? 'Keep chewing at an even pace; switch sides.' : 'Hold the clench, breathing; nothing else tightens.'];
   } else {   // 'hand': the palm on the forehead, the head pushing into it
-    base = _mStand(); A = { look: 1 }; B = { look: -1 };
+    base = _mStand(); A = { look: 1 }; B = { look: -1 }; m = { neck: 1 };
     const at = b => headAt(b)(HR + 2.6, 3, 3);
     base.arms = b => [{ to: at(b), pole: [0.3, -0.6, 1] }, { f: 0, a: 6, e: 8 }];
     lab = ['Release', 'Set', 'Push', 'Hold'];
@@ -2906,7 +2906,7 @@ RS_MOTIONS['neck'] = (eq, o) => {
   }
   const pose = s => { const b = Object.assign({}, base, { arms: undefined }); ['look', 'hs', 'hy', 'mo', 'jz', 'glide'].forEach(k => { if (A[k] != null) b[k] = Mid && s === 0.5 && Mid[k] != null ? Mid[k] : A[k] + (B[k] - A[k]) * s; }); if (b.fix) { b.fix(b); delete b.fix; }
     const arms = typeof base.arms === 'function' ? base.arms(b) : b.arms || base.arms; if (arms) b.arms = arms; else delete b.arms; return b; };
-  return _mSpec({ keys: (iso ? [0, 1] : [0, 0.5, 1]).map(k => [k, pose(k)]), equip: 'none', track, props, gearKind: imp || pos, cam, noPath, ...(faceX || {}), ...(view0 ? { view0 } : {}) },
+  return _mSpec({ keys: (iso ? [0, 1] : [0, 0.5, 1]).map(k => [k, pose(k)]), equip: 'none', track, props, gearKind: imp || pos, cam, noPath, ...(mSide ? { mSide } : {}), ...(faceX || {}), ...(view0 ? { view0 } : {}), ...(pos === 'jaw' || pos === 'bridge' ? {} : _rsNeckFace(pos, o, imp, iso)) },
     { start: 'bottom', t, m, lab, cue });
 };
 
@@ -11004,6 +11004,13 @@ Object.entries({
   'burpee-pull-up': { pushUp: 1, pullBar: 1 },                                  // feat 944 — the jump goes into a pull-up on a bar
   'eight-count-push-up': { pushUp: 2 },                                         // feat 944 — two push-ups
 }).forEach(([id, g]) => { RS_GEAR[id] = Object.assign({}, RS_GEAR[id], g); });
+/* feat 956 - WHERE THE 3D VIEW LOOKS FROM. It looked from a little behind the right side for everything, which hides the chest, the arms
+   and the front of the legs. Each movement (or exercise) below is seen from the side its working muscles are on: yaw below 0 is
+   from the front, above 0 from behind. Measured over the whole catalogue (the pixels the lit muscles change), then looked at. */
+const RS_YAWS = (m => { const o = {}; Object.entries(m).forEach(([k, v]) => v.split(' ').forEach(i => { o[i] = k.split(',').map(Number); })); return o; });
+const RS_YAW_MOVE = RS_YAWS({ '-32,9': 'fly foot grip', '-45,9': 'bridge chest-press dips front-raise overhead-ext push-up shoulder-rot', '-60,12': 'around-body biceps-curl kneel-crunch mace-wrist machine-crunch pec-deck skull twister', '-32,22': 'hip-thrust machine-curl machine-press', '45,9': 'cuban lateral-raise machine-triceps sots', '60,12': 'crucifix mobility' });
+const RS_YAW_ID = RS_YAWS({ '-32,9': 'ab-coaster br-push-pull burpee burpee-box-jump-over cross-body-glute-stretch hyrox-burpee-broad inchworm-flow lacrosse-pec leg-press-calf low-cable-face-pull lying-hamstring-stretch mace-10-2-press mace-halo machine-bn-press ms-executive-hip ms-flexion-gapping-knee ms-forefoot-mobilization ms-oblique-side-smash ms-single-leg-flexion-er ms-super-plates ms-suprapatella-smash pelvic-tilt ring-fly sb-prone-cobra scorpion-stretch seated-figure-4-stretch stretching-strap sun-salutation thread-needle tibialis-raise-wall trx-chest-fly trx-oblique-crunch trx-pec-stretch trx-reverse-crunch wall-pec-stretch', '-45,9': 'bar-facing-burpee bb-ohp db-tibialis-raise eight-count-push-up fat-grip-ohp kb-renegade-row kb-see-saw-press lying-figure-4 ms-anterior-compartment-smash ms-banded-bully ms-bilateral-ir ms-bully-extension ms-executive-shin-floss ms-forearm-double-ball ms-olympic-wall-squat ms-olympic-wall-squat-er ms-olympic-wall-squat-ir ms-quad-smash ms-sink-mobilization ms-triple-bully plank-shoulder-taps plate-flip rack-press-isometric sb-supine-squeeze seated-barbell-press side-lying-adduction smith-machine-shoulder-press tibialis-iso-hold wr-seated-thighs yb-burpee z-press', '-60,12': 'br-lateral-plank-pull cable-hip-flexion camel-pose captains-chair-knee-raise club-military-press club-torch-press doorway-pec expiratory-muscle-training happy-baby hydration knee-to-chest-stretch legs-up-wall-straddle lifefitness-torso-rotation mace-ballistic-curl mace-curl mace-hammer-curl mace-reverse-curl ms-banded-lateral-opener ms-barbell-quad-smash ms-global-ir ms-medial-shin-floss plate-tibialis protein-target roman-l-sit-hold roman-leg-raise roman-russian-twist side-lying-rear-delt-fly single-leg-tibialis-raise uneven-handstand-push-up wall-angel wall-biceps-stretch wall-slide', '-32,22': 'banded-tibialis cable-tibialis-raise cobra-stretch copenhagen-adduction db-pronation-supination finger-curls heel-touches hyperext-reverse-nordic mace-seated-twist mcgill-curl-up ms-superfriend-calf-smash ms-tspine-ball-extension ms-tspine-double-ball ms-tspine-extension multi-hip-flexion pilates-swan reverse-nordic reverse-snow-angel reverse-wrist-curl roman-oblique-side-bend roman-reverse-nordic sb-oblique-crunch sb-prone-ytw sb-russian-twist sb-seated-march sissy-squat-hold thoracic-extension-roller tspine-rotation wrist-curl-extensor wrist-curl-flexor yoga-wheel', '45,9': 'pilates-saw plate-burpee-overhead', '60,12': 'bb-shrug br-full-circle-wave cable-shrug cable-shrug-1arm club-flag-press cuban-press-prone fat-grip-shrug hangboard-repeater hook-shrug ms-reverse-sleeper reclined-butterfly side-lying-er sleeper-stretch smith-shrug trap-bar-shrug' });
+const RS_YAW_KEEP = new Set('band-sword-draw br-endless-biceps cable-external-rotation claw-gripper-hold claw-gripper-press claw-gripper-single db-fly decline-db-fly dip-shrug face-pull-l-fly finger-trainer-press foam-lats grip-ring-squeeze gripper-crush half-one-arm-push-up lying-cable-curl machine-shoulder-press med-ball-chest-pass ms-overhead-tissue-smash mts-shoulder-press parallette-support-hold plate-loaded-iso-shoulder-press power-twister-behind-back roc-it-shoulder-press rolling-db-extension sb-atomic-push-up sb-bridge sb-bridge-hold sb-db-fly sb-hip-extension sb-marching-bridge sb-pelvic-tilt sb-wall-push-up scorpion-push-up shoulder-press-machine-1arm slider-hamstring-curl sliding-leg-curl sphinx-push-up standing-quad-stretch tiger-bend-push-up trx-hamstring-runner wrestler-bridge yb-chest-fly'.split(' ')), RS_VIEW0 = {'hip-abduction': 'side', 'seated-band-abduction': 'side', 'lying-windshield-wiper': 'three', 'sb-windshield-wiper': 'three', 'human-flag-hold': 'side', 'side-lunge-adductor-stretch': 'back', 'kneeling-adductor-rock': 'three', 'lip-seal-pull': 'three', 'expiratory-muscle-training': 'three'};
 const _rsRouted = new Map(), _rsBallIds = new Set(); let _rsIdToUuid = null;
 function rsRoutedSpec(variationId) {
   if (_rsRouted.has(variationId)) return _rsRouted.get(variationId);
@@ -11016,6 +11023,8 @@ function rsRoutedSpec(variationId) {
       const inf = u && VAR_INDEX.get(u), gear = o.imp || rsImplementFor(inf && inf.variation && inf.variation.title, spec);   /* feat 760 — imp: the implement named outright, for a title that does not say it */   // feat 655
       if (gear === 'smith') { let x = 0; try { x = rsFrameAt(spec, 0).bar[0]; } catch (e) {} const p0 = spec.props, base = (J) => (typeof p0 === 'function' ? p0(J) : p0) || []; spec.props = (J) => base(J).concat(rsProp.smith(x)); }
       else if (gear) { spec.gear = gear; if (gear === 'landmine' && (spec.motion === 'row' || spec.motion === 'hinge')) spec.gearBehind = true;   /* one side for the whole rep: chosen per frame, the bar swapped ends as the hands passed the hips */ if (spec.motion === 'carry' && (gear === 'sandbag' || gear === 'keg' || gear === 'stone') && !spec.noHug) spec.gearHug = true;   /* feat 739 — unless the carry holds it elsewhere */ } } } } catch (e) { spec = null; }   // a carried bag, keg or stone is hugged to the chest, not held by the thighs
+  if (spec && RS_VIEW0[variationId]) spec.view0 = RS_VIEW0[variationId];   // feat 956
+  if (spec && !spec.face && !spec.hcu && (spec.view0 || 'three') === 'three' && !(spec.cam && spec.cam.eye)) { const e = RS_YAW_ID[variationId] || (!RS_YAW_KEEP.has(variationId) && RS_YAW_MOVE[spec.motion]); if (e) spec.cam = Object.assign({}, spec.cam, { eye: { yaw: e[0], pitch: e[1] } }); }
   _rsRouted.set(variationId, spec); return spec;
 }
 /* RS_RIG_END */
@@ -11982,14 +11991,41 @@ function _cuPaint(spec, k, pre, MT, LK) {
   const thin = Q => { const o = [Q[0]]; Q.forEach(q => { const l = o[o.length - 1]; if (Math.hypot(q[0] - l[0], q[1] - l[1]) > 0.9 * k) o.push(q); }); return o; };   // evenly spaced points make a smooth curve
   return { defs, out, n, curve, put, rad, lin, hot, soft, line, shape, hull, thin, newId, W, K0, S, GOLD, T5, lit, deep, shade };
 }
+/* feat 956 - THE NECK DRILLS, CLOSE UP. On the whole-body figure the neck is a few pixels wide and its muscles could not be seen. The 3D,
+   front and back views now show the head and neck large, with the plate, harness, band, pad or hand riding on the head; `body: 'side'` keeps
+   the Side view (and the stills) on the whole figure, where the bench, the post and the weight are. Frame as in rsFaceSvg: x the picture's
+   left and right, y up, z forward; the whole figure's right (+z) is -x here. */
+function _rsNeckFace(pos, o, imp, iso) {
+  const F = { face: true, body: 'side', hairUp: true, view0: 'three' }, ring = Array.from({ length: 33 }, (_, i) => { const a = i / 32 * 2 * Math.PI; return [8.7 * Math.sin(a), 4.6, -0.9 + 10.9 * Math.cos(a)]; }), over = Array.from({ length: 13 }, (_, i) => { const a = (i / 12 - 0.5) * Math.PI; return [8.9 * Math.sin(a), 4.6 + 8.2 * Math.cos(a), -1]; });
+  const plate = imp === 'plate', G = '#3a9a55', BL = '#33405f', YL = '#e2b13c', harness = A => { A.strap(ring, 1.3, BL); A.strap(over, 1.1, BL); };
+  const grip = (y, z, dz) => [-1, 1].map(s => ({ on: 'head', tips: [-1.6, 0, 1.6, 3.1].map(d => [s * 8.6, y + d, z + dz]), th: [s * 6.6, y - 2.4, z + dz * 0.4], w: [s * 14.5, y - 3.4, z - dz * 0.4], el: [s * 20, y - 21, z - dz * 0.4 - 4] }));
+  if (pos === 'supine') return Object.assign(F, { fbench: 'up', fcam: { k: 0.62, yaw: 72, x: 2.5 }, fthings: (J, A) => { if (plate) A.plate([0, 4.4, 11.4], [0, 0.12, 1], 8.6, 2.6, G); }, fhands: plate ? grip(4.4, 11.4, 1.6) : null });
+  if (pos === 'prone') return Object.assign(F, { fbench: 'down', fcam: { k: 0.62, yaw: 106, x: 0 }, fthings: (J, A) => { if (plate) A.plate([0, 4.4, -13.2], [0, 0.12, -1], 8.6, 2.6, G); }, fhands: plate ? grip(4.4, -13.2, -1.6) : null });
+  if (pos === 'side') return Object.assign(F, { view0: 'front', fbench: 'side', fcam: { k: 0.62 }, fthings: (J, A) => { if (plate) A.plate([10.4, 4.0, 0.4], [1, 0, 0.45], 7.6, 2.4, G); }, fhands: plate ? [{ on: 'head', tips: [[11.6, 7.4, 3], [12, 5.6, 4], [12, 3.8, 4.4], [11.6, 2.0, 4.2]], w: [16, -5.5, 5], el: [24, -22, 4], z: 46 }] : null });
+  if (pos === 'seat' || pos === 'hinge') { const L = pos === 'seat' ? 38 : 52, c = Math.cos(L * Math.PI / 180), s = Math.sin(L * Math.PI / 180); return Object.assign(F, { flean: L, fcam: { k: 0.58, yaw: 104, x: -5, y: -4 }, fthings: (J, A) => { harness(A); const v = [0, -21 * c, 21 * s]; [8.4, -8.4].forEach(x => A.hang([x, 1.2, 2.5], v, 0.5, '#aab0ba')); A.weight(A.hang([0, 1.2, 2.5], [0, -25 * c, 25 * s], 0.5, '#aab0ba', -47), 6.6, G); } }); }
+  if (pos === 'band') { const side = !!(o.lat || o.rot), ext = !!o.ext, loop = imp === 'band'; return Object.assign(F, { view0: side ? 'front' : 'three', fcam: { k: 0.78, yaw: ext ? 104 : 72, y: -1.5 }, fthings: (J, A) => { if (loop) A.strap(ring, 1.5, YL); else harness(A); A.hang(side ? [8.7, 4.6, -0.9] : [0, 4.6, ext ? 10 : -11.8], side ? [40, 0, -3] : [0, 0, ext ? 40 : -40], 1.0, YL, side || ext ? 40.5 : -47); } }); }
+  if (pos === 'machine') return Object.assign(F, { fcam: { k: 0.72, yaw: 68, y: -1.5 }, fthings: (J, A) => { A.hang([-9, 4.6, 12.6], [0, -3, -34], 1.5, '#5b7fae', 37); A.pad([0, 4.6, 12.6], 2.8, 8, BL); } });
+  if (pos === 'tuck') return Object.assign(F, { fcam: { k: 0.86, yaw: 80, y: -1.8 } });
+  if (pos === 'nod') return Object.assign(F, { fcam: { k: 0.8, yaw: 112, y: -1.8 } });
+  if (pos === 'front') return Object.assign(F, { fcam: { k: 0.78, yaw: 42, y: -3 }, fhands: [-1, 1].map(s => ({ tips: [[s * 2.2, -16.8, 6.8], [s * 2.0, -18.3, 7.2], [s * 2.2, -19.8, 7.6], [s * 3.0, -21.2, 7.8]], w: [s * 12.5, -22.4, 8.5], el: [s * 23, -36, 4] })) });
+  if (pos === 'stretch') return Object.assign(F, { view0: 'front', fcam: { k: 0.74, y: -2.6 }, fhands: J => [{ on: 'head', tips: [[5.2, 9.0, 4.6], [6.4, 7.6, 3.4], [7.2, 6.2, 2.2], [7.6, 4.8, 1.0]], w: [-5.5, 13.4, 3], el: [-25, 5, 1], z: 46 }] });
+  if (pos === 'levator') return Object.assign(F, { view0: 'back', fcam: { k: 0.74, y: -2.6 }, fhands: J => [{ on: 'head', tips: [[2.4, 9.4, -9.4], [3.6, 7.9, -10], [3.9, 6.2, -10.4], [3.4, 4.5, -10.4]], w: [-7.6, 9.6, -9], el: [-24, 0, -5], z: 46 }] });
+  return Object.assign(F, { fcam: { k: 0.78, yaw: 58, y: -1.6, x: -1 }, fhands: [{ on: 'head', tips: [[-2.6, 7.8, 9.0], [-1.0, 8.4, 9.4], [0.7, 8.3, 9.4], [2.3, 7.6, 9.0]], th: [-4.8, 4.4, 8.6], w: [-3.4, -1.6, 15.5], el: [-13, -20, 14], z: 46 }] });   // the palm on the forehead
+}
+// lying with the head past the end of a bench: face up, face down, or on the side; the picture turned, the bench under the shoulders
+function _rsNeckBench(spec, body, view, k, n, lin) {
+  const m = spec.fbench, ends = view === 'front' || view === 'back', ok = m === 'side' ? ends : !ends, L = m === 'down' || view === 'back', rot = L ? 90 : -90, y = 150 + (m === 'side' ? 17.5 : m === 'up' ? 9 : 10.5) * k + (m === 'side' ? 11 : m === 'up' ? 9 : -5), e = 165 + (L ? -1 : 1) * (15.5 * k - 20), x0 = L ? -10 : e, x1 = L ? e : 370;
+  const leg = L ? e - 34 : e + 26, g = lin([0, y], [0, y + 26], [[0, '#5a678c'], [0.35, '#3c4664'], [1, '#262c40']]);
+  return (ok ? `<path d="M${n(leg)} ${n(y + 20)}V320" stroke="#5b7fae" stroke-width="9"/><rect x="${n(x0)}" y="${n(y)}" width="${n(x1 - x0)}" height="26" rx="6" fill="${g}"/>` : '') + `<g transform="rotate(${rot} 165 150)">${body}</g>`;
+}
 function rsFaceSvg(spec, J, view, ph, fig, look) {
   const LK = rsLook(fig, look), MT = rsLookMats(LK), FEM = fig === 'f', RG = RS_FH[FEM ? 'f' : 'm'], C = J.fc || J, D2R = Math.PI / 180, cl = _rsClamp;
   const v = k => +C[k] || 0, s2 = (k, sd) => { const q = C[k]; return Array.isArray(q) ? +q[sd > 0 ? 0 : 1] || 0 : +q || 0; };   // one value, or [left, right]
   // ---- the camera
-  const wide = view === 'front' || view === 'back', free = !!view && view.yaw != null, FC = spec.fcam || {}, k = 10.2 * (FC.k || 1), psi = (free ? view.yaw : view === 'front' ? 0 : view === 'back' ? 180 : view === 'side' ? 90 : 36) * D2R, OX = wide ? 180 : 159 + (FC.x || 0) * k, OY = 130 + (FC.y || 0) * k;
+  const wide = view === 'front' || view === 'back', free = !!view && view.yaw != null, FC = spec.fcam || {}, k = 10.2 * (FC.k || 1), psi = (free ? view.yaw : view === 'front' ? 0 : view === 'back' ? 180 : view === 'side' ? 90 : FC.yaw != null ? FC.yaw : 36) * D2R, OX = wide ? 180 : 159 + (FC.x || 0) * k, OY = 130 + (FC.y || 0) * k;
   const cy = Math.cos(psi), sy = Math.sin(psi), lay = p => [OX + k * (p[0] * cy + p[2] * sy), OY - k * p[1], p[2] * cy - p[0] * sy];
   // ---- the head turns about the top of the neck
-  const hy = (J.hy || 0), hs = (J.hs || 0), th = J.fpitch || 0, gl = J.fglide || 0, PV = [0, -7, -2.5], c1 = Math.cos(th), s1 = Math.sin(th), c2 = Math.cos(hy), s22 = Math.sin(hy), c3 = Math.cos(hs), s3 = Math.sin(hs);
+  const FS = spec.body ? -1 : 1, hy = FS * (J.hy || 0), hs = FS * (J.hs || 0), th = J.fpitch || 0, gl = J.fglide || 0, PV = [0, -7, -2.5], c1 = Math.cos(th), s1 = Math.sin(th), c2 = Math.cos(hy), s22 = Math.sin(hy), c3 = Math.cos(hs), s3 = Math.sin(hs);
   const hd = p => { let x = p[0] - PV[0], y = p[1] - PV[1], z = p[2] - PV[2], y1 = y * c1 - z * s1, z1 = y * s1 + z * c1, x2 = x * c2 + z1 * s22, z2 = z1 * c2 - x * s22; return [x2 * c3 + y1 * s3 + PV[0], y1 * c3 - x2 * s3 + PV[1], z2 + PV[2] - gl]; };
   const H = p => lay(hd(p)), B = lay, Nk = p => { const w = cl((p[1] + 15.5) / 10.5, 0, 1), a = B(p), b = w > 0 ? H(p) : a; return a.map((q, i) => q + (b[i] - q) * w); },   /* Nk: a point of the neck, whose top rides on the head and whose root sits on the shoulders */
     dirH = p => { const a = H([0, 0, 0]), b = H(p); return b[2] - a[2]; };   // dirH: how far a direction of the head points at the viewer
@@ -12005,7 +12041,7 @@ function rsFaceSvg(spec, J, view, ph, fig, look) {
   const sides = [1, -1], LXs = -0.5, S2 = Math.sin;
   // ---- shoulders and neck
   const NW = FEM ? 0.86 : 1, neckR = [[-2.4, 5.2, 1.0, -8.0], [-5, 5.6, 2.6, -7.4], [-8.5, 5.5, 3.6, -7.0], [-12, 5.6, 4.0, -6.9], [-15.5, 6.2, 4.3, -7.6], [-18.5, 7.2, 4.6, -8.2]].map(r => [r[0], r[1] * NW, r[2], r[3] * (FEM ? 0.92 : 1)]);
-  const SHW = FEM ? 0.86 : 1, bodyP = []; sides.forEach(sd => [[5.4, -12.4, -4.5], [9.5, -15.0, -4.2], [15.0, -17.0, -2.6], [18.4, -19.6, -1], [19.4, -34, 0], [8, -19.5, 6.4], [9, -34, 9.5], [8, -16.5, -9.5], [9, -34, -10]].forEach(q => bodyP.push(B([q[0] * sd * SHW, q[1], q[2]]))));
+  const SHW = FEM ? 0.86 : 1, LW = spec.flean && !wide ? -75 : -34, bodyP = []; sides.forEach(sd => [[5.4, -12.4, -4.5], [9.5, -15.0, -4.2], [15.0, -17.0, -2.6], [18.4, -19.6, -1], [19.4, LW, 0], [8, -19.5, 6.4], [9, LW, 9.5], [8, -16.5, -9.5], [9, LW, -10]].forEach(q => bodyP.push(B([q[0] * sd * SHW, q[1], q[2]]))));
   const lx = cl(v('lx'), -1, 1), LY = (FEM ? -12.0 : -12.4) + 1.6 * lx, bq = thin(hull(bodyP)), nq = thin(hull([1, 0.2, -0.8].map(q => Nk([0, LY + q, FEM ? 4.15 : 4.95 - 0.35 * Math.abs(q)])).concat(neckR.flatMap(r => { const cz = (r[2] + r[3]) / 2, d = (r[2] - r[3]) / 2; return Array.from({ length: 24 }, (_, i) => { const a = i / 24 * 2 * Math.PI; return Nk([r[1] * Math.sin(a), r[0], cz + d * Math.cos(a)]); }); }))));
   const c0 = B([0, -26, 0]), bodyM = LK.top === 'tee' ? MT.top : S, bodyFill = lin([c0[0] - 17 * k, c0[1] - 8 * k], [c0[0] + 17 * k, c0[1] + 8 * k], [[0, bodyM[0]], [0.42, bodyM[1]], [0.8, rsMix(bodyM[1], bodyM[2], 0.7)], [1, bodyM[2]]]);
   const longHair = !spec.hairUp && ['mane', 'long', 'bob', 'mullet', 'dreads', 'ringlets', 'ponytail', 'lowpony', 'braid'].includes(LK.style) || !spec.hairUp && !!(RS_HAIR_X[LK.style] && RS_HAIR_X[LK.style].post), bald = LK.style === 'bald';
@@ -12149,8 +12185,9 @@ function rsFaceSvg(spec, J, view, ph, fig, look) {
   { const a0 = k0 => (ph && ph.m && ph.m[k0]) || 0, mus = (name, Q, fib, o, zz) => { const a = a0(name); if (a <= 0.004 || o <= 0.02) return; const cx = Q.reduce((s, q) => s + q[0], 0) / Q.length, cy2 = Q.reduce((s, q) => s + q[1], 0) / Q.length, R = Math.max(...Q.map(q => Math.hypot(q[0] - cx, q[1] - cy2)));
       put(`<g class="rs-muscle on" data-m="${name}" opacity="${n(o * (0.35 + 0.6 * a))}"><path d="${curve(Q)}" fill="${rad(cx, cy2, R * 1.05, hot(name, 0.55, 0.85, 0.4))}"/>${(fib || []).map(l => `<path d="${curve(l, true)}" fill="none" stroke="#ffd9b8" stroke-opacity=".5" stroke-width="${n(0.12 * k)}"/>`).join('')}</g>`, zz == null ? -25 : zz); };
     const bn = cl(v('bands'), 0, 1);
-    sides.forEach(sd => { const w = cl((cy * 0.8 - sy * sd * 0.6 + 0.25) / 0.3, 0, 1), N = (x, y, u) => Nk(neckS(x * sd * NW, y, u || 0.2)), J1 = (z, y) => H(skinS(z, y, sd, 0)), one = nm => !(spec.mSide && spec.mSide[nm] && spec.mSide[nm] !== sd);   // spec.mSide: only that side is stretched
+    sides.forEach(sd => { const w = cl((cy * 0.8 - sy * sd * 0.6 + 0.25) / 0.3, 0, 1), N = (x, y, u) => Nk(neckS(x * sd * NW, y, u || 0.2)), J1 = (z, y) => H(skinS(z, y, sd, 0)), one = nm => !(spec.mSide && spec.mSide[nm] && spec.mSide[nm] !== sd * FS);   // spec.mSide: only that side is stretched
       mus('neck', [H([6.2 * sd * NW, -4.4, -2.2]), H([6.0 * sd * NW, -5.2, -4.0]), N(4.6, -11), N(2.9, -16.5), B([1.4 * sd, -20.4, 5.6]), B([0.7 * sd, -19.8, 5.6]), N(2.0, -15), N(3.6, -10)], [[H([6.0 * sd * NW, -5, -3]), N(4.1, -10.6), N(2.4, -15.8), B([1.0 * sd, -20, 5.6])]], one('neck') ? w : 0);
+      { const q = (x, y, z) => B([x * sd * SHW, y, z]); mus('traps', cy < 0.2 ? [Nk([1.0 * sd * NW, -8, -7.6]), Nk([4.8 * sd * NW, -9, -6.2]), q(6.4, -13.0, -5.2), q(16.5, -17.4, -3.4), q(12, -20.5, -8), q(1.2, -30, -10)] : [Nk([5.0 * sd * NW, -11, -4.6]), q(6.6, -13.0, -4.8), q(16.5, -17.6, -3), q(10, -17.2, -2), q(6.4, -15.6, -2)], [[q(4.6, -12.6, -5.4), q(9, -16, -5), q(15, -17.6, -3.6)]], one('traps') ? (cy < 0.2 || cy > 0.3 ? 1 : 0) : 0, cy > 0.2 ? -31 : -26); }
       mus('scalenes', [N(4.6, -11.5), N(5.2, -13.5), B([7.2 * sd * NW, -18.6, 1.5]), B([4.6 * sd * NW, -18.8, 4.0]), N(3.7, -15.5)], [[N(4.7, -12.2), B([6.2 * sd * NW, -18.2, 2.4])]], one('scalenes') ? w : 0);
       mus('neckSkin', [J1(3.4, -7.0), J1(5.6, -9.2), N(1.0, -11.2), N(1.2, -15), B([2.2 * sd, -20.6, 5.8]), B([8.0 * sd, -21.4, 5.2]), N(5.2, -16), N(4.9, -11)], [0.3, 0.55, 0.8].map(t => [J1(3.4 + 2 * (1 - t), -9.4 + 2.0 * t), N(1.4 + 3.2 * t, -13), B([(2.6 + 4.6 * t) * sd, -20.6, 5.7])]), w);
       if (bn > 0.02) [0.25, 0.6, 0.95].forEach(t => { const q = [J1(4.6 - 1.4 * t, -9.0 + 1.8 * t), N(1.7 + 2.9 * t, -13, 0.5), B([(3.0 + 4.4 * t) * sd * NW, -20.2, 5.4])]; put(line(q, 0.36, lit, 0.6 * bn * w), -24.5); put(line(q.map(p => [p[0] + 0.36 * k, p[1], p[2]]), 0.26, shade, 0.5 * bn * w), -24.5); }); });
@@ -12163,14 +12200,14 @@ function rsFaceSvg(spec, J, view, ph, fig, look) {
     mus('throat', [T(-2.9, LY + 4.4), T(0, LY + 4.9), T(2.9, LY + 4.4), T(2.6, LY + 1), T(1.7, LY - 3.4), T(0, LY - 4.0), T(-1.7, LY - 3.4), T(-2.6, LY + 1)], [3.4, 2.0, 0.6, -0.8, -2.2].map(d => { const w = 2.1 + d * 0.16; return [T(-w, LY + d + 0.5), T(0, LY + d), T(w, LY + d + 0.5)]; }), fw);
     sides.forEach(sd => mus('straps', [T(0.55 * sd, LY + 2.4), T(1.7 * sd, LY + 2.2), T(2.2 * sd, LY - 1.6), B([2.6 * sd, -18.6, 5.6]), B([1.0 * sd, -18.8, 5.7]), T(0.9 * sd, LY - 1.6)], [[T(1.1 * sd, LY + 1.8), T(1.5 * sd, LY - 1.6), B([1.7 * sd, -18.2, 5.7])]], fw));
     mus('underChin', [H([-3.4, -8.9 - 2.6 * mo, 3.6]), H([0, -10.4 - 2.9 * mo, 7.2]), H([3.4, -8.9 - 2.6 * mo, 3.6]), T(2.2, LY + 2.6), T(0, LY + 2.0), T(-2.2, LY + 2.6)], [[H([-1.4, -10 - 2.8 * mo, 6]), T(-0.9, LY + 2.5)], [H([1.4, -10 - 2.8 * mo, 6]), T(0.9, LY + 2.5)]], fw); }
-    if (cy < 0.2) { const bw = cl((0.35 - cy) / 0.4, 0, 1), BK = (x, y, z) => Nk([x * NW, y, z]); sides.forEach(sd => { mus('neckBack', [H([1.0 * sd, -3.4, -8.6]), H([4.6 * sd, -3.2, -7.0]), BK(4.6 * sd, -9, -7), BK(3.4 * sd, -16, -8), BK(1.0 * sd, -17.5, -8.6), BK(0.8 * sd, -10, -7.6)], [[H([2.4 * sd, -3.6, -8]), BK(2.2 * sd, -10, -7.4), BK(1.8 * sd, -16, -8.2)]], bw); mus('underSkull', [H([0.6 * sd, -2.9, -9.0]), H([4.2 * sd, -2.6, -7.8]), H([4.0 * sd, -5.2, -7.0]), BK(0.6 * sd, -7.4, -7.4)], [[H([1.0 * sd, -3.4, -8.8]), H([3.4 * sd, -4.6, -7.4])]], bw); }); } }
+    if (cy < 0.2) { const bw = cl((0.35 - cy) / 0.4, 0, 1), BK = (x, y, z) => Nk([x * NW, y, z]); sides.forEach(sd => { mus('neckBack', [H([1.0 * sd, -3.4, -8.6]), H([4.6 * sd, -3.2, -7.0]), BK(4.6 * sd, -9, -7), BK(3.4 * sd, -16, -8), BK(1.0 * sd, -17.5, -8.6), BK(0.8 * sd, -10, -7.6)], [[H([2.4 * sd, -3.6, -8]), BK(2.2 * sd, -10, -7.4), BK(1.8 * sd, -16, -8.2)]], spec.mSide && spec.mSide.neckBack && spec.mSide.neckBack !== sd * FS ? 0 : bw); mus('underSkull', [H([0.6 * sd, -2.9, -9.0]), H([4.2 * sd, -2.6, -7.8]), H([4.0 * sd, -5.2, -7.0]), BK(0.6 * sd, -7.4, -7.4)], [[H([1.0 * sd, -3.4, -8.8]), H([3.4 * sd, -4.6, -7.4])]], bw); }); } }
   // muscles over the hair: the ear's own three, and the back of the scalp
   { const a0 = k0 => (ph && ph.m && ph.m[k0]) || 0; sides.forEach(sd => { const near = cl((dirH([0.95 * sd, 0, -0.1]) + 0.1) / 0.4, 0, 1), e = 0.6 * cl(s2('ear', sd), 0, 1), gph = (name, P, fib, o, z) => { const a = a0(name); if (a <= 0.004 || o <= 0.02) return; const Q = P.map(H), cx = Q.reduce((s, q) => s + q[0], 0) / Q.length, cy2 = Q.reduce((s, q) => s + q[1], 0) / Q.length, R = Math.max(...Q.map(q => Math.hypot(q[0] - cx, q[1] - cy2))); put(`<g class="rs-muscle on" data-m="${name}" opacity="${n(o * (0.35 + 0.6 * a))}"><path d="${curve(Q)}" fill="${rad(cx, cy2, R * 1.05, hot(name, 0.55, 0.88, 0.45))}"/>${fib.map(l => `<path d="${curve(l.map(H), true)}" fill="none" stroke="#ffd9b8" stroke-opacity=".5" stroke-width="${n(0.12 * k)}"/>`).join('')}</g>`, z); };
       const X = 7.9 * (RG[5][1] / 7.6) * sd; gph('ears', [[X, 2.6 + e, 1.2 - e], [X, 2.9 + e, -2.2 - e], [X * 0.95, 6.2, -4.0], [X * 0.88, 7.4, -0.6], [X * 0.95, 6.0, 2.8]], [[[X, 3 + e, 0.4 - e], [X * 0.92, 6.4, 1.0]], [[X, 3 + e, -0.6 - e], [X * 0.92, 6.8, -1.2]], [[X, 3 + e, -1.8 - e], [X * 0.92, 6.0, -3.2]]], near, 13);
       gph('ears', [[X * 1.02, 0.7 + e, -2.8 - e], [X * 0.9, 1.3, -6.4], [X * 0.9, -0.9, -6.4], [X * 1.02, -0.7 + e, -2.8 - e]], [[[X * 1.02, 0 + e, -2.9 - e], [X * 0.92, 0.2, -6.0]]], near, 13);
       const bk = cl((-dirH([0, 0, 1]) + 0.1) / 0.5, 0, 1); gph('scalpBack', [[0.8 * sd, -1.2, -10.4], [5.4 * sd, -1.0, -8.2], [5.6 * sd, 2.6, -8.6], [3.4 * sd, 4.6, -10], [0.9 * sd, 3.8, -11]], [1.8, 3.2, 4.6].map(x => [[x * sd, -0.8, -10.4 + x * 0.3], [x * sd * 0.95, 3.4, -10.8 + x * 0.25]]), bk, 24); }); }
   // ---- hands: fingertips on a point, a fist, an open palm. h: { tips, w (wrist), th (thumb tip), el (elbow), on: 'head' | 'body', nail, fist }
-  const hands = J.fh || spec.fhands; (typeof hands === 'function' ? hands(J) : hands || []).forEach(h => { if (!h) return; const X = h.on === 'head' ? H : B, W0 = X(h.w), tp = (h.tips || []).map(X), dz = (tp.length ? tp.reduce((a, q) => a + q[2], 0) / tp.length : W0[2]), far = view !== 'front' && tp.length && h.tips.reduce((a, q) => a + dirH(_rv.norm(q)), 0) / tp.length < 0.12, z = far ? -2 : h.z != null ? h.z : dz < -2 && Math.abs(sy) > 0.5 ? -50 : 40, o = [], op = h.op == null ? 1 : h.op; if (op <= 0.02) return;
+  const hands = J.fh || spec.fhands; (typeof hands === 'function' ? hands(J) : hands || []).forEach(h => { if (!h) return; const X = h.on === 'head' ? H : B, W0 = X(h.w), tp = (h.tips || []).map(X), dz = (tp.length ? tp.reduce((a, q) => a + q[2], 0) / tp.length : W0[2]), far = view !== 'front' && tp.length && h.tips.reduce((a, q) => a + dirH(_rv.norm(q)), 0) / tp.length < 0.12, z = spec.body && dz < -4 && !h.on || spec.body && dz < -6 ? -50 : far ? -2 : h.z != null ? h.z : dz < -2 && Math.abs(sy) > 0.5 ? -50 : 40, o = [], op = h.op == null ? 1 : h.op; if (op <= 0.02) return;
     const st = (Q, w, col, a) => `<path d="${curve(Q, true)}" fill="none" stroke="${col}"${a != null ? ` stroke-opacity="${a}"` : ''} stroke-width="${n(w * k)}" stroke-linecap="round" stroke-linejoin="round"/>`, dark = rsMix(S[2], '#2a0f04', 0.3), fin = (Q, r) => { o.push(st(Q, 2 * r + 0.16, dark, 0.9), st(Q, 2 * r - 0.1, T5[2]), st(Q.map(q => [q[0] - 0.2 * r * k, q[1] - 0.16 * r * k]), 1.15 * r, T5[1], 0.75), st(Q.map(q => [q[0] - 0.34 * r * k, q[1] - 0.26 * r * k]), 0.42 * r, T5[0], 0.7)); };
     const el = X(h.el || [h.w[0] * 1.6, h.w[1] - 14, h.w[2] - 2]), au = Math.hypot(el[0] - W0[0], el[1] - W0[1]) || 1, an = [-(el[1] - W0[1]) / au, (el[0] - W0[0]) / au], arm = [[W0[0] + an[0] * 2.3 * k, W0[1] + an[1] * 2.3 * k], [el[0] + an[0] * 3.4 * k, el[1] + an[1] * 3.4 * k], [el[0] - an[0] * 3.4 * k, el[1] - an[1] * 3.4 * k], [W0[0] - an[0] * 2.3 * k, W0[1] - an[1] * 2.3 * k]], sgn = an[0] * LXs + an[1] * -0.87 < 0 ? 1 : -1;
     o.push(`<path d="M${arm.map(q => n(q[0]) + ' ' + n(q[1])).join('L')}Z" fill="${lin([W0[0] + sgn * an[0] * 3 * k, W0[1] + sgn * an[1] * 3 * k], [W0[0] - sgn * an[0] * 3 * k, W0[1] - sgn * an[1] * 3 * k], [[0, T5[1]], [0.3, T5[0]], [0.55, T5[2]], [1, T5[4]]])}" stroke="${dark}" stroke-opacity=".5" stroke-width="${n(0.12 * k)}"/>`);
@@ -12196,6 +12233,13 @@ function rsFaceSvg(spec, J, view, ph, fig, look) {
       card: (c, r, ch, hot) => { const q = B(c); put(`<rect x="${n(q[0] - r * k)}" y="${n(q[1] - r * 1.2 * k)}" width="${n(2 * r * k)}" height="${n(2.4 * r * k)}" rx="${n(0.3 * k)}" fill="#f4f1ea" fill-opacity="${hot ? 1 : 0.55}" stroke="${hot ? '#ffffff' : '#8d8f96'}" stroke-width="${n((hot ? 0.24 : 0.1) * k)}"/>`, 42); tx(q, ch, r * 1.5, hot ? '#17181c' : '#5c5f68', 42.5); },
       ball: (c, r, col, ry) => orb(B(c), r, col, 38, ry),
       under: (c, r, col) => orb(B(c), r, col, -20),
+      // feat 956 - things fixed to the head, which ride with it: a strap round it (the far part behind it), a plate, a round pad; hang: a line from the head to a point of the room
+      strap: (P, w, col) => { const Q = P.map(p => [H(p), dirH(_rv.norm([p[0], 0, p[2] + 1]))]); [1, 0].forEach(vis => { let run = []; const flush = () => { if (run.length > 1) tube(run, w, col, vis ? 41 : -46); run = []; }; Q.forEach(q => { if ((q[1] > -0.05) === !!vis) run.push(q[0]); else flush(); }); flush(); }); },
+      plate: (c, nm, r, th, col) => { const ax = _rv.norm(nm), u = _rv.perp(ax, [0, 1, 0.01]), w = _rv.cross(ax, u), ring = (q, R) => Array.from({ length: 28 }, (_, i) => { const a = i / 28 * 2 * Math.PI; return H(_rv.add(q, _rv.add(_rv.mul(u, R * Math.cos(a)), _rv.mul(w, R * Math.sin(a))))); }), s = dirH(ax) >= 0 ? 1 : -1, near = _rv.add(c, _rv.mul(ax, s * th / 2)), far = _rv.add(c, _rv.mul(ax, -s * th / 2)), d = Q => `M${Q.map(q => n(q[0]) + ' ' + n(q[1])).join('L')}Z`, z = H(c)[2] < -9 ? -44 : 38;
+        put(`<path d="${d(hull(ring(near, r).concat(ring(far, r))))}" fill="${rsMix(col, K0, 0.45)}"/><path d="${d(ring(near, r))}" fill="${col}" stroke="${rsMix(col, W, 0.25)}" stroke-width="${n(0.12 * k)}"/><path d="${d(ring(near, r * 0.62))}" fill="${rsMix(col, K0, 0.22)}"/><path d="${d(ring(near, r * 0.16))}" fill="#c3c9d1"/>`, z); },
+      pad: (c, r, half, col) => { const Q = [-1, 1].flatMap(s => { const q = H([c[0] + s * half, c[1], c[2]]); return Array.from({ length: 16 }, (_, i) => { const a = i / 16 * 2 * Math.PI; return [q[0] + r * k * Math.cos(a), q[1] + r * k * Math.sin(a)]; }); }), q = H(c); put(`<path d="${curve(thin(hull(Q)))}" fill="${rad(q[0], q[1], (r + half * 0.6) * k, [[0, rsMix(col, W, 0.35)], [0.5, col], [1, rsMix(col, K0, 0.5)]], q[0] - 0.4 * r * k, q[1] - 0.5 * r * k)}"/>`, q[2] < -6 ? -46 : 38); return q; },
+      hang: (a, v, w, col, z) => { const p = H(a), o = B([0, 0, 0]), q = B(v), e = [p[0] + q[0] - o[0], p[1] + q[1] - o[1], p[2] + q[2] - o[2]]; tube([p, [(p[0] + e[0]) / 2, (p[1] + e[1]) / 2], e], w, col, e[2] < -6 ? -47 : z || 40.5); return e; },
+      weight: (q, r, col) => [[r, rsMix(col, W, 0.2), 0.3], [r - 0.3, col, 0], [r * 0.62, rsMix(col, K0, 0.22), 0], [r * 0.16, '#c3c9d1', 0]].forEach(c => put(`<circle cx="${n(q[0])}" cy="${n(q[1])}" r="${n(c[0] * k)}" fill="${c[1]}"/>`, q[2] < -6 ? -46.5 : 40.6)),
       disc: (c, r, ry, col, z) => { const q = B(c); put(`<ellipse cx="${n(q[0])}" cy="${n(q[1])}" rx="${n(r * k)}" ry="${n(ry * k)}" fill="${rad(q[0], q[1], r * k, [[0, rsMix(col, W, 0.7)], [0.5, col], [1, rsMix(col, K0, 0.45)]], q[0] - 0.4 * r * k, q[1] - 0.4 * ry * k)}" stroke="${rsMix(col, K0, 0.5)}" stroke-width="${n(0.08 * k)}"/>`, z || 43); },
       block: (P, col, z) => put(`<path d="${curve(thin(hull(P.map(B))))}" fill="${col}" stroke="${rsMix(col, K0, 0.45)}" stroke-width="${n(0.1 * k)}"/>`, z || 9),
       glass: (c, r, h, s) => { const q = B(c), x0 = q[0] - r * k, x1 = q[0] + r * k, y0 = q[1] - h / 2 * k, y1 = q[1] + h / 2 * k, yw = y0 + 0.5 * h * k; put(`<path d="M${n(x0)} ${n(y0)}L${n(x0 + 0.35 * k)} ${n(y1)}L${n(x1 - 0.35 * k)} ${n(y1)}L${n(x1)} ${n(y0)}" fill="#cfe6f5" fill-opacity=".14" stroke="#dcebf5" stroke-opacity=".75" stroke-width="${n(0.16 * k)}" stroke-linejoin="round"/><path d="M${n(x0 + 0.12 * k)} ${n(yw)}L${n(x0 + 0.4 * k)} ${n(y1 - 0.1 * k)}L${n(x1 - 0.4 * k)} ${n(y1 - 0.1 * k)}L${n(x1 - 0.12 * k)} ${n(yw)}Z" fill="#6fb7e6" fill-opacity=".42"/>`, 40.5); for (let i = 0; i < 7; i++) { const f = ((s * 6 + i / 7) % 1 + 1) % 1, bx = q[0] + (S2(i * 2.4) * 0.45 + 0.1 * S2(f * 9 + i)) * r * k; put(`<circle cx="${n(bx)}" cy="${n(y1 - 0.8 * k - f * (y1 - yw - 0.8 * k))}" r="${n((0.16 + 0.05 * (i % 3)) * k)}" fill="#fff" fill-opacity=".55"/>`, 42.6); } },
@@ -12205,7 +12249,9 @@ function rsFaceSvg(spec, J, view, ph, fig, look) {
       buzz: (s, c, a) => { const q = B(c), am = a == null ? 1 : a; [0, 1, 2].forEach(i => { const f = ((s * 8 + i / 3) % 1 + 1) % 1, R = (1.2 + 3.0 * f) * k * (0.35 + 0.65 * am); put(`<path d="M${n(q[0] + R * 0.62)} ${n(q[1] - R * 0.78)}A${n(R)} ${n(R)} 0 0 1 ${n(q[0] + R * 0.62)} ${n(q[1] + R * 0.78)}" fill="none" stroke="#ffd9b8" stroke-opacity="${n(0.75 * (1 - f) * Math.min(1, 0.3 + am))}" stroke-width="${n((0.12 + 0.18 * am) * k)}" stroke-linecap="round"/>`, 41); }); },
     }); }
   let body = out.map((x, i) => [x[0], i, x[1]]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]).join('');
-  if (spec.flie === 'prone') body = `<g transform="rotate(90 165 150)">${body}</g>`;   // face down, on hands and knees: the head to the right
+  if (spec.flean && !wide) body = `<g transform="rotate(${spec.flean} 165 150)">${body}</g>`;   /* feat 956 - sat or hinged forward */
+  else if (spec.fbench) body = _rsNeckBench(spec, body, view, k, n, lin);
+  else if (spec.flie === 'prone') body = `<g transform="rotate(90 165 150)">${body}</g>`;   // face down, on hands and knees: the head to the right
   else if (spec.flie && (view === 'front' || view === 'back')) body = `<g transform="rotate(-90 165 150)">${body}</g>`;   // seen along the floor there is no edge of it to draw
   else if (spec.flie) body = `<g transform="rotate(-90 165 150)">${body}</g><path d="M-10 ${n(156 + 11.3 * k)}H370V${n(172 + 11.3 * k)}H-10Z" fill="${lin([0, 156 + 11.3 * k], [0, 172 + 11.3 * k], [[0, RS_MAT.mat[0]], [0.4, RS_MAT.mat[1]], [1, RS_MAT.mat[2]]])}"/>`;   // lying on the back: the same picture turned, on a mat
   return { defs, body, P: B };
@@ -12321,7 +12367,7 @@ function rsStageSvg(spec, t, view, opts) {
      boundary however short the phases are (a two-phase blend jumped when a phase lasted less than the fade) */
   let ph = at.phase; if (spec.phases.length > 1) { const m = {}, N = 20; for (let k = 0; k < N; k++) { const q = rsAt(spec, t - k * 0.015).phase.m || {}; Object.keys(q).forEach(n => { m[n] = (m[n] || 0) + q[n] / N; }); } ph = { m }; }
   if (opts.m) ph = { m: opts.m };
-  const fc = spec.face || spec.hcu ? (spec.face ? rsFaceSvg : rsHandSvg)(spec, J, view === 'reel' ? { yaw: 36 * Math.sin(2 * Math.PI * Math.max(1, Math.round(rsReelLen(spec) / 9)) * t0 / rsReelLen(spec)) } : view, ph, opts.fig || rsFigure(), opts.look) : null, sc = fc || rsScene(spec, J, V, ph, opts.fig || rsFigure(), opts.look, B);   /* feat 955 — a face or hand drill is drawn close up; its reel turns it slowly from side to side */
+  const fc = (spec.face && spec.body !== view) || spec.hcu ? (spec.face ? rsFaceSvg : rsHandSvg)(spec, J, view === 'reel' ? { yaw: 36 * Math.sin(2 * Math.PI * Math.max(1, Math.round(rsReelLen(spec) / 9)) * t0 / rsReelLen(spec)) } : view, ph, opts.fig || rsFigure(), opts.look) : null, sc = fc || rsScene(spec, J, V, ph, opts.fig || rsFigure(), opts.look, B);   /* feat 955 — a face or hand drill is drawn close up; its reel turns it slowly from side to side */
   const path = []; if (!opts.noPath) { for (let i = 0; i <= 24; i++) { const j = rsFrame(spec, i / 24), q = rsProject(V, spec.cam)((j.xf || (x => x))([j.bar[0], j.bar[1], (wide || (spec.rig && spec.equip !== 'barbell')) ? ((j.bar3 && spec.rig && spec.equip !== 'barbell') ? j.bar3[2] || 0 : 0) : 70])); path.push(q[0].toFixed(1) + ' ' + q[1].toFixed(1)); } }
   const now = sc.P([J.bar[0], J.bar[1], (wide || (spec.rig && spec.equip !== 'barbell')) ? ((J.bar3 && spec.rig && spec.equip !== 'barbell') ? J.bar3[2] || 0 : 0) : 70]);
   const body = fc ? fc.body : rsSmoothOrder(spec, t, cam ? 'reel' : view, opts.fig || rsFigure(), sc.items, cam ? cam.run : undefined);   // a cut starts a new run: nothing fades across it
