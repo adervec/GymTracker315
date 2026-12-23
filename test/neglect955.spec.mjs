@@ -11,7 +11,7 @@ const HEAD = ['jaw-push-forward', 'goldfish-jaw-opening', 'jaw-rest-position', '
 const BODY = ['finger-side-squeeze', 'finger-spread-close', 'index-finger-push-out', 'little-finger-push-out', 'tabletop-fingers', 'thumb-opposition', 'finger-lifts', 'tendon-glides', 'two-ball-rolling', 'rubber-bar-twist', 'rubber-bar-reverse-twist', 'wrist-gyro-ball', 'hook-fist-stretch', 'hand-web-massage',
   'belly-press-hold', 'seated-press-up', 'levator-ball-release', 'side-lying-rib-stretch', 'pec-bounce', 'glute-squeeze', 'shoulder-blade-circles', 'multifidus-squeeze', 'side-lying-hip-hike', 'belly-roll', 'hip-hike-step', 'reverse-clamshell', 'banded-shin-turn-in', 'seated-shin-turns',
   'side-lying-tfl-stretch', 'plantar-fascia-stretch', 'big-toe-wall-stretch', 'toe-squeeze', 'prone-heel-squeeze', 'front-kegel', 'after-pee-squeeze', 'quad-set', 'tense-and-let-go', 'hula-hoop'];
-const SKILLS = ['pec-bounce', 'shoulder-blade-circles', 'glute-squeeze', 'quad-set', 'tense-and-let-go', 'hula-hoop', 'ear-pressure-swallow', 'look-far-break', 'huff-cough', 'deep-rib-breathing', 'pursed-lip-breathing'];   // a skill, a rest, a breath or a few squeezes with no load are no set for anything
+const SKILLS = ['pec-bounce', 'shoulder-blade-circles', 'glute-squeeze', 'quad-set', 'tense-and-let-go', 'hula-hoop', 'ear-pressure-swallow', 'look-far-break', 'huff-cough', 'deep-rib-breathing', 'pursed-lip-breathing', 'shoulder-pendulum', 'finger-wall-walk', 'ankle-pumps', 'ankle-alphabet'];   // a skill, a rest, a breath or a few squeezes with no load are no set for anything
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/gym-tracker.html', { waitUntil: 'load' });
@@ -28,7 +28,7 @@ test('every new exercise is there with its text, its level, what it works and a 
       if (sig.has(k)) bad.push(id + ' is drawn as ' + sig.get(k)); sig.set(k, id);
       ['front', 'side', 'three', 'back', 'reel'].forEach(w => { if (/NaN|undefined/.test(rsStageSvg(s, T * 0.4, w, { noPath: true }))) bad.push(id + ' ' + w + ': broken'); }); });
     return { bad, n, ids }; }, SKILLS);
-  expect(r.bad).toEqual([]); expect(r.n).toBe(88); expect(r.ids).toEqual(expect.arrayContaining(FACE.concat(EYES, VOICE, HEAD, BODY)));
+  expect(r.bad).toEqual([]); expect(r.n, '88 of feat 955 and the 79 missing ones of feat 963').toBe(167); expect(r.ids).toEqual(expect.arrayContaining(FACE.concat(EYES, VOICE, HEAD, BODY)));
 });
 
 test('the face, the eyes, the jaw sliders, the throat and the voice are muscles of the model, and quiet until you train them', async ({ page }) => {
