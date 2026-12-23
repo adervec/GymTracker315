@@ -143,8 +143,8 @@ test('feat 254 — weightRecordHint clarifies what number to record per equipmen
       barbell: barbell ? weightRecordHint(barbell) : 'no-barbell',
     };
   });
-  if (r.db) expect(r.db).toContain('ONE dumbbell');       // standing DB curl → one dumbbell (45, not 90)
-  if (r.goblet) expect(r.goblet).toContain('TOTAL');      // goblet squat → total held (legs do the work)
-  if (r.freemo) expect(r.freemo).toContain('number you read'); // freemotion → write the number you read
+  expect(r.db).toContain('the weight of one (45, not 90)');   // standing DB curl → one dumbbell (45, not 90)
+  expect(r.goblet).toContain('the total weight you hold');    // goblet squat → total held (legs do the work)
+  expect(r.freemo).toContain('the weight on one side and do not double it'); // freemotion → write the number you read
   expect(r.barbell).toBeNull();                            // barbell → unambiguous, no hint
 });

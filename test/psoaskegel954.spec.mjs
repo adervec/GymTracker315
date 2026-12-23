@@ -16,8 +16,8 @@ test('each one is there with its text, its level, its credit and a drawing of it
   const r = await page.evaluate(({ ALL, PSOAS, FLOOR }) => {
     const bad = [], uid = {}, sig = new Map(); VAR_INDEX.forEach((i, u) => { uid[i.variation.id] = u; });
     ALL.forEach(id => { const u = uid[id], i = u && VAR_INDEX.get(u); if (!i) { bad.push(id + ': missing'); return; } const v = EXTRA_VARIATIONS.find(x => x.id === id), c = muscleContribForVar(u) || {};
-      if (!(v.cue && v.setup.length > 1 && v.movement.length > 1 && v.mistakes.length > 1 && Object.keys(v.programming).length && v.tip)) bad.push(id + ': text');
-      if (/—|undefined/.test([v.title, v.best, v.cue, v.tip].concat(v.setup, v.movement, v.mistakes).join(' '))) bad.push(id + ': wording');
+      if (!(v.cue && v.setup.length > 1 && v.movement.length > 1 && v.mistakes.length > 1 && Object.keys(v.programming).length && (!v.tip || v.tip.length > 20))) bad.push(id + ': text');
+      if (/—|undefined/.test([v.title, v.best, v.cue, v.tip, v.warning].concat(v.setup, v.movement, v.mistakes).join(' '))) bad.push(id + ': wording');
       if (!difficultyOverrides[id]) bad.push(id + ': level');
       if (PSOAS.includes(id) && !(c['hip-flexors'] >= 0.35)) bad.push(id + ': hip flexor credit'); if (FLOOR.includes(id) && !(c['pelvic-floor'] >= 0.2)) bad.push(id + ': pelvic floor credit');
       const s = rsRoutedSpec(id); if (!s) { bad.push(id + ': no drawing'); return; }
@@ -51,14 +51,14 @@ test('a round of Kegels: its own two clocks, its own words, saved as one set of 
     const u = [...VAR_INDEX].find(([, i]) => i.variation.id === 'kegel-seated')[0], out = {};
     startExerciseFromSuggestion(u); await wait(300); document.getElementById('trk-intervals').click(); await wait(500);
     const labels = () => [...document.querySelectorAll('button')].map(x => x.textContent.trim()); out.sheet = labels().filter(x => /Kegels, |s on, |All interval blocks/.test(x));
-    [...document.querySelectorAll('button')].find(x => /5 s Holds/.test(x.textContent)).click(); await wait(500); [...document.querySelectorAll('button')].find(x => /Medium/.test(x.textContent)).click(); await wait(300);
+    [...document.querySelectorAll('button')].find(x => /5-Second Holds/.test(x.textContent)).click(); await wait(500); [...document.querySelectorAll('button')].find(x => /Medium/.test(x.textContent)).click(); await wait(300);
     const h = hiitState(), kind = () => document.querySelector('.hiit-kind').textContent; out.steps = h.steps.length; out.only = [...new Set(h.steps.filter(s => s.varUuid).map(s => s.varUuid))].length === 1 && h.steps[1].varUuid === u;
     _hiitAdvance(false); out.k1 = kind(); const q = document.querySelector('.hiit-x').getBoundingClientRect(); out.x = [Math.round(q.width), Math.round(q.height)]; _hiitAdvance(false); out.k2 = kind(); let g = 0; while (hiitActive() && g++ < 99) _hiitAdvance(false);
     const s = state.sessions[state.sessions.length - 1]; out.sets = s.exercises.find(e => e.varUuid === u).sets.map(x => x.r); out.block = [s.hiitBlocks[0].name, s.hiitBlocks[0].rounds]; out.said = [...new Set(said)]; out.toast = document.getElementById('trk-toast').textContent;
     navTo('hiit'); await wait(200); out.page = [...document.querySelectorAll('.hiit-card-name')].map(x => x.textContent).filter(x => /Kegel/.test(x)).length; window.coachSay = say; return out; });
-  expect(r.sheet.length, 'the two Kegel rounds, not the sprint clocks').toBe(2); expect(r.sheet.every(x => /Kegels, \d+ s Holds/.test(x))).toBe(true);
+  expect(r.sheet.length, 'the two Kegel rounds, not the sprint clocks').toBe(2); expect(r.sheet.every(x => /Kegels, \d+-Second Holds/.test(x))).toBe(true);
   expect(r.steps).toBe(16); expect(r.only, 'every hold is the exercise you opened').toBe(true); expect([r.k1, r.k2]).toEqual(['SQUEEZE', 'LET GO']); expect(r.x, 'the close button is big enough to hit').toEqual([44, 44]);
-  expect(r.sets, 'eight squeezes are one round, and a round is one set').toEqual([5]); expect(r.block).toEqual(['Kegels, 5 s Holds', 8]);
+  expect(r.sets, 'eight squeezes are one round, and a round is one set').toEqual([5]); expect(r.block).toEqual(['Kegels, 5-Second Holds', 8]);
   expect(r.said).toEqual(['Get ready', 'Squeeze', 'Let go', 'Let go. Round done.']); expect(r.toast).toContain('one set'); expect(r.page, 'not among the HIIT blocks').toBe(0);
 });
 

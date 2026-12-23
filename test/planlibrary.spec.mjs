@@ -41,7 +41,7 @@ test('seed-plan ids are unique, and Core & Midsection is resurrected under its o
     return { dup, midsName: mids ? mids.name : null, seeded: !!getPlan('seed-midsection'), oldCoreSeeded: !!getPlan('seed-core') };
   });
   expect(r.dup).toEqual([]);                      // the duplicate-id bug stays fixed
-  expect(r.midsName).toBe('Core & Midsection');   // tranche-4 plan now has its own id…
+  expect(r.midsName).toBe('Core and Midsection');   // tranche-4 plan now has its own id…
   expect(r.seeded).toBe(true);                    // …and actually seeds into state.plans
   expect(r.oldCoreSeeded).toBe(true);             // tranche-1 Core & Conditioning untouched
 });

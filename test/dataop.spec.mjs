@@ -46,7 +46,7 @@ test('missingVarReport + warning detect unknown-UUID exercises in sessions and p
   });
   expect(r.count).toBe(2);   // 2 distinct unknown uuids (one session ex + one plan option)
   expect(r.sets).toBe(2);    // 2 affected sets
-  expect(r.warn).toContain('reference exercises');
+  expect(r.warn).toContain('not known to this version of the app');
   expect(r.warn).toContain('kept with their original IDs');
   expect(r.clean).toBe('');  // no unknowns -> no warning
 });

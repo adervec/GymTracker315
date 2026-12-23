@@ -82,7 +82,7 @@ test('feat 454 — the fixed row machine covers all three handles plus the grip-
     const text = id => JSON.stringify((ref.variations || []).find(v => v.uuid === get(id).uuid)).toLowerCase();
     return {
       pronated: text('lf-row-pronated').includes('palms down'),
-      neutral: text('lf-row-neutral').includes('palms facing each other'),
+      neutral: text('lf-row-neutral').includes('palms face each other'),
       supinated: text('lf-row-supinated').includes('palms up'),
       // the supinated entry must warn against forcing a fixed handle round
       supinatedWarns: /never force a locked handle/.test(text('lf-row-supinated')),
@@ -104,8 +104,8 @@ test('feat 454 — the thickness ladder is a timed hold, and hooked pulls warn t
       .find(v => v.uuid === uuidOf(fam, id))).toLowerCase();
     return {
       ladderMode: exMode(uuidOf('grip-training', 'fat-grip-thickness-ladder')).mode,
-      dlNotComparable: /not comparable/.test(ref('deadlift', 'hook-assisted-dl')),
-      carryHonest: /strapless/.test(ref('loaded-carries', 'hook-carry')),
+      dlNotComparable: /cannot be compared/.test(ref('deadlift', 'hook-assisted-dl')),
+      carryHonest: /carries without hooks/.test(ref('loaded-carries', 'hook-carry')),
       topSetIsHabit: Object.keys(exercises.find(e => e.id === 'grip-training').variations
         .find(v => v.uuid === uuidOf('grip-training', 'hook-free-top-set')).programming),
     };

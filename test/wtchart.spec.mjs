@@ -38,7 +38,7 @@ test('feat 515 — Table | Chart toggle; the table stays the default', async ({ 
   expect(r.after.table).toBe(false);
   expect(r.after.chart).toBe(true);
   expect(r.after.svgs, 'two charts — e1RM and PR odds never share a y-axis').toBe(2);
-  expect(r.after.title).toMatch(/inspect/);
+  expect(r.after.title).toMatch(/tap a point to read it/);
   expect(r.remembered, 'the choice sticks for the next open').toBe('chart');
 });
 

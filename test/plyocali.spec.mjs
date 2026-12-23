@@ -27,9 +27,9 @@ test('feat 521 — each logs the way the movement works', async ({ page }) => {
   const want = {
     'Pogo Hops': ['plyometrics', 'bodyweight/none'], 'Box Jump-Over': ['plyometrics', 'bodyweight/none'],
     'Kneeling Jump': ['plyometrics', 'bodyweight/none'], 'Depth Drop (Landing Drill)': ['plyometrics', 'bodyweight/none'],
-    'Trap Bar Jump': ['plyometrics', 'standard'], 'KB Goblet Jump Squat': ['plyometrics', 'standard'], 'Plate Jump Squat': ['plyometrics', 'standard'],
-    'Hop-Overs (Plate Target)': ['plyometrics', 'bodyweight/none'], 'Lateral Bell Hops': ['plyometrics', 'bodyweight/none'],
-    'KB Alternating Plyo Push-Up': ['plyo-advanced', 'bodyweight/vest'], 'Explosive Pull-Up': ['plyo-advanced', 'bodyweight/assist'],
+    'Trap Bar Jump': ['plyometrics', 'standard'], 'Kettlebell Goblet Jump Squat': ['plyometrics', 'standard'], 'Plate Jump Squat': ['plyometrics', 'standard'],
+    'Hop-Overs (Plate Target)': ['plyometrics', 'bodyweight/none'], 'Lateral Hops Over a Kettlebell': ['plyometrics', 'bodyweight/none'],
+    'Alternating Plyo Push-Up (Kettlebell)': ['plyo-advanced', 'bodyweight/vest'], 'Explosive Pull-Up': ['plyo-advanced', 'bodyweight/assist'],
     'Chest-to-Bar Pull-Up': ['pull-up', 'bodyweight/assist'], 'Skin the Cat': ['pull-up', 'bodyweight/none'],
     'Straight Bar Dip': ['dips', 'bodyweight/assist'],
     'Front Lever Hold': ['gymnastics-core', 'time'], 'Tuck Planche Hold': ['gymnastics-core', 'time'], 'Human Flag Hold': ['gymnastics-core', 'time'],
@@ -42,7 +42,7 @@ test('feat 521 — each logs the way the movement works', async ({ page }) => {
     expect(by[t].how, t + ' logs as').toBe(how);
   }
   // a target is not a load: no loading tool where the bell / plate is only a marker or a hand position
-  for (const t of ['Lateral Bell Hops', 'Hop-Overs (Plate Target)', 'KB Alternating Plyo Push-Up', 'Plate Push-Up Hops']) expect(by[t].kind, t).toBeNull();
-  expect(by['KB Goblet Jump Squat'].kind).toBe('kettlebell');
+  for (const t of ['Lateral Hops Over a Kettlebell', 'Hop-Overs (Plate Target)', 'Alternating Plyo Push-Up (Kettlebell)', 'Plate Push-Up Hops']) expect(by[t].kind, t).toBeNull();
+  expect(by['Kettlebell Goblet Jump Squat'].kind).toBe('kettlebell');
   expect(by['Trap Bar Jump'].kind).toBe('barbell');
 });

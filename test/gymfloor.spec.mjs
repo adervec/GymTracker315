@@ -12,9 +12,9 @@ test('all 36 are in, once each, in their families, logged the way they are done'
   const r = await page.evaluate(() => { const titles = new Map(); for (const [, i] of VAR_INDEX) titles.set(i.variation.title.toLowerCase(), (titles.get(i.variation.title.toLowerCase()) || 0) + 1);
     return FLOOR_ROWS.map(row => { const u = U(row[1]), i = u && VAR_INDEX.get(u), M = u ? exMode(u) : {};
       return { id: row[1], fam: i ? i.family.id === row[0] : false, titleOnce: titles.get(row[2].toLowerCase()) === 1, log: (isCardioVar(u) ? 'bout ' : '') + M.mode + (M.load ? '/' + M.load : '') + (M.du === 'st' ? ', steps' : ''),
-        diff: !!difficultyOverrides[row[1]], rows: row.length }; }); });
+        diff: !!difficultyOverrides[row[1]], rows: row.length, warn: row[10] }; }); });
   expect(r.length).toBe(36);
-  r.forEach(x => { expect(x.fam, x.id + ' is in its family, once').toBe(true); expect(x.titleOnce, x.id + ' has a title of its own').toBe(true); expect(x.rows, x.id).toBe(10); expect(x.diff, x.id + ' has a difficulty of its own').toBe(true); });
+  r.forEach(x => { expect(x.fam, x.id + ' is in its family, once').toBe(true); expect(x.titleOnce, x.id + ' has a title of its own').toBe(true); expect(x.rows, x.id).toBe(x.warn ? 11 : 10); expect(x.diff, x.id + ' has a difficulty of its own').toBe(true); });
   const log = Object.fromEntries(r.map(x => [x.id, x.log]));
   expect(log).toMatchObject({
     'v-sit-balance': 'time', 'tuck-balance-hold': 'time', 'hanging-l-sit': 'time', 'tibialis-iso-hold': 'time', 'kb-titanic': 'time',

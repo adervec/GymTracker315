@@ -52,7 +52,7 @@ test('renderFocusedTrends renders the back button and trend cards', async ({ pag
     trendFocus = { varUuid: a, subUuid: null };
     const div = document.createElement('div'); document.body.appendChild(div);
     renderFocusedTrends(div);
-    return { back: !!div.querySelector('#trend-focus-back'), cards: div.querySelectorAll('.trend-card').length, hasHeading: div.innerHTML.includes('all relevant trends') };
+    return { back: !!div.querySelector('#trend-focus-back'), cards: div.querySelectorAll('.trend-card').length, hasHeading: div.innerHTML.includes('all related trends') };
   });
   expect(r.back).toBe(true);
   expect(r.cards).toBeGreaterThanOrEqual(1);

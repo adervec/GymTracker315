@@ -43,7 +43,7 @@ test('feat 556 — the variations that used to draw the wrong movement now draw 
   expect(r['Boat Pose (Navasana)']).toMatchObject({ motion: 'lsit', opts: { boat: 1 } });
   expect(r['Straddle L-Sit'].motion).toBe('lsit');
   expect(r['Log Press'].motion).toBe('vertical-press');
-  expect(r['Tall-Kneeling Press'].motion).toBe('vertical-press');
+  expect(r['Tall-Kneeling Kettlebell Press'].motion).toBe('vertical-press');
   expect(r['Lying Cable Triceps Extension'].motion).toBe('skull');
   expect(r['Hyrox Sled Pull']).toMatchObject({ motion: 'sled', opts: { pull: 1 } });
   expect(r['Mace 360'].motion).toBe('mace');

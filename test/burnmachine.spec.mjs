@@ -3727,7 +3727,7 @@ test('feat 882 — the get-up sits up onto a straight arm and bridges with the b
   expect(r.tilt, 'the side bend tilts the shoulder line toward the weight (lean alone kept it level)').toBeGreaterThan(8);
   expect(r.punch, 'the punch lands at arm\'s length (it stopped half-way, the elbow bent 78 degrees)').toBeLessThan(25);
   expect(r.rowX, 'under Left the left arm (drawn on the left) is rowed in at the ribs').toBeLessThan(20);
-  expect(r.cue, 'one weight in one hand').toContain('Crush the handle:');
+  expect(r.cue, 'one weight in one hand').toContain('Squeeze the handle hard:');
 });
 
 test('feat 886 — one-leg work looks one-legged: the golden rooster shin hangs and its hand stands up, the boxer skip lands on one foot, one-leg holds sit over the foot and lift a straight leg, free feet rest off the plates, kickbacks stay in range, a lower box, a horizontal sled', async ({ page }) => {

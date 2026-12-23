@@ -21,7 +21,7 @@ test('the heuristic flags barbell bench/squat, not machines/DB/front/bodyweight 
     expect(r.byTitle[t], `flag: ${t}`).toBe(true);
   }
   // should NOT flag — guarded, self-rescuable, or bodyweight
-  for (const t of ['Dumbbell Flat Bench', 'Fixed Chest Press Machine', 'Front Squat', 'Goblet Squat', 'Hack Squat', 'Hindu Squat', 'Prisoner Squat']) {
+  for (const t of ['Dumbbell Flat Bench Press', 'Fixed Chest Press Machine', 'Front Squat', 'Goblet Squat', 'Hack Squat', 'Hindu Squat', 'Prisoner Squat']) {
     expect(r.byTitle[t], `no-flag: ${t}`).toBe(false);
   }
   // precision sanity — a small curated set, not a wall of badges
@@ -32,7 +32,7 @@ test('the heuristic flags barbell bench/squat, not machines/DB/front/bodyweight 
 test('spotterBadge renders only for flagged variations; needsSpotter(uuid) agrees (feat 136)', async ({ page }) => {
   const r = await page.evaluate(() => {
     const find = (title) => { for (const [u, info] of VAR_INDEX) if (info.variation.title === title) return { u, info }; return null; };
-    const bb = find('Barbell Back Squat'), db = find('Dumbbell Flat Bench');
+    const bb = find('Barbell Back Squat'), db = find('Dumbbell Flat Bench Press');
     return {
       bbBadge: spotterBadge(bb.info.variation, bb.info.family),
       dbBadge: spotterBadge(db.info.variation, db.info.family),

@@ -79,10 +79,10 @@ test('feat 545 — a reply is stored per period, shows on its card, and comes ba
     return { res, weekSummary, monthCards, monthSummary, monthTitle, quarterTitle, qCards, dueNow, wk, stale: !!main.querySelector('.cw-review .cwr-stale') };
   });
   expect(r.res).toEqual({ handled: true, summaries: 2 });
-  expect(r.weekSummary).toContain("Coach's week — Stronger and lighter");
+  expect(r.weekSummary).toContain("Coach's week: Stronger and lighter");
   expect(r.monthTitle).toContain('Monthly Summary');
   expect(r.monthCards).toBeGreaterThanOrEqual(4);
-  expect(r.monthSummary).toContain("Coach's month — A steady cut");
+  expect(r.monthSummary).toContain("Coach's month: A steady cut");
   expect(r.quarterTitle).toContain('Quarterly Summary');
   expect(r.qCards).toBeGreaterThanOrEqual(1);
   expect(r.dueNow).toContain('week:' + r.wk);          // the week changed → due again (and its month too)

@@ -106,7 +106,7 @@ test('feat 366 — the full exercise reference + coach brief transcripts are sel
       // the full reference carries the rich docs (a setup/movement bullet), not just the title
       refHasDetail: refOnly.includes(v.title) && /Setup|Movement/.test(refOnly),
       // the briefs section carries the spoken transcript text + the variation title + the coach label
-      briefHasTranscript: !!built && briefsOnly.includes(briefChunk) && briefsOnly.includes(escapeHtml(built.title)) && briefsOnly.includes('coach</span>'),
+      briefHasTranscript: !!built && briefsOnly.includes(briefChunk) && briefsOnly.includes(escapeHtml(built.title)) && briefsOnly.includes('coach)</span>'),
       refExcludesBriefs: refOnly.includes('📚 Full exercise reference') && !refOnly.includes('🎧 Coach brief transcripts'),
     };
   });

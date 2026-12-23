@@ -50,11 +50,11 @@ test('endWorkoutCoachComment: grade-keyed verdict, PR mention, and the empty-ses
     return { noSets, hi, lo };
   }, u);
   expect(r.noSets.toLowerCase()).toContain('no sets logged');
-  expect(r.hi).toContain('Outstanding');
+  expect(r.hi).toContain('An excellent workout');
   expect(r.hi).toMatch(/new e1RM best/);          // the new high is called out
-  expect(r.hi).toContain('Refuel');               // the encouraging close
-  expect(r.lo.toLowerCase()).toContain('every session counts');
-  expect(r.lo).toMatch(/banked toward your trends/); // no PR → the sets-banked line instead
+  expect(r.hi).toContain('Now eat and rest');     // the encouraging close
+  expect(r.lo.toLowerCase()).toContain('workout finished');
+  expect(r.lo).toMatch(/3 sets logged/);          // no PR → the sets-banked line instead
 });
 
 test('the End-Workout popup message carries the coach final comment', async ({ page }) => {
@@ -72,6 +72,6 @@ test('the End-Workout popup message carries the coach final comment', async ({ p
     return msg;
   }, u);
   expect(captured).toMatch(/End workout\?/);   // the base summary…
-  expect(captured).toContain('Refuel');        // …plus the coach's final comment
+  expect(captured).toContain('Now eat and rest'); // …plus the coach's final comment
   expect(captured).toMatch(/🏁/);
 });

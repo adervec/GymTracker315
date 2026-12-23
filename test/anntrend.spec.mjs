@@ -21,9 +21,9 @@ test('setStartTrendComment phrases up / down / flat from real history, and is em
     state.sessions = mk([100]); const none = setStartTrendComment(a);
     return { up, down, flat, none };
   });
-  expect(r.up.toLowerCase()).toContain('trending up');
-  expect(r.down.toLowerCase()).toMatch(/dip|turn it around/);
-  expect(r.flat.toLowerCase()).toMatch(/flat|plateau/);
+  expect(r.up.toLowerCase()).toMatch(/you are getting stronger, \d+ percent up/);
+  expect(r.down.toLowerCase()).toMatch(/is down \d+ percent|turn that around/);
+  expect(r.flat.toLowerCase()).toMatch(/stayed the same/);
   expect(r.none).toBe('');   // a single training day is not a trend → no comment
 });
 
@@ -49,8 +49,8 @@ test('the coach appends the trend note on the FIRST set start, but not on later 
     return { first, second };
   });
   expect(r.first.toLowerCase()).toContain('first set');     // the normal position cue…
-  expect(r.first.toLowerCase()).toContain('trending up');   // …plus the climbing-strength note
-  expect(r.second).not.toMatch(/trending up/i);             // 2nd set: position cue only, no trend note
+  expect(r.first.toLowerCase()).toContain('you are getting stronger');   // …plus the climbing-strength note
+  expect(r.second).not.toMatch(/getting stronger|percent/i);             // 2nd set: position cue only, no trend note
 });
 
 test('no trend note when set-start annunciation is off', async ({ page }) => {

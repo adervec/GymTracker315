@@ -11,42 +11,42 @@ const LEDGER = [
   // ballistic — swings
   ['Two-Hand Swing', 'kb-swing-detailed'], ['One-Arm Swing', 'kb-one-arm-swing'],
   ['Hand-to-Hand Swing', 'kb-alt-swing'], ['American Swing', 'kb-american-swing'],
-  ['Dead-Stop Swing', 'kb-dead-stop-swing'], ['Double Swing', 'kb-double-swing'],
+  ['Dead-Stop Swing', 'kb-dead-stop-swing'], ['Double Kettlebell Swing', 'kb-double-swing'],
   ['Staggered-Stance Swing', 'kb-staggered-swing'], ['Walking Swing', 'kb-walking-swing'],
   ['Pendulum Swing', 'kb-pendulum-swing'],
   // ballistic — cleans
-  ['Kettlebell Clean', 'kb-clean-detailed'], ['Dead Clean', 'kb-dead-clean'],
+  ['Kettlebell Clean', 'kb-clean-detailed'], ['Kettlebell Dead Clean', 'kb-dead-clean'],
   ['Hang Clean', 'kb-hang-clean'], ['Double Clean', 'kb-double-clean'],
   ['Bottoms-Up Clean', 'kb-bottoms-up-clean'], ['Hand-to-Hand Clean', 'kb-hand-to-hand-clean'],
   // ballistic — snatches
-  ['Kettlebell Snatch', 'kb-snatch-detailed'], ['Dead Snatch', 'kb-dead-snatch'],
-  ['Hang Snatch', 'kb-hang-snatch'], ['Half Snatch', 'kb-half-snatch'],
-  ['Double Snatch', 'kb-double-snatch'],
+  ['Kettlebell Snatch', 'kb-snatch-detailed'], ['Kettlebell Dead Snatch', 'kb-dead-snatch'],
+  ['Kettlebell Hang Snatch', 'kb-hang-snatch'], ['Kettlebell Half Snatch', 'kb-half-snatch'],
+  ['Double Kettlebell Snatch', 'kb-double-snatch'],
   // overhead — presses
-  ['Military Press', 'kb-press'], ['Double Press', 'kb-double-press'],
-  ['See-Saw Press', 'kb-see-saw-press'], ['Push Press', 'kb-push-press'],
-  ['Bottoms-Up Press', 'kb-bottoms-up-press'], ['Sots Press', 'kb-sots-press'],
-  ['Half-Kneeling Press', 'half-kneeling-press'], ['Tall-Kneeling Press', 'kb-tall-kneeling-press'],
+  ['Military Press', 'kb-press'], ['Double Kettlebell Press', 'kb-double-press'],
+  ['Kettlebell See-Saw Press', 'kb-see-saw-press'], ['Push Press', 'kb-push-press'],
+  ['Bottoms-Up Press', 'kb-bottoms-up-press'], ['Kettlebell Sots Press', 'kb-sots-press'],
+  ['Half-Kneeling Press', 'half-kneeling-press'], ['Tall-Kneeling Kettlebell Press', 'kb-tall-kneeling-press'],
   ['Z-Press', 'z-press'], ['Floor Press', 'floor-press'],
   ['Arnold Press', 'arnold-press'], ['Bent Press', 'kb-bent-press'],
   // overhead — jerks & sport lifts
-  ['Jerk', 'kb-jerk'], ['Double Jerk', 'kb-double-jerk'], ['Long Cycle', 'kb-long-cycle'],
-  ['Push Jerk', 'push-jerk'], ['Thruster', 'thruster'], ['Biathlon Set', 'kb-biathlon'],
+  ['Jerk', 'kb-jerk'], ['Double Kettlebell Jerk', 'kb-double-jerk'], ['Long Cycle', 'kb-long-cycle'],
+  ['Push Jerk', 'push-jerk'], ['Thruster', 'thruster'], ['Kettlebell Biathlon Set', 'kb-biathlon'],
   // grounded — squats
   ['Goblet Squat', 'kb-goblet-squat-v'], ['Front Squat', 'kb-front-squat'],
-  ['Double Front Squat', 'kb-double-front-squat'], ['Overhead Squat', 'kb-overhead-squat'],
-  ['Double Overhead Squat', 'kb-double-overhead-squat'],
+  ['Double Kettlebell Front Squat', 'kb-double-front-squat'], ['Overhead Squat', 'kb-overhead-squat'],
+  ['Double Kettlebell Overhead Squat', 'kb-double-overhead-squat'],
   ['Bottoms-Up Goblet Squat', 'kb-bottoms-up-goblet-squat'],
   ['Sumo Squat', 'sumo-squat-narrow'], ['Cossack Squat', 'cossack-squat'],
   // grounded — hinges & deadlifts
   ['Kettlebell Deadlift', 'kb-deadlift'], ['Sumo Deadlift', 'sumo-dl'],
   ['Suitcase Deadlift', 'kb-suitcase-deadlift'], ['Single-Leg Deadlift', 'single-leg-rdl'],
-  ['Romanian Deadlift', 'romanian-dl'], ['Staggered-Stance Deadlift', 'kb-staggered-deadlift'],
+  ['Romanian Deadlift', 'romanian-dl'], ['Staggered-Stance Kettlebell Deadlift', 'kb-staggered-deadlift'],
   ['Double Deadlift', 'kb-double-deadlift'], ['Hip Thrust', 'bb-hip-thrust'],
   ['Glute Bridge', 'bw-glute-bridge'], ['Kettlebell Good Morning', 'good-morning'],
   // grounded — lunges & single-leg
   ['Racked Reverse Lunge', 'reverse-lunge'], ['Racked Forward Lunge', 'walking-lunge'],
-  ['Walking Lunge', 'walking-lunge'], ['Overhead Lunge', 'kb-overhead-lunge'],
+  ['Walking Lunge', 'walking-lunge'], ['Kettlebell Overhead Lunge', 'kb-overhead-lunge'],
   ['Lateral Lunge', 'lateral-lunge'], ['Curtsy Lunge', 'curtsy-lunge'],
   ['Bulgarian Split Squat', 'bulgarian-split-squat'], ['Pistol Squat', 'pistol-squat'],
   // structural — get-ups
@@ -62,7 +62,7 @@ const LEDGER = [
   ['Windmill', 'kb-windmill-v'], ['Low Windmill', 'kb-low-windmill'], ['Halo', 'kb-halo'],
   ['Around the Body Pass', 'kb-around-the-world'], ['Figure-8', 'kb-figure-8'],
   ['Figure-8 to Hold', 'kb-figure-8-hold'], ['Russian Twist', 'russian-twist'],
-  ['Kettlebell Wood Chop', 'kb-wood-chop'], ['Plank Drag', 'kb-plank-drag'],
+  ['Kettlebell Wood Chop', 'kb-wood-chop'], ['Kettlebell Plank Drag', 'kb-plank-drag'],
   ['Renegade Row', 'kb-renegade-row'],
   // accessory — rows & pulls
   ['Bent-Over Row', 'single-arm-db-row'], ['Gorilla Row', 'gorilla-row'],
@@ -79,13 +79,13 @@ const LEDGER = [
   ['Prying Goblet Squat', 'kb-prying-goblet'], ['Bottoms-Up Hold', 'kb-bottoms-up-hold'],
   ['Turkish Stand', 'kb-turkish-stand'], ['Deck Squat', 'kb-deck-squat'],
   // dynamic — flow & juggling
-  ['Kettlebell Flip', 'kb-juggle-flip'], ['Swing Toss', 'kb-swing-toss'],
-  ['Around-the-Back Pass', 'kb-around-back-pass'], ['Clean Flip', 'kb-clean-flip'],
-  ['Juggling Flow', 'kb-juggling-flow'],
+  ['Kettlebell Flip', 'kb-juggle-flip'], ['Kettlebell Swing Toss', 'kb-swing-toss'],
+  ['Around-the-Back Pass', 'kb-around-back-pass'], ['Kettlebell Clean Flip', 'kb-clean-flip'],
+  ['Kettlebell Juggling Flow', 'kb-juggling-flow'],
   // dynamic — complexes & chains
   ['Clean-Squat-Press', 'kb-clean-and-press-complex'], ['Armor Building Complex', 'kb-armor-building'],
-  ['Swing-Clean-Snatch', 'kb-swing-clean-snatch'], ['Clean & Press Ladder', 'kb-clean-press-ladder'],
-  ['Double Clean-Squat-Press', 'kb-double-clean-squat-press'], ['Man Maker', 'kb-man-maker'],
+  ['Kettlebell Swing, Clean and Snatch', 'kb-swing-clean-snatch'], ['Clean & Press Ladder', 'kb-clean-press-ladder'],
+  ['Double Kettlebell Clean, Squat and Press', 'kb-double-clean-squat-press'], ['Man Maker', 'kb-man-maker'],
 ];
 
 test.beforeEach(async ({ page }) => {

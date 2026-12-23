@@ -137,7 +137,7 @@ test('feat 466 — the third copy of the Svend press is folded into the one that
     };
   });
   expect(r.keepVisible).toBe(true);
-  expect(r.hackSuppressed, 'Plate Press / Svend Press was a third copy of one movement').toBe(true);
+  expect(r.hackSuppressed, 'Plate Squeeze (Svend Press) was a third copy of one movement').toBe(true);
   expect(r.pullSuppressed).toBe(true);
   expect(r.hackStillResolves).toBe(true);
   expect(r.hacksStillOffer).toBe(true);
@@ -152,14 +152,14 @@ test('feat 466 — the cues that decide whether these actually work are in the c
     };
     return {
       // a plate loads by lever, not by mass — the content has to say the number lies
-      leverWarning: /heavier|bigger ask|far from the hands|lever/.test(txt('front-raise', 'plate-front-hold'))
+      leverWarning: /much harder than a 25 lb dumbbell/.test(txt('front-raise', 'plate-front-hold'))
         && /heavier|feels heavier|start light/.test(txt('bicep-curl', 'plate-curl')),
       // the RDL's entire coaching point is plate-on-thighs contact
-      rdlContact: /contact|slide down the thighs|leaves the thighs/.test(txt('deadlift', 'plate-rdl')),
+      rdlContact: /touching your legs the whole time|comes away from your thighs/.test(txt('deadlift', 'plate-rdl')),
       // an overhead squat with a plate is a screen, not a strength lift
       ohSquatIsAScreen: /mobility|position|restriction/.test(txt('squat', 'plate-overhead-squat')),
       // the side bend only works one side at a time
-      sideBendOneSide: /one side at a time|two plates balance|cancels the load/.test(txt('obliques', 'plate-side-bend')),
+      sideBendOneSide: /in one hand only|a plate in each hand would balance you/.test(txt('obliques', 'plate-side-bend')),
       // the pinch carry ends when the grip does
       pinchIsGrip: /tilt|smooth/.test(txt('loaded-carries', 'plate-pinch-carry')),
       // the floor push warns about the floor, because plates mark most of them

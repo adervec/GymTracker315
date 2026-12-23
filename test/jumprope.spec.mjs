@@ -31,7 +31,7 @@ test('feat 389 — the Jump Rope family is loggable, cardio, comprehensive, and 
   expect(r.allVisible).toBe(true);
   expect(r.allInRef).toBe(true);      // EXTRA_FAMILIES mirrored them into the reference docs
   // the techniques are all there
-  ['Basic Bounce', 'Boxer Skip', 'Double Unders', 'Cordless / Ropeless Rope', 'Heavy / Weighted Rope', 'Criss-Cross'].forEach(t =>
+  ['Jump Rope Basic Bounce', 'Boxer Skip', 'Double Unders', 'Cordless Jump Rope', 'Heavy Jump Rope', 'Criss-Cross'].forEach(t =>
     expect(r.titles.some(x => x.includes(t)), `missing "${t}"`).toBe(true));
 });
 

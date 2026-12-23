@@ -20,7 +20,7 @@ test('feat 541 — off by default: starting a workout never nags', async ({ page
   await page.clock.fastForward(100000);
   const r = await page.evaluate(() => ({ pairs: _pairs, toast: document.getElementById('trk-toast').textContent }));
   expect(r.pairs).toBe(0);
-  expect(r.toast).not.toContain('tap to pair');
+  expect(r.toast).not.toContain('Tap to pair');
 });
 
 test('feat 541 — a remembered monitor that does not come back gets a tap-to-pair toast, then a second nag', async ({ page }) => {
@@ -30,7 +30,7 @@ test('feat 541 — a remembered monitor that does not come back gets a tap-to-pa
   await page.evaluate(() => document.getElementById('trk-toast').click());   // the tap is the gesture the chooser needs
   await page.clock.fastForward(90000);
   const second = await page.evaluate(() => ({ t: document.getElementById('trk-toast').textContent, pairs: _pairs }));
-  expect(first).toContain('tap to pair');
+  expect(first).toContain('Tap to pair');
   expect(second.pairs).toBe(1);
   expect(second.t).toContain('Still no heart-rate monitor');
 });
@@ -40,7 +40,7 @@ test('feat 541 — once connected, no nag', async ({ page }) => {
   await page.clock.fastForward(100000);
   const t = await page.evaluate(() => document.getElementById('trk-toast').textContent);
   await page.evaluate(() => { _hrConnected = false; });
-  expect(t).not.toContain('tap to pair');
+  expect(t).not.toContain('Tap to pair');
 });
 
 test('feat 541 — the setting is in the drawer next to auto-connect', async ({ page }) => {

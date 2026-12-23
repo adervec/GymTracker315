@@ -52,7 +52,7 @@ test('the settings drawer offers a Keep-screen-awake toggle with the honest expl
   const r = await page.evaluate(() => {
     renderSettingsDrawer();
     const html = document.getElementById('settings-drawer-body').innerHTML;
-    return { has: html.includes('Keep screen awake during workout'), explains: html.includes('locked') && html.includes('OS limit'), toggle: html.includes('data-wc="keepAwake"') };
+    return { has: html.includes('Keep screen awake during workout'), explains: html.includes('locked') && html.includes('That is a limit of the phone'), toggle: html.includes('data-wc="keepAwake"') };
   });
   expect(r.has).toBe(true);
   expect(r.explains).toBe(true);  // honest about the locked-screen limitation

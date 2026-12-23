@@ -20,7 +20,7 @@ const NEW = [
   ['leg-extension', 'band-leg-extension', 'Banded Leg Extension'],
   ['calf-raise', 'band-calf-raise', 'Band Calf Raise'],
   ['chest-fly', 'band-chest-fly', 'Band Chest Fly'],
-  ['tricep-extension', 'band-oh-tricep-ext', 'Band Overhead Tricep Extension'],
+  ['tricep-extension', 'band-oh-tricep-ext', 'Band Overhead Triceps Extension'],
   ['push-ups', 'band-resisted-pushup', 'Band-Resisted Push-Up'],
   ['dips', 'band-assisted-dip', 'Band-Assisted Dip'],
   ['obliques', 'band-woodchopper', 'Band Woodchopper'],

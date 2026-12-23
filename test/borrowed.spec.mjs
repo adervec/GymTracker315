@@ -45,7 +45,7 @@ test('feat 528 — the workout-ended toast shares the recap when tapped', async 
     await new Promise(res => setTimeout(res, 50));
     return { t, shared };
   });
-  expect(r.t).toContain('tap to share recap');
+  expect(r.t).toContain('Tap to share the recap');
   expect(r.shared).toMatch(/100/);
 });
 

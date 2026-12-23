@@ -83,7 +83,7 @@ test('feat 926 — MAG choices name the real bar, the retired ones still read in
   expect(r.std).toEqual(['Lat bar (wide)', 'MAG wide (half overhand)', 'MAG medium (half overhand)', 'Straight bar']); expect(r.camberGone).toBe(true);
   expect(r.cg[0]).toBe('Triangle (double-D)'); expect(r.closeMag).toEqual(['MAG close (palms in)', 'mag-close-neutral']);
   expect(r.retired, 'a retired choice keeps its name for old sets but leaves the picker').toEqual(['Close neutral handle', true, true]);
-  expect(r.fp).toEqual(['Tricep rope', 'Long rope (or two ropes)']); expect(r.same, 'the Reference shows the same choices').toBe(true); expect(r.newIndexed).toBe(true);
+  expect(r.fp).toEqual(['Triceps rope', 'Long rope (or two ropes)']); expect(r.same, 'the Reference shows the same choices').toBe(true); expect(r.newIndexed).toBe(true);
 });
 
 // feat 929 — the machines: 51 of them, each standing on the floor, each linked to the exercises done on it

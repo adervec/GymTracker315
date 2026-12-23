@@ -80,7 +80,7 @@ const LEDGER = [
   ['Swipe Complex', 'club-swipe-complex'],
   // lineage
   ['Persian Meel Swinging', 'persian-meel'], ['Sang', 'zurkhaneh-sang'],
-  ['Mugdar / Jori Swinging', 'mugdar-jori'], ['Gada Swinging', 'gada-swing'],
+  ['Mugdar or Jori Swinging', 'mugdar-jori'], ['Gada Swinging', 'gada-swing'],
   ['Light-Club Swinging', 'indian-club-warmup'],
 ];
 

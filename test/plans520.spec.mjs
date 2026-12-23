@@ -18,7 +18,7 @@ test('feat 520 — ten plans, each complete, every step resolving to real variat
     const p = SEED_PLANS.find(x => x.id === id);
     if (!p) return { id, missing: true };
     return { id, intensity: p.intensity, desc: !!p.desc, steps: p.steps.map((st, i) => ({
-      n: [...new Set(st.options.flatMap(o => _optionBaseUuids(o)))].length, reps: /\d+\s*[×x-]|\d+\s*s\b|AMRAP|\d+ m\b/.test(st.desc) })) };
+      n: [...new Set(st.options.flatMap(o => _optionBaseUuids(o)))].length, reps: /\d+ sets of \d+|\d+ sets\. (?:Do as many reps as you can|Hold for \d+)/.test(st.desc) })) };
   }), IDS);
   for (const p of r) {
     expect(p.missing, p.id).toBeUndefined();

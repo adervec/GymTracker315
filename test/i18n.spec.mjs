@@ -17,7 +17,7 @@ test('English is untouched by default: t() returns its English, the chrome speak
   const r = await page.evaluate(() => {
     navTo('body', { replace: true });
     return {
-      lang: currentLang(), same: t('{page} — open the navigation map', { page: 'Body' }), plural: [t.n('{n} set', '{n} sets', 1), t.n('{n} set', '{n} sets', 3)],
+      lang: currentLang(), same: t('{page}: open the navigation map', { page: 'Body' }), plural: [t.n('{n} set', '{n} sets', 1), t.n('{n} set', '{n} sets', 3)],
       crumbName: document.querySelector('#topbar-title .tt-crumb.current .tt-name').textContent,
       bodyTitle: document.getElementById('trk-main').textContent.includes('Body Composition'),
       gearTitle: document.getElementById('app-settings-btn').getAttribute('title'),
@@ -26,7 +26,7 @@ test('English is untouched by default: t() returns its English, the chrome speak
     };
   });
   expect(r.lang).toBe('en');
-  expect(r.same).toBe('Body — open the navigation map');
+  expect(r.same).toBe('Body: open the navigation map');
   expect(r.plural).toEqual(['1 set', '3 sets']);
   expect(r.crumbName).toBe('Body');
   expect(r.bodyTitle).toBe(true);

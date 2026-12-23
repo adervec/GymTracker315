@@ -163,15 +163,15 @@ test('feat 461 — the content carries the safety and technique points the tool 
     const txt = id => JSON.stringify((ref.variations || []).find(v => v.id === id)).toLowerCase();
     return {
       // a throw has a landing zone and people in it
-      tossBehind: /behind you/.test(txt('sbag-over-shoulder-toss')) && /nobody in it/.test(txt('sbag-over-shoulder-toss')),
-      throwLanding: /landing/.test(txt('sbag-over-bar-throw')),
+      tossBehind: /behind you/.test(txt('sbag-over-shoulder-toss')) && /nobody can walk into it/.test(txt('sbag-over-shoulder-toss')),
+      throwLanding: /where the bag will land is clear/.test(txt('sbag-over-bar-throw')),
       // the swing needs real handles
       swingHandles: /handle/.test(txt('sbag-swing')),
       // the floor press has a rolling load over your face
       floorPress: /face|throat/.test(txt('sbag-floor-press')),
       // asymmetry is the tool's signature injury risk
-      alternate: /alternat|both shoulders|other shoulder|swap shoulders/.test(txt('sbag-shoulder'))
-        && /swap shoulders|per side/.test(txt('sbag-shoulder-carry')),
+      alternate: /alternat|both shoulders|other shoulder|change shoulders/.test(txt('sbag-shoulder'))
+        && /change shoulders|per side/.test(txt('sbag-shoulder-carry')),
       // the two-thirds fill rule appears in both the entry and the family's general block
       fillRule: /two thirds/.test(txt('sbag-fill-progression')) && /two thirds/.test(JSON.stringify(ref.general).toLowerCase()),
       zercherSleeves: /sleeve/.test(txt('sbag-zercher-carry')),

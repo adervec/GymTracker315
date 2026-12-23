@@ -14,10 +14,11 @@ test('all 66 are in, once each, in their families, logged the way they are done'
   const r = await page.evaluate(() => { const titles = new Map(); for (const [, i] of VAR_INDEX) titles.set(i.variation.title.toLowerCase(), (titles.get(i.variation.title.toLowerCase()) || 0) + 1);
     return NEW.map(([fam, id, title, row]) => { const u = U(id), i = u && VAR_INDEX.get(u), M = u ? exMode(u) : {};
       return { id, fam: i ? i.family.id === fam : false, titleOnce: titles.get(title.toLowerCase()) === 1, log: (isCardioVar(u) ? 'bout ' : '') + M.mode + (M.load ? '/' + M.load : ''),
-        diff: !!difficultyOverrides[id], kit: u ? autoSetupKind(u) : 'missing', words: row.length === 9 && [row[3], row[8]].every(x => x.length > 20) && [row[4], row[5], row[6]].every(a => a.split('|').length === 3) && row[7].split(';').every(p => p.split(':').length === 2) }; }); });
+        diff: !!difficultyOverrides[id], kit: u ? autoSetupKind(u) : 'missing', words: (row.length === 9 || row.length === 10) && row[3].length > 20 && [row[8], row[9]].every(x => !x || x.length > 20)   // a tip and a warning are optional
+          && [[row[4], 5], [row[5], 6], [row[6], 4]].every(([a, max]) => { const s = a.split('|'); return s.length <= max && s.every(x => x.trim().length > 5); }) && row[7].split(';').every(p => p.split(':').length === 2) }; }); });
   expect(r.length).toBe(66);
   r.forEach(x => { expect(x.fam, x.id + ' is in its family, once').toBe(true); expect(x.titleOnce, x.id + ' has a title of its own').toBe(true); expect(x.diff, x.id + ' has a difficulty of its own').toBe(true);
-    expect(x.kit, x.id + ' has nothing to load plates on').toBe(null); expect(x.words, x.id + ' has its cue, tip, three of each list, and programming the app can read').toBe(true); });
+    expect(x.kit, x.id + ' has nothing to load plates on').toBe(null); expect(x.words, x.id + ' has its cue, one to five setup steps, one to six movement steps, one to four mistakes, and programming the app can read').toBe(true); });
   const log = Object.fromEntries(r.map(x => [x.id, x.log]));
   expect(log).toMatchObject({
     'prisoner-push-up': 'bodyweight/vest', 'kneeling-push-up': 'bodyweight/vest', 'half-push-up': 'bodyweight/vest', 'lever-push-up': 'bodyweight/vest', 'one-arm-handstand-push-up': 'bodyweight/vest',
@@ -95,8 +96,8 @@ test('the six ten-step ladders are complete, in order', async ({ page }) => {
 });
 
 test('the workout totals add up', async ({ page }) => {
-  const r = await page.evaluate(() => { const nums = s => (s.match(/\d+/g) || []).map(Number), sets = id => nums(ROW(id)[5].split('|')[0]);
-    return { jv10: sets('juarez-valley-10'), jv20: sets('juarez-valley-20'), total: Object.fromEntries(['juarez-valley-10', 'juarez-valley-20', 'jailhouse-20', 'deck-of-pain', 'pull-push-ladder', 'pyramid-1-10-1'].map(id => [id, ROW(id)[7]])) }; });
+  const r = await page.evaluate(() => { const nums = s => (s.match(/\d+/g) || []).map(Number), sets = (id, steps = 1) => nums(ROW(id)[5].split('|').slice(0, steps).join(' '));
+    return { jv10: sets('juarez-valley-10'), jv20: sets('juarez-valley-20', 2), total: Object.fromEntries(['juarez-valley-10', 'juarez-valley-20', 'jailhouse-20', 'deck-of-pain', 'pull-push-ladder', 'pyramid-1-10-1'].map(id => [id, ROW(id)[7]])) }; });
   const sum = a => a.reduce((x, y) => x + y, 0), run = (a, b) => Array.from({ length: b - a + 1 }, (_, k) => a + k);
   expect(r.jv10).toEqual([10, 1, 9, 2, 8, 3, 7, 4, 6, 5]); expect(sum(r.jv10)).toBe(55); expect(r.total['juarez-valley-10']).toContain('55 reps');
   expect(r.jv20.length).toBe(20); expect(sum(r.jv20)).toBe(210); expect([...r.jv20].sort((a, b) => a - b)).toEqual(run(1, 20)); expect(r.total['juarez-valley-20']).toContain('210 reps');

@@ -19,15 +19,15 @@ test('feat 524 — the Outdoor Cardio family exists, is cardio, and is in the re
   expect(r.n).toBe(18); // 17 + skating (feat 525)
   expect(r.cardio).toBe(true);
   expect(r.doc).toBe(true);
-  for (const t of ['Outdoor Run', 'Road Cycling', 'Pool Swim (Laps)', 'Hiking', 'Kayaking / Canoeing']) expect(r.titles).toContain(t);
+  for (const t of ['Outdoor Run', 'Road Cycling', 'Pool Swim (Laps)', 'Hiking', 'Kayaking or Canoeing']) expect(r.titles).toContain(t);
 });
 
 test('feat 524 — Strava outdoor sports land outdoors; virtual ones stay on the machines', async ({ page }) => {
   const r = await page.evaluate(() => Object.fromEntries(['Run', 'VirtualRun', 'Ride', 'VirtualRide', 'MountainBikeRide', 'Swim', 'Hike', 'Walk', 'NordicSki', 'Pickleball']
     .map(t => [t, VAR_INDEX.get(stravaSportToCardioVar(t).varUuid).variation.title])));
-  expect(r).toEqual({ Run: 'Outdoor Run', VirtualRun: 'Steady-State Run', Ride: 'Road Cycling', VirtualRide: 'Steady-State Bike',
+  expect(r).toEqual({ Run: 'Outdoor Run', VirtualRun: 'Steady Treadmill Run', Ride: 'Road Cycling', VirtualRide: 'Steady-State Bike',
     MountainBikeRide: 'Mountain Biking', Swim: 'Pool Swim (Laps)', Hike: 'Hiking', Walk: 'Outdoor Walk',
-    NordicSki: 'Cross-Country Skiing', Pickleball: 'Other / Outdoor Cardio' });
+    NordicSki: 'Cross-Country Skiing', Pickleball: 'Other Cardio' });
 });
 
 test('feat 524 — the strength / mobility gaps are in, unique, and log the right way', async ({ page }) => {
@@ -56,6 +56,6 @@ test('feat 525 — the free-exercise-db gaps are in, unique, and log the right w
   expect(r.by['Clean from Blocks']).toEqual(['olympic-lifts', 'standard']);
   expect(r.by['Jerk Dip Squat'], 'a jerk dip is not a dip').toEqual(['olympic-lifts', 'standard']);
   expect(r.by['Seated Leg Tuck']).toEqual(['abs-dynamic', 'bodyweight/none']);
-  expect(r.by['Skating (Inline / Ice)'][0]).toBe('outdoor-cardio');
+  expect(r.by['Skating (Inline or Ice)'][0]).toBe('outdoor-cardio');
   expect(r.by['Conan’s Wheel'][0]).toBe('strongman');
 });

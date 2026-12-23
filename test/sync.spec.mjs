@@ -367,7 +367,7 @@ test('cloud: OAuth buttons are enabled on an authorized origin when configured (
     return {
       originOk: cloudOriginAllowed(),
       googleDisabled: !!dp.querySelector('#cloud-connect-google-btn[disabled]'),
-      hasNote: /disabled on this origin/i.test(dp.innerHTML),
+      hasNote: /sync is off at this address/i.test(dp.innerHTML),
     };
   });
   expect(r.originOk).toBe(true);
@@ -387,7 +387,7 @@ test('cloud: OAuth buttons are disabled (with a note) on a non-authorized origin
     const out = {
       googleDisabled: !!dp.querySelector('#cloud-connect-google-btn[disabled]'),
       dropboxDisabled: !!dp.querySelector('#cloud-connect-dropbox-btn[disabled]'),
-      hasNote: /disabled on this origin/i.test(dp.innerHTML),
+      hasNote: /sync is off at this address/i.test(dp.innerHTML),
       customConnectPresent: !!dp.querySelector('#cloud-connect-custom-btn'),
     };
     window.cloudOriginAllowed = real; // restore

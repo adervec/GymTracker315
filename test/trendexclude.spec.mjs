@@ -56,7 +56,7 @@ test('the overall trend renders the reminder banner + exclusion chips when activ
   expect(r.hasBanner).toBe(true);    // the reminder is visible
   expect(r.hasRestore).toBe(true);   // one-tap restore
   expect(r.offChip).toBe(true);      // the excluded group's chip is struck/off
-  expect(r.html).toContain('reminder to restore');
+  expect(r.html).toContain('Put back what you left out once you have recovered');
 });
 
 test('trendExclude is a persisted setting', async ({ page }) => {

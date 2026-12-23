@@ -58,7 +58,7 @@ test('feat 543 — a bad night shades the next set, against YOUR baseline, with 
   expect(r.p).toBeLessThanOrEqual(0.07);
   expect(r.p).toBeGreaterThan(0.03);
   expect(r.illness).toBe(true);
-  expect(r.illLines).toContain('coming down with something');
+  expect(r.illLines).toContain('You may be getting ill');
 });
 
 test('feat 543 — a stale reading (> 36 h old) is ignored', async ({ page }) => {

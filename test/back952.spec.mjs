@@ -45,6 +45,7 @@ test('the top bar\'s Back and the phone\'s Back agree', async ({ page }) => {
 });
 
 test('a reload comes back to the page, its place and the open exercise; a fresh start is Workout', async ({ page }) => {
+  test.slow();   // it loads the page five times: 30 s was not enough on a busy machine
   await open(page); await page.evaluate(() => navTo('trends')); await page.reload({ waitUntil: 'load' }); await ready(page); expect(await at(page)).toEqual(['trends', '#/trends']);
   await page.goBack(); await expect.poll(async () => (await at(page))[0], 'the way back survives the reload').toBe('workout');
   await bench(page); await page.reload({ waitUntil: 'load' }); await ready(page); expect(await page.evaluate(() => [modalState.open, pending.sets[0].w])).toEqual([true, '135']);

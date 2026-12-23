@@ -25,7 +25,7 @@ test('feat 562 — the setup reads the table part by part, ground up, in plain s
   expect(labels).toContain('Breathing');
   expect(labels[labels.length - 1]).toBe('Equipment');
   const all = r.segs.map(s => s.text).join(' ');
-  expect(all).toMatch(/Knees\. Bent about 90 degrees/);   // "~90°" spoken as words
+  expect(all).toMatch(/Knees\. Bent to about 90 degrees/);   // "~90°" spoken as words
   expect(all).not.toMatch(/[~°&]|,\./);
 });
 
@@ -40,7 +40,7 @@ test('feat 562 — exercises without a table get their movement pattern setup, a
   expect(r.share).toBeGreaterThan(0.75);
   expect(r.liftShare, 'every main lift has a setup').toBe(1);
   expect(r.swing.fromPattern).toBe(true);
-  expect(r.swing.body.hips).toMatch(/hinge/i);
+  expect(r.swing.body.hips).toMatch(/push them back to bend forward/i);
 });
 
 test('feat 562 — the Brief tab and the Body Position table both play it', async ({ page }) => {
@@ -48,7 +48,7 @@ test('feat 562 — the Brief tab and the Body Position table both play it', asyn
   await page.evaluate(u => { state.sound = { ...(state.sound || {}), audio: true, volume: 1 }; state.audioHeadphonesOnly = false; startExerciseFromSuggestion(u); modalState.tipsExpanded = true; modalState.exCarousel = 'brief'; renderModal(); }, u);
   await page.locator('#trk-setup-play').click();
   await expect.poll(() => page.evaluate(() => window.__said.join(' | ')), { timeout: 5000 }).toMatch(/Setting up for Barbell Flat Bench Press/);
-  await expect.poll(() => page.evaluate(() => window.__said.join(' | ')), { timeout: 5000 }).toMatch(/Feet\. Flat and planted/);
+  await expect.poll(() => page.evaluate(() => window.__said.join(' | ')), { timeout: 5000 }).toMatch(/Feet\. Flat on the floor and planted/);
   await page.evaluate(() => { _podStop(); window.__said = []; });
 
   // the reference table's own button

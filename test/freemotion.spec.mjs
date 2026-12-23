@@ -28,7 +28,7 @@ test('both Freemotion fly variations are injected, indexed and loggable', async 
     };
   }, { FLY, DOME });
   expect(r.flyTitle).toBe('Freemotion Cable Chest Fly');
-  expect(r.domeTitle).toBe('Freemotion Chest Fly — Half-Dome Seat');
+  expect(r.domeTitle).toBe('Freemotion Chest Fly (Half-Dome Seat)');
   expect(r.famHasBoth).toBe(true);          // attached to the chest-fly family
   expect(r.sameFamily).toBe(true);
   expect(r.flyMode).toBe('standard');       // weight × reps logging

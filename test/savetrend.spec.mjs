@@ -24,8 +24,8 @@ test('saveSetsTrendComment: PR / dip / baseline / non-e1RM', async ({ page }) =>
     return { pr, dip, base, none };
   }, u);
   expect(r.pr.toLowerCase()).toMatch(/new high|previous best|trend up/);
-  expect(r.dip).toMatch(/📉|below|nudge the trend down/);
-  expect(r.base.toLowerCase()).toContain('baseline');
+  expect(r.dip).toMatch(/📉|below|bring your trend down/);
+  expect(r.base.toLowerCase()).toContain('your trend starts here');
   expect(r.none).toBe('');
 });
 

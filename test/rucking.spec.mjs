@@ -99,7 +99,7 @@ test('feat 468 — the recommendation moves ONE variable, load first, and stops 
   expect(r.loadJustUp.target).toBe(5.5);
   expect(r.bothUp).toBe('pace');
   expect(r.atCeiling.variable, '30kg on a 90kg body is the ceiling — grow distance instead').toBe('distance');
-  expect(r.atCeiling.text).toContain('ceiling');
+  expect(r.atCeiling.text).toContain('as heavy as is sensible for your bodyweight');
   expect(r.noBw, 'no bodyweight on file must not cap or crash').toBe('load');
 });
 
@@ -113,7 +113,7 @@ test('feat 468 — raising load AND distance together gets called out', async ({
       first: ruckNextStep([e(25, 7)], 90).warn,   // a single entry has nothing to compare against
     };
   });
-  expect(r.both, 'the pattern that hurts people').toContain('Hold one of them still');
+  expect(r.both, 'the pattern that hurts people').toContain('raise only one at a time');
   expect(r.onlyLoad).toBeNull();
   expect(r.first, 'one entry is not a jump').toBeNull();
 });

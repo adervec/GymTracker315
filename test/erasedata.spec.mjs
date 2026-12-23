@@ -21,7 +21,7 @@ test('feat 558 — erase removes every GymTracker key and database, keeps the sh
   await page.evaluate(() => document.getElementById('drawer-reset-btn').click());
   const dlg = page.locator('.choice-sheet').last();
   await expect(dlg).toContainText('Google Drive copy');
-  await expect(dlg).toContainText('NOT touched');
+  await expect(dlg).toContainText('not touched');
   await dlg.locator('button', { hasText: /cancel/i }).first().click();
   expect(await page.evaluate(() => !!localStorage.getItem('overload_tracker_v2'))).toBe(true);
 

@@ -31,6 +31,7 @@ test('a faster time is progress and a record, a slower one is down', async ({ pa
 });
 
 test('the card says how much faster or slower, never "Down" for a faster time', async ({ page }) => {
+  test.slow();   // it loads the page five times: 30 s was not enough on a busy machine
   await load(page);
   const say = async times => { await load(page, times); return page.evaluate(() => getProgressionSuggestion(V, null)); };
   expect((await say([452, 441])).text).toMatch(/0:11<\/b> faster.*beat <b>7:21/);

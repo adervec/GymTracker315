@@ -20,12 +20,12 @@ const modes = (page, titles) => page.evaluate((titles) => {
 }, titles);
 
 test('feat 519 — the three load styles, and loaded lifts stay loaded', async ({ page }) => {
-  const r = await modes(page, ['Pull-Up (Pronated)', 'Bodyweight Dip', 'Weighted Pull-Up', 'Push-Up', 'Walking Lunge', 'Inverted Row (BW)',
+  const r = await modes(page, ['Pull-Up (Overhand)', 'Bodyweight Dip', 'Weighted Pull-Up', 'Push-Up', 'Walking Lunge', 'Inverted Row',
     'Nordic Hamstring Curl', 'Bodyweight Squat', 'Crunch', 'Burpee', 'Hanging Leg Raise', 'Mountain Climbers', 'Superman', 'Box Jump',
     'Cable Crunch', 'Weighted Crunch', 'Plate Reverse Lunge', 'Assisted Dip (Machine)', 'Get-Up Sit-Up', 'Mace-Grip Push-Up', 'Band-Resisted Push-Up']);
   expect(r).toEqual({
-    'Pull-Up (Pronated)': 'assist', 'Bodyweight Dip': 'assist', 'Weighted Pull-Up': 'assist',
-    'Push-Up': 'vest', 'Walking Lunge': 'distance' /* feat 911 — it travels: steps or metres */, 'Inverted Row (BW)': 'vest', 'Nordic Hamstring Curl': 'vest', 'Bodyweight Squat': 'vest',
+    'Pull-Up (Overhand)': 'assist', 'Bodyweight Dip': 'assist', 'Weighted Pull-Up': 'assist',
+    'Push-Up': 'vest', 'Walking Lunge': 'distance' /* feat 911 — it travels: steps or metres */, 'Inverted Row': 'vest', 'Nordic Hamstring Curl': 'vest', 'Bodyweight Squat': 'vest',
     'Crunch': 'none', 'Burpee': 'none', 'Hanging Leg Raise': 'none', 'Mountain Climbers': 'none', 'Superman': 'none', 'Box Jump': 'none',
     'Cable Crunch': 'standard', 'Weighted Crunch': 'standard', 'Plate Reverse Lunge': 'standard', 'Assisted Dip (Machine)': 'standard',
     'Get-Up Sit-Up': 'standard',              // a kettlebell-family move holds the bell
@@ -70,7 +70,7 @@ test('feat 519 — a vest-style lift: blank is normal, reps open without a weigh
 test('feat 519 — only a ± lift needs a bodyweight on file to save', async ({ page }) => {
   const r = await page.evaluate(async () => {
     const out = {};
-    for (const title of ['Crunch', 'Pull-Up (Pronated)']) {
+    for (const title of ['Crunch', 'Pull-Up (Overhand)']) {
       let v = null; for (const [u, i] of VAR_INDEX) if (i.variation.title === title) { v = u; break; }
       state.readonly = false; state.bodyComp = []; state.sessions = [];
       pending = { varUuid: v, subUuid: null, sets: [{ w: '', r: 10, ts: new Date().toISOString() }] };
@@ -83,13 +83,13 @@ test('feat 519 — only a ± lift needs a bodyweight on file to save', async ({ 
     return out;
   });
   expect(r['Crunch'], 'a crunch never needed a bodyweight on file').toBe(false);
-  expect(r['Pull-Up (Pronated)']).toBe(true);
+  expect(r['Pull-Up (Overhand)']).toBe(true);
 });
 
 test('feat 519 — an inverted row draws empty-handed; a lunge keeps its dumbbells', async ({ page }) => {
   const r = await page.evaluate(() => {
     const k = t => { for (const [u, i] of VAR_INDEX) if (i.variation.title === t) return autoSetupKind(u); };
-    return { inv: k('Inverted Row (BW)'), lunge: k('Walking Lunge'), crunch: k('Crunch') };
+    return { inv: k('Inverted Row'), lunge: k('Walking Lunge'), crunch: k('Crunch') };
   });
   expect(r).toEqual({ inv: null, lunge: 'dumbbell', crunch: null });
 });

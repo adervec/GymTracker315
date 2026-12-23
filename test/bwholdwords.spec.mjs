@@ -73,7 +73,7 @@ test('feat 517 — the page shows the bodyweight it measures against, flagged wh
   expect(r.bw).toMatch(/Bodyweight 176\.4lb · yesterday$/);
   expect(r.bwStale).toBe(false);
   r = await open(page, 'bodyweight', [], [['', '']], 30);
-  expect(r.bw).toMatch(/30 days ago — ⚠ stale/);
+  expect(r.bw).toMatch(/30 days ago \(⚠ old, update it/);
   expect(r.bwStale).toBe(true);
   r = await open(page, 'bodyweight', [], [['', '']], null);
   expect(r.bw).toMatch(/No bodyweight logged/);

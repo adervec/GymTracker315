@@ -21,8 +21,8 @@ test.beforeEach(async ({ page }) => {
 test('every new exercise is there with its text, its level, what it works and a drawing of its own', async ({ page }) => {
   const r = await page.evaluate(SKILLS => { const bad = [], sig = new Map(), ids = [], src = EXTRA_VARIATIONS.concat(...EXTRA_FAMILIES.map(f => f.variations)); let n = 0;
     VAR_INDEX.forEach((i, u) => { const h = parseInt(u.slice(4, 8), 16); if (!u.startsWith('b1a1') || h < 0x580 || h > 0x6ff) return; n++; const id = i.variation.id, v = src.find(x => x.id === id), c = muscleContribForVar(u), st = stretchTargets(u); ids.push(id);
-      if (!(v.cue && v.setup.length > 0 && v.movement.length > 1 && v.mistakes.length > 1 && Object.keys(v.programming).length && v.tip)) bad.push(id + ': text');
-      if (/—|undefined/.test([v.title, v.best, v.cue, v.tip].concat(v.setup, v.movement, v.mistakes).join(' '))) bad.push(id + ': wording');
+      if (!(v.cue && v.setup.length > 0 && v.movement.length > 1 && v.mistakes.length > 1 && Object.keys(v.programming).length && (!v.tip || v.tip.length > 20))) bad.push(id + ': text');
+      if (/—|undefined/.test([v.title, v.best, v.cue, v.tip, v.warning].concat(v.setup, v.movement, v.mistakes).join(' '))) bad.push(id + ': wording');
       if (!difficultyOverrides[id]) bad.push(id + ': level'); if (!c && !st.length && !SKILLS.includes(id)) bad.push(id + ': works nothing'); const o = exerciseOrigin(v, i.family); if (!o || !o.sys) bad.push(id + ': no origin');
       const s = rsRoutedSpec(id); if (!s) { bad.push(id + ': no drawing'); return; } const T = rsTotal(s), k = JSON.stringify([0.12, 0.35, 0.6, 0.85].map(q => { const J = rsFrameAt(s, q * T); return [J.fc || 0, J.hy || 0, J.hs || 0, J.fpitch || 0, s.hcu ? JSON.stringify(s.hcu(J)) : 0, J.breath || 0, J.ribs || 0].concat(J.legs.concat(J.arms).map(l => (l.ankle || l.grip).map(Math.round).concat(l.toeOut || 0))); }).concat(s.phases.map(p => p.label)));
       if (sig.has(k)) bad.push(id + ' is drawn as ' + sig.get(k)); sig.set(k, id);
@@ -95,7 +95,7 @@ test('the list is fair: push-ups reach the triceps, a run the calves, a foam rol
       rhomb: exercisesForMuscle('rhomboids').length, short: exercisesForMuscle('ham-short').map(x => x.title), rf: exercisesForMuscle('rectus-femoris').map(x => x.title), labels: neglectLabel('ham-short') }; });
   expect(r.push).not.toContain('triceps'); expect(r.push).toContain('lats'); expect(r.run).not.toContain('gastrocnemius'); expect(r.run).toContain('triceps'); expect(r.foam).not.toContain('lats');
   expect(r.hinge, 'hinges never bend the knee, squats hardly train the long front thigh muscle').toEqual(expect.arrayContaining(['ham-short', 'rectus-femoris'])); expect(r.hinge).not.toContain('hamstrings'); expect(r.curl).not.toContain('ham-short'); expect(r.curl).not.toContain('rectus-femoris');
-  expect(r.none, 'a part is named only when its muscle was trained').not.toContain('ham-short'); expect(r.none).toContain('hamstrings'); expect(r.rhomb, 'a row or two to pick from').toBeGreaterThan(5); expect(r.short).toContain('Lying Leg Curl'); expect(r.rf).toContain('Leg Extension: Toes Out'); expect(r.labels).toContain('short head');
+  expect(r.none, 'a part is named only when its muscle was trained').not.toContain('ham-short'); expect(r.none).toContain('hamstrings'); expect(r.rhomb, 'a row or two to pick from').toBeGreaterThan(5); expect(r.short).toContain('Lying Leg Curl'); expect(r.rf).toContain('Leg Extension, Toes Out'); expect(r.labels).toContain('short head');
 });
 
 test('the muscle map has a face, and shows it close up once something on it was trained', async ({ page }) => {

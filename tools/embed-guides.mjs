@@ -12,8 +12,8 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('..', import.meta.url));
 const APP = join(root, 'gym-tracker.html');
 const GUIDES = [
-  { id: 'bouldering', title: 'Bouldering — Field Guide', file: 'Guides/bouldering-guide.html' },
-  { id: 'coc', title: 'Captains of Crush — Grip Masterclass', file: 'Guides/coc-masterclass.html' },
+  { id: 'bouldering', title: 'Bouldering: Field Guide', file: 'Guides/bouldering-guide.html' },
+  { id: 'coc', title: 'Captains of Crush: Grip Masterclass', file: 'Guides/coc-masterclass.html' },
   { id: 'endurance', title: 'Endurance Reference', file: 'Guides/endurance-reference.html' },
 ];
 

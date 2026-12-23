@@ -18,13 +18,13 @@ test('feat 487 — the matcher forgives punctuation, plurals, shorthand and one 
     return {
       punct: searchMatchTokens('pushup', 'Deep Push-Up'),
       plural: searchMatchTokens('curls', 'Bicep Curl'),
-      typoDel: searchMatchTokens('dumbell', 'Dumbbell Flat Bench'),
+      typoDel: searchMatchTokens('dumbell', 'Dumbbell Flat Bench Press'),
       typoSwap: searchMatchTokens('pulldwon', 'Lat Pulldown Machine'),
       shorthand: searchMatchTokens('ohp', 'Overhead Press'),
       shorthandTwo: searchMatchTokens('rdl', 'Romanian Deadlift'),
       tokensStillOrderFree: searchMatchTokens('fitness life glute', 'Glute Kickback Machine (Life Fitness)'),
       shortStaysStrict: searchMatchTokens('cat', 'Curl'),        // 3 letters: no fuzz, no match
-      garbage: searchMatchTokens('xyzzyq', 'Dumbbell Flat Bench'),
+      garbage: searchMatchTokens('xyzzyq', 'Dumbbell Flat Bench Press'),
       empty: searchMatchTokens('', 'anything'),
     };
   });
@@ -49,7 +49,7 @@ test('feat 487 — off restores the strict pre-487 behaviour, and the toggle is 
       defaultOn,
       inKeys: SETTINGS_KEYS.includes('fuzzySearch'),
       strictPunct: searchMatchTokens('pushup', 'Deep Push-Up'),      // strict substring: no fold
-      strictTypo: searchMatchTokens('dumbell', 'Dumbbell Flat Bench'),
+      strictTypo: searchMatchTokens('dumbell', 'Dumbbell Flat Bench Press'),
       strictExact: searchMatchTokens('push-up', 'Deep Push-Up'),     // exact still works
     };
   });

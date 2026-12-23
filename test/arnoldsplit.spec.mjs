@@ -53,7 +53,7 @@ test('feat 510 — the standing Arnold press is a real, separate, trackable vari
     const ref = exercises.find(e => e.id === 'shoulder-press').variations.find(v => v.uuid === u);
     return { title: i.variation.title, fam: i.family.id, distinct: u !== SEATED,
       kind: autoSetupKind(u), seatedKind: autoSetupKind(SEATED), mode: exMode(u).mode,
-      hasRef: !!ref, refTip: ref ? ref.tip : '', motion: typeof motionForVariation === 'function' ? !!motionForVariation(u) : true };
+      hasRef: !!ref, refCue: ref ? ref.cue : '', motion: typeof motionForVariation === 'function' ? !!motionForVariation(u) : true };
   }, { u, SEATED });
   expect(r.title).toBe('Standing Arnold Press');
   expect(r.fam).toBe('shoulder-press');
@@ -62,7 +62,7 @@ test('feat 510 — the standing Arnold press is a real, separate, trackable vari
   expect(r.kind).toBe(r.seatedKind);
   expect(r.mode).toBe('standard');
   expect(r.hasRef, 'documented in the reference').toBe(true);
-  expect(r.refTip).toMatch(/harder than the seated/i);
+  expect(r.refCue).toMatch(/harder than the seated/i);
   expect(r.motion, 'draws a motion figure').toBe(true);
 });
 

@@ -42,9 +42,9 @@ test('the phrase matrix: first / x of y / last / extra / plan-less', async ({ pa
   }));
   expect(r.first).toBe('First set of 4');
   expect(r.mid).toBe('Set 2 of 4');
-  expect(r.last).toBe('Last set — make it count');
+  expect(r.last).toBe('Last set');
   expect(r.extra).toBe('Extra set 2');
-  expect(r.single).toBe('One set — make it count');
+  expect(r.single).toBe('Only one set');
   expect(r.noPlanFirst).toBe('First set');
   expect(r.noPlanN).toBe('Set 3');
 });
@@ -152,14 +152,14 @@ test('the set-END phrase matrix: one down / x of y / half / one more / all done 
     noPlan1: setEndPhrase({ x: 1, y: null }),
     noPlan3: setEndPhrase({ x: 3, y: null }),
   }));
-  expect(r.one).toBe('One down — 3 to go');
+  expect(r.one).toBe('One down, 3 to go');
   expect(r.half4).toBe('Half done');
   expect(r.mid5).toBe('2 of 5 down');
   expect(r.half5).toBe('Half done');
   expect(r.oneMore).toBe('One more to go');
   expect(r.oneMoreNext).toBe('One more, then Squat');
   expect(r.allDone).toBe('All done');
-  expect(r.allDoneNext).toBe('All done — time for Squat');
+  expect(r.allDoneNext).toBe('All done. Time for Squat');
   expect(r.extra).toBe('Extra set down');
   expect(r.noPlan1).toBe('One down');
   expect(r.noPlan3).toBe('3 down');
@@ -216,7 +216,7 @@ test('plan flow: "One more, then [next]" and "All done — time for [next]" (fea
     return { out, sqTitle };
   });
   expect(r.out[0]).toBe('One more, then ' + r.sqTitle);
-  expect(r.out[1]).toBe('All done — time for ' + r.sqTitle);
+  expect(r.out[1]).toBe('All done. Time for ' + r.sqTitle);
 });
 
 test('annunceWithinLimit gates by first/last X (plan-less has no "last") (feat 208)', async ({ page }) => {
@@ -263,7 +263,7 @@ test('with startLimit 1 on a 3-set step: first speaks, middle is silent, last sp
     state.annunciation = { ...annunciationCfg(), start: false, startLimit: 0 };
     return out;
   });
-  expect(said).toEqual(['First set of 3', 'Last set — make it count']);
+  expect(said).toEqual(['First set of 3', 'Last set']);
 });
 
 test('ducking lowers the app beep gain to 30% while a cue speaks, default on (feat 209)', async ({ page }) => {

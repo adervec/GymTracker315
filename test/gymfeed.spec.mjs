@@ -21,7 +21,7 @@ test('feat 554 — every new movement is indexed once, documented, and logs the 
   expect(r.n).toBe(10);
   expect(r.dup).toEqual([]);
   expect(r.thin).toEqual([]);
-  ['Freemotion Seated Row', 'Freemotion Alternating Row with Rotation', 'Freemotion 1-Arm Seated Row', 'Freemotion 1-Arm Lunge Row with Rotation',
+  ['Freemotion Seated Row', 'Freemotion Alternating Row with Rotation', 'Freemotion Single-Arm Seated Row', 'Freemotion Single-Arm Lunge Row with Rotation',
     'Freemotion Standing Alternating Row with Rotation', 'Seated Low Row (Machine)'].forEach(t => {
     expect(r.by[t].fam, t).toBe('row'); expect(r.by[t].mode, t).toBe('standard'); expect(r.by[t].tool, t).toBe('pin');
   });
@@ -37,7 +37,7 @@ test('feat 554 — they are findable by the words on the placard and in the reel
     const find = q => { modalState.pickerSearch = q; return filterVariations().flatMap(g => g.variations.map(v => v.title)); };
     return { lunge: find('lunge row rotation'), low: find('low row'), blind: find('blind spot'), spartan: find('spartan'), swing: find('swing lunge high pull') };
   });
-  expect(r.lunge).toContain('Freemotion 1-Arm Lunge Row with Rotation');
+  expect(r.lunge).toContain('Freemotion Single-Arm Lunge Row with Rotation');
   expect(r.low).toContain('Seated Low Row (Machine)');
   expect(r.blind).toContain('Half-Kneeling Wall T-Spine Rotation');
   expect(r.spartan).toContain('Spartan Uppercut');

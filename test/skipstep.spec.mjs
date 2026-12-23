@@ -85,7 +85,7 @@ test('the plan step rows carry the ⏭ control; clicking it skips and restyles (
   });
   expect(r.hadBtn).toBe(true);
   expect(r.skippedClass).toBe(true);                 // dimmed + struck number style
-  expect(r.tag).toContain('back of queue');          // labelled honestly
+  expect(r.tag).toContain('now at the end');         // labelled honestly
   expect(r.unskipGlyph).toBe('↩');                   // the control flips to un-skip
   expect(r.pointer).toBe(1);                         // the next-exercise pointer moved on
 });

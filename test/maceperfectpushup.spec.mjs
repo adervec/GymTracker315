@@ -22,7 +22,7 @@ const VARS = [
   { uuid: '840bc157-da9a-4d40-9761-7ca6dcbde055', fam: 'core-stability',  mode: 'time', re: /Reverse Plank Hold/ },
   { uuid: 'aaa48013-5d75-4072-8aaa-6c92061498bd', fam: 'core-stability',  mode: 'time', re: /Bear Plank Hold/ },
   { uuid: '5f824e49-918b-4c75-8d5b-6f58c37c83bc', fam: 'gymnastics-core', mode: 'time', re: /Wall Handstand Hold/ },
-  { uuid: 'b70f4c1e-b697-41b7-87f6-e8d9820d1ea4', fam: 'gymnastics-core', mode: 'time', re: /Support Hold \(Parallettes \/ Dip Bars\)/ },
+  { uuid: 'b70f4c1e-b697-41b7-87f6-e8d9820d1ea4', fam: 'gymnastics-core', mode: 'time', re: /Support Hold \(Parallettes or Dip Bars\)/ },
   { uuid: '6ec110ab-4d1e-4e67-a609-0e47eb354783', fam: 'pull-up',         mode: 'time', re: /Flexed-Arm Hang \(Chin-Up Hold\)/ },
 ];
 

@@ -208,7 +208,7 @@ test('feat 493 - BFR, the ladder, the balance tools and the recovery drawer are 
     const gun = titlesFor('massage gun');
     const wheel = titlesFor('yoga wheel');
     modalState.pickerSearch = '';
-    return { bfrCount: bfr.length, occl: occl.some(t => /bfr/i.test(t)),
+    return { bfrCount: bfr.length, occl: occl.some(t => /blood flow restriction/i.test(t)),
       ladderCount: ladder.length, bosuCount: bosu.length,
       gun: gun.some(t => /massage gun/i.test(t)), wheel: wheel.some(t => /yoga wheel/i.test(t)) };
   });

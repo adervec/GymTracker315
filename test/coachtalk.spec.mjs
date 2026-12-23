@@ -90,10 +90,10 @@ test('feat 577 — a finished set is ONE utterance: the record first, then the p
     return out;
   });
   expect(r.allOff).toEqual([]);
-  expect(r.recordOnly).toEqual(['New record — 205 for 8']);
+  expect(r.recordOnly).toEqual(['New record: 205 for 8']);
   expect(r.notARecord).toEqual([]);
   expect(r.both).toHaveLength(1);                                             // one utterance, so neither cuts the other off
-  expect(r.both[0]).toMatch(/^New record — 205 for 8\. One down/);
+  expect(r.both[0]).toMatch(/^New record: 205 for 8\. One down/);
   expect(r.progress[0]).toMatch(/^Better than last time\. /);
   expect(r.spoken).toEqual(['205 for 8', '12 reps']);
 });
@@ -198,13 +198,13 @@ test('feat 581 — your own words for a line: {set} is filled in, plain text onl
     state.coachTalk.ev['plan.last'] = { on: true, text: '<img src=x onerror=1>' }; out.dirty = coachLine('plan.last');   // synced-in text is cleaned when read
     return out;
   });
-  expect(r.builtIn).toEqual(['New record — 205 for 8']);
+  expect(r.builtIn).toEqual(['New record: 205 for 8']);
   expect(r.own).toEqual(['Boom! 205 for 8. b New /b best']);
   expect(r.stored).toBe('Boom! {set}. b New /b best {nope}');
   expect(r.sample).toBe('Boom! 205 for 8. b New /b best');
   expect(r.len).toBe(120);
   expect(r.cleared).toBeUndefined();
-  expect(r.back).toEqual(['New record — 205 for 8']);
+  expect(r.back).toEqual(['New record: 205 for 8']);
   expect(r.noTpl).toBeUndefined();
   expect(r.dirty).toBe('img src=x onerror=1');
 });

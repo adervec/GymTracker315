@@ -87,14 +87,14 @@ test('feat 464 — the content carries the two things that make this exercise go
       // 1. the elbows must not drop during the rotation — that is the cue that decides whether it works
       elbowHeight: /elbow/.test(txt('cuban-rotation-db')) && /(dip|drop|same height|staying put|fixed)/.test(txt('cuban-rotation-db')),
       // 2. it must be loaded for the ROTATION, not the press
-      lightLoad: /quarter of your press|light/.test(txt('cuban-press-db')),
-      cableLoadWarning: /loading it for the press instead of the rotation/.test(txt('cuban-press-cable')),
+      lightLoad: /quarter of your normal pressing weight|light/.test(txt('cuban-press-db')),
+      cableLoadWarning: /choosing the weight for the press instead of the turn/.test(txt('cuban-press-cable')),
       // the teaching order is stated: rotation first, then the full lift
-      teachingOrder: /rotation-only version first|own the rotation/.test(txt('cuban-press-db')),
+      teachingOrder: /learn the cuban rotation, without the press, first/.test(txt('cuban-press-db')),
       // the strictest variant explains WHY it is strict
       proneNoCheat: /nothing to cheat|chest.*pad|swing/.test(txt('cuban-press-prone')),
       // the asymmetry variant starts on the worse side
-      worseSideFirst: /worse side|restricted side/.test(txt('cuban-press-single-arm')),
+      worseSideFirst: /dumbbell on your stiffer side/.test(txt('cuban-press-single-arm')),
     };
   });
   Object.entries(r).forEach(([k, v]) => expect(v, k).toBe(true));

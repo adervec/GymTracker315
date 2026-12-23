@@ -18,7 +18,7 @@ test('feat 582 — six plans, 2.5 hours and 15 steps each, every option a real m
     return IDS.map(id => { const p = SEED_PLANS.find(x => x.id === id); if (!p) return { id, missing: true };
       const fam = st => st.options.map(o => o.familyId);
       return { id, seeded: !!state.plans.find(x => x.id === id), min: estimatePlanMinutes(p), steps: p.steps.length, cat: planCategory(p),
-        bad: p.steps.flatMap(fam).filter(f => !fams.has(f)), named: /^Iron Hexagon \d — .+\(2\.5h\)$/.test(p.name), descs: p.steps.every(st => st.desc),
+        bad: p.steps.flatMap(fam).filter(f => !fams.has(f)), named: /^Iron Hexagon \d: .+ \(2\.5 Hours\)$/.test(p.name), descs: p.steps.every(st => st.desc),
         adductor: p.steps.some(st => fam(st).includes('adductor')),
         core: p.steps.filter(st => ['abs-dynamic', 'obliques', 'core-stability'].every(f => fam(st).includes(f))).length,
         choice: p.steps.filter(st => st.options.length > 1).length, lead: fam(p.steps[0])[0], lowBack: p.steps.some(st => fam(st).includes('back-extension') || fam(st).includes('deadlift')) };

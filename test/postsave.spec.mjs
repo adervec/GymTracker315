@@ -62,7 +62,7 @@ test('plan just finished: close to the dashboard and show the plan-complete dial
     modalState.open = true; modalState.isEditing = false; modalState.showPicker = false;
     await saveSets();
     await new Promise((res) => setTimeout(res, 30));
-    const dialog = [...document.querySelectorAll('div')].some((d) => d.textContent === '🎉 Plan complete!');
+    const dialog = [...document.querySelectorAll('div')].some((d) => d.textContent === '🎉 Plan complete');
     return { open: modalState.open, dialog };
   }, a);
   expect(r.open).toBe(false);  // closed to the dashboard
@@ -95,7 +95,7 @@ test('finishers: the plan-complete prompt offers them, and finishing them prompt
     modalState.open = true; modalState.isEditing = false; modalState.showPicker = false;
     await saveSets();
     await new Promise(res => setTimeout(res, 30));
-    const first = { done: texts().includes('🎉 Plan complete!'), offer: texts().some(x => /Optional finishers for what came up short: Front Delt/.test(x)),
+    const first = { done: texts().includes('🎉 Plan complete'), offer: texts().some(x => /Optional finishers for what came up short: Front Delt/.test(x)),
       btn: [...document.querySelectorAll('button')].some(b => b.textContent.trim() === 'Do the finishers') };
     [...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'Do the finishers').click();
     await new Promise(res => setTimeout(res, 30));
@@ -105,7 +105,7 @@ test('finishers: the plan-complete prompt offers them, and finishing them prompt
     modalState.open = true; modalState.isEditing = false; modalState.showPicker = false;
     await saveSets();
     await new Promise(res => setTimeout(res, 30));
-    return { first, second: texts().includes('💪 Finishers done!'), open: modalState.open };
+    return { first, second: texts().includes('💪 Finishers done'), open: modalState.open };
   });
   expect(r.first).toEqual({ done: true, offer: true, btn: true });
   expect(r.second).toBe(true);    // the second prompt to end

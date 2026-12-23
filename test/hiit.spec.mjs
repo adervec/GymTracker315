@@ -153,7 +153,7 @@ test('feat 917 — a timed exercise offers the clocks, a preset exercise offers 
     return out; });
   expect(r.menu, 'no longer a page in the menu').toBe(false); expect(r.page, 'still reachable').toBe(true);
   expect(r.offered).toEqual([true, true, false]); expect(r.btn).toBeGreaterThanOrEqual(44);
-  expect(r.sheet.filter(x => /s on, /.test(x)).length).toBe(4); expect(r.sheet.some(x => /Battle Rope Intervals/.test(x))).toBe(true); expect(r.sheet).toContain('All interval blocks');
+  expect(r.sheet.filter(x => /\d s on, /.test(x)).length).toBe(4); expect(r.sheet.some(x => /Battle Rope Intervals/.test(x))).toBe(true); expect(r.sheet).toContain('All interval blocks');
   expect(r.sizes).toBe(3); expect(r.run).toEqual({ name: 'Battle Ropes', rounds: 8, work: 20, ex: true, sheetClosed: true });
   expect(r.sets).toEqual([20]); expect(r.sum).toBe('Battle Ropes');
 });

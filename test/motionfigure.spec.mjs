@@ -280,7 +280,7 @@ test('feat 416 — bodyweight exercises are designated as such and render empty-
     }
     return {
       phantoms,
-      wallSit: eqOf('Wall Sit (Iso Squat)'), invRow: eqOf('Inverted Row (BW)'), muscleUp: eqOf('Muscle-Up'),
+      wallSit: eqOf('Wall Sit'), invRow: eqOf('Inverted Row'), muscleUp: eqOf('Muscle-Up'),
       farmers: eqOf("Farmer's Walk"), isoCurl: eqOf('Isometric Curl Hold'),
       band: eqOf('Band Lateral Raise'),
     };

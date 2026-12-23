@@ -45,7 +45,7 @@ test('feat 538 — fatigue and rest: a short rest asks for less than a full one,
   });
   expect(r.short).toBeLessThan(r.full);
   expect(r.full).toBeLessThanOrEqual(r.fresh);
-  expect(r.shortWhy).toMatch(/Rested .* until you're recovered/);
+  expect(r.shortWhy).toMatch(/Rested .* until you have recovered/);
   expect(r.fullWhy).toContain('recovered from the last set');
 });
 
@@ -62,7 +62,7 @@ test('feat 538 — a still-racing heart rate shades the ask and says to wait', a
   expect(r.racing).toBeLessThan(r.calm);
   expect(r.why).toContain('HR 130');
   expect(r.why).toContain('more rest');
-  expect(r.calmWhy).toContain('back to your usual set-start level');
+  expect(r.calmWhy).toContain('back to your usual level at the start of a set');
 });
 
 test('feat 538 — a heavy plan step moves the window to 3-6; a deload week lightens and adds reserve', async ({ page }) => {
@@ -189,7 +189,7 @@ test('feat 629 — the record hint and the next-set card say it in symbols; the 
   expect(m, r.known.text).not.toBeNull();
   expect(+m[2]).toBe(+m[1] + 1);
   expect(r.known.text).not.toMatch(/for a record|Best reps/);
-  expect(r.known.title).toMatch(/Best reps at 100kg: \d+ reps on .* beat \d+ for a record/);
+  expect(r.known.title).toMatch(/Best reps at 100kg: \d+ reps \(.*\)\. Reach \d+ for a record/);
   expect(r.fresh.text).toMatch(/^🆕 555kg first time$/);
   expect(r.byReps.text).toMatch(/^(🏅 ×7 [\d.]+kg .*→ ▲ 🏆|🆕 ×7 first time)$/);
   expect(r.rir).toMatch(/^🔋 [\d.]+$/);

@@ -634,7 +634,7 @@
     {
      "id": "ab-coaster",
      "uuid": "bd707410-859d-4dff-9b39-fce75c836705",
-     "title": "Ab Bench w/ Built-in Dome",
+     "title": "Ab Bench with a Built-In Dome",
      "mode": "standard"
     },
     {
@@ -730,7 +730,7 @@
     {
      "id": "kneeling-cable-crunch-v",
      "uuid": "a41bda2f-f043-47d6-9cf9-64ddaad27e85",
-     "title": "Kneeling Cable Crunch (Detailed)",
+     "title": "Kneeling Cable Crunch",
      "mode": "standard"
     },
     {
@@ -796,7 +796,7 @@
     {
      "id": "jackknife",
      "uuid": "208218ed-10c7-44e5-8930-d04e23ae6810",
-     "title": "Jackknife (V-up alt)",
+     "title": "Jackknife",
      "mode": "standard"
     },
     {
@@ -868,7 +868,7 @@
     {
      "id": "kb-windmill",
      "uuid": "54136a64-b372-48c6-ae31-88bd292754c0",
-     "title": "KB Windmill",
+     "title": "Kettlebell Windmill",
      "mode": "standard"
     },
     {
@@ -892,7 +892,7 @@
     {
      "id": "pallof-iso-hold",
      "uuid": "3f7e1243-8ee4-4dc6-99dd-8ec8be216b7e",
-     "title": "Pallof Iso Hold",
+     "title": "Pallof Hold",
      "mode": "time"
     },
     {
@@ -928,7 +928,7 @@
     {
      "id": "side-bend",
      "uuid": "fa02c456-9c43-4cfe-af18-a0f33220fdb5",
-     "title": "Side Bend (DB or Cable)",
+     "title": "Side Bend (Dumbbell or Cable)",
      "mode": "standard"
     },
     {
@@ -940,7 +940,7 @@
     {
      "id": "side-plank-reach",
      "uuid": "c0e22503-1835-48f1-9933-81110ba64107",
-     "title": "Side Plank w/ Reach",
+     "title": "Side Plank with Reach",
      "mode": "time"
     },
     {
@@ -964,7 +964,7 @@
     {
      "id": "pallof-rotation",
      "uuid": "9c87ec00-e678-4101-8fc7-c75a2f588f3e",
-     "title": "Pallof Press w/ Rotation",
+     "title": "Pallof Press with Rotation",
      "mode": "standard"
     },
     {
@@ -988,31 +988,31 @@
     {
      "id": "tm-walk",
      "uuid": "10e6a133-b61a-4cab-8c99-aab26149a669",
-     "title": "Brisk Walk",
+     "title": "Brisk Treadmill Walk",
      "mode": "standard"
     },
     {
      "id": "incline-walk",
      "uuid": "03eb175e-1ca7-4b8d-a57d-21f5b87cff1b",
-     "title": "Incline Walk",
+     "title": "Incline Treadmill Walk",
      "mode": "standard"
     },
     {
      "id": "tm-run",
      "uuid": "41cb3500-9d9d-40e1-ac39-3b3f05fdecc2",
-     "title": "Steady-State Run",
+     "title": "Steady Treadmill Run",
      "mode": "standard"
     },
     {
      "id": "tm-intervals",
      "uuid": "68f7f64f-816a-40a9-850f-b6b837fcd348",
-     "title": "HIIT Intervals",
+     "title": "Treadmill HIIT Intervals",
      "mode": "standard"
     },
     {
      "id": "tm-sprints",
      "uuid": "e0216af0-a278-4299-ad45-817ff88e88a1",
-     "title": "Sprint Intervals",
+     "title": "Treadmill Sprint Intervals",
      "mode": "standard"
     }
    ]
@@ -1024,25 +1024,25 @@
     {
      "id": "stair-steady",
      "uuid": "1df5066f-cb8f-42d1-8286-596dadeda51d",
-     "title": "Steady Climb",
+     "title": "Steady Stair Climb",
      "mode": "standard"
     },
     {
      "id": "stair-skip-step",
      "uuid": "003f741d-265d-45cf-baa6-01138ffddd8e",
-     "title": "Skip-a-Step",
+     "title": "Stair Climb, Skip a Step",
      "mode": "standard"
     },
     {
      "id": "stair-side",
      "uuid": "82ca7974-a4e1-40f0-a463-d7c7ca2035f0",
-     "title": "Side Step",
+     "title": "Stair Climb, Side Step",
      "mode": "standard"
     },
     {
      "id": "stair-kickback",
      "uuid": "8ad293f3-3354-42ef-a657-e8f56b73117c",
-     "title": "Kickback Climb",
+     "title": "Stair Climb with Kickbacks",
      "mode": "standard"
     }
    ]
@@ -1072,7 +1072,7 @@
     {
      "id": "row-2k",
      "uuid": "ac950ad1-2156-4558-b5c5-861b44dbd268",
-     "title": "2K Test",
+     "title": "2K Row Test",
      "mode": "standard"
     }
    ]
@@ -1096,7 +1096,7 @@
     {
      "id": "bike-hills",
      "uuid": "32856f87-78e7-4da5-917b-c3796e91a7bf",
-     "title": "Hill Climbs",
+     "title": "Bike Hill Climbs",
      "mode": "standard"
     }
    ]
@@ -1108,19 +1108,19 @@
     {
      "id": "assault-steady",
      "uuid": "8ad10a45-51ae-4925-99f2-52033b38a9c9",
-     "title": "Steady Effort",
+     "title": "Steady Air Bike Ride",
      "mode": "standard"
     },
     {
      "id": "assault-intervals",
      "uuid": "ac1bcd56-dd93-4ae0-af66-063b70328131",
-     "title": "Assault Intervals",
+     "title": "Air Bike Intervals",
      "mode": "standard"
     },
     {
      "id": "assault-tabata",
      "uuid": "1b1d44c1-77de-4074-809d-44516d4f1066",
-     "title": "Tabata (20/10)",
+     "title": "Air Bike Tabata (20/10)",
      "mode": "standard"
     }
    ]
@@ -1138,7 +1138,7 @@
     {
      "id": "ellip-reverse",
      "uuid": "2224a221-7540-475d-a5e2-33819ea9b807",
-     "title": "Reverse Direction",
+     "title": "Elliptical in Reverse",
      "mode": "standard"
     }
    ]
@@ -1252,7 +1252,7 @@
     {
      "id": "walking-lunges-warm",
      "uuid": "6404ec98-367c-4569-908e-d92f3061bc61",
-     "title": "Walking Lunges (Warm)",
+     "title": "Walking Lunges (Warm-Up)",
      "mode": "standard"
     },
     {
@@ -1300,7 +1300,7 @@
     {
      "id": "pilates-rollup",
      "uuid": "a2942b05-b81e-43fa-b6c3-45f816bbea7c",
-     "title": "Pilates Roll-Up / Roll-Down",
+     "title": "Pilates Roll-Up and Roll-Down",
      "mode": "standard"
     },
     {
@@ -1318,7 +1318,7 @@
     {
      "id": "spiderman-lunge",
      "uuid": "9d7f4d28-f991-4a58-be43-c6a9d6cc275e",
-     "title": "Spiderman Lunge + Rotation",
+     "title": "Spiderman Lunge with Rotation",
      "mode": "standard"
     }
    ]
@@ -1420,7 +1420,7 @@
     {
      "id": "cobra-stretch",
      "uuid": "08c7eaf7-4a6b-4017-8148-45cd56d6027b",
-     "title": "Cobra / Upward Dog",
+     "title": "Cobra or Upward Dog",
      "mode": "standard"
     },
     {
@@ -1558,7 +1558,7 @@
     {
      "id": "lacrosse-pec",
      "uuid": "1df878d6-5801-4ccf-ac77-ee150a1a9077",
-     "title": "Lacrosse Ball Pec",
+     "title": "Chest Roll (Lacrosse Ball)",
      "mode": "standard"
     }
    ]
@@ -1594,7 +1594,7 @@
     {
      "id": "curve-tm",
      "uuid": "5b25ff05-3c08-4f7a-8fa1-6328e0bceafb",
-     "title": "Curved/Self-Powered Treadmill",
+     "title": "Curved Treadmill (Self-Powered)",
      "mode": "standard"
     }
    ]
@@ -1654,7 +1654,7 @@
     {
      "id": "fat-grip-work",
      "uuid": "1082bd29-d725-4990-9ff2-f15acdff2926",
-     "title": "Fat Grip Pull-Up / Curl",
+     "title": "Fat-Grip Pull-Up or Curl",
      "mode": "bodyweight"
     },
     {
@@ -1696,7 +1696,7 @@
     {
      "id": "thick-bar-hold",
      "uuid": "c0ac0034-0034-4034-8034-000000000034",
-     "title": "Thick-Bar / Fat-Grip Hold",
+     "title": "Fat-Grip Hold (Thick Bar)",
      "mode": "time"
     },
     {
@@ -1750,7 +1750,7 @@
     {
      "id": "broad-jump-rebound",
      "uuid": "98d628be-8f96-4414-ba6c-553e089c7ab6",
-     "title": "Broad Jump w/ Rebound",
+     "title": "Broad Jump with Rebound",
      "mode": "standard"
     }
    ]
@@ -1870,7 +1870,7 @@
     {
      "id": "sauna",
      "uuid": "0593be38-27e0-40d5-a7ed-5457e2319f67",
-     "title": "Sauna / Heat Exposure",
+     "title": "Sauna or Heat Exposure",
      "mode": "standard"
     },
     {
@@ -2026,13 +2026,13 @@
     {
      "id": "neck-flexion-bw",
      "uuid": "a7ab3bbc-da0b-48d6-839a-37187785c063",
-     "title": "Neck Flexion (BW)",
+     "title": "Neck Flexion (Bodyweight)",
      "mode": "standard"
     },
     {
      "id": "neck-extension-bw",
      "uuid": "22e22626-2b1f-4a5c-b693-d66999a4f3a9",
-     "title": "Neck Extension (BW)",
+     "title": "Neck Extension (Bodyweight)",
      "mode": "standard"
     },
     {
@@ -2098,7 +2098,7 @@
     {
      "id": "climbing-toprope",
      "uuid": "c0ac0022-0022-4022-8022-000000000022",
-     "title": "Sport / Top-Rope Climbing",
+     "title": "Sport or Top-Rope Climbing",
      "mode": "standard"
     },
     {

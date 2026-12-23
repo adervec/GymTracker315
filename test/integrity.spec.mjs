@@ -31,13 +31,17 @@ test('audit: compact rows are well-formed (9 fields, clean programming pairs, no
     const bad = [];
     [['mace', MACE_CLUB_ROWS], ['kb', KB_ROWS], ['ybell', YBELL_ROWS], ['trx', TRX_ROWS],
      ['swiss', SWISSBALL_ROWS], ['mob', MOBSYS_ROWS]].forEach(([name, rows]) => rows.forEach(row => {
-      if (row.length !== 9) { bad.push(name + '/' + row[0] + ': ' + row.length + ' fields'); return; }
-      [4, 5, 6].forEach(i => { if (row[i].split('|').some(p => !p.trim())) bad.push(name + '/' + row[0] + ': empty part in field ' + i); });
+      if (row.length !== 9 && row.length !== 10) { bad.push(name + '/' + row[0] + ': ' + row.length + ' fields'); return; }
+      // 1 to 5 setup steps, 1 to 6 movement steps, 1 to 4 mistakes
+      [[4, 5], [5, 6], [6, 4]].forEach(([i, max]) => { const parts = row[i].split('|');
+        if (parts.some(p => !p.trim())) bad.push(name + '/' + row[0] + ': empty part in field ' + i);
+        if (parts.length > max) bad.push(name + '/' + row[0] + ': ' + parts.length + ' parts in field ' + i); });
       row[7].split(';').forEach(p => {
         const parts = p.split(':');
         if (parts.length !== 2 || !parts[0].trim() || !parts[1].trim()) bad.push(name + '/' + row[0] + ': bad programming pair "' + p + '"');
       });
-      if (typeof row[8] !== 'string' || !row[8].trim()) bad.push(name + '/' + row[0] + ': empty tip');
+      if (typeof row[8] !== 'string' || row[8] !== row[8].trim()) bad.push(name + '/' + row[0] + ': bad tip');   // a tip is optional: '' when there is none
+      if (row.length === 10 && (typeof row[9] !== 'string' || !row[9].trim())) bad.push(name + '/' + row[0] + ': empty warning');
     }));
     return bad;
   });

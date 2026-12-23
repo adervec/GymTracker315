@@ -21,24 +21,24 @@ const LEDGER = [
   // prone — planks & holds
   ['Plank (Feet on Ball)', 'sb-plank-feet'], ['Plank (Forearms on Ball)', 'sb-plank-forearms'],
   ['Side Plank (Feet on Ball)', 'sb-side-plank'], ['Ball Walkout', 'sb-walkout'],
-  ['Plank Roll-In', 'sb-plank-roll-in'],
+  ['Ball Plank Roll-In', 'sb-plank-roll-in'],
   // prone — pikes & tucks
   ['Pike', 'sb-pike'], ['Knee Tuck', 'sb-knee-tuck'],
   ['Mountain Climber', 'sb-mountain-climber'], ['Single-Leg Pike', 'sb-single-leg-pike'],
-  ['Tuck to Pike', 'sb-tuck-to-pike'],
+  ['Ball Tuck to Pike', 'sb-tuck-to-pike'],
   // prone — rollouts & stir  (stir-the-pot already lives in Core Anti-Movement)
   ['Ball Rollout', 'sb-rollout'], ['Stir the Pot', 'stir-the-pot'],
   ['Standing Rollout', 'sb-standing-rollout'],
   // prone — push-ups
   ['Push-Up (Hands on Ball)', 'sb-push-up-hands'], ['Push-Up (Feet on Ball)', 'sb-push-up-feet'],
-  ['Atomic Push-Up', 'sb-atomic-push-up'], ['Walkout Push-Up', 'sb-walkout-push-up'],
+  ['Atomic Push-Up', 'sb-atomic-push-up'], ['Ball Walkout Push-Up', 'sb-walkout-push-up'],
   // bridge — bridges & hip thrust
   ['Ball Bridge', 'sb-bridge'], ['Reverse Bridge', 'sb-reverse-bridge'],
   ['Marching Bridge', 'sb-marching-bridge'], ['Single-Leg Bridge', 'sb-single-leg-bridge'],
   ['Bridge Hold', 'sb-bridge-hold'],
   // bridge — hamstring curl  (the two-leg curl already lives in Hamstring Curl)
   ['Hamstring Curl', 'swiss-ball-curl'], ['Single-Leg Curl', 'sb-single-leg-curl'],
-  ['Curl to Bridge', 'sb-curl-to-bridge'],
+  ['Ball Curl to Bridge', 'sb-curl-to-bridge'],
   // bridge — back extension & posterior
   ['Back Extension', 'sb-back-extension'], ['Prone Cobra', 'sb-prone-cobra'],
   ['Prone Y-T-W', 'sb-prone-ytw'], ['Superman', 'sb-superman'],
@@ -55,7 +55,7 @@ const LEDGER = [
   ['Wall Squat Hold', 'sb-wall-squat-hold'], ['Wall Push-Up', 'sb-wall-push-up'],
   // legs — squats & lunges
   ['Overhead Ball Squat', 'sb-overhead-squat'], ['Split Squat (Rear Foot on Ball)', 'sb-split-squat'],
-  ['Ball-Held Squat', 'sb-held-squat'], ['Standing Adductor Squeeze', 'sb-standing-squeeze'],
+  ['Ball-Held Squat', 'sb-held-squat'], ['Standing Ball Adductor Squeeze', 'sb-standing-squeeze'],
   ['Lunge (Foot on Ball)', 'sb-lunge-foot-on-ball'],
   // balance — seated
   ['Seated Balance', 'sb-seated-balance'], ['Seated March', 'sb-seated-march'],
