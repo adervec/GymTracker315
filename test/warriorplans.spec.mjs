@@ -43,7 +43,7 @@ test('every warrior plan is runnable and themed (Spartan leans on legs + carries
   const r = await page.evaluate(() => {
     const famHas = id => { const f = FAMILIES.find(x => x.id === id); return !!(f && (f.variations || []).length > 0); };
     const ws = SEED_PLANS.filter(p => p.id.indexOf('seed-warrior-') === 0);
-    const runnable = ws.every(p => p.steps.every(st => (st.options || []).some(o => famHas(o.familyId))));
+    const runnable = ws.every(p => p.steps.every(st => (st.options || []).some(o => famHas(o.familyId) || VAR_INDEX.has(o.uuid))));   // a step names a movement or an exercise
     const sp = SEED_PLANS.find(p => p.id === 'seed-warrior-spartan');
     const fams = sp.steps.flatMap(st => (st.options || []).map(o => o.familyId));
     return { count: ws.length, runnable, spName: sp.name, hasSquat: fams.includes('squat'), hasCarries: fams.includes('loaded-carries') };
