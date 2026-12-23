@@ -42,7 +42,7 @@ test('feat 604 — fields, phrases and patterns', async ({ page }) => {
 
 test('feat 604 — nothing by name widens to every field and says so; the switch remembers', async ({ page }) => {
   const r = await page.evaluate(() => {
-    openLogModal(); modalState.showPicker = true; modalState.pickerSearch = 'stability ball'; renderModal();
+    openLogModal(); modalState.showPicker = true; modalState.pickerSearch = 'occlusion'; renderModal();
     const widened = !!document.querySelector('.picker-widened'), shown = document.querySelectorAll('.picker-var').length;
     document.querySelector('[data-pick-scope="all"]').click();
     const scope = state.pickerSearchScope, after = !!document.querySelector('.picker-widened');

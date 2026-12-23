@@ -2,6 +2,16 @@
  {
   "date": "2026-12-23",
   "items": [
+   "Fifty-two exercises were in the app twice, under two movements and often under two names. Each is one exercise now. The sets, records, notes and videos you logged under either copy are together, and a search for either name finds it.",
+   "About 55 exercises are logged in a way that suits them better. Mountain climbers, jumping jacks, flutter kicks and mace swings are timed, and a finger or ankle band no longer asks for a weight. If you already logged one of them the old way, it stays as you know it.",
+   "A set without a weight counts at once. After a push-up, a plank or a stretch the rest timer starts, the plan step goes up and the voice says what comes next. Until now all of that waited for a weight, or for Save. Copy repeats such a set, and you can type the time of a hold and leave its weight blank.",
+   "Weighted pull-ups, dips, push-ups and carries are graded fairly again. Since 2026-10-30 their grade compared the added weight alone with earlier sets that also counted your bodyweight, so a better set read as D. The app has graded those workouts again.",
+   "Corrections to past workouts are safe now. With sync on, a weight you corrected could go back to the old one, and a sync that arrived while the entry was open made a second entry of it. The Import JSON button on the Settings page works again, too.",
+   "The alternatives on an exercise's page work the same muscles as the exercise, and the alternatives to a stretch reach the same area. They used to be any exercises from the same group of movements.",
+   "At the end of a movement's list, the exercises it shares with other movements stand under the name of the movement they come from. 350 more are listed that way: the rope climb is also with the pull-ups, the bird dog also with the core exercises.",
+   "Your weekly muscle totals will move again. 358 more exercises credit the muscles they work one by one, not a general share for the whole movement. Your logged sets have not changed.",
+   "A plan step that asks for a muscle offers the exercises that mainly train it. When you have a plan made for you, you can aim at nine more parts of the body, among them the forearms, neck, hips, shins and feet. Mobility has two more areas: jaw and face, and pelvic floor.",
+   "Ten movements have plainer names, such as Core Stability, Push-Ups and Kettlebell Work. Jacob's ladder, the VersaClimber and the other less common machines are in one list, Other Cardio Machines. A search still finds the old names.",
    "The words in the app are rewritten: every exercise, the plans, the glossary, the coaching pages and the three guides. The old texts leaned on slogans and half sentences. Now each exercise says what it is, how to set up, what to do and what goes wrong, in whole sentences. The brief read aloud uses the same words and takes about a minute.",
    "About 300 exercises have clearer names, such as \"Dumbbell Flat Bench Press\" for \"Dumbbell Flat Bench\". Your history, notes and settings stay with them, and a search still finds the old names.",
    "The built-in plans have new descriptions and step notes. A plan you reworded yourself keeps your words.",

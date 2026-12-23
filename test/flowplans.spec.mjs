@@ -30,18 +30,18 @@ test('feat 430/431 — all ten plans exist, seed into state, and every step reso
   expect(r, r.join(', ')).toEqual([]);
 });
 
-test('feat 430 — flow plans are single-implement: every pinned variation lives in the right family', async ({ page }) => {
+test('feat 430 — flow plans are single-implement: every pinned variation is done with the one you hold', async ({ page }) => {
   const r = await page.evaluate(({ MACE, KB }) => {
-    const famsOf = (ids) => ids.flatMap(id => (SEED_PLANS.find(x => x.id === id).steps || [])
+    const famsOf = (ids, kb) => ids.flatMap(id => (SEED_PLANS.find(x => x.id === id).steps || [])
       .flatMap(st => (st.options || []).map(o => {
         if (o.type !== 'variation') return 'NOT-A-VARIATION-PIN';
         const i = VAR_INDEX.get(o.uuid);
-        return i ? i.family.id : 'UNRESOLVED:' + o.uuid;
+        return i ? (kb && varMatchesEquip(o.uuid, 'kettlebell') ? 'kettlebell' : i.family.id) : 'UNRESOLVED:' + o.uuid;   // feat 960 — the goblet squat and the get-up live with the squats and the core work
       })));
-    return { mace: [...new Set(famsOf(MACE))], kb: [...new Set(famsOf(KB))] };
+    return { mace: [...new Set(famsOf(MACE))], kb: [...new Set(famsOf(KB, true))] };
   }, { MACE, KB });
   expect(r.mace).toEqual(['mace-club-work']);
-  expect(r.kb).toEqual(['kettlebell-specific']);
+  expect(r.kb).toEqual(['kettlebell']);
 });
 
 test('feat 431 — each morning plan reads ~105 min (the closest step to 100)', async ({ page }) => {

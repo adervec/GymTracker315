@@ -28,7 +28,7 @@ test('feat 521 — each logs the way the movement works', async ({ page }) => {
     'Pogo Hops': ['plyometrics', 'bodyweight/none'], 'Box Jump-Over': ['plyometrics', 'bodyweight/none'],
     'Kneeling Jump': ['plyometrics', 'bodyweight/none'], 'Depth Drop (Landing Drill)': ['plyometrics', 'bodyweight/none'],
     'Trap Bar Jump': ['plyometrics', 'standard'], 'Kettlebell Goblet Jump Squat': ['plyometrics', 'standard'], 'Plate Jump Squat': ['plyometrics', 'standard'],
-    'Hop-Overs (Plate Target)': ['plyometrics', 'bodyweight/none'], 'Lateral Hops Over a Kettlebell': ['plyometrics', 'bodyweight/none'],
+    'Hop-Overs (Plate Target)': ['plyometrics', 'time/none'], 'Lateral Hops Over a Kettlebell': ['plyometrics', 'time/none'],
     'Alternating Plyo Push-Up (Kettlebell)': ['plyo-advanced', 'bodyweight/vest'], 'Explosive Pull-Up': ['plyo-advanced', 'bodyweight/assist'],
     'Chest-to-Bar Pull-Up': ['pull-up', 'bodyweight/assist'], 'Skin the Cat': ['pull-up', 'bodyweight/none'],
     'Straight Bar Dip': ['dips', 'bodyweight/assist'],

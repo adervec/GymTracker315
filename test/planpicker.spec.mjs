@@ -24,7 +24,7 @@ test('stepQualifyingVarSet unions variation + whole-movement options', async ({ 
     const sm = stepQualifyingVarSet({ options: [{ type: 'movement', familyId: fam.id }] });
     // feat 167 — a whole-movement step qualifies its native variations PLUS any cross-listed (secondary) ones
     const secCount = secondaryVarsForFamily(fam.id).length;
-    return { varHasA: sv.has(a), varSize: sv.size, movHasA: sm.has(a), movSize: sm.size, famCount: fam.variations.filter((v) => v.uuid).length, secCount };
+    return { varHasA: sv.has(a), varSize: sv.size, movHasA: sm.has(a), movSize: sm.size, famCount: fam.variations.filter((v) => v.uuid && !isSuppressedVar(v.uuid)).length, secCount };
   });
   expect(r.varHasA).toBe(true);
   expect(r.varSize).toBe(1);

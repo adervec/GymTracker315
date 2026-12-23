@@ -47,6 +47,7 @@ test('feat 649 — gold is untouched; another skin is derived from one colour; s
 });
 
 test('feat 649 — the Look panel changes the figure on show, each figure keeps its own, and Reset brings gold back', async ({ page }) => {
+  test.slow();   // 8 s alone, more than 30 s on a busy machine
   await page.evaluate(() => { delete state.rsAvatar; state.rsFigure = 'm'; const u = [...VAR_INDEX.keys()].find(k => repStudioFor(k)); openMotionCarousel(u); });
   const rs = page.locator('#motion-modal .rs').first(); await rs.waitFor();
   await page.waitForFunction(() => document.querySelector('#motion-modal .rs .rs-stage svg'));

@@ -104,7 +104,7 @@ test('feat 449 — the family is indexed, animates, and is fully documented', as
       methods: ['pressure wave', 'contract and relax', 'smash and floss', 'With a band on the joint',
         'rock slowly in and out', 'floss with a compression wrap', 'Move for 2 minutes at most, then take it off', 'bend the joint over it'].filter(k => !txt.includes(k)),
       retest: /then test it again/i.test((ref && ref.quickCue) || ''),
-      inExport: buildReferenceHtml().includes('<h3>Mobility System (Supple Leopard)</h3>') };
+      inExport: buildReferenceHtml().includes('<h3>Ball, Band &amp; Wrap Mobility</h3>') };
   });
   expect(r.rows).toBe(110);
   expect(r.bad).toEqual([]);

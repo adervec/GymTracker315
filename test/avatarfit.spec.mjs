@@ -53,7 +53,7 @@ test('the Body page shows the avatar, says what is missing, and holds the switch
 });
 
 test('the muscle map can be shown on the avatar, lit by the same numbers', async ({ page }) => {
-  const r = await page.evaluate(() => { const vals = [{ term: 'Quads / Quadriceps', v: 12, subs: [], acc: {} }, { term: 'Pec / Pectorals', v: 6, subs: [], acc: {} }, { term: 'Jaw', v: 3, subs: [], acc: {} }, { term: 'Lats', v: 0, subs: [], acc: {} }];
+  const r = await page.evaluate(() => { const vals = [{ term: 'Quads / Quadriceps', v: 12, subs: [], acc: {} }, { term: 'Pec / Pectorals', v: 6, subs: [], acc: {} }, { term: 'Jaw', v: 3, subs: [], acc: {} }, { term: 'Tongue', v: 2, subs: [], acc: {} }, { term: 'Lats', v: 0, subs: [], acc: {} }];
     const box = document.createElement('div'); document.body.appendChild(box); box.innerHTML = heatmapCardHtml(vals, 'group', 'Test');
     const atlas = !!box.querySelector('.anat-svg.atlas') && !box.querySelector('.hm-avatar');
     state.heatAvatar = true; box.innerHTML = heatmapCardHtml(vals, 'group', 'Test');
@@ -61,6 +61,6 @@ test('the muscle map can be shown on the avatar, lit by the same numbers', async
     const out = { atlas, figs: box.querySelectorAll('.hm-avatar > svg').length, lit, noAtlas: !box.querySelector('.anat-svg.atlas'), btn: box.querySelector('[data-hm-avatar]').getAttribute('aria-pressed') };
     box.querySelector('[data-hm-avatar]').click(); out.off = state.heatAvatar; box.remove(); return out; });
   expect(r.atlas).toBe(true); expect(r.figs).toBe(2); expect(r.noAtlas).toBe(true); expect(r.btn).toBe('true');
-  expect(r.lit, 'the groups with sets, and only those the figure has').toEqual(['pecs', 'quads']);
+  expect(r.lit, 'the groups with sets, and only those the figure has').toEqual(['jaw', 'pecs', 'quads']);
   expect(r.off, 'the button switches it back').toBe(false);
 });

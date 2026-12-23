@@ -13,12 +13,12 @@ test('whole-body exercises credit the muscles their animation works; cardio and 
     let none = 0; for (const [u, i] of VAR_INDEX) if (i.family.mega === 'full' && i.family.id !== 'cable-attachments' && i.family.id !== 'tempo-methods' && !VAR_MUSCLE_CONTRIB[i.family.id + '/' + i.variation.id] && !muscleContribForVar(u)) none++;   // feat 955: an empty row says it trains nothing, on purpose
     state.sessions = [{ id: 's1', date: new Date().toISOString(), exercises: [{ varUuid: by('TRX Row'), sets: [{ w: '', r: 10 }, { w: '', r: 10 }] }] }];
     const heat = heatRegionValues('muscle', 0).filter(x => x && x.v > 0).map(x => x.term);
-    return { trx: top('TRX Row'), trxSum: sum('TRX Row'), dl: top('Sandbag Deadlift'), jump: top('Box Jump'), back: varHitsMuscle(by('TRX Row'), 'back', 'group'), chest: varHitsMuscle(by('TRX Row'), 'chest', 'group'), secOnly: varHitsMuscle(by('TRX Row'), 'biceps', 'group', true),
+    return { trx: top('TRX Row'), trxSum: sum('TRX Row'), dl: top('Sandbag Deadlift'), jump: top('Box Jump'), back: varHitsMuscle(by('TRX Row'), 'back', 'group'), chest: varHitsMuscle(by('TRX Row'), 'chest', 'group'), secOnly: ['forearms', 'biceps'].map(g => varHitsMuscle(by('TRX Row'), g, 'group', true)),
       run: c('Outdoor Run'), stretch: c('Pigeon Pose'), guide: c('D-Handle'), none, heat }; });
   expect(r.trx).toBe('lats'); expect(r.trxSum).toBeGreaterThan(0.98); expect(r.trxSum).toBeLessThan(1.02);
   expect(['hamstrings', 'erectors', 'glute-max']).toContain(r.dl); expect(r.jump).toBe('quads');
   expect(r.back, 'a back step now offers it').toBe(true); expect(r.chest).toBe(false);
-  expect(r.secOnly, 'a minor muscle from the animation does not flood an any-muscle step').toBe(false);
+  expect(r.secOnly, 'a minor muscle from the animation does not flood an any-muscle step; one that does a quarter of the work counts (feat 960)').toEqual([false, true]);
   expect(r.run).toBeNull(); expect(r.stretch).toBeNull(); expect(r.guide).toBeNull();
   expect(r.none, 'whole-body exercises left with no credit').toBeLessThan(10);
   expect(r.heat.length, 'the sets reach the muscle map').toBeGreaterThan(0);

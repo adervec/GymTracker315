@@ -38,7 +38,7 @@ test('feat 524 — the strength / mobility gaps are in, unique, and log the righ
   });
   expect(r.n).toBe(22);
   expect(r.dup).toEqual([]);
-  expect(r.by['Jumping Jacks']).toBe('bodyweight/none');
+  expect(r.by['Jumping Jacks'], 'thirty seconds of them, not thirty (feat 960)').toBe('time/none');
   expect(r.by['Plank Leg Lifts'], 'a plank you move in is reps').toBe('bodyweight/none');
   expect(r.by['Stomach Vacuum Hold']).toBe('time');
   expect(r.by['Speed Deadlift']).toBe('standard');

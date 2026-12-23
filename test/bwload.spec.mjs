@@ -26,7 +26,7 @@ test('feat 519 — the three load styles, and loaded lifts stay loaded', async (
   expect(r).toEqual({
     'Pull-Up (Overhand)': 'assist', 'Bodyweight Dip': 'assist', 'Weighted Pull-Up': 'assist',
     'Push-Up': 'vest', 'Walking Lunge': 'distance' /* feat 911 — it travels: steps or metres */, 'Inverted Row': 'vest', 'Nordic Hamstring Curl': 'vest', 'Bodyweight Squat': 'vest',
-    'Crunch': 'none', 'Burpee': 'none', 'Hanging Leg Raise': 'none', 'Mountain Climbers': 'none', 'Superman': 'none', 'Box Jump': 'none',
+    'Crunch': 'none', 'Burpee': 'none', 'Hanging Leg Raise': 'none', 'Mountain Climbers': 'time' /* feat 960 */, 'Superman': 'none', 'Box Jump': 'none',
     'Cable Crunch': 'standard', 'Weighted Crunch': 'standard', 'Plate Reverse Lunge': 'standard', 'Assisted Dip (Machine)': 'standard',
     'Get-Up Sit-Up': 'standard',              // a kettlebell-family move holds the bell
     'Mace-Grip Push-Up': 'vest',              // a push-up is a push-up whatever the hands rest on

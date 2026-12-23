@@ -113,7 +113,7 @@ const stepOn = (page, familyId, mega) => page.evaluate(({ familyId, mega }) => {
   rows.forEach(r => { counts[r.uuid] = (counts[r.uuid] || 0) + 1; });
   const romanOf = id => (FAMILIES.find(f => f.id === 'roman-chair').variations.find(v => v.id === id) || {}).uuid;
   return { rows, dupes: Object.keys(counts).filter(u => counts[u] > 1).length, total: rows.length,
-    bwUuid: romanOf('roman-back-ext-bw'), sbUuid: FAMILIES.find(f => f.id === 'swiss-ball-work').variations.find(v => v.id === 'sb-back-extension').uuid };
+    bwUuid: romanOf('roman-back-ext-bw'), sbUuid: FAMILIES.find(f => f.id === 'swiss-ball-work').variations.find(v => v.id === 'sb-superman').uuid };
 }, { familyId, mega });
 
 test('feat 500 — on a plan step every exercise is listed exactly once', async ({ page }) => {

@@ -18,7 +18,7 @@ test('all 36 are in, once each, in their families, logged the way they are done'
   const log = Object.fromEntries(r.map(x => [x.id, x.log]));
   expect(log).toMatchObject({
     'v-sit-balance': 'time', 'tuck-balance-hold': 'time', 'hanging-l-sit': 'time', 'tibialis-iso-hold': 'time', 'kb-titanic': 'time',
-    'l-sit-scissors': 'bodyweight/none', 'l-sit-flutters': 'bodyweight/none', 'seated-straddle-lift': 'bodyweight/none', 'single-leg-tibialis-raise': 'bodyweight/none',
+    'l-sit-scissors': 'bodyweight/none', 'l-sit-flutters': 'time/none', 'seated-straddle-lift': 'bodyweight/none', 'single-leg-tibialis-raise': 'bodyweight/none',
     'hanging-hip-thrust': 'bodyweight/vest', 'hanging-single-leg-hip-thrust': 'bodyweight/vest', 'feet-elevated-inverted-row': 'bodyweight/vest',
     'semi-pronated-curl': 'standard', 'leaning-hammer-curl': 'standard', 'hammer-row-curl': 'standard', 'kb-barbarian-clean-thrust': 'standard', 'kb-reaper': 'standard', 'kb-mother-ducker': 'standard',
     'kb-monkey-king': 'standard', 'db-death-frogs': 'standard', 'kb-tibialis-raise': 'standard', 'db-tibialis-raise': 'standard', 'tibialis-raise-machine': 'standard', 'solo-tib-bar': 'standard',

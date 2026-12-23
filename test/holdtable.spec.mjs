@@ -205,6 +205,7 @@ test('the rest of a hold\'s page stops running the 1RM formula over seconds: tre
 });
 
 test('on a phone the odds are in view without scrolling sideways, and nothing pushes the page wide', async ({ page }) => {
+  test.slow();   // it opens four views
   await page.setViewportSize({ width: 390, height: 844 });
   for (const [view, by] of [['table', 'w'], ['table', 's'], ['chart', 'w'], ['chart', 's']]) {
     await open(page, 'plate-pinch-grip', PINCH, view, by);

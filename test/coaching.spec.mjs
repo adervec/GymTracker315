@@ -68,7 +68,7 @@ test('bouldering logs as cardio; grip/neck/jaw use sensible logging modes', asyn
   expect(r.neckFlex).toBe('standard'); // weight x reps
   expect(r.pinch).toBe('time');        // "Pinch Hold"
   expect(r.hang).toBe('time');         // "Dead Hang"
-  expect(r.fingerExt).toBe('standard');
+  expect(r.fingerExt, 'a rubber band has no weight to type (feat 960)').toBe('bodyweight');
   expect(r.jawHold).toBe('time');      // "Mastic Gum Hold"
   expect(r.jawReps).toBe('standard');
 });

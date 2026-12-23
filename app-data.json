@@ -1,5 +1,5 @@
 {
-  "schema": 2,
+  "schema": 3,
   "localStorage": [
     "overload_tracker_v2",
     "overload_tracker_pending_v2",

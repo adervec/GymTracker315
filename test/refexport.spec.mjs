@@ -23,7 +23,7 @@ test('feat 442 — the document is fully sectioned, complete, and self-contained
       h3: count(/<h3>/g),
       h4: count(/<h4>/g),
       famCount: exercises.length,
-      varCount: exercises.reduce((n, e) => n + (e.variations || []).length, 0),
+      varCount: exercises.reduce((n, e) => n + (e.variations || []).filter(v => !isSuppressedVar(v.uuid)).length, 0),   // feat 960 — a hidden double is not printed twice
       hasBench: html.includes('<h3>Flat Bench Press</h3>'),
       hasExtra: html.includes('Horizontal Calf Raise'),          // EXTRA_VARIATIONS mirrored in (feat 425)
       hasSetupList: /<p class="lbl">Setup<\/p><ul><li>/.test(html),

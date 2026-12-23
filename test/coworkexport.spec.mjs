@@ -33,7 +33,7 @@ test('buildAppExportPayload includes context + a vocab of real ids', async ({ pa
   expect(r.cardio).toBeGreaterThan(0);
   expect(r.cardioAllUuid).toBe(true);
   expect(r.families).toBeGreaterThan(50);
-  expect(r.groups).toBe(10);
+  expect(r.groups, 'every body part you can train, the small ones too (feat 960)').toBe(19);
   expect(r.hasInjuryRegions).toBe(true);
   expect(r.deviceId).toBe('string');
 });

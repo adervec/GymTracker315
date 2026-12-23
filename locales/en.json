@@ -595,7 +595,7 @@
  "Feet": "Feet",
  "Feet & Toes": "Feet & Toes",
  "Feet and toes": "Feet and toes",
- "Feet, shins, hips, breathing, mouth, neck and jaw drills get a line of their own.": "Feet, shins, hips, breathing, mouth, neck and jaw drills get a line of their own.",
+ "Feet, shins, hips, breathing, mouth, face, neck and jaw drills get a line of their own.": "Feet, shins, hips, breathing, mouth, face, neck and jaw drills get a line of their own.",
  "Female": "Female",
  "Femur": "Femur",
  "Fez": "Fez",
@@ -807,6 +807,7 @@
  "Jaw": "Jaw",
  "Jaw Closers (masseter, temple)": "Jaw Closers (masseter, temple)",
  "Jaw Sliders (pterygoids)": "Jaw Sliders (pterygoids)",
+ "Jaw and face": "Jaw and face",
  "Jester's cap": "Jester's cap",
  "Jump to the oldest week": "Jump to the oldest week",
  "Jump to this week": "Jump to this week",
@@ -1040,6 +1041,7 @@
  "No active gym is selected yet.": "No active gym is selected yet.",
  "No active workout": "No active workout",
  "No activities found in that file": "No activities found in that file",
+ "No alternatives found for this exercise.": "No alternatives found for this exercise.",
  "No analysis requests yet.": "No analysis requests yet.",
  "No baseline at {currentW} {unit}. Nearby, for reference:": "No baseline at {currentW} {unit}. Nearby, for reference:",
  "No biometric rows found in that file": "No biometric rows found in that file",
@@ -1199,6 +1201,7 @@
  "Peaked cap": "Peaked cap",
  "Pec minor": "Pec minor",
  "Pelvic Floor": "Pelvic Floor",
+ "Pelvic floor": "Pelvic floor",
  "Pelvis": "Pelvis",
  "Per sound {p1}": "Per sound {p1}",
  "Per-exercise loader · bar · dumbbell · kettlebell · pin stack": "Per-exercise loader · bar · dumbbell · kettlebell · pin stack",
@@ -1668,6 +1671,7 @@
  "Thermal": "Thermal",
  "These are your targets for the next session, built from your most recent top set. They use double progression: first climb the rep range, then add the smallest sensible load and start the range again.{p1} They are only suggestions. Nothing is written to your sets.": "These are your targets for the next session, built from your most recent top set. They use double progression: first climb the rep range, then add the smallest sensible load and start the range again.{p1} They are only suggestions. Nothing is written to your sets.",
  "These look like data-entry slips (a mistyped weight or rep count) and can skew your charts and progression. Keep the ones that are real, or delete the typos.": "These look like data-entry slips (a mistyped weight or rep count) and can skew your charts and progression. Keep the ones that are real, or delete the typos.",
+ "These work the same muscles. Swap to one when the station is busy.": "These work the same muscles. Swap to one when the station is busy.",
  "Thick": "Thick",
  "Thigh": "Thigh",
  "Thin": "Thin",
@@ -2242,6 +2246,7 @@
  "↻ Check for replies": "↻ Check for replies",
  "↻ Re-test all": "↻ Re-test all",
  "↻ Restart cycle this week": "↻ Restart cycle this week",
+ "⇄ Alternatives that work the same muscles, for when the gym is crowded": "⇄ Alternatives that work the same muscles, for when the gym is crowded",
  "⇄ Superset / triset / circuit": "⇄ Superset / triset / circuit",
  "⇄ Supersetted": "⇄ Supersetted",
  "⇄ {p1}: pick exercise <b>{p2}</b> <span class=\"ss2-cancel\" id=\"trk-ss2-cancel\">{p3}</span>": "⇄ {p1}: pick exercise <b>{p2}</b> <span class=\"ss2-cancel\" id=\"trk-ss2-cancel\">{p3}</span>",
@@ -2433,7 +2438,7 @@
  "📊 Analytics": "📊 Analytics",
  "📊 Execution": "📊 Execution",
  "📋 By plan": "📋 By plan",
- "📋 Duplicated {w} × {r}": "📋 Duplicated {w} × {r}",
+ "📋 Duplicated {set}": "📋 Duplicated {set}",
  "📋 Export Reference CSV": "📋 Export Reference CSV",
  "📋 Paste sheet to import": "📋 Paste sheet to import",
  "📋 Plan step min completion": "📋 Plan step min completion",
@@ -2839,10 +2844,6 @@
  "… session|… sessions": {
   "one": "… session",
   "other": "… sessions"
- },
- "⇄ {length} alternative with the same stimulus, for when the gym is crowded|⇄ {length} alternatives with the same stimulus, for when the gym is crowded": {
-  "one": "⇄ {length} alternative with the same stimulus, for when the gym is crowded",
-  "other": "⇄ {length} alternatives with the same stimulus, for when the gym is crowded"
  },
  "≥{needR} rep @ {currentW}|≥{needR} reps @ {currentW}": {
   "one": "≥{needR} rep @ {currentW}",
