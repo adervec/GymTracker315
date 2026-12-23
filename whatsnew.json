@@ -2,6 +2,11 @@
  {
   "date": "2026-12-23",
   "items": [
+   "A run counts once. When your watch and Strava both sent the same run, or your phone and your computer read it at the same moment, it could stand in History two or three times. The doubles are joined now. The entry that stays keeps what you typed, and where the app had to choose, the other version is in Recently deleted. A run you delete stays deleted.",
+   "A sync no longer undoes what you just did. A favourite, a note, a gym or a goal could go back to the old one at the next sync, and so could a set you deleted from an older workout. Something you removed on one device came back from the other. Now the last change wins, for every setting, every entry and every workout.",
+   "Activities from your watch land under the right exercise. A treadmill run used to be filed as an outdoor run and a hike as other cardio. Past entries have moved too, except those you moved yourself.",
+   "A run or a walk shows its pace beside the distance. The year view colours the days when you only ran, rode or swam; they used to look like rest days.",
+   "The built-in plans take half the room they did on your device, which leaves more for your history.",
    "Search puts the exercise you named first. Typing \"ear\" used to list rear delt work before the ear drills, and \"palate\" came up among the plates. Everything is still found, only in a better order, and the Reference sorts the same way.",
    "Everyday words lead to the drills that help: tech neck, headache, sciatica, bunion, flat feet, sprained ankle, groin, bladder leaks and many more.",
    "The set-up guide fits its exercise. It was written once for a whole movement, so a push-up told you how to rack a bar. Every guide was read beside its exercise and 1,186 of them were corrected. About a hundred lifts got a guide of their own, among them the push press, the jerks, the Nordic curl, the halo and all the jump rope steps. Where no guide fits, none is shown.",

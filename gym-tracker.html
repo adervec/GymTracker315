@@ -11901,7 +11901,7 @@ const SETTINGS_KEYS = ['pickerSearchScope','coworkReview','unit','tipsExpanded',
   'profile','dashboard','longPressConfirm','bodyComp','bodyCompUnit','muscleWeights','muscleWeightPreset',
   'hiddenVars','hiddenMovements','customVariations','gyms','activeGymId','gymMemberships','glossaryHighlight','glossaryAsPage','settingsCollapse','lang',
   'readonly','warnStaleBodyweight','warnOtherBiometrics','biometricStaleDays','measureNag','rsFitAnim','heatAvatar','calcMode','ttsTips','ttsVoice','coachPersona','coachVoices','coachAuto','reflectPills','metronome','annunciation','plans','seededPlanIds','hrDevice',
-  'hiddenCategories','cardioGoals','bioAutoLoad','sound','exerciseMedia','refView','stravaActivities','exerciseSetup','pinProfiles','stravaAutoLoad','uiFeedback','trackerPress','restCues','audioHeadphonesOnly','anatomyChart','planDefaults','trendExclude','hideBranding','favoritePlans','favoriteVars','avatar','planPickMinutes','splitPlan','program','meso','mediaWatched','brandMark','aiExport','glossaryRead','studyRead','studyPod','studyNudge','spUI','holdCue','cowork','podOptions','profileSavedAt','timelapse','planQueue','restCuePins','targetSort','fuzzySearch','rsAvatar','rsFigure','rsAvatars','rsFilter','stepLen','distUnit'];
+  'hiddenCategories','cardioGoals','bioAutoLoad','sound','exerciseMedia','refView','stravaActivities','exerciseSetup','pinProfiles','stravaAutoLoad','uiFeedback','trackerPress','restCues','audioHeadphonesOnly','anatomyChart','planDefaults','trendExclude','hideBranding','favoritePlans','favoriteVars','avatar','planPickMinutes','splitPlan','program','meso','mediaWatched','brandMark','aiExport','glossaryRead','studyRead','studyPod','studyNudge','spUI','holdCue','cowork','podOptions','profileSavedAt','timelapse','planQueue','restCuePins','targetSort','fuzzySearch','rsAvatar','rsFigure','rsAvatars','rsFilter','stepLen','distUnit','exerciseNotes','exerciseMaxW','wtRungs','wtHideProj','appMilestones'];
 
 /* ---- feat 328 — cross-device sync policy ---------------------------------------------------------
    SETTINGS_KEYS (above) is the "persisted + full-backup" allowlist. Cloud SYNC is narrower: it carries the
@@ -11919,10 +11919,12 @@ const DEVICE_LOCAL_KEYS = new Set(['theme','themeChosen','sound','metronome','an
   'dashboard','workoutControls','settingsCollapse','refView','glossaryAsPage','glossaryHighlight','spUI','holdCue',
   'anatomyChart','tipsExpanded','tipsMode','calcMode','alwaysConfirm','longPressConfirm','lang','readonly',
   'brandMark','hideBranding','maxWeightLb','maxWeightHard','warnStaleBodyweight','warnOtherBiometrics','biometricStaleDays','measureNag','rsFitAnim','heatAvatar','studyNudge','timelapse']);
-// User-data collections merged per-record below (so the coarse savedAt race can't block them).
-const SYNC_COLLECTION_KEYS = new Set(['plans','bodyComp','stravaActivities','customVariations','gyms','seededPlanIds',
-  'exerciseMedia','exerciseSetup','cardioGoals','favoritePlans','favoriteVars','hiddenVars','hiddenMovements',
-  'hiddenCategories','mediaWatched','glossaryRead','studyRead','studyPod','logReview','periodReviews','sleepReviews','stepLen']); // feat 513 — logReview syncs per entry · feat 545 periodReviews per period
+/* feat 962 — every one of these carries the time it was changed: `state.syncAt['unit']` for a setting, `state.syncAt['favoriteVars/<id>']` for one entry (a time without an entry = it was removed). Before, a push first
+   took in the cloud copy whole, so a change made a second ago was undone by its own push, and a removal never reached the other device. saveState finds what changed by comparing with the last save, so no writer has to remember it. */
+const SYNC_ROWS = new Set(['gyms','customVariations','analysisRequests','planRequests','mediaSources','savedSupersets']);   // lists of rows with an id
+const SYNC_MAPS = new Set(['exerciseMedia','exerciseSetup','cardioGoals','favoritePlans','favoriteVars','hiddenVars','hiddenMovements','hiddenCategories','mediaWatched','glossaryRead','studyRead','studyPod',
+  'logReview','periodReviews','sleepReviews','stepLen','exerciseNotes','exerciseMaxW','wtRungs','wtHideProj','appMilestones']);   // id → value
+const SYNC_COLLECTION_KEYS = new Set(['plans','bodyComp','stravaActivities','seededPlanIds',...SYNC_ROWS,...SYNC_MAPS]);   // plans, days and activities have their own rules in applyImport
 // Beyond DEVICE_LOCAL_KEYS, these top-level slices are connection/identity that must never be pushed to the cloud.
 const NEVER_SYNC_EXTRA = ['cloudSync','coworkLocal','deviceId','lastSettingAnchor','aiApi','backupLocal','trash']; // feat 459 — the Anthropic key stays on the device that entered it; feat 465 — "when did I last export" is per-device
 // The object actually written to the cloud file: everything EXCEPT device-local + connection/identity state.
@@ -11949,7 +11951,53 @@ function mergeKeyedArray(localArr, incArr, keyFn, newerFn) {
 }
 function mergeIdSet(localArr, incArr) { return [...new Set([...(localArr || []), ...(incArr || [])])]; }
 // Union of object maps (progress / flag maps only ever accumulate); on a key conflict the incoming value wins.
-function mergeMap(localObj, incObj) { return (incObj && typeof incObj === 'object') ? { ...(localObj || {}), ...incObj } : (localObj || {}); }
+const SYNC_TIMED = [...SYNC_ROWS, ...SYNC_MAPS, ...SETTINGS_KEYS.filter(k => !DEVICE_LOCAL_KEYS.has(k) && !SYNC_COLLECTION_KEYS.has(k) && k !== 'profile' && k !== 'profileSavedAt')];
+const syncTime = x => typeof x === 'string' && /^\d{4}-\d\d-\d\dT/.test(x) ? x : '', syncOwnTime = v => syncTime(v && typeof v === 'object' ? v.updatedAt || v.appliedAt || v.at : v);   // rows and reviews that already say when
+function syncEntries(k, v) {   // id → entry; what an older version filed under a hidden copy belongs to the exercise shown now (feat 960)
+  const L = SYNC_MAPS.has(k) ? Object.entries(v && typeof v === 'object' ? v : {}) : (Array.isArray(v) ? v : []).filter(Boolean).map(r => [String(r.uuid || r.id || JSON.stringify(r)), r]), M = new Map(L);
+  if (PER_EXERCISE.includes(k)) L.forEach(([id, x]) => { const to = (k === 'favoriteVars' ? standIn : keptVar)(resolveFamilyId(id)); if (to !== id) { M.delete(id); if (!M.has(to)) M.set(to, x); } });
+  return M;
+}
+const syncLater = seen => { const now = new Date().toISOString(); return now > seen ? now : new Date((Date.parse(seen) || Date.now()) + 1).toISOString(); };   // later than what it replaces, whatever this device's clock says
+let _syncWas = null;   // the text of each at the last save or sync; null until the app has started, so nothing the start-up tidies counts as your change
+const sessionTexts = () => (state.sessions || []).filter(Boolean).map(s => ({ k: sessionKey(s), s, text: JSON.stringify(s), at: sessionTs(s) }));
+const syncText = () => Object.assign(Object.fromEntries(SYNC_TIMED.map(k => [k, JSON.stringify(state[k])])), { sessions: sessionTexts() });
+/* a workout goes whole, the newest wins, and on a draw the cloud's. So one that changed without a later time (it ended by itself, a plan was put to it, an import was undone, its last set was deleted) went back to the
+   old one at the next sync. Here it gets its time. What every device works out for itself (runsOnce, the start-up) is not a change: those renew _syncWas. */
+function sessionStamp() {
+  const is = sessionTexts(), was = new Map(_syncWas.sessions.map(x => [x.k, x])), once = new Map(is.map(x => [x.k, x])); _syncWas.sessions = is;
+  is.forEach(x => { const a = was.get(x.k); if (!a || a.text === x.text || x.at > a.at || once.get(x.k) !== x) return;
+    x.at = x.s.updatedAt = syncLater(a.at); x.text = JSON.stringify(x.s); });
+}
+function syncStamp() {
+  if (!_syncWas) return;
+  sessionStamp();
+  const at = state.syncAt = state.syncAt || {}, text = Object.fromEntries(SYNC_TIMED.map(k => [k, JSON.stringify(state[k])]));
+  const mark = (key, seen) => { at[key] = syncLater(seen); };
+  SYNC_TIMED.forEach(k => {
+    if (text[k] === _syncWas[k]) return;
+    if (!SYNC_COLLECTION_KEYS.has(k)) { mark(k, at[k] || ''); return; }
+    const was = syncEntries(k, _syncWas[k] && JSON.parse(_syncWas[k])), is = syncEntries(k, state[k]);
+    new Set([...was.keys(), ...is.keys()]).forEach(id => { const a = was.get(id), b = is.get(id), key = k + '/' + id, seen = [at[key] || '', syncOwnTime(a)].sort()[1];
+      if (JSON.stringify(a) !== JSON.stringify(b) && !(syncOwnTime(b) > seen)) mark(key, seen); });
+  });
+  text.sessions = _syncWas.sessions; _syncWas = text; return text.sessions;
+}
+/* the newest of each wins. With no time on either side (from before feat 962, or a file imported by hand, which gives way to nothing) it is as before: an entry of the file wins, a setting goes by the file's savedAt */
+function syncMerge(data, cloud) {
+  const A = (cloud && state.syncAt) || {}, B = (cloud && data.syncAt) || {}, T = (at, k, id, x) => [syncTime(at[k + '/' + id]), syncOwnTime(x)].sort()[1], newer = !!data.savedAt && (!state.savedAt || data.savedAt > state.savedAt);
+  SYNC_TIMED.forEach(k => {
+    if (!SYNC_COLLECTION_KEYS.has(k)) { const a = syncTime(A[k]), b = syncTime(B[k]); if (k in data && (a === b ? newer : b > a)) state[k] = data[k]; return; }
+    const mine = syncEntries(k, state[k]), inc = syncEntries(k, data[k]);
+    inc.forEach((y, id) => { const x = mine.get(id), a = T(A, k, id, x), b = T(B, k, id, y); if (a > b) return;
+      mine.set(id, k === 'exerciseMedia' && a === b && x ? x.concat(y.filter(m => !x.some(q => q.url === m.url))) : y); });
+    if (k in data) mine.forEach((x, id) => { if (!inc.has(id) && syncTime(B[k + '/' + id]) > T(A, k, id, x)) mine.delete(id); });   // removed over there, after the last change here
+    state[k] = SYNC_MAPS.has(k) ? Object.fromEntries(mine) : [...mine.values()];
+  });
+  if (cloud) { const at = state.syncAt = { ...A }; for (const k in B) if (syncTime(B[k]) > (at[k] || '')) at[k] = B[k]; }
+  if (newer) state.savedAt = data.savedAt;
+}
+function syncTake(remote) { syncStamp(); applyImport(remote, 'merge', true); _syncWas = syncText(); }   // what the cloud brings is not a change of this device
 // Plan/body delete tombstones, mirroring deletedSessions: a delete wins only if it's at least as new as the
 // record's last edit (so an edit-after-delete on the other device survives).
 function tombstonePlan(id) { if (!id) return; if (!Array.isArray(state.deletedPlans)) state.deletedPlans = []; const now = new Date().toISOString(); const e = state.deletedPlans.find(t => t.id === id); if (e) e.deletedAt = now; else state.deletedPlans.push({ id, deletedAt: now }); }
@@ -12026,15 +12074,16 @@ let _trashAll = false;
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-trash-back], #trash-all'); if (!b) return; if (b.id === 'trash-all') { _trashAll = true; renderSettingsDrawer(); } else restoreFromTrash(b.dataset.trashBack); });
 // readers who turned on hold-to-confirm still hold; everyone else gets Undo
 function holdFirst(btnEl) { return longPressEnabled() && btnEl ? guardedConfirm('', btnEl) : Promise.resolve(true); }
-function tombstoneSession(s) {
+function tombstoneSession(s, at) {
   if (!s) return;
   if (!Array.isArray(state.deletedSessions)) state.deletedSessions = [];
-  const k = sessionKey(s), now = new Date().toISOString();
+  const k = sessionKey(s), now = at || new Date().toISOString();
+  const run = s.source === 'strava-import' && s.stravaId && !state.sessions.some(x => x && x !== s && x.stravaId === s.stravaId) ? { run: String(s.stravaId) } : {};   // feat 962 — the activity itself is still in the list: without this the next import made a new entry of it
   const e = state.deletedSessions.find(t => t.id === k);
-  if (e) e.deletedAt = now; else state.deletedSessions.push({ id: k, deletedAt: now });
+  if (e) Object.assign(e, { deletedAt: now }, run); else state.deletedSessions.push({ id: k, deletedAt: now, ...run });
 }
-function applyImport(data, mode) {
-  if (mode === 'overwrite') { state = { ...state, ...data }; joinCopies(); return; }
+function applyImport(data, mode, cloud) {
+  if (mode === 'overwrite') { state = { ...state, ...data, syncAt: state.syncAt }; joinCopies(); return; }
   // Merge: last-write-wins UNION of sessions by stable key; a tombstone removes a session only when the
   // deletion is at least as new as the session's last edit (so edit-after-delete on another device wins).
   const byKey = new Map();
@@ -12055,17 +12104,8 @@ function applyImport(data, mode) {
   state.plans            = mergeKeyedArray(state.plans, data.plans, p => p && p.id, planNewer);
   state.bodyComp         = mergeKeyedArray(state.bodyComp, data.bodyComp, bodyDayKey, bodyNewer);
   state.stravaActivities = mergeKeyedArray(state.stravaActivities, data.stravaActivities, a => a && a.id != null ? String(a.id) : null, () => true);
-  state.customVariations = mergeKeyedArray(state.customVariations, data.customVariations, v => v && (v.uuid || v.id), () => true);
-  state.gyms             = mergeKeyedArray(state.gyms, data.gyms, g => g && g.id, () => true);
-  // feat 450 — cowork analysis requests: union, newest edit wins (create on the phone / answer on the desktop both bump updatedAt).
-  // ponytail: no delete tombstone (same as gyms) — a delete may not reach a device still holding the row; add one if that bites.
-  state.analysisRequests = mergeKeyedArray(state.analysisRequests, data.analysisRequests, r => r && r.id, (inc, cur) => ((inc && inc.updatedAt) || '') >= ((cur && cur.updatedAt) || ''));
-  state.planRequests = mergeKeyedArray(state.planRequests, data.planRequests, r => r && r.id, (inc, cur) => ((inc && inc.updatedAt) || '') >= ((cur && cur.updatedAt) || '')); // feat 574
-  if ('mediaSources' in data) state.mediaSources = mergeKeyedArray(state.mediaSources, data.mediaSources, r => r && r.id, (inc, cur) => ((inc && inc.updatedAt) || '') >= ((cur && cur.updatedAt) || '')); // feat 612
-  if ('savedSupersets' in data) state.savedSupersets = mergeKeyedArray(state.savedSupersets, data.savedSupersets, r => r && r.id, (inc, cur) => ((inc && inc.updatedAt) || '') >= ((cur && cur.updatedAt) || '')); // feat 594 (removals are tombstones)
+  runsOnce();   // feat 962
   if ('seededPlanIds' in data) state.seededPlanIds = mergeIdSet(state.seededPlanIds, data.seededPlanIds);
-  ['exerciseMedia','exerciseSetup','cardioGoals','favoritePlans','favoriteVars','hiddenVars','hiddenMovements',
-   'hiddenCategories','mediaWatched','glossaryRead','studyRead','studyPod','logReview','periodReviews','sleepReviews','stepLen'].forEach(k => { if (k in data) state[k] = mergeMap(state[k], data[k]); });
   applyKeyedTombstones(state, 'plans', 'deletedPlans', data, p => p && p.id, planEditTs);
   applyKeyedTombstones(state, 'bodyComp', 'deletedBody', data, bodyDayKey, b => (b && b.updatedAt) || '');
   state.archetypeHistory = mergeKeyedArray(state.archetypeHistory, data.archetypeHistory, h => h && h.at, () => true) // feat 338 — union by timestamp
@@ -12073,15 +12113,9 @@ function applyImport(data, mode) {
   state.recoveryLog = mergeKeyedArray(state.recoveryLog, data.recoveryLog, r => recoveryDayKey(r && r.date), // feat 339 — union by day, newest edit wins
     (inc, cur) => ((inc && inc.updatedAt) || '') >= ((cur && cur.updatedAt) || ''));
 
-  // Remaining small user-data scalars/objects: coarse last-write-wins, gated by savedAt. DEVICE-LOCAL keys
-  // (theming, audio, folder locations, per-screen UI) and the per-record collections above are excluded, so
-  // device settings never cross devices and user data is never clobbered by an unrelated newer save.
-  // feat 324 — `profile` still syncs on its OWN timestamp (captured before the coarse copy, restored after).
+  syncMerge(data, cloud);   // feat 962 — settings, favourites, notes, gyms and the rest, each by its own time
+  // feat 324 — `profile` syncs on its OWN timestamp
   const _lp = state.profile, _lpt = state.profileSavedAt || '';
-  if (data.savedAt && (!state.savedAt || data.savedAt > state.savedAt)) {
-    SETTINGS_KEYS.forEach(k => { if (k in data && !DEVICE_LOCAL_KEYS.has(k) && !SYNC_COLLECTION_KEYS.has(k)) state[k] = data[k]; });
-    state.savedAt = data.savedAt;
-  }
   const _dpt = data.profileSavedAt || '';
   if (_lpt && _lpt >= _dpt) { state.profile = _lp; state.profileSavedAt = _lpt; }            // local profile edit is newest → keep it
   else if (_dpt && data.profile) { state.profile = data.profile; state.profileSavedAt = _dpt; } // remote profile edit is newer → adopt it (even if the file is otherwise older)
@@ -12668,7 +12702,7 @@ function normalizeState() {
   state.sessions.forEach(s => { if (s && !s.updatedAt) s.updatedAt = s.endedAt || s.date || new Date().toISOString(); });
   if (!Array.isArray(state.deletedSessions)) state.deletedSessions = [];
   const _tombMin = new Date(Date.now() - 365 * 86400000).toISOString();
-  state.deletedSessions = state.deletedSessions.filter(t => t && t.id && t.deletedAt && t.deletedAt > _tombMin);
+  state.deletedSessions = state.deletedSessions.filter(t => t && t.id && t.deletedAt && (t.deletedAt > _tombMin || t.run));   // a deleted run stays deleted as long as its activity is in the list
   // feat 328 — plan/body delete tombstones (same shape + pruning), so cross-device merges don't resurrect deletions.
   if (!Array.isArray(state.deletedPlans)) state.deletedPlans = [];
   state.deletedPlans = state.deletedPlans.filter(t => t && t.id && t.deletedAt && t.deletedAt > _tombMin);
@@ -12711,6 +12745,7 @@ function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) state = { ...state, ...parseStored(raw) };
+    (state.plans || []).forEach(p => { const r = p && Array.isArray(p.revisions) && p.revisions[p.revisions.length - 1]; if (r && !r.content) r.content = _planRevContent(p); });   // feat 962 — left out by stateText
   } catch(e) {}
   try {
     const raw = localStorage.getItem(PENDING_KEY);
@@ -12719,10 +12754,18 @@ function loadState() {
   normalizeState();
   applyTheme(effectiveTheme());
 }
+/* feat 962 — WHAT IS STORED HERE. The newest version of a plan is a copy of the plan as it stands, so it is left out of this browser's storage and put back at the next start: the built-in
+   plans took 840,000 characters of the 5 million that all the maker's apps share here, and now half. The cloud copy and the exports stay whole. */
+function stateText(sessions) {   // sessions: their texts, when a save has just made them
+  const text = JSON.stringify({ ...state, ...(sessions ? { sessions: undefined } : {}), plans: (state.plans || []).map(p => { const L = p && p.revisions, r = Array.isArray(L) && L[L.length - 1];
+    return r && r.content && JSON.stringify(r.content) === JSON.stringify(_planRevContent(p, true)) ? { ...p, revisions: [...L.slice(0, -1), { ...r, content: undefined }] } : p; }) });
+  return sessions ? text.slice(0, -1) + ',"sessions":[' + sessions.map(x => x.text).join(',') + ']}' : text;
+}
 function saveState() {
   if (_gtErasing || _coworkDryRun) return; // feat 558 — an erase is in flight: never write the old state back (or push it to the cloud); feat 561 — nor a review preview
-  state.savedAt = new Date().toISOString(); // feat 95 — coarse settings last-write-wins on sync
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); _saveFailed(false); } catch (e) { _saveFailed(true); }
+  state.savedAt = new Date().toISOString(); // feat 95
+  let texts; try { texts = syncStamp(); } catch (e) { logWarn('Sync times: ' + (e && e.message)); }   // feat 962 — what changed since the last save, and when; it never stands between you and a save
+  try { localStorage.setItem(STORAGE_KEY, stateText(texts)); _saveFailed(false); } catch (e) { _saveFailed(true); }
   workoutSyncHold();   // feat 928 — a workout started or ended: hold or release the sync
   cloudPushTrigger(); // feat 124 — debounced cloud push when a provider is connected
 }
@@ -13381,7 +13424,7 @@ async function aiExportWriteNow(silent, interactive) {
     await writable.close();
     state.aiExport.lastWriteDay = aiExportDayKey();
     state.aiExport.lastWriteAt = new Date().toISOString();
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+    try { localStorage.setItem(STORAGE_KEY, stateText()); } catch (_) {}
     if (!silent) { autoSaveSetStatus('✓ AI brief written'); toast(t('📤 AI brief saved as {name}/{fname}', { name: (handle.name), fname: (fname) })); renderSettingsDrawer(); }
     logInfo('AI brief exported', `${sessions.length} sessions · ${scope} · ${fname}`);
     return true;
@@ -13398,7 +13441,7 @@ async function aiExportPickFolder() {
     _aiExportDirHandle = handle;
     await bioIdbSet('aiExportDir', handle);
     state.aiExport = { ...state.aiExport, enabled: true };
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+    try { localStorage.setItem(STORAGE_KEY, stateText()); } catch (_) {}
     renderSettingsDrawer();
     const ok = await aiExportWriteNow(false, true);
     if (!ok) toast(t('Export folder set: {name}', { name: (handle.name) }));
@@ -13407,7 +13450,7 @@ async function aiExportPickFolder() {
 function aiExportDisable() {
   _aiExportDirHandle = null; bioIdbDel('aiExportDir');
   state.aiExport = { ...state.aiExport, enabled: false };
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+  try { localStorage.setItem(STORAGE_KEY, stateText()); } catch (_) {}
   renderSettingsDrawer();
   toast(t('AI export disabled'));
 }
@@ -14030,7 +14073,7 @@ async function coworkExportNow(silent) {
     }
     await put('plan-of-the-day/options.json', JSON.stringify(buildPodOptionsFile(), null, 2));
     coworkRecordRun({ kind: 'push', ok: true, auto: !!silent, target: coworkCloudLabel(), note: n ? 'sent ' + n + ' file' + (n === 1 ? '' : 's') + ' to your cloud' : 'sent: nothing had changed' });
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+    try { localStorage.setItem(STORAGE_KEY, stateText()); } catch (_) {}
     if (!silent) { autoSaveSetStatus('✓ Cowork requests sent'); toast(t('🤝 Requests sent to your cloud')); try { renderSettingsDrawer(); } catch (_) {} }
     _coworkRunAt = 0;   // no logInfo here: the analysis request carries the log, so a log line per send would make every send a new request
     return true;
@@ -14188,7 +14231,7 @@ function coworkImportGarmin(payload) { // reuse the canonical biometrics importe
 function coworkAutoLinkStrava(maxDeltaMin) {
   const cap = (maxDeltaMin == null) ? 90 : maxDeltaMin;
   let n = 0;
-  (reconcileStravaBuckets().proposed || []).forEach(p => { if (p.deltaMin <= cap) { linkStrava(p.session.date, p.activity.id); n++; } });
+  (reconcileStravaBuckets().proposed || []).forEach(p => { if (p.deltaMin <= cap && !p.refused) { linkStrava(p.session.date, p.activity.id); n++; } });
   return n;
 }
 function coworkImportStrava(payload) {
@@ -14301,7 +14344,7 @@ function reviewSessionDigest(s) {
   const score = safe(() => computeWorkoutScore(s), null), sd = new Date(s.date).getTime();
   const ptsByKey = {}; ((score && score.breakdown) || []).forEach(b => { ptsByKey[b.varUuid + '|' + (b.subUuid || '')] = b; });
   const exercises = (s.exercises || []).map(ex => {
-    if (ex.cardio) return { name: displayName(ex.varUuid, ex.subUuid), cardio: safe(() => cardioSummary(ex.cardio), '') };
+    if (ex.cardio) return { name: displayName(ex.varUuid, ex.subUuid), cardio: safe(() => cardioSummary(ex.cardio, ex.varUuid), '') };
     const timed = exMode(ex.varUuid).mode === 'time', say = x => timed ? fmtSetFor(ex.varUuid, x.w, x.r) : x.w + '×' + x.r + (x.u ? (x.u === 'st' ? ' steps' : ' ' + x.u) : '');   // feat 948 — a time reads as a time, not as reps
     const sets = (ex.sets || []).map(x => say(x) + (x.rpe ? ' @' + x.rpe : ''));
     const prior = safe(() => getHistoryByKey(ex.varUuid, ex.subUuid).filter(h => new Date(h.date).getTime() < sd), []);
@@ -14688,7 +14731,7 @@ function coworkReviewDiscard(itemId) {
   const q = coworkReviewQueue(), i = q.findIndex(x => x.id === itemId); if (i < 0) return false;
   const it = q.splice(i, 1)[0], c = coworkChannelByKey(it.channel);
   coworkRecordRun({ kind: 'check', channel: c ? c.dir : it.channel, ok: true, note: 'discarded after review · ' + it.rows.length + ' change' + (it.rows.length === 1 ? '' : 's') + ' not applied' });
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+  try { localStorage.setItem(STORAGE_KEY, stateText()); } catch (_) {}
   return true;
 }
 function coworkUndo(undoId) {
@@ -14774,17 +14817,17 @@ function coworkMergeFeedBody(B) {
   return { added, filled };
 }
 function coworkImportFeed(A, B) {
-  const local = state.coworkLocal || (state.coworkLocal = {});
+  const local = state.coworkLocal || (state.coworkLocal = {}), had = (state.stravaActivities || []).length;
   if (!local.feedSince) local.feedSince = new Date(Date.now() - 30 * 864e5).toISOString();
   const since = Date.parse(local.feedSince);
   const have = new Set((state.stravaActivities || []).map(a => String(a.id)));
   const fresh = ((A && Array.isArray(A.activities)) ? A.activities.slice(-3000) : []).map(feedToActivity).filter(a => a && !have.has(a.id));
-  const r = fresh.length ? importStravaActivities(JSON.stringify({ activities: fresh }), { silent: true }) : null;
+  if (fresh.length) importStravaActivities(JSON.stringify({ activities: fresh }), { silent: true });
   const linked = coworkAutoLinkStrava();
   const inserted = coworkInsertStravaOrphans(coworkStravaOrphans().filter(a => Date.parse(a.startDate) >= since));
   const body = coworkMergeFeedBody(B);
   if (body.added || body.filled) saveState();
-  return { activities: (r && r.added) || 0, linked, inserted, weighIns: body.added, filled: body.filled };
+  return { activities: Math.max(0, (state.stravaActivities || []).length - had), linked, inserted, weighIns: body.added, filled: body.filled };
 }
 async function coworkReadFeed(interactive) {
   const C = coworkCloud(); if (!C) return null;
@@ -14864,7 +14907,7 @@ async function coworkPollAll(interactive) {
     state.coworkLocal.lastPollAt = new Date().toISOString();
     try { await coworkWriteBrief(false); } catch (_) {} // feat 511 — keep the morning brief current (skipped when unchanged)
     if (imported > 0) { saveState(); if (typeof render === 'function') render(); toast('🤝 Cowork imported ' + imported + ' file' + (imported === 1 ? '' : 's') + (stale ? ' (' + stale + ' answered an older request)' : '')); }
-    else { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {} } // persist the ledger/lastPollAt without a cloud push
+    else { try { localStorage.setItem(STORAGE_KEY, stateText()); } catch (_) {} } // persist the ledger/lastPollAt without a cloud push
     if (queued > 0) toast('👁 ' + queued + ' cowork repl' + (queued === 1 ? 'y is' : 'ies are') + ' waiting for review in Settings › Cowork', 6000);
     if (errors > 0 && interactive) toast('⚠ Cowork agent reported ' + errors + ' failure' + (errors === 1 ? '' : 's') + ', see Settings › Cowork');
   } catch (e) { coworkRecordRun({ kind: 'check', ok: false, auto: !interactive, note: 'check failed: ' + ((e && e.message) || e) }); logWarn('Cowork check failed', e && e.message); }
@@ -14891,7 +14934,7 @@ async function coworkSchedulerTick(now) {
       else if (id === 'api') await coworkAnalysisViaApi(true);   // feat 459 — the no-folder transport
     } catch (_) {}
   }
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+  try { localStorage.setItem(STORAGE_KEY, stateText()); } catch (_) {}
   return due;
 }
 function coworkStartPolling() { // boot wiring (feat 317); feat 458 — drives the scheduler; feat 589 — any device
@@ -15038,7 +15081,7 @@ async function coworkAnalysisViaApi(auto) {
     const res = coworkReceive('analysis', 'analysis-output', out, { via: 'api' }); // feat 561 — the same review gate as the folder
     const n = (res && res.answered) || 0;
     if (n && !res.queued) { saveState(); if (typeof render === 'function') render(); }
-    else if (res && res.queued) { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {} }
+    else if (res && res.queued) { try { localStorage.setItem(STORAGE_KEY, stateText()); } catch (_) {} }
     const u = aiApiCfg().lastUsage || {};
     return record(n > 0, (n ? (res.queued ? 'answered ' + n + ' request' + (n === 1 ? '' : 's') + ' — waiting for review' : 'answered ' + n + ' request' + (n === 1 ? '' : 's')) : 'no answers matched an open request')
       + ' · ' + (u.inTok || 0) + ' in / ' + (u.outTok || 0) + ' out tokens');
@@ -15051,38 +15094,46 @@ async function coworkAnalysisViaApi(auto) {
    deduped by stravaId. Cardio stays out of the per-muscle recovery model; an opt-in toggle lets recent hard
    cardio shave a few points off the composite Training Readiness only (a systemic, not muscle-specific, tax).
    ============================================================ */
+// Types come as Strava writes them (TrailRun) or as Garmin does (trail_running): tested in small letters without gaps, first match wins. The third part (feat 962) is where a type landed before
+// Garmin's names were known; an entry still there moves to the right exercise, one you moved yourself stays.
+const _ODD_CARDIO = 'b1a10013-0013-4013-8013-aaaaaaaa0013', _OUT_RUN = 'c0ad0010-0010-4010-8010-000000000010', _OUT_WALK = 'c0ad0016-0016-4016-8016-000000000016', _ROAD_BIKE = 'c0ad0018-0018-4018-8018-000000000018', _MTB = 'c0ad0019-0019-4019-8019-000000000019', _POOL = 'c0ad001a-001a-401a-801a-00000000001a', _SKI_ERG = '3a802e5e-a11f-41b2-a83f-7d5e13c25fec', _STAIRS = '1df5066f-cb8f-42d1-8286-596dadeda51d';
 const _STRAVA_CARDIO_MAP = [
-  // feat 524 — outdoor sports go to the Outdoor Cardio family; only the virtual (treadmill / trainer) ones stay on machines
-  [/virtualrun/i, '41cb3500-9d9d-40e1-ac39-3b3f05fdecc2'],          // Steady-State Run (treadmill)
-  [/virtualride/i, 'cb5464ea-e79d-43f0-bbb2-a7ffccb22d0e'],         // Steady-State Bike (trainer)
-  [/trail ?run/i, 'c0ad0015-0015-4015-8015-000000000015'],                                            // Trail Run
-  [/run|jog/i, 'c0ad0010-0010-4010-8010-000000000010'],                                               // Outdoor Run
-  [/hike/i, 'c0ad0017-0017-4017-8017-000000000017'],                                                  // Hiking
-  [/walk/i, 'c0ad0016-0016-4016-8016-000000000016'],                                                  // Outdoor Walk
-  [/mountain|gravel/i, 'c0ad0019-0019-4019-8019-000000000019'],                                       // Mountain Biking
-  [/ride|bike|cycl/i, 'c0ad0018-0018-4018-8018-000000000018'],                                        // Road Cycling
-  [/swim/i, 'c0ad001a-001a-401a-801a-00000000001a'],                                                  // Pool Swim
-  [/kayak|canoe/i, 'c0ad001d-001d-401d-801d-00000000001d'],                                           // Kayaking / Canoeing
-  [/paddl/i, 'c0ad001e-001e-401e-801e-00000000001e'],                                                 // Stand-Up Paddleboarding
-  [/nordicski|backcountryski/i, 'c0ad001f-001f-401f-801f-00000000001f'],                              // Cross-Country Skiing
-  [/alpineski|snowboard/i, 'c0ad0020-0020-4020-8020-000000000020'],                                   // Downhill Skiing / Snowboarding
-  [/row/i, 'd119b32b-6207-4576-b193-a34c62018719'],                 // Steady-State Row
-  [/stair|climb/i, '1df5066f-cb8f-42d1-8286-596dadeda51d'],         // Steady Climb (stairmaster)
-  [/ski/i, '3a802e5e-a11f-41b2-a83f-7d5e13c25fec'],                 // Ski Erg
-  [/elliptical/i, '11104a65-56db-4b58-8dc2-dc484a9f76fc'],          // Steady Elliptical
+  [/moto|driving|flying|snowmobil|atv|boating|breath|meditat/, null],                                  // no cardio at all
+  [/wheelchair|handcycl/, _ODD_CARDIO],
+  [/(virtual|treadmill|indoor)run/, '41cb3500-9d9d-40e1-ac39-3b3f05fdecc2', _OUT_RUN],                 // Steady Treadmill Run
+  [/(virtual|indoor)(ride|cycl|bik)|spinning/, 'cb5464ea-e79d-43f0-bbb2-a7ffccb22d0e', _ROAD_BIKE],    // Steady-State Bike
+  [/trailrun/, 'c0ad0015-0015-4015-8015-000000000015', _OUT_RUN],                                      // Trail Run
+  [/run|jog/, _OUT_RUN],
+  [/ruck/, 'b1a10385-0385-4385-8385-aaaaaaaa0385', _ODD_CARDIO],                                       // Rucking
+  [/hik|mountaineer/, 'c0ad0017-0017-4017-8017-000000000017', _ODD_CARDIO, _MTB],                      // Hiking
+  [/(indoor|treadmill)walk/, '10e6a133-b61a-4cab-8c99-aab26149a669', _OUT_WALK],                       // Brisk Treadmill Walk
+  [/walk/, _OUT_WALK],
+  [/mountain|gravel|mtb|downhillbik|bmx/, _MTB, _ODD_CARDIO],
+  [/ride|bik|cycl/, _ROAD_BIKE, _ODD_CARDIO],
+  [/openwater/, 'c0ad001c-001c-401c-801c-00000000001c', _POOL],                                        // Open-Water Swim
+  [/swim/, _POOL],
+  [/kayak|canoe/, 'c0ad001d-001d-401d-801d-00000000001d'],                                             // Kayaking or Canoeing
+  [/paddl/, 'c0ad001e-001e-401e-801e-00000000001e'],                                                   // Stand-Up Paddleboarding
+  [/(nordic|backcountry|crosscountry|skate|roller)ski/, 'c0ad001f-001f-401f-801f-00000000001f', _SKI_ERG],   // Cross-Country Skiing
+  [/(alpine|resort|downhill)ski|snowboard/, 'c0ad0020-0020-4020-8020-000000000020', _SKI_ERG],         // Downhill Skiing or Snowboarding
+  [/row/, 'd119b32b-6207-4576-b193-a34c62018719'],                                                     // Steady-State Row
+  [/stair|floorclimb/, _STAIRS],
+  [/climb|boulder/, 'c0ac0021-0021-4021-8021-000000000021', _STAIRS, _ODD_CARDIO],                     // Bouldering (Indoor)
+  [/(ice|inline|roller)skat|skating/, 'b1a103b8-03b8-43b8-83b8-aaaaaaaa03b8', _ODD_CARDIO],            // Skating
+  [/ski/, _SKI_ERG],
+  [/elliptical/, '11104a65-56db-4b58-8dc2-dc484a9f76fc'],                                              // Steady Elliptical
 ];
-const _STRAVA_CARDIO_FALLBACK = 'b1a10013-0013-4013-8013-aaaaaaaa0013'; // feat 323 — generic "Other / Outdoor Cardio" (don't mislabel an unknown sport as a machine)
+const _STRAVA_CARDIO_FALLBACK = _ODD_CARDIO; // feat 323 — generic "Other / Outdoor Cardio" (don't mislabel an unknown sport as a machine)
 function stravaActivityUrl(id) { return (id != null && /^\d+$/.test(String(id))) ? ('https://www.strava.com/activities/' + id) : null; } // feat 590 — 'garmin:…' ids have no Strava page
 function stravaSportToCardioVar(sportType) {
-  const t = String(sportType || '');
-  for (let i = 0; i < _STRAVA_CARDIO_MAP.length; i++) if (_STRAVA_CARDIO_MAP[i][0].test(t)) return { varUuid: _STRAVA_CARDIO_MAP[i][1], subUuid: null };
-  return { varUuid: _STRAVA_CARDIO_FALLBACK, subUuid: null };
+  const ty = String(sportType || '').toLowerCase().replace(/[\s_-]/g, ''), m = _STRAVA_CARDIO_MAP.find(x => x[0].test(ty)) || [0, _STRAVA_CARDIO_FALLBACK];
+  return m[1] ? { varUuid: m[1], subUuid: null, was: m.slice(2) } : null;
 }
 // Build a cardio session (saveCardio shape) from a Strava activity. Accepts both the stored (normStravaActivity)
 // shape and raw Strava keys. Carries stravaId (dedupe + marks it linked) and origin (loop guard).
 function stravaActivityToCardioSession(activity) {
   const a = activity || {};
-  const map = stravaSportToCardioVar(a.sportType || a.sport_type);
+  const map = stravaSportToCardioVar(a.sportType || a.sport_type) || { varUuid: _STRAVA_CARDIO_FALLBACK };
   const startIso = a.startDate || a.start_date;
   const elapsedSec = a.elapsedSec != null ? a.elapsedSec : (a.elapsed_time || 0);
   const distM = a.distance != null ? a.distance : null; // Strava distance is metres
@@ -15093,12 +15144,12 @@ function stravaActivityToCardioSession(activity) {
   const calories = a.calories != null ? a.calories : null;
   const now = new Date().toISOString();
   const s = {
-    id: newUuid(), date: startIso || now, updatedAt: now, origin: (state.deviceId || null),
+    id: 'act-' + a.id, date: startIso || now, updatedAt: startIso || now, origin: (state.deviceId || null),   // feat 962 — the same on every device, and older than anything you change in it
     stravaId: a.id, source: 'strava-import',
     endedAt: (startIso && elapsedSec) ? new Date(new Date(startIso).getTime() + elapsedSec * 1000).toISOString() : undefined,
     exercises: [{ varUuid: map.varUuid, subUuid: null, sets: [], cardio: {
-      elapsedMin: Math.max(1, Math.round(elapsedSec / 60)), distance: dist, distanceUnit: unit,
-      calories: calories, effort: null, setting: 'outdoor', notes: a.name || '', ts: now,
+      elapsedMin: Math.max(1, Math.round(elapsedSec / 60)), sec: elapsedSec, distance: dist, distanceUnit: unit,
+      calories: calories, effort: null, setting: /virtual|indoor|treadmill|spinning|elliptical|stair/i.test(a.sportType || a.sport_type || '') ? 'indoor' : 'outdoor', notes: a.name || '', ts: startIso || now,
       ...(a.name ? { name: String(a.name).slice(0, 120) } : {}), ...(cleanRoute(a.route) ? { route: cleanRoute(a.route) } : {}) } }],
   };
   if (avgHr != null || calories != null) s.hr = { avg: avgHr, max: maxHr, calories: calories };
@@ -15106,9 +15157,9 @@ function stravaActivityToCardioSession(activity) {
 }
 // Non-strength Strava activities not already linked to / inserted as a session.
 function coworkStravaOrphans() {
-  const linked = new Set();
+  const linked = new Set((state.deletedSessions || []).map(d => d.run));   // feat 962 — nor one you deleted, nor one that is no cardio (a motorcycle ride)
   (state.sessions || []).forEach(s => { if (s.stravaId) linked.add(s.stravaId); });
-  return (state.stravaActivities || []).filter(a => !isStrengthType(a.sportType) && !linked.has(a.id));
+  return (state.stravaActivities || []).filter(a => !isStrengthType(a.sportType) && !linked.has(a.id) && stravaSportToCardioVar(a.sportType));
 }
 // Insert orphan activities as cardio sessions; dedupe by stravaId so re-runs never duplicate. Returns the count.
 function coworkInsertStravaOrphans(activities) {
@@ -15394,7 +15445,7 @@ const _cloudScriptPromises = {};     // src -> load promise (dedupe dynamic SDK 
 // ---- small helpers ----
 function cloudShortTime(iso) { try { return appFont.fmt.time(new Date(iso || Date.now())); } catch (_) { return ''; } }
 function cloudStatus(msg) { try { autoSaveSetStatus(msg); } catch (_) {} }
-function cloudPersist() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {} } // write WITHOUT re-triggering a push
+function cloudPersist() { try { localStorage.setItem(STORAGE_KEY, stateText()); } catch (_) {} } // write WITHOUT re-triggering a push
 function cloudProviderActive() { const cs = state.cloudSync; return cs && cs.provider ? (CLOUD_PROVIDERS[cs.provider] || null) : null; }
 function cloudActive() { const cs = state.cloudSync; return !!(cs && cs.enabled && cs.provider && CLOUD_PROVIDERS[cs.provider]); }
 function cloudSetMeta(patch) { state.cloudSync = { ...(state.cloudSync || {}), ...patch }; cloudPersist(); }
@@ -15754,7 +15805,7 @@ async function cloudPullNow(silent) {
     const remote = await p.pull();
     if (editingPast()) return;   // feat 960 — the reader opened a past entry meanwhile: the sync after it reads the cloud again
     if (remote && typeof remote === 'object') {
-      applyImport(remote, 'merge');
+      syncTake(remote);
       cloudPersist();
       try { render(); } catch (_) {}
       try { renderSettingsDrawer(); } catch (_) {}
@@ -15773,7 +15824,7 @@ async function cloudPushNow() {
   _cloudPushInFlight = true; _cloudSyncing = true;
   try {
     // read-merge-write: fold in any concurrent remote edits before overwriting the file
-    try { const remote = await p.pull(); if (remote && typeof remote === 'object') applyImport(remote, 'merge'); } catch (_) {}
+    try { const remote = await p.pull(); if (remote && typeof remote === 'object') syncTake(remote); } catch (_) {}
     const body = JSON.stringify(syncPayload(state)); // feat 328 — push user data only; device-local + connection state stays on this device
     cloudPersist();
     await p.push(body);
@@ -16425,7 +16476,6 @@ function gymUsageHtml(st) {
   if (_gymHeatSel !== 'all' && !used.some(r => r.gym.id === _gymHeatSel)) _gymHeatSel = 'all';
   const byDay = {};
   used.forEach(r => { if (_gymHeatSel === 'all' || r.gym.id === _gymHeatSel) for (const k in r.byDay) (byDay[k] = byDay[k] || []).push(...r.byDay[k]); });
-  const setsOn = list => list.reduce((n, s) => n + (s.exercises || []).reduce((a, e) => a + ((e.sets && e.sets.length) || (e.cardio ? 1 : 0)), 0), 0);
   const month = t => appFont.fmt.custom(new Date(t), { month: 'short', year: 'numeric' });
   const home = gymHome(st);
   const untouched = st.rows.filter(r => !r.visits).map(r => ({ g: r.gym, d: home ? gpsDistanceKm(home.lat, home.lng, r.gym.lat, r.gym.lng) : Infinity }))
@@ -16434,7 +16484,7 @@ function gymUsageHtml(st) {
   return `<div class="drawer-section-title" data-sec-id="gym-usage">${t('Gym usage')}</div>
     <div class="gu-sel">${[['all', 'All gyms']].concat(used.map(r => [r.gym.id, r.gym.name])).map(([id, l]) =>
       `<button type="button" class="drawer-pill ${_gymHeatSel === id ? 'active' : ''}" data-gu-heat="${escapeAttr(id)}">${escapeHtml(l)}</button>`).join('')}</div>
-    ${yearHeatmapHtml(byDay, setsOn)}
+    ${yearHeatmapHtml(byDay)}
     <div class="gu-table">${used.map(r => `<div class="gu-row">
       <span class="gu-name">${escapeHtml(r.gym.name)}</span>
       <span class="gu-bar"><span style="width:${Math.round(r.visits / st.total * 100)}%"></span></span>
@@ -18153,7 +18203,7 @@ function renderSettingsDrawer() {
     state.cowork.machine = null; saveState(); renderSettingsDrawer(); toast(t('🖥 Released: every signed-in device sends requests and checks for replies'));
   });
   body.querySelector('#cowork-log-clear')?.addEventListener('click', () => {
-    state.coworkLocal.history = []; try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {} renderSettingsDrawer();
+    state.coworkLocal.history = []; try { localStorage.setItem(STORAGE_KEY, stateText()); } catch (_) {} renderSettingsDrawer();
   });
   body.querySelectorAll('[data-cowork-sched]').forEach(sel => sel.addEventListener('change', () => {
     state.cowork.schedules[sel.dataset.coworkSched] = sel.value; saveState(); renderSettingsDrawer();
@@ -18170,12 +18220,12 @@ function renderSettingsDrawer() {
   const apiKeyEl = body.querySelector('#ai-api-key');
   if (apiKeyEl) apiKeyEl.addEventListener('change', () => {
     aiApiCfg().key = apiKeyEl.value.trim();
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+    try { localStorage.setItem(STORAGE_KEY, stateText()); } catch (_) {}
     renderSettingsDrawer();
   });
   body.querySelector('#ai-api-model')?.addEventListener('change', (e) => {
     aiApiCfg().model = e.target.value;
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+    try { localStorage.setItem(STORAGE_KEY, stateText()); } catch (_) {}
   });
   body.querySelector('#ai-api-run')?.addEventListener('click', async (e) => {
     e.target.disabled = true; e.target.textContent = t('🤖 Asking…');
@@ -37612,9 +37662,9 @@ function planContentSnapshot(plan) {
   };
 }
 // Stored revision content keeps step ids (faithful restore); equality ignores ids via planContentSnapshot.
-function _planRevContent(plan) {
+function _planRevContent(plan, bare) {   // bare: only to compare, so the steps are not copied
   return { name: plan.name || '', desc: plan.desc || '', intensity: plan.intensity || 3,
-    minPct: (plan.minPct != null) ? plan.minPct : null, steps: _deepClone(plan.steps || []) };
+    minPct: (plan.minPct != null) ? plan.minPct : null, steps: bare ? plan.steps || [] : _deepClone(plan.steps || []) };
 }
 function planCommittedContent(plan) { const r = plan && plan.revisions; return (r && r.length) ? r[r.length - 1].content : null; }
 function planIsDirty(plan) {
@@ -40251,7 +40301,6 @@ function renderLogCalendar(main) {
   const daysInMonth = new Date(cur.y, cur.m + 1, 0).getDate();
   const monthLabel = appFont.fmt.custom(first, { month: 'long', year: 'numeric' });
   const todayKey = _dayKey(now);
-  const setsOn = (sess) => sess.reduce((c, s) => c + (s.exercises || []).reduce((n, e) => n + (e.sets || []).length, 0), 0);
   const DOW = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
   let cells = '';
   for (let i = 0; i < startDow; i++) cells += `<div class="cal-cell empty" aria-hidden="true"></div>`;
@@ -40263,7 +40312,7 @@ function renderLogCalendar(main) {
     let mark = '';
     if (has) {
       const g = sessionGrade(sess[0]);
-      const badge = (g && g.grade) ? `<span class="cal-grade g-${g.grade}">${g.grade}</span>` : `<span class="cal-dot" title="${setsOn(sess)} sets"></span>`;
+      const badge = (g && g.grade) ? `<span class="cal-grade g-${g.grade}">${g.grade}</span>` : `<span class="cal-dot" title="${escapeAttr(dayDone(sess).text)}"></span>`;
       mark = `<div class="cal-mark">${badge}${sess.length > 1 ? `<span class="cal-multi">×${sess.length}</span>` : ''}</div>`;
     }
     const cls = ['cal-cell', has ? 'has' : '', k === todayKey ? 'today' : '', k === _calSelDay ? 'sel' : ''].filter(Boolean).join(' ');
@@ -40286,7 +40335,7 @@ function renderLogCalendar(main) {
     <div class="cal-grid cal-dow">${DOW.map(d => `<div class="cal-dowh">${d}</div>`).join('')}</div>
     <div class="cal-grid cal-days">${cells}</div>
     ${detail}
-    ${yearHeatmapHtml(byDay, setsOn)}`;
+    ${yearHeatmapHtml(byDay)}`;
   bindSessionCards(main); // the expanded day's cards reuse the normal session bindings
   _bindLogViewToggle(main);
   const shift = (delta) => { _calYM = _shiftMonth(cur, delta); _calSelDay = null; render(); };
@@ -40304,16 +40353,21 @@ function renderLogCalendar(main) {
     el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pickDay(el); } });
   });
 }
-// feat 527 — the last 53 weeks as one square per day (GitHub style), shaded by sets logged.
-function yearHeatmapHtml(byDay, setsOn) {
+// what a day held: its sets and its minutes of cardio, three minutes counting as much as a set (feat 962: a day with only a run was a blank square)
+function dayDone(sessions) {
+  const ex = (sessions || []).flatMap(s => s.exercises || []), n = ex.reduce((a, e) => a + (e.sets || []).length, 0), min = Math.round(ex.reduce((a, e) => a + (+(e.cardio || {}).elapsedMin || 0), 0));
+  return { load: n + min / 3, text: [n && t.n('{n} set', '{n} sets', n, { n }), min && t('{m} min', { m: min })].filter(Boolean).join(' · ') };
+}
+// feat 527 — the last 53 weeks as one square per day (GitHub style), shaded by what was done.
+function yearHeatmapHtml(byDay) {
   const end = new Date(); end.setHours(0, 0, 0, 0);
-  const d = new Date(end); d.setDate(d.getDate() - 52 * 7 - d.getDay()); // start on the Sunday 52 weeks back
+  const d = new Date(end); d.setDate(d.getDate() - 52 * 7 - (d.getDay() - appFont.weekStart() + 7) % 7); // the first day of the week, 52 weeks back
   let cells = '', days = 0;
   for (; d <= end; d.setDate(d.getDate() + 1)) {
-    const k = d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate(), n = byDay[k] ? setsOn(byDay[k]) : 0;
+    const k = d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate(), { load: n, text } = dayDone(byDay[k]);
     if (n) days++;
     const lv = !n ? 0 : n < 10 ? 1 : n < 20 ? 2 : n < 30 ? 3 : 4;
-    const lbl = appFont.fmt.date(d) + (n ? ` · ${n} sets` : ' · rest');
+    const lbl = escapeAttr(appFont.fmt.date(d) + ' · ' + (text || t('Rest')));
     cells += `<span class="yh-c yh-${lv}"${n ? ` data-yh-day="${k}" role="button" tabindex="0"` : ''} title="${lbl}" aria-label="${lbl}"></span>`;
   }
   return `<div class="yh-card"><div class="yh-head">${t.n('Last 12 months · <b>{days}</b> training day', 'Last 12 months · <b>{days}</b> training days', (days), { days: (days) })}</div>
@@ -42001,10 +42055,16 @@ function computeRemainingWork(session) {
   return { mega: dom, megaLabel: def.label, hitCount: hit.length, targetCount: def.bps.length, items, coveredAll, message };
 }
 
-function cardioSummary(c) {
+// feat 962 — on foot, the pace: 10 km in 52:24 is 5:14 /km. The seconds an import brought count until you change the minutes.
+function cardioPace(c, varUuid) {
+  const i = VAR_INDEX.get(varUuid), u = c.distanceUnit || 'km', sec = c.sec && Math.max(1, Math.round(c.sec / 60)) === +c.elapsedMin ? c.sec : c.elapsedMin * 60;
+  return i && /^tm-|run|walk|hik|track|twelve|curve-t/.test(i.variation.id) && /^(km|mi)$/.test(u) && c.distance > 0 && sec > 0 ? formatSecondsClock(sec / c.distance) + ' /' + u : '';
+}
+function cardioSummary(c, varUuid) {
   const parts = [];
   if (c.elapsedMin) parts.push(c.elapsedMin + ' min');
   if (c.distance) parts.push(c.distance + ' ' + (c.distanceUnit || 'km'));
+  const pace = cardioPace(c, varUuid); if (pace) parts.push(pace);
   if (c.calories) parts.push(c.calories + ' cal');
   if (c.power) parts.push(c.power + ' W');
   if (c.steps) parts.push(Number(c.steps).toLocaleString(uiLocale()) + ' steps');
@@ -42104,7 +42164,7 @@ function renderSession(session, isToday, idx) {
       return `<div class="session-ex cardio-ex" ${isToday ? `data-edit="1" data-session="${session.date}" data-varuuid="${ex.varUuid}" ${ex.subUuid ? `data-subuuid="${ex.subUuid}"` : ''}` : ''}>
         <div style="min-width:0;flex:1;">
           <div class="session-ex-name">${escapeHtml(c.name || (info ? info.variation.title : 'Cardio'))}<span class="ex-mode-tag">cardio</span></div>
-          <div class="session-ex-sub">${c.name && info ? escapeHtml(info.variation.title) + ' · ' : ''}${escapeHtml(cardioSummary(c)) || '—'}${extra ? ' · ' + extra : ''}</div>
+          <div class="session-ex-sub">${c.name && info ? escapeHtml(info.variation.title) + ' · ' : ''}${escapeHtml(cardioSummary(c, ex.varUuid)) || '—'}${extra ? ' · ' + extra : ''}</div>
           ${c.notes && c.notes !== c.name ? `<div class="session-ex-sub" style="opacity:0.85;">${escapeHtml(c.notes)}</div>` : ''}
         </div>
         ${routeSvg(c.route) || '<div class="session-ex-vol" style="white-space:nowrap;">🏃</div>'}
@@ -44580,7 +44640,7 @@ const APP_MILESTONES = [
   { id: 'theme', icon: '🎨', name: 'Made it yours', desc: 'Choose a colour theme.', test: () => !!(window.appFont && appFont.theme && appFont.theme() !== 'system'), go: () => openSettingsDrawer() },
   { id: 'sync', icon: '☁️', name: 'Backed up', desc: 'Turn on cloud sync.', test: () => !!((typeof cloudActive === 'function' && cloudActive()) || (window.appFont && appFont.cloud && appFont.cloud.signedIn && appFont.cloud.signedIn())), go: () => openSettingsDrawer() },
   { id: 'cowork', icon: '🤖', name: 'AI coach', desc: 'Turn on cowork, so an AI can review your workouts and plan with you.', test: () => !!(state.cowork && state.cowork.enabled), go: () => openSettingsDrawer() },
-  { id: 'ai-review', icon: '📝', name: 'Reviewed', desc: 'Get an AI review of a workout.', test: () => (state.workoutReviews || []).some(r => r && !r.deleted), go: () => openSettingsDrawer() },
+  { id: 'ai-review', icon: '📝', name: 'Reviewed', desc: 'Get an AI review of a workout.', test: () => (state.sessions || []).some(s => s && s.coworkReview), go: () => openSettingsDrawer() },
 ];
 // i18n-keys: First workout | Log a workout. | Ten workouts | Log ten workouts. | Fifty workouts | Log fifty workouts. | Four-week streak | Train at least once a week for four weeks running. | Followed a plan | Start a workout from a plan. | Your own plan | Make or save a plan of your own. | Explorer | Log 25 different exercises. | Star mapper | Log 100 different exercises. | Superset saved | Save a superset to reuse. | Mobile | Log stretching or mobility work.
 // i18n-keys: Home gym | Set up a gym and pin it on the map. | Body log | Record a body measurement. | Body trend | Record ten body measurements. | Coach chosen | Pick a coach voice, or tell the coach your name. | Curator | Add a video or link to an exercise. | Made it yours | Choose a colour theme. | Backed up | Turn on cloud sync. | AI coach | Turn on cowork, so an AI can review your workouts and plan with you. | Reviewed | Get an AI review of a workout.
@@ -44835,7 +44895,7 @@ function summarizeSession(session) {
   const timeRange = session.endedAt ? `${startT}–${fmtTime(session.endedAt)}` : `${startT} · in progress`;
   const hr = (session.hr && (session.hr.avg != null || session.hr.max != null || session.hr.calories != null)) ? session.hr : null;
   const exercises = (session.exercises || []).map(ex => {
-    if (ex.cardio) return { name: displayName(ex.varUuid, ex.subUuid), detail: cardioSummary(ex.cardio) || '—', isCardio: true };
+    if (ex.cardio) return { name: displayName(ex.varUuid, ex.subUuid), detail: cardioSummary(ex.cardio, ex.varUuid) || '—', isCardio: true };
     if (!ex.sets || !ex.sets.length) return null;
     return { name: displayName(ex.varUuid, ex.subUuid), detail: ex.sets.map(s => fmtSetFor(ex.varUuid, s.w, s.r, s.u) + rpeExportTag(s)).join(', '), isCardio: false }; // feat 267 — effort tag when enabled
   }).filter(Boolean);
@@ -50123,8 +50183,9 @@ function routeSvg(route) {
 function normStravaActivity(r) {
   if (!r) return null;
   const id = r.id != null ? String(r.id) : (r['Activity ID'] != null ? String(r['Activity ID']) : null);
-  const rawDate = r.start_date || r.startDate || r.start_date_local || r['Activity Date'] || r.date;
-  if (!id || !rawDate) return null;
+  const csv = r['Activity Date'], utc = csv && !/(Z|UTC|GMT|[+-]\d\d:?\d\d)$/i.test(csv) ? new Date(csv + ' UTC') : NaN;   // feat 962 — Strava's export gives UTC without saying so
+  const rawDate = r.start_date || r.startDate || (r.start_date_local && String(r.start_date_local).replace(/Z$/, '')) || (isNaN(utc) ? csv : utc) || r.date;   // the local start carries a Z it does not mean
+  if (!id || !/^[\w:.-]{1,60}$/.test(id) || !rawDate) return null;
   const d = new Date(rawDate); if (isNaN(d.getTime())) return null;
   const route = stravaRoute(r), distM = +(r.distance != null ? r.distance : NaN);
   return {
@@ -50155,6 +50216,7 @@ function parseStravaActivities(text) {
     for (let i = 1; i < lines.length; i++) {
       const cells = splitCsv(lines[i]); if (cells.length < 2) continue;
       const r = {}; hdr.forEach((h, j) => r[h] = cells[j]);
+      if (hdr.indexOf('Distance') !== hdr.lastIndexOf('Distance') && r.Distance) r.distance = r.Distance;   // feat 962 — of the two, the last is in metres
       const a = normStravaActivity(r); if (a) out.push(a);
     }
   }
@@ -50166,10 +50228,11 @@ function stravaBackfillCardio() {
   let n = 0;
   (state.sessions || []).forEach(s => { const a = s.stravaId != null && byId[s.stravaId]; if (!a || s.source !== 'strava-import') return;
     const ex = (s.exercises || []).find(x => x.cardio); if (!ex) return;
-    const route = cleanRoute(a.route), had = JSON.stringify([ex.cardio.name, ex.cardio.route]);
+    const route = cleanRoute(a.route), had = JSON.stringify([ex.cardio.name, ex.cardio.route, ex.varUuid]), to = stravaSportToCardioVar(a.sportType);
     if (a.name) ex.cardio.name = String(a.name).slice(0, 120);
     if (route) ex.cardio.route = route;
-    if (JSON.stringify([ex.cardio.name, ex.cardio.route]) !== had) { s.updatedAt = new Date().toISOString(); n++; } });
+    if (to && to.was.includes(ex.varUuid)) ex.varUuid = to.varUuid;
+    if (JSON.stringify([ex.cardio.name, ex.cardio.route, ex.varUuid]) !== had) n++; });   // feat 962 — no new time on the entry: every device fills in the same, and a note you wrote elsewhere must win
   return n;
 }
 function importStravaActivities(text, opts) {
@@ -50181,12 +50244,42 @@ function importStravaActivities(text, opts) {
   const byId = {}; state.stravaActivities.forEach(a => byId[a.id] = a);
   let added = 0, updated = 0;
   parsed.forEach(a => { if (byId[a.id]) { Object.assign(byId[a.id], a); updated++; } else { state.stravaActivities.push(a); byId[a.id] = a; added++; } });
-  stravaBackfillCardio();
+  runsOnce();   // feat 962
   saveState();
   const strength = parsed.filter(a => isStrengthType(a.sportType)).length;
   logInfo('Strava activities imported', `${added} new · ${updated} updated · ${strength} strength`);
   if (!opts.silent) toast(`Imported ${added + updated} activit${added + updated === 1 ? 'y' : 'ies'} (${strength} strength)`);
   return { added, updated, strength };
+}
+/* feat 962 — EACH RUN ONCE. A watch's activity (garmin:9) and its Strava copy (111) are one run: they begin within two minutes of each other and neither lasts more than five times as long as
+   the other (so a false start stays its own). The Strava row stays, since it has the name and the map; the numbers it lacks, the workout linked to it and a delete all move over to it. Then
+   each activity keeps ONE imported entry in History, the one changed last. Runs at start, after every import and after every merge, and two devices come to the same answer. */
+function runsOnce() {
+  const rows = (state.stravaActivities || []).filter(Boolean), garmin = a => /^garmin:/.test(a.id), slot = a => Math.floor(Date.parse(a.startDate) / 12e4), near = new Map(), twin = {};
+  const long = (a, b) => a.elapsedSec > 5 * b.elapsedSec && b.elapsedSec > 0, apart = (a, b) => Math.abs(Date.parse(a.startDate) - Date.parse(b.startDate));
+  rows.forEach(a => { if (!garmin(a)) near.set(slot(a), [...(near.get(slot(a)) || []), a]); });
+  rows.filter(garmin).forEach(g => {
+    const a = [-1, 0, 1].flatMap(i => near.get(slot(g) + i) || []).filter(x => apart(x, g) <= 12e4 && !long(x, g) && !long(g, x)).sort((x, y) => apart(x, g) - apart(y, g))[0]; if (!a) return;
+    twin[g.id] = a.id; ['elapsedSec', 'distance', 'avgHr', 'maxHr', 'calories'].forEach(k => { if (a[k] == null && g[k] != null) a[k] = g[k]; });
+  });
+  const pairs = Object.keys(twin).length, best = new Map(), extra = new Set();
+  if (pairs) {
+    state.stravaActivities = rows.filter(a => !twin[a.id]);
+    (state.deletedSessions || []).forEach(d => { if (twin[d.run]) d.run = twin[d.run]; });
+    state.sessions.forEach(s => { if (!s) return; if (twin[s.stravaId]) s.stravaId = twin[s.stravaId]; if (s.notRun) s.notRun = s.notRun.map(x => twin[x] || x); });
+  }
+  state.sessions.forEach(s => { if (!s || s.source !== 'strava-import' || !s.stravaId) return;
+    const b = best.get(s.stravaId), x = b && sessionTs(s), y = b && sessionTs(b);
+    if (b && (y > x || (x === y && String(b.id) <= String(s.id)))) extra.add(s); else { if (b) extra.add(b); best.set(s.stravaId, s); } });
+  extra.forEach(s => {   // told to the other devices as of the version seen here, so a change made there since still wins; what you typed on the one that goes moves to the one that stays
+    const b = best.get(s.stravaId), of = x => ((x.exercises || []).find(e => e.cardio) || {}).cardio || {}, c = of(b), d = of(s);
+    b.notes = b.notes || s.notes; Object.keys(d).forEach(k => { if (c[k] == null || c[k] === '') c[k] = d[k]; });
+    if ((s.notes && s.notes !== b.notes) || (d.effort && d.effort !== c.effort) || (s.exercises || []).length > 1)
+      state.trash = [{ id: newUuid(), kind: 'session', label: displayName(((s.exercises || [])[0] || {}).varUuid, null) + ' · ' + fmtDate(s.date), at: new Date().toISOString(), data: { session: _deepClone(s) } }, ...trashList()].slice(0, TRASH_MAX);
+    tombstoneSession(s, sessionTs(s)); });
+  if (extra.size) state.sessions = state.sessions.filter(s => !extra.has(s));
+  const n = stravaBackfillCardio() + extra.size + pairs; if (n && _syncWas) _syncWas.sessions = sessionTexts();
+  return !!n;
 }
 function _sessStartMs(s) { return new Date(s.date).getTime(); }
 // Buckets: linked (session.stravaId resolves), proposed (greedy start-time match), gymOnly, stravaOnly.
@@ -50199,14 +50292,14 @@ function reconcileStravaBuckets() {
     else unlinkedSessions.push(s);
   });
   const unlinkedActs = acts.filter(a => !linkedActIds.has(a.id));
-  const pairs = [];
-  unlinkedSessions.forEach((s, si) => unlinkedActs.forEach((a, ai) => {
-    const dMin = Math.abs(_sessStartMs(s) - new Date(a.startDate).getTime()) / 60000;
-    if (dMin <= STRAVA_MATCH_WINDOW_MIN) pairs.push({ si, ai, dMin });
-  }));
-  pairs.sort((x, y) => x.dMin - y.dMin);
+  const pairs = [], began = unlinkedActs.map(a => new Date(a.startDate).getTime());
+  unlinkedSessions.forEach((s, si) => { const ms = _sessStartMs(s); unlinkedActs.forEach((a, ai) => {
+    const dMin = Math.abs(ms - began[ai]) / 60000;
+    if (dMin <= STRAVA_MATCH_WINDOW_MIN) pairs.push({ si, ai, dMin, refused: (s.notRun || []).includes(a.id) });
+  }); });
+  pairs.sort((x, y) => x.refused - y.refused || x.dMin - y.dMin);   // feat 962 — a pair you took apart comes last and only you can link it again
   const usedS = new Set(), usedA = new Set();
-  pairs.forEach(p => { if (usedS.has(p.si) || usedA.has(p.ai)) return; usedS.add(p.si); usedA.add(p.ai); proposed.push({ session: unlinkedSessions[p.si], activity: unlinkedActs[p.ai], deltaMin: Math.round(p.dMin) }); });
+  pairs.forEach(p => { if (usedS.has(p.si) || usedA.has(p.ai)) return; usedS.add(p.si); usedA.add(p.ai); proposed.push({ session: unlinkedSessions[p.si], activity: unlinkedActs[p.ai], deltaMin: Math.round(p.dMin), refused: p.refused }); });
   unlinkedSessions.forEach((s, si) => { if (!usedS.has(si)) gymOnly.push(s); });
   unlinkedActs.forEach((a, ai) => { if (!usedA.has(ai)) stravaOnly.push(a); });
   const byDateDesc = (a, b) => new Date(b.date || b.startDate) - new Date(a.date || a.startDate);
@@ -50216,7 +50309,7 @@ function reconcileStravaBuckets() {
 function linkStrava(sessionDate, activityId, enrich) {
   const s = (state.sessions || []).find(x => x.date === sessionDate); if (!s) return;
   const a = (state.stravaActivities || []).find(x => x.id === activityId); if (!a) return;
-  s.stravaId = activityId;
+  s.stravaId = activityId; if (s.notRun) s.notRun = s.notRun.filter(x => x !== activityId);
   touchSession(s); // feat 95
   if (enrich !== false) {
     if (!s.hr && (a.avgHr != null || a.calories != null)) s.hr = { avg: a.avgHr, max: a.maxHr, calories: a.calories };
@@ -50225,8 +50318,8 @@ function linkStrava(sessionDate, activityId, enrich) {
   }
   saveState();
 }
-function unlinkStrava(sessionDate) { const s = (state.sessions || []).find(x => x.date === sessionDate); if (!s) return; delete s.stravaId; saveState(); }
-function linkAllProposedStrava() { reconcileStravaBuckets().proposed.forEach(p => linkStrava(p.session.date, p.activity.id)); }
+function unlinkStrava(sessionDate) { const s = (state.sessions || []).find(x => x.date === sessionDate); if (!s) return; s.notRun = [...(s.notRun || []), s.stravaId]; delete s.stravaId; touchSession(s); saveState(); }   // feat 962 — the next check linked it again, and so did the other device
+function linkAllProposedStrava() { reconcileStravaBuckets().proposed.filter(p => !p.refused).forEach(p => linkStrava(p.session.date, p.activity.id)); }
 function stravaDescriptionFor(session) {
   const u = state.unit || 'lb';
   const lines = []; let totVol = 0, totSets = 0, totReps = 0;
@@ -50285,7 +50378,7 @@ function renderStravaModal() {
     const stravaOnly = bk.stravaOnly.map(a => `<div class="strava-row dim"><div class="sr-main"><div class="sr-a">⌚ ${escapeHtml(a.name)} · ${_stFmt(a.startDate, _stActExtra(a))}</div><div class="sr-b">${t('no GymTracker315 log')}</div></div></div>`).join('');
     body = `<div class="media-body">
       <div class="strava-summary">${t('{totalActs} strength · {length} linked · {length_} proposed · {p4} unmatched', { totalActs: (totalActs), length: (bk.linked.length), length_: (bk.proposed.length), p4: (bk.gymOnly.length + bk.stravaOnly.length) })}</div>
-      ${bk.proposed.length ? `<button class="strava-linkall" onclick="linkAllProposedStrava();renderStravaModal();">${t('🔗 Link all {length} proposed', { length: (bk.proposed.length) })}</button>` : ''}
+      ${bk.proposed.some(p => !p.refused) ? `<button class="strava-linkall" onclick="linkAllProposedStrava();renderStravaModal();">${t('🔗 Link all {length} proposed', { length: bk.proposed.filter(p => !p.refused).length })}</button>` : ''}
       ${sec('Proposed matches', bk.proposed.length, proposed)}
       ${sec('Linked', bk.linked.length, linked)}
       ${sec('GymTracker315 only', bk.gymOnly.length, gymOnly)}
@@ -55243,7 +55336,8 @@ reconcileVariationParents(); // feat 570 — again, now that EXTRA_VARIATIONS ex
 applyLimbVersions();
 applyVarBp(); // feat 584 — one-limb versions fold under their exercise (after every catalogue row exists)
 applyCustomVariations();
-try { if (joinCopies()) cloudPersist(); } catch (e) { logWarn('Joining the copies failed', e && e.message); } // feat 960 — what was logged under a hidden copy joins the exercise shown now (not a change of yours, so the sync clock stays)
+try { const joined = joinCopies(); if (runsOnce() || joined) cloudPersist(); } catch (e) { logWarn('Joining the copies failed', e && e.message); } // feat 960 — what was logged under a hidden copy joins the exercise shown now (not a change of yours, so the sync clock stays)
+_syncWas = syncText();   // feat 962 — from here on a change is yours
 installGlossaryHighlight();
 setTimeout(hrTryReconnect, 0); // feat 72 — auto-reconnect last HR device; deferred so it runs after boot completes (this INIT block is above the `let _hrConnected` declaration, so calling synchronously here hit its temporal-dead-zone and silently rejected — auto-reconnect never actually ran)
 logInfo('App loaded', (state.sessions ? state.sessions.length : 0) + ' sessions');
@@ -55386,7 +55480,7 @@ document.addEventListener('keydown', e => {
 document.addEventListener('click', uiTapFeedback, true);
 
 // feat 53 — single source of truth for the build stamp; auto-rewritten by the .githooks pre-commit hook.
-const APP_BUILD = 'build 678 · 2026-12-23 09:25';
+const APP_BUILD = 'build 679 · 2026-12-23 10:08';
 
 /* ============================================================
    REST TIMER RUNTIME (feat 51) — global bar + 1s tick.
