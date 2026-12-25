@@ -73,14 +73,8 @@ test('a step for a muscle offers the exercises that train it', async ({ page }) 
   expect(r.n.quads).toBeGreaterThan(200); for (const g in r.n) expect(r.n[g], g).toBeGreaterThan(50);
 });
 
-test('credit guessed from a drawing agrees with the movement the exercise is also listed in, but for these', async ({ page }) => {
-  const r = await page.evaluate(() => { const top = c => { const m = shareTables(c).muscle; return Object.keys(m).sort((a, b) => m[b] - m[a])[0]; }, out = [];
-    VAR_INDEX.forEach((i, u) => { if (isSuppressedVar(u) || i.variation._custom) return; const c = muscleContribForVar(u); if (!c || !_rigContribs.has(c) || !Object.keys(c).length) return; const F = secondaryParentsOf(u).map(id => FAMILIES.find(f => f.id === id)).filter(f => f && Object.keys(MUSCLE_CONTRIB[f.id] || {}).length); if (F.length === 1 && top(c) !== top(MUSCLE_CONTRIB[F[0].id])) out.push(N(u)); }); return out.sort(); });
-  // looked at one by one: swings and deadlifts lead with the hamstrings, get-ups with the legs, pullovers with the lats. A new name here is a drawing whose muscles need a look.
-  expect(r).toEqual(('kettlebell-specific/kb-alt-swing kettlebell-specific/kb-american-swing kettlebell-specific/kb-bent-arm-getup kettlebell-specific/kb-dead-stop-swing kettlebell-specific/kb-deadlift kettlebell-specific/kb-double-deadlift kettlebell-specific/kb-double-swing kettlebell-specific/kb-half-getup kettlebell-specific/kb-one-arm-swing '
-    + 'kettlebell-specific/kb-plank-drag kettlebell-specific/kb-seated-trident kettlebell-specific/kb-staggered-deadlift kettlebell-specific/kb-staggered-swing kettlebell-specific/kb-turkish-stand landmine-work/landmine-deadlift landmine-work/landmine-rdl mace-club-work/mace-deadlift mace-club-work/mace-get-up mace-club-work/mace-pullover '
-    + 'olympic-lifts/clean-deadlift sandbag-work/sbag-around-world sandbag-work/sbag-bear-crawl-drag sandbag-work/sbag-deadlift sandbag-work/sbag-get-up sandbag-work/sbag-rdl sandbag-work/sbag-swing specialty-implements/power-twister-side-bend swiss-ball-work/sb-pullover swiss-ball-work/sb-tall-kneeling-balance trx-work/trx-single-leg-deadlift '
-    + 'ybell-work/yb-alt-swing ybell-work/yb-deadlift ybell-work/yb-get-up ybell-work/yb-plank-drag ybell-work/yb-pullover ybell-work/yb-swing').split(' '));
+test('no exercise of the catalogue has its credit guessed from its drawing any more (feat 964)', async ({ page }) => {
+  expect(await page.evaluate(() => [...VAR_INDEX].filter(([u, i]) => { if (isSuppressedVar(u) || i.variation._custom) return false; const c = muscleContribForVar(u); return c && _rigContribs.has(c) && Object.keys(c).length; }).map(([, i]) => i.family.id + '/' + i.variation.id))).toEqual([]);
 });
 
 test('linked exercises stand under the movement they come from, each once', async ({ page }) => {

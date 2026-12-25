@@ -75,7 +75,7 @@
  "<b>Week {week} of {length} · {phase}</b> · {p4}% volume · {effort}": "<b>Wiki {week} kati ya {length} · {phase}</b> · kiasi {p4}% · {effort}",
  "<b>Your data.</b> Everything stays in your browser and, if you turn it on, in your personal cloud storage. There is no account, no server and no analytics, and nothing is sent to the author.": "<b>Data yako.</b> Kila kitu hubaki kwenye kivinjari chako na, ukiiwasha, kwenye hifadhi yako binafsi ya wingu. Hakuna akaunti, hakuna seva wala uchanganuzi, na hakuna kinachotumwa kwa mwandishi.",
  "<b>{done}/{total}</b> steps": "Hatua <b>{done}/{total}</b>",
- "<b>{exercise}</b> · {date} · set {set}: <b>{w}×{r}</b>": "<b>{exercise}</b> · {date} · seti {set}: <b>{w}×{r}</b>",
+ "<b>{exercise}</b> · {date} · set {set}: <b>{what}</b>": "<b>{exercise}</b> · {date} · seti {set}: <b>{what}</b>",
  "<b>{setsDone}/{setsTarget}</b> sets · {p3} · {etc}": "Seti <b>{setsDone}/{setsTarget}</b> · {p3} · {etc}",
  "<b>{setsDone}/{setsTarget}</b> sets · {p3}{fullHint}{p5}<span class=\"plan-progress-chev\">›</span>": "Seti <b>{setsDone}/{setsTarget}</b> · {p3}{fullHint}{p5}<span class=\"plan-progress-chev\">›</span>",
  "<b>{visits}</b> visit · {p2}%|<b>{visits}</b> visits · {p2}%": {
@@ -202,7 +202,7 @@
  "Any variation that trains the chosen <b>muscle group</b>, <b>muscle</b> or <b>head</b> counts for this step. Normally it has to be the <b>primary</b> target. Tick the box to also allow variations that train it as a <b>secondary</b> target.": "Aina yoyote inayofanyisha kazi <b>kundi la misuli</b>, <b>msuli</b> au <b>kichwa</b> ulichochagua inahesabika kwa hatua hii. Kwa kawaida lazima hicho kiwe lengo <b>kuu</b>. Weka tiki kwenye kisanduku ili kuruhusu pia aina zinazokifanyisha kazi kama lengo la <b>pili</b>.",
  "Apply fix": "Tumia marekebisho",
  "Apply selected": "Tumia zilizochaguliwa",
- "Apply {w}×{r}": "Tumia {w}×{r}",
+ "Apply {what}": "Tumia {what}",
  "Apply": "Tumia",
  "Approve": "Idhinisha",
  "Approved": "Imeidhinishwa",

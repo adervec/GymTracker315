@@ -75,7 +75,7 @@
  "<b>Week {week} of {length} · {phase}</b> · {p4}% volume · {effort}": "<b>Тиждень {week} із {length} · {phase}</b> · {p4}% обсягу · {effort}",
  "<b>Your data.</b> Everything stays in your browser and, if you turn it on, in your personal cloud storage. There is no account, no server and no analytics, and nothing is sent to the author.": "<b>Ваші дані.</b> Усе залишається у вашому браузері та, якщо ви це ввімкнете, у вашому особистому хмарному сховищі. Немає ні облікового запису, ні сервера, ні аналітики, і автору нічого не надсилається.",
  "<b>{done}/{total}</b> steps": "Кроків: <b>{done}/{total}</b>",
- "<b>{exercise}</b> · {date} · set {set}: <b>{w}×{r}</b>": "<b>{exercise}</b> · {date} · підхід {set}: <b>{w}×{r}</b>",
+ "<b>{exercise}</b> · {date} · set {set}: <b>{what}</b>": "<b>{exercise}</b> · {date} · підхід {set}: <b>{what}</b>",
  "<b>{setsDone}/{setsTarget}</b> sets · {p3} · {etc}": "Підходів: <b>{setsDone}/{setsTarget}</b> · {p3} · {etc}",
  "<b>{setsDone}/{setsTarget}</b> sets · {p3}{fullHint}{p5}<span class=\"plan-progress-chev\">›</span>": "<b>{setsDone}/{setsTarget}</b> підходів · {p3}{fullHint}{p5}<span class=\"plan-progress-chev\">›</span>",
  "<b>{visits}</b> visit · {p2}%|<b>{visits}</b> visits · {p2}%": {
@@ -204,7 +204,7 @@
  "Any variation that trains the chosen <b>muscle group</b>, <b>muscle</b> or <b>head</b> counts for this step. Normally it has to be the <b>primary</b> target. Tick the box to also allow variations that train it as a <b>secondary</b> target.": "Для цього кроку зараховується будь-який варіант, що тренує вибрану <b>групу м'язів</b>, <b>м'яз</b> або <b>головку</b>. Зазвичай це має бути <b>основна</b> ціль. Поставте позначку, щоб дозволити й варіанти, де це <b>другорядна</b> ціль.",
  "Apply fix": "Застосувати виправлення",
  "Apply selected": "Застосувати вибране",
- "Apply {w}×{r}": "Застосувати {w}×{r}",
+ "Apply {what}": "Застосувати {what}",
  "Apply": "Застосувати",
  "Approve": "Схвалити",
  "Approved": "Схвалено",

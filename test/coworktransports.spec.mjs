@@ -94,7 +94,7 @@ test('feat 459 — the API key is device-local and the transport refuses to run 
       payload: Object.keys(syncPayload()).includes('aiApi') };
   });
   expect(r.beforeKey.configured).toBe(false);
-  expect(r.beforeKey.model).toBe('claude-sonnet-5');
+  expect(r.beforeKey.model).toBe('claude-sonnet-5-6');
   expect(r.noKey).toBe(false);
   expect(r.noKeyNote.note).toMatch(/no Anthropic API key/);
   expect(r.noReqs, 'nothing to answer is not a failure').toBe(true);
@@ -102,7 +102,7 @@ test('feat 459 — the API key is device-local and the transport refuses to run 
   expect(r.neverSynced, 'the key must never leave the device that entered it').toBe(true);
   expect(r.notInSettings).toBe(true);
   expect(r.payload, 'and must not appear in the cloud payload').toBe(false);
-  expect(r.models).toContain('claude-opus-5');
+  expect(r.models).toContain('claude-opus-5-6');
 });
 
 test('feat 459 — a direct API answer lands through the SAME importer as a folder reply', async ({ page }) => {
@@ -115,7 +115,7 @@ test('feat 459 — a direct API answer lands through the SAME importer as a fold
     const calls = [];
     window.fetch = async (url, opts) => {
       calls.push({ url: String(url), headers: opts.headers, body: JSON.parse(opts.body) });
-      return { ok: true, json: async () => ({ model: 'claude-sonnet-5', usage: { input_tokens: 1200, output_tokens: 300 },
+      return { ok: true, json: async () => ({ model: 'claude-sonnet-5-6', usage: { input_tokens: 1200, output_tokens: 300 },
         content: [{ type: 'text', text: '```json\n{"answers":[{"id":"q1","answer":"Yes — up 7.5kg over 30 days."}]}\n```' }] }) };
     };
     // feat 561 — review first is ON by default: the answer waits, and lands when applied, through the same gate as a folder reply
@@ -136,7 +136,7 @@ test('feat 459 — a direct API answer lands through the SAME importer as a fold
   expect(r.call.url).toBe('https://api.anthropic.com/v1/messages');
   expect(r.call.headers['anthropic-dangerous-direct-browser-access']).toBe('true');
   expect(r.call.headers['x-api-key']).toBe('sk-ant-test');
-  expect(r.call.body.model).toBe('claude-sonnet-5');
+  expect(r.call.body.model).toBe('claude-sonnet-5-6');
   expect(JSON.stringify(r.call.body), 'the open request travels with the call').toContain('Are my squats progressing?');
   expect(r.usage).toMatchObject({ inTok: 1200, outTok: 300 });
   expect(r.run.note).toMatch(/answered 1 request/);
@@ -173,10 +173,10 @@ test('feat 460 — every run records WHERE it went, and API spend accumulates', 
     state.cloudSync = { ...(state.cloudSync || {}), provider: 'gdrive', enabled: false };
     await coworkCloudSyncRun(true);
     const cloud = coworkLastRun('cloud');
-    aiApiCfg().key = 'sk-ant-test'; aiApiCfg().model = 'claude-haiku-4-5-20251001';
+    aiApiCfg().key = 'sk-ant-test'; aiApiCfg().model = 'claude-haiku-5-5';
     aiApiCfg().totals = { calls: 0, inTok: 0, outTok: 0, usd: 0 };
     state.analysisRequests = [{ id: 'q1', q: 'q', created: '2026-08-01T00:00:00Z', status: 'pending', updatedAt: '2026-08-01T00:00:00Z' }];
-    window.fetch = async () => ({ ok: true, json: async () => ({ model: 'claude-haiku-4-5-20251001',
+    window.fetch = async () => ({ ok: true, json: async () => ({ model: 'claude-haiku-5-5',
       usage: { input_tokens: 1000000, output_tokens: 200000 },
       content: [{ type: 'text', text: '{"answers":[{"id":"q1","answer":"a"}]}' }] }) });
     await coworkAnalysisViaApi(false);
@@ -188,10 +188,10 @@ test('feat 460 — every run records WHERE it went, and API spend accumulates', 
       notSynced: !Object.keys(syncPayload()).includes('aiApi') };
   });
   expect(r.cloudTarget).toBe('gdrive');
-  expect(r.apiTarget).toBe('claude-haiku-4-5-20251001');
+  expect(r.apiTarget).toBe('claude-haiku-5-5');
   expect(r.t1).toMatchObject({ calls: 1, inTok: 1000000, outTok: 200000 });
-  expect(r.t1.usd, 'haiku: 1M in @ $1 + 0.2M out @ $5 = $2').toBeCloseTo(2, 3);
+  expect(r.t1.usd, 'haiku, a prompt over 100,000 tokens: 1M in @ $0.50 + 0.2M out @ $2.50 = $1').toBeCloseTo(1, 3);
   expect(r.t2.calls).toBe(2);
-  expect(r.t2.usd).toBeCloseTo(4, 3);
+  expect(r.t2.usd).toBeCloseTo(2, 3);
   expect(r.notSynced).toBe(true);
 });

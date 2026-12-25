@@ -75,7 +75,7 @@
  "<b>Week {week} of {length} · {phase}</b> · {p4}% volume · {effort}": "<b>Woche {week} von {length} · {phase}</b> · {p4}% Volumen · {effort}",
  "<b>Your data.</b> Everything stays in your browser and, if you turn it on, in your personal cloud storage. There is no account, no server and no analytics, and nothing is sent to the author.": "<b>Deine Daten.</b> Alles bleibt in deinem Browser und, wenn du das einschaltest, in deinem persönlichen Cloud-Speicher. Es gibt kein Konto, keinen Server und keine Nutzungsanalyse, und nichts wird an den Autor gesendet.",
  "<b>{done}/{total}</b> steps": "<b>{done}/{total}</b> Schritte",
- "<b>{exercise}</b> · {date} · set {set}: <b>{w}×{r}</b>": "<b>{exercise}</b> · {date} · Satz {set}: <b>{w}×{r}</b>",
+ "<b>{exercise}</b> · {date} · set {set}: <b>{what}</b>": "<b>{exercise}</b> · {date} · Satz {set}: <b>{what}</b>",
  "<b>{setsDone}/{setsTarget}</b> sets · {p3} · {etc}": "<b>{setsDone}/{setsTarget}</b> Sätze · {p3} · {etc}",
  "<b>{setsDone}/{setsTarget}</b> sets · {p3}{fullHint}{p5}<span class=\"plan-progress-chev\">›</span>": "<b>{setsDone}/{setsTarget}</b> Sätze · {p3}{fullHint}{p5}<span class=\"plan-progress-chev\">›</span>",
  "<b>{visits}</b> visit · {p2}%|<b>{visits}</b> visits · {p2}%": {
@@ -202,7 +202,7 @@
  "Any variation that trains the chosen <b>muscle group</b>, <b>muscle</b> or <b>head</b> counts for this step. Normally it has to be the <b>primary</b> target. Tick the box to also allow variations that train it as a <b>secondary</b> target.": "Jede Variante, die die gewählte <b>Muskelgruppe</b>, den gewählten <b>Muskel</b> oder <b>Kopf</b> trainiert, zählt für diesen Schritt. Normalerweise muss das ihr <b>primäres</b> Ziel sein. Setze den Haken, um auch Varianten zuzulassen, die es als <b>sekundäres</b> Ziel trainieren.",
  "Apply fix": "Korrektur anwenden",
  "Apply selected": "Auswahl anwenden",
- "Apply {w}×{r}": "{w}×{r} übernehmen",
+ "Apply {what}": "{what} übernehmen",
  "Apply": "Anwenden",
  "Approve": "Freigeben",
  "Approved": "Freigegeben",

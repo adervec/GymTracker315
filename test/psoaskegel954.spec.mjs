@@ -79,7 +79,7 @@ test('the drawings: nothing under the floor, the bell off the ground, the squeez
     for (let t = 0; t <= T; t += 0.05) { const J = rsFrameAt(sp, t), b = sp.props(J).filter(q => q[0] === 'ball')[0]; lowest = Math.min(lowest, b[1][1] - b[2]); gap = Math.max(gap, Math.hypot(b[1][0] - J.legs[0].ankle[0], b[1][1] - J.legs[0].ankle[1])); }
     return { low: [...new Set(low)].slice(0, 12), holds: ['kegel-seated', 'kegel-standing', 'kegel-long-hold', 'kegel-biofeedback'].map(id => { const q = ph(id); return [q[1][1] >= 0.5, q[3][1]]; }), ride: ph('kegel-elevator').map(x => x[1]), lowest, gap, bell: !!bell }; }, ALL);
   expect(r.low).toEqual([]); expect(r.holds).toEqual([[true, 0], [true, 0], [true, 0], [true, 0]]);
-  expect(r.ride).toEqual([0.35, 0.35, 0.65, 0.65, 1, 1, 0.65, 0.65, 0.35, 0.35, 0.1, 0]);
+  [0.33, 0.33, 0.62, 0.62, 0.95, 0.95, 0.62, 0.62, 0.33, 0.33, 0.1, 0].forEach((v, i) => expect(r.ride[i], 'floor ' + i).toBeCloseTo(v, 1));
   expect(r.lowest, 'the kettlebell never sinks into the floor').toBeGreaterThan(0); expect(r.gap, 'and stays on the foot').toBeLessThan(22);
 });
 

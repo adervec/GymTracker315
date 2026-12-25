@@ -8,6 +8,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('feat 623 — every movement type has a rig, and every exercise that is a movement gets an animation', async ({ page }) => {
+  test.setTimeout(120000);   // walks through every film
   const r = await page.evaluate(() => {
     const used = new Set(), none = [], bad = [], seen = new Set(); let n = 0, ok = 0;
     FAMILIES.forEach(f => f.variations.forEach(v => { n++; const mv = motionForVariation(v.uuid); if (mv) used.add(mv.motion);

@@ -75,7 +75,7 @@
  "<b>Week {week} of {length} · {phase}</b> · {p4}% volume · {effort}": "<b>هفتهٔ {week} از {length} · {phase}</b> · {p4}% حجم · {effort}",
  "<b>Your data.</b> Everything stays in your browser and, if you turn it on, in your personal cloud storage. There is no account, no server and no analytics, and nothing is sent to the author.": "<b>داده‌های شما.</b> همه‌چیز در مرورگر شما می‌ماند و اگر روشنش کنید، در فضای ابری شخصی خودتان هم. نه حسابی در کار است، نه سروری و نه تحلیل آماری، و چیزی برای نویسنده فرستاده نمی‌شود.",
  "<b>{done}/{total}</b> steps": "<b>{done}/{total}</b> مرحله",
- "<b>{exercise}</b> · {date} · set {set}: <b>{w}×{r}</b>": "<b>{exercise}</b> · {date} · ست {set}: <b>{w}×{r}</b>",
+ "<b>{exercise}</b> · {date} · set {set}: <b>{what}</b>": "<b>{exercise}</b> · {date} · ست {set}: <b>{what}</b>",
  "<b>{setsDone}/{setsTarget}</b> sets · {p3} · {etc}": "<b>{setsDone}/{setsTarget}</b> ست · {p3} · {etc}",
  "<b>{setsDone}/{setsTarget}</b> sets · {p3}{fullHint}{p5}<span class=\"plan-progress-chev\">›</span>": "<b>{setsDone}/{setsTarget}</b> ست · {p3}{fullHint}{p5}<span class=\"plan-progress-chev\">›</span>",
  "<b>{visits}</b> visit · {p2}%|<b>{visits}</b> visits · {p2}%": {
@@ -202,7 +202,7 @@
  "Any variation that trains the chosen <b>muscle group</b>, <b>muscle</b> or <b>head</b> counts for this step. Normally it has to be the <b>primary</b> target. Tick the box to also allow variations that train it as a <b>secondary</b> target.": "هر گونه‌ای که <b>گروه عضلانی</b>، <b>عضله</b> یا <b>سرِ</b> انتخاب‌شده را تمرین دهد برای این مرحله حساب می‌شود. معمولاً باید هدف <b>اصلی</b> آن گونه باشد. اگر می‌خواهید گونه‌هایی هم که آن را به‌عنوان هدف <b>فرعی</b> تمرین می‌دهند قبول باشند، کادر را تیک بزنید.",
  "Apply fix": "اعمال اصلاح",
  "Apply selected": "اعمال موارد انتخابی",
- "Apply {w}×{r}": "اعمال {w}×{r}",
+ "Apply {what}": "اعمال {what}",
  "Apply": "اعمال",
  "Approve": "تأیید",
  "Approved": "تأییدشده",

@@ -75,7 +75,7 @@
  "<b>Week {week} of {length} · {phase}</b> · {p4}% volume · {effort}": "<b>Tjedan {week} od {length} · {phase}</b> · {p4}% volumena · {effort}",
  "<b>Your data.</b> Everything stays in your browser and, if you turn it on, in your personal cloud storage. There is no account, no server and no analytics, and nothing is sent to the author.": "<b>Tvoji podaci.</b> Sve ostaje u tvom pregledniku i, ako to uključiš, u tvojoj osobnoj pohrani u oblaku. Nema računa, poslužitelja ni analitike i autoru se ništa ne šalje.",
  "<b>{done}/{total}</b> steps": "<b>{done}/{total}</b> koraka",
- "<b>{exercise}</b> · {date} · set {set}: <b>{w}×{r}</b>": "<b>{exercise}</b> · {date} · serija {set}: <b>{w}×{r}</b>",
+ "<b>{exercise}</b> · {date} · set {set}: <b>{what}</b>": "<b>{exercise}</b> · {date} · serija {set}: <b>{what}</b>",
  "<b>{setsDone}/{setsTarget}</b> sets · {p3} · {etc}": "<b>{setsDone}/{setsTarget}</b> serija · {p3} · {etc}",
  "<b>{setsDone}/{setsTarget}</b> sets · {p3}{fullHint}{p5}<span class=\"plan-progress-chev\">›</span>": "<b>{setsDone}/{setsTarget}</b> serija · {p3}{fullHint}{p5}<span class=\"plan-progress-chev\">›</span>",
  "<b>{visits}</b> visit · {p2}%|<b>{visits}</b> visits · {p2}%": {
@@ -203,7 +203,7 @@
  "Any variation that trains the chosen <b>muscle group</b>, <b>muscle</b> or <b>head</b> counts for this step. Normally it has to be the <b>primary</b> target. Tick the box to also allow variations that train it as a <b>secondary</b> target.": "Za ovaj korak računa se svaka varijanta koja trenira odabranu <b>mišićnu skupinu</b>, <b>mišić</b> ili <b>glavu</b>. Obično to mora biti <b>primarni</b> cilj. Označi kućicu da dopustiš i varijante kojima je to <b>sekundarni</b> cilj.",
  "Apply fix": "Primijeni ispravak",
  "Apply selected": "Primijeni odabrano",
- "Apply {w}×{r}": "Primijeni {w}×{r}",
+ "Apply {what}": "Primijeni {what}",
  "Apply": "Primijeni",
  "Approve": "Odobri",
  "Approved": "Odobreno",

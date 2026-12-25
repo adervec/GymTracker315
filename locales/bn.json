@@ -75,7 +75,7 @@
  "<b>Week {week} of {length} · {phase}</b> · {p4}% volume · {effort}": "<b>সপ্তাহ {week} / {length} · {phase}</b> · {p4}% ভলিউম · {effort}",
  "<b>Your data.</b> Everything stays in your browser and, if you turn it on, in your personal cloud storage. There is no account, no server and no analytics, and nothing is sent to the author.": "<b>আপনার ডেটা।</b> সবকিছু আপনার ব্রাউজারে থাকে, আর আপনি চালু করলে আপনার ব্যক্তিগত ক্লাউড স্টোরেজেও থাকে। কোনো অ্যাকাউন্ট, সার্ভার বা অ্যানালিটিক্স নেই, এবং লেখকের কাছে কিছুই পাঠানো হয় না।",
  "<b>{done}/{total}</b> steps": "<b>{done}/{total}</b> ধাপ",
- "<b>{exercise}</b> · {date} · set {set}: <b>{w}×{r}</b>": "<b>{exercise}</b> · {date} · সেট {set}: <b>{w}×{r}</b>",
+ "<b>{exercise}</b> · {date} · set {set}: <b>{what}</b>": "<b>{exercise}</b> · {date} · সেট {set}: <b>{what}</b>",
  "<b>{setsDone}/{setsTarget}</b> sets · {p3} · {etc}": "<b>{setsDone}/{setsTarget}</b> সেট · {p3} · {etc}",
  "<b>{setsDone}/{setsTarget}</b> sets · {p3}{fullHint}{p5}<span class=\"plan-progress-chev\">›</span>": "<b>{setsDone}/{setsTarget}</b> সেট · {p3}{fullHint}{p5}<span class=\"plan-progress-chev\">›</span>",
  "<b>{visits}</b> visit · {p2}%|<b>{visits}</b> visits · {p2}%": {
@@ -202,7 +202,7 @@
  "Any variation that trains the chosen <b>muscle group</b>, <b>muscle</b> or <b>head</b> counts for this step. Normally it has to be the <b>primary</b> target. Tick the box to also allow variations that train it as a <b>secondary</b> target.": "বাছাই করা <b>পেশি গ্রুপ</b>, <b>পেশি</b> বা <b>হেড</b> ট্রেন করে এমন যেকোনো ভ্যারিয়েশন এই ধাপে গণ্য হয়। সাধারণত সেটি ভ্যারিয়েশনের <b>প্রধান</b> লক্ষ্য হতে হয়। যেসব ভ্যারিয়েশনে সেটি <b>গৌণ</b> লক্ষ্য, সেগুলোকেও অনুমতি দিতে বক্সে টিক দিন।",
  "Apply fix": "সংশোধন প্রয়োগ করুন",
  "Apply selected": "বাছাই করা প্রয়োগ করুন",
- "Apply {w}×{r}": "{w}×{r} প্রয়োগ করুন",
+ "Apply {what}": "{what} প্রয়োগ করুন",
  "Apply": "প্রয়োগ করুন",
  "Approve": "অনুমোদন করুন",
  "Approved": "অনুমোদিত",

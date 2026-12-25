@@ -75,7 +75,7 @@
  "<b>Week {week} of {length} · {phase}</b> · {p4}% volume · {effort}": "<b>ہفتہ {week} از {length} · {phase}</b> · {p4}% والیوم · {effort}",
  "<b>Your data.</b> Everything stays in your browser and, if you turn it on, in your personal cloud storage. There is no account, no server and no analytics, and nothing is sent to the author.": "<b>آپ کا ڈیٹا۔</b> سب کچھ آپ کے براؤزر میں رہتا ہے اور، اگر آپ اسے آن کریں، تو آپ کے ذاتی کلاؤڈ اسٹوریج میں بھی۔ کوئی اکاؤنٹ، سرور یا اینالیٹکس نہیں ہے، اور مصنف کو کچھ نہیں بھیجا جاتا۔",
  "<b>{done}/{total}</b> steps": "<b>{done}/{total}</b> مراحل",
- "<b>{exercise}</b> · {date} · set {set}: <b>{w}×{r}</b>": "<b>{exercise}</b> · {date} · سیٹ {set}: <b>{w}×{r}</b>",
+ "<b>{exercise}</b> · {date} · set {set}: <b>{what}</b>": "<b>{exercise}</b> · {date} · سیٹ {set}: <b>{what}</b>",
  "<b>{setsDone}/{setsTarget}</b> sets · {p3} · {etc}": "<b>{setsDone}/{setsTarget}</b> سیٹ · {p3} · {etc}",
  "<b>{setsDone}/{setsTarget}</b> sets · {p3}{fullHint}{p5}<span class=\"plan-progress-chev\">›</span>": "<b>{setsDone}/{setsTarget}</b> سیٹ · {p3}{fullHint}{p5}<span class=\"plan-progress-chev\">›</span>",
  "<b>{visits}</b> visit · {p2}%|<b>{visits}</b> visits · {p2}%": {
@@ -202,7 +202,7 @@
  "Any variation that trains the chosen <b>muscle group</b>, <b>muscle</b> or <b>head</b> counts for this step. Normally it has to be the <b>primary</b> target. Tick the box to also allow variations that train it as a <b>secondary</b> target.": "منتخب <b>پٹھوں کے گروپ</b>، <b>پٹھے</b> یا <b>ہیڈ</b> کو ٹرین کرنے والی ہر ویری ایشن اس مرحلے کے لیے شمار ہوتی ہے۔ عام طور پر اسے <b>بنیادی</b> ہدف ہونا چاہیے۔ جو ویری ایشنز اسے <b>ثانوی</b> ہدف کے طور پر ٹرین کرتی ہیں، انہیں بھی شمار کرنے کے لیے خانے پر نشان لگائیں۔",
  "Apply fix": "درستی لاگو کریں",
  "Apply selected": "منتخب لاگو کریں",
- "Apply {w}×{r}": "{w}×{r} لاگو کریں",
+ "Apply {what}": "{what} لاگو کریں",
  "Apply": "لاگو کریں",
  "Approve": "منظور کریں",
  "Approved": "منظور شدہ",

@@ -14,7 +14,7 @@ test('a strength path reaches the right tier from your best barbell lift', async
   const r = await page.evaluate(() => {
     state.unit = 'lb';
     const path = ACHIEVEMENT_PATHS.find(p => p.id === 'bench-plates');
-    let bench = null; for (const [u, info] of VAR_INDEX) { const n = info.variation.title + ' ' + info.family.title; if (path.kw.test(n) && !path.exclude.test(n)) { bench = u; break; } }
+    let bench = null; for (const [u, info] of VAR_INDEX) if (info.variation.id === path.lifts.split(' ')[0]) { bench = u; break; }
     state.sessions = [{ id: '1', date: '2026-01-01T00:00:00Z', exercises: [{ varUuid: bench, sets: [{ w: 230, r: 3 }] }] }];
     const prog = computeAchievement(path);
     return { reachedIdx: prog.reachedIdx, toGo: prog.toGo, cur: prog.curTxt, foundBench: !!bench };
@@ -26,50 +26,18 @@ test('a strength path reaches the right tier from your best barbell lift', async
   expect(r.cur).toContain('230');
 });
 
-test('feat 253 — the barbell exclude regexes drop hack/Smith/leg-press/RDL but keep the barbell lift', async ({ page }) => {
+test('feat 964 — the plate milestones count the barbell lifts by name, and nothing that only has the word in its title', async ({ page }) => {
   const r = await page.evaluate(() => {
-    const sq = ACHIEVEMENT_PATHS.find(p => p.id === 'squat-plates');
-    const counts = (s) => sq.kw.test(s) && !sq.exclude.test(s); // counts toward the barbell squat milestone?
-    return {
-      back: counts('Barbell Back Squat'), front: counts('Barbell Front Squat'),
-      hack: counts('Hack Squat'), smith: counts('Smith Machine Squat'), goblet: counts('Goblet Squat'), split: counts('Bulgarian Split Squat'),
-      benchSmith: ACHIEVEMENT_PATHS.find(p => p.id === 'bench-plates').exclude.test('Smith Machine Bench Press'),
-      deadRdl: ACHIEVEMENT_PATHS.find(p => p.id === 'deadlift-plates').exclude.test('Romanian Deadlift'),
-    };
+    state.unit = 'lb'; const U = id => [...VAR_INDEX].find(([u, i]) => i.variation.id === id && !isSuppressedVar(u))[0];
+    const at = (pid, id) => { state.sessions = [{ id: '1', date: '2026-01-01T00:00:00Z', exercises: [{ varUuid: U(id), sets: [{ w: 600, r: 5 }] }] }]; return computeAchievement(ACHIEVEMENT_PATHS.find(p => p.id === pid)).curTxt.includes('600'); };
+    const unknown = ACHIEVEMENT_PATHS.flatMap(p => (p.lifts || '').split(' ')).filter(id => id && ![...VAR_INDEX.values()].some(i => i.variation.id === id));
+    state.sessions = [{ id: '1', date: '2026-01-01T00:00:00Z', exercises: [{ varUuid: U('goblet-squat'), sets: [{ w: 600, r: 5 }] }, { varUuid: U('bb-back-squat'), sets: [{ w: 315, r: 3 }] }] }];
+    const both = computeAchievement(ACHIEVEMENT_PATHS.find(p => p.id === 'squat-plates'));
+    return { unknown, yes: [at('squat-plates', 'bb-back-squat'), at('squat-plates', 'front-squat'), at('bench-plates', 'paused-bench'), at('deadlift-plates', 'sumo-dl')],
+      no: [at('squat-plates', 'goblet-squat'), at('squat-plates', 'barbell-hack-squat'), at('bench-plates', 'smith-flat-bench'), at('deadlift-plates', 'romanian-dl'), at('deadlift-plates', 'trap-bar-dl')], cur: both.curTxt, idx: both.reachedIdx };
   });
-  expect(r.back).toBe(true);
-  expect(r.front).toBe(true);
-  expect(r.hack).toBe(false);     // the user's example — hack squat no longer counts
-  expect(r.smith).toBe(false);
-  expect(r.goblet).toBe(false);
-  expect(r.split).toBe(false);
-  expect(r.benchSmith).toBe(true);
-  expect(r.deadRdl).toBe(true);
-});
-
-test('feat 253 — an easier variation logged heavier does NOT inflate the barbell milestone', async ({ page }) => {
-  const r = await page.evaluate(() => {
-    state.unit = 'lb';
-    const path = ACHIEVEMENT_PATHS.find(p => p.id === 'squat-plates');
-    let bb = null, easy = null;
-    for (const [u, info] of VAR_INDEX) {
-      const n = info.variation.title + ' ' + info.family.title;
-      if (!path.kw.test(n)) continue;
-      if (path.exclude.test(n)) { if (!easy) easy = u; } else if (!bb) bb = u;
-      if (bb && easy) break;
-    }
-    if (!bb || !easy) return { skip: true };
-    state.sessions = [{ id: '1', date: '2026-01-01T00:00:00Z', exercises: [
-      { varUuid: easy, sets: [{ w: 600, r: 5 }] },  // excluded → must not count
-      { varUuid: bb, sets: [{ w: 315, r: 3 }] },    // barbell → counts
-    ] }];
-    const prog = computeAchievement(path);
-    return { cur: prog.curTxt, reachedIdx: prog.reachedIdx };
-  });
-  if (r.skip) return; // catalogue lacks both variation kinds — the regex test above still guards the behaviour
-  expect(r.cur).toContain('315');     // the barbell best…
-  expect(r.cur).not.toContain('600'); // …not the easier variation
-  expect(r.reachedIdx).toBe(2);       // 315 = 3 plates
+  expect(r.unknown).toEqual([]); expect(r.yes).toEqual([true, true, true, true]); expect(r.no).toEqual([false, false, false, false, false]);
+  expect(r.cur).toContain('315'); expect(r.cur).not.toContain('600'); expect(r.idx).toBe(2);
 });
 
 test('a cardio path reads the longest logged distance', async ({ page }) => {

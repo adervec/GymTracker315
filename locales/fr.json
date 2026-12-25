@@ -75,7 +75,7 @@
  "<b>Week {week} of {length} · {phase}</b> · {p4}% volume · {effort}": "<b>Semaine {week} sur {length} · {phase}</b> · {p4} % du volume · {effort}",
  "<b>Your data.</b> Everything stays in your browser and, if you turn it on, in your personal cloud storage. There is no account, no server and no analytics, and nothing is sent to the author.": "<b>Vos données.</b> Tout reste dans votre navigateur et, si vous l'activez, dans votre espace de stockage cloud personnel. Il n'y a ni compte, ni serveur, ni statistiques d'utilisation, et rien n'est envoyé à l'auteur.",
  "<b>{done}/{total}</b> steps": "<b>{done}/{total}</b> étapes",
- "<b>{exercise}</b> · {date} · set {set}: <b>{w}×{r}</b>": "<b>{exercise}</b> · {date} · série {set} : <b>{w}×{r}</b>",
+ "<b>{exercise}</b> · {date} · set {set}: <b>{what}</b>": "<b>{exercise}</b> · {date} · série {set} : <b>{what}</b>",
  "<b>{setsDone}/{setsTarget}</b> sets · {p3} · {etc}": "<b>{setsDone}/{setsTarget}</b> séries · {p3} · {etc}",
  "<b>{setsDone}/{setsTarget}</b> sets · {p3}{fullHint}{p5}<span class=\"plan-progress-chev\">›</span>": "<b>{setsDone}/{setsTarget}</b> séries · {p3}{fullHint}{p5}<span class=\"plan-progress-chev\">›</span>",
  "<b>{visits}</b> visit · {p2}%|<b>{visits}</b> visits · {p2}%": {
@@ -203,7 +203,7 @@
  "Any variation that trains the chosen <b>muscle group</b>, <b>muscle</b> or <b>head</b> counts for this step. Normally it has to be the <b>primary</b> target. Tick the box to also allow variations that train it as a <b>secondary</b> target.": "Toute variante qui travaille le <b>groupe musculaire</b>, le <b>muscle</b> ou le <b>chef</b> choisi compte pour cette étape. Normalement, il doit être la cible <b>principale</b>. Cochez la case pour accepter aussi les variantes qui le travaillent comme cible <b>secondaire</b>.",
  "Apply fix": "Appliquer la correction",
  "Apply selected": "Appliquer la sélection",
- "Apply {w}×{r}": "Appliquer {w}×{r}",
+ "Apply {what}": "Appliquer {what}",
  "Apply": "Appliquer",
  "Approve": "Approuver",
  "Approved": "Approuvée",

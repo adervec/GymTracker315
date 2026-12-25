@@ -71,7 +71,7 @@ test('feat 615 — the player: opens from the motion button, shows x of y s, pau
     const playing = el._rsT > 0.2, time1 = el.querySelector('[data-rs-time]').textContent;
     el.querySelector('[data-rs-play]').click(); const a = el._rsT; await wait(300); const frozen = el._rsT === a;
     el.querySelector('[data-rs-phase="2"]').click();
-    const cueHips = el.querySelector('[data-rs-cue]').textContent, tHips = el._rsT;
+    const cueHips = el.querySelector('.rs-ph.active').textContent, tHips = el._rsT;
     el.querySelectorAll('[data-rs-key]')[0].click(); const tKey = el._rsT;
     el.querySelector('[data-rs-view="side"]').click();
     const svg = el.querySelector('.rs-stage svg');

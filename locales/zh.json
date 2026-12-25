@@ -75,7 +75,7 @@
  "<b>Week {week} of {length} · {phase}</b> · {p4}% volume · {effort}": "<b>第 {week} 周，共 {length} 周 · {phase}</b> · 容量 {p4}% · {effort}",
  "<b>Your data.</b> Everything stays in your browser and, if you turn it on, in your personal cloud storage. There is no account, no server and no analytics, and nothing is sent to the author.": "<b>你的数据。</b>一切都保存在你的浏览器中，如果你开启了个人云存储，也会保存在那里。没有账号、没有服务器、没有分析统计，也不会向作者发送任何内容。",
  "<b>{done}/{total}</b> steps": "<b>{done}/{total}</b> 步",
- "<b>{exercise}</b> · {date} · set {set}: <b>{w}×{r}</b>": "<b>{exercise}</b> · {date} · 第 {set} 组：<b>{w}×{r}</b>",
+ "<b>{exercise}</b> · {date} · set {set}: <b>{what}</b>": "<b>{exercise}</b> · {date} · 第 {set} 组：<b>{what}</b>",
  "<b>{setsDone}/{setsTarget}</b> sets · {p3} · {etc}": "<b>{setsDone}/{setsTarget}</b> 组 · {p3} · {etc}",
  "<b>{setsDone}/{setsTarget}</b> sets · {p3}{fullHint}{p5}<span class=\"plan-progress-chev\">›</span>": "<b>{setsDone}/{setsTarget}</b> 组 · {p3}{fullHint}{p5}<span class=\"plan-progress-chev\">›</span>",
  "<b>{visits}</b> visit · {p2}%|<b>{visits}</b> visits · {p2}%": {
@@ -201,7 +201,7 @@
  "Any variation that trains the chosen <b>muscle group</b>, <b>muscle</b> or <b>head</b> counts for this step. Normally it has to be the <b>primary</b> target. Tick the box to also allow variations that train it as a <b>secondary</b> target.": "任何训练所选<b>肌群</b>、<b>肌肉</b>或<b>肌头</b>的变式都可计入此步骤。通常它必须是<b>主要</b>目标。勾选此框后，把它作为<b>次要</b>目标的变式也可以计入。",
  "Apply fix": "应用修复",
  "Apply selected": "应用所选",
- "Apply {w}×{r}": "应用 {w}×{r}",
+ "Apply {what}": "应用 {what}",
  "Apply": "应用",
  "Approve": "批准",
  "Approved": "已批准",

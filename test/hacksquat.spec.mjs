@@ -43,16 +43,7 @@ test('the extra-injected foot-placement hack squat is also cross-listed (runs af
   expect(r.matchesSquat).toBe(true);
 });
 
-test('hack squat is STILL excluded from the barbell squat achievement (name-regex, unchanged)', async ({ page }) => {
-  const r = await page.evaluate(() => {
-    const squat = ACHIEVEMENT_PATHS.find(p => p.id === 'squat-plates');
-    return {
-      excludesHack: squat.exclude.test('Hack Squat'),
-      excludesHackMachine: squat.exclude.test('Hack Squat Machine'),
-      keepsBarbell: !squat.exclude.test('Barbell Back Squat') && squat.kw.test('Barbell Back Squat'),
-    };
-  });
-  expect(r.excludesHack).toBe(true);        // the achievement still drops hack squats…
-  expect(r.excludesHackMachine).toBe(true);
-  expect(r.keepsBarbell).toBe(true);        // …while a real barbell squat still counts
+test('hack squats do not count toward the barbell squat milestone', async ({ page }) => {
+  const r = await page.evaluate(() => ACHIEVEMENT_PATHS.find(p => p.id === 'squat-plates').lifts.split(' '));
+  expect(r.filter(id => /hack/.test(id))).toEqual([]); expect(r).toContain('bb-back-squat');
 });

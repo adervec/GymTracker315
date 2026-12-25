@@ -75,7 +75,7 @@
  "<b>Week {week} of {length} · {phase}</b> · {p4}% volume · {effort}": "<b>Minggu {week} dari {length} · {phase}</b> · volume {p4}% · {effort}",
  "<b>Your data.</b> Everything stays in your browser and, if you turn it on, in your personal cloud storage. There is no account, no server and no analytics, and nothing is sent to the author.": "<b>Data Anda.</b> Semuanya tetap di browser Anda dan, jika Anda menyalakannya, di penyimpanan cloud pribadi Anda. Tidak ada akun, server, maupun analitik, dan tidak ada apa pun yang dikirim ke penulis.",
  "<b>{done}/{total}</b> steps": "<b>{done}/{total}</b> langkah",
- "<b>{exercise}</b> · {date} · set {set}: <b>{w}×{r}</b>": "<b>{exercise}</b> · {date} · set {set}: <b>{w}×{r}</b>",
+ "<b>{exercise}</b> · {date} · set {set}: <b>{what}</b>": "<b>{exercise}</b> · {date} · set {set}: <b>{what}</b>",
  "<b>{setsDone}/{setsTarget}</b> sets · {p3} · {etc}": "<b>{setsDone}/{setsTarget}</b> set · {p3} · {etc}",
  "<b>{setsDone}/{setsTarget}</b> sets · {p3}{fullHint}{p5}<span class=\"plan-progress-chev\">›</span>": "<b>{setsDone}/{setsTarget}</b> set · {p3}{fullHint}{p5}<span class=\"plan-progress-chev\">›</span>",
  "<b>{visits}</b> visit · {p2}%|<b>{visits}</b> visits · {p2}%": {
@@ -201,7 +201,7 @@
  "Any variation that trains the chosen <b>muscle group</b>, <b>muscle</b> or <b>head</b> counts for this step. Normally it has to be the <b>primary</b> target. Tick the box to also allow variations that train it as a <b>secondary</b> target.": "Variasi apa pun yang melatih <b>kelompok otot</b>, <b>otot</b>, atau <b>kepala otot</b> yang dipilih dihitung untuk langkah ini. Biasanya bagian itu harus menjadi target <b>utama</b>. Centang kotaknya untuk juga mengizinkan variasi yang melatihnya sebagai target <b>sekunder</b>.",
  "Apply fix": "Terapkan perbaikan",
  "Apply selected": "Terapkan yang dipilih",
- "Apply {w}×{r}": "Terapkan {w}×{r}",
+ "Apply {what}": "Terapkan {what}",
  "Apply": "Terapkan",
  "Approve": "Setujui",
  "Approved": "Disetujui",

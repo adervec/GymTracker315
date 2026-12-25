@@ -75,7 +75,7 @@
  "<b>Week {week} of {length} · {phase}</b> · {p4}% volume · {effort}": "<b>Semana {week} de {length} · {phase}</b> · {p4}% do volume · {effort}",
  "<b>Your data.</b> Everything stays in your browser and, if you turn it on, in your personal cloud storage. There is no account, no server and no analytics, and nothing is sent to the author.": "<b>Seus dados.</b> Tudo fica no seu navegador e, se você ativar, no seu armazenamento pessoal na nuvem. Não há conta, servidor nem análise de uso, e nada é enviado ao autor.",
  "<b>{done}/{total}</b> steps": "<b>{done}/{total}</b> etapas",
- "<b>{exercise}</b> · {date} · set {set}: <b>{w}×{r}</b>": "<b>{exercise}</b> · {date} · série {set}: <b>{w}×{r}</b>",
+ "<b>{exercise}</b> · {date} · set {set}: <b>{what}</b>": "<b>{exercise}</b> · {date} · série {set}: <b>{what}</b>",
  "<b>{setsDone}/{setsTarget}</b> sets · {p3} · {etc}": "<b>{setsDone}/{setsTarget}</b> séries · {p3} · {etc}",
  "<b>{setsDone}/{setsTarget}</b> sets · {p3}{fullHint}{p5}<span class=\"plan-progress-chev\">›</span>": "<b>{setsDone}/{setsTarget}</b> séries · {p3}{fullHint}{p5}<span class=\"plan-progress-chev\">›</span>",
  "<b>{visits}</b> visit · {p2}%|<b>{visits}</b> visits · {p2}%": {
@@ -203,7 +203,7 @@
  "Any variation that trains the chosen <b>muscle group</b>, <b>muscle</b> or <b>head</b> counts for this step. Normally it has to be the <b>primary</b> target. Tick the box to also allow variations that train it as a <b>secondary</b> target.": "Qualquer variação que treine o <b>grupo muscular</b>, o <b>músculo</b> ou a <b>cabeça</b> que você escolher vale para esta etapa. Normalmente ele precisa ser o alvo <b>primário</b>. Marque a caixa para aceitar também as variações que o treinam como alvo <b>secundário</b>.",
  "Apply fix": "Aplicar correção",
  "Apply selected": "Aplicar selecionados",
- "Apply {w}×{r}": "Aplicar {w}×{r}",
+ "Apply {what}": "Aplicar {what}",
  "Apply": "Aplicar",
  "Approve": "Aprovar",
  "Approved": "Aprovada",
