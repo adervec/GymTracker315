@@ -30,11 +30,11 @@ test('feat 667 — plate lifts draw a plate on the head held by the hands; harne
 test('feat 667 — the head moves the way the lift says: flexion up off the bench, extension, the ear up when side-lying, a still hold', async ({ page }) => {
   const r = await page.evaluate(() => { const head = (id, s) => { _rsRouted.delete(id); const sp = rsRoutedSpec(id), J = rsRigFrame(sp, s); return (J.xf || (q => q))(J.head); };
     const dy = id => head(id, 1)[1] - head(id, 0)[1], move = id => { const a = head(id, 0), b = head(id, 1); return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); };
-    return { flex: dy('neck-flex-weighted'), ext: dy('neck-ext-weighted'), lat: dy('neck-lateral-raise'), harness: dy('neck-harness-ext'), iso: move('neck-harness-iso-hold'), band: move('neck-harness-band-iso'), hand: move('neck-iso-hold'),
+    return { flex: dy('neck-flex-weighted'), ext: dy('neck-ext-weighted'), lat: dy('neck-lateral-raise'), harness: dy('neck-harness-ext'), iso: move('neck-harness-iso-hold'), still: (p => p.from === p.to && p.sec >= 8)(repStudioSpec('neck-harness-iso-hold').phases.find(p => p.label === 'Hold')), band: move('neck-harness-band-iso'), hand: move('neck-iso-hold'),
       side: (() => { const a = head('band-harness-lateral-flexion', 0), b = head('band-harness-lateral-flexion', 1); return Math.abs(b[2] - a[2]); })() }; });
   expect(r.flex).toBeGreaterThan(8); expect(r.ext).toBeGreaterThan(8); expect(r.lat).toBeGreaterThan(8); expect(r.harness).toBeGreaterThan(8);
   expect(r.side, 'the banded side bend tilts the head sideways').toBeGreaterThan(4);
-  expect(r.iso, 'a hold barely moves').toBeLessThan(3); expect(r.band).toBeLessThan(3); expect(r.hand).toBeLessThan(3);
+  expect(r.iso, 'the head first comes level (feat 971)').toBeGreaterThan(8); expect(r.still, 'then holds still').toBe(true); expect(r.band).toBeLessThan(3); expect(r.hand).toBeLessThan(3);
 });
 
 test('feat 667 — the names say plate or harness, the new harness lifts are in Neck Training, the holds are timed and the loaded ones load plates', async ({ page }) => {

@@ -65,7 +65,7 @@ test('the held pose is the stretch', async ({ page }) => {
   expect(g.wide.feet).toBeGreaterThan(90); g.wide.halfHands.forEach(y => expect(y).toBeLessThan(6)); expect(g.wide.halfArm).toBeGreaterThan(64);
   expect(g.wide.hip - g.wide.head, 'the head goes toward the floor').toBeGreaterThan(50);
   // the hip flexor stretch: the back knee down (its joint about 8 cm up, the kneecap's surface on the floor), the hands on the hips
-  expect(g.hipflex.backKnee).toBeLessThan(9.5); g.hipflex.hands.forEach(d => { expect(d).toBeGreaterThan(4); expect(d).toBeLessThan(20); });
+  expect(g.hipflex.backKnee).toBeLessThan(9.5); expect(g.hipflex.hands[0]).toBeGreaterThan(4); expect(g.hipflex.hands[0]).toBeLessThan(20); expect(g.hipflex.hands[1], 'the arm on the back-knee side reaches overhead (feat 971)').toBeGreaterThan(90);
   // the crossed-leg side lean: the back foot crossed over, the shoulders shifted away from the hips
   expect(g.it.crossed, 'the back foot crosses behind to the other side').toBeGreaterThan(0); expect(g.it.shift).toBeGreaterThan(8);
   // the adductor rock-back: the side foot out wide on the floor and the kneeling knee down at every moment, the hips going back
