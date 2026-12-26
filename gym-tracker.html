@@ -4051,6 +4051,13 @@ body.workout-active.on-workout-page .topbar-shortcut-row { display: flex; } /* f
 .neg-tile { overflow-wrap:anywhere; hyphens:auto; min-height:56px; text-align:start; padding:8px 11px; border-radius:10px; border:1px solid var(--border2); background:var(--bg3); color:var(--text); font:inherit; font-size:14px; font-weight:600; cursor:pointer; } .neg-tile span { display:block; font-size:12px; font-weight:400; color:var(--text2); margin-top:2px; }
 .my-avatar-note { font-size:12px; color:var(--text3); margin:8px 0; }
 .measure-due-btn { flex:1; min-height:44px; border-radius:9px; border:1px solid var(--border2); background:var(--input-bg); color:var(--text); font:inherit; font-weight:600; cursor:pointer; }
+#bp-card > .measure-due-btn, .bp-form .measure-due-btn { width:100%; margin:8px 0; }
+.bp-form { display:grid; gap:10px; } .bp-form fieldset { border:0; padding:0; margin:0; min-width:0; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; } .bp-form legend { font-size:13px; font-weight:700; margin-bottom:4px; }
+.bp-form label { font-size:12px; color:var(--text2); display:grid; gap:3px; align-content:end; } .bp-form input { width:100%; min-width:0; min-height:44px; box-sizing:border-box; padding:8px; font:inherit; font-size:16px; border-radius:8px; background:var(--input-bg); border:1px solid var(--border2); color:var(--text); }
+.bp-chart { width:100%; display:block; margin-top:8px; } .bp-note { font-size:12px; line-height:1.5; color:var(--text2); margin:6px 0; } .bp-note i { display:inline-block; width:10px; height:10px; border-radius:3px; margin-inline-end:4px; }
+.bp-say { font-size:13px; line-height:1.5; margin:8px 0; } .bp-crisis { border:2px solid var(--danger-ink); border-radius:9px; padding:10px; font-size:14px; line-height:1.5; font-weight:600; margin-bottom:10px; }
+.bp-list { list-style:none; padding:0; margin:8px 0; } .bp-list li { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:6px 0; border-top:1px solid var(--border2); } .bp-list small { display:block; font-size:12px; color:var(--text2); } .bp-list button { min-height:44px; }
+.measure-how summary { min-height:44px; display:flex; align-items:center; font-size:14px; font-weight:700; cursor:pointer; } .measure-how dt { font-size:13px; font-weight:700; margin-top:8px; } .measure-how dd { margin:2px 0 0; } .measure-how dd, .measure-how li { font-size:13px; line-height:1.5; color:var(--text2); } .measure-how ol { margin:0; padding-inline-start:20px; } .measure-how li { margin-bottom:6px; } details.card.measure-how { padding-block:4px; margin-bottom:12px; }
 .measure-due-btn.primary { background:var(--accent); border-color:var(--accent); color:var(--on-accent, #fff); }
   .ex-bw-line { margin-top: 4px; font-size: 12px; color: var(--text2); }
   .set-bw-cell { display: flex; align-items: center; justify-content: center; color: var(--text3); font-weight: 700; letter-spacing: 0.5px; }
@@ -12304,7 +12311,7 @@ const PENDING_KEY = 'overload_tracker_pending_v2';
 // On merge imports, these are preserved from local state.
 // On overwrite imports, these are replaced with the file's values.
 const SETTINGS_KEYS = ['pickerSearchScope','coworkReview','unit','tipsExpanded','tipsMode','maxWeightLb','maxWeightHard','alwaysConfirm','theme','autoSave','autoLoad','workoutControls',
-  'profile','dashboard','longPressConfirm','bodyComp','bodyCompUnit','muscleWeights','muscleWeightPreset',
+  'profile','dashboard','longPressConfirm','bpLog','bodyComp','bodyCompUnit','muscleWeights','muscleWeightPreset',
   'hiddenVars','hiddenMovements','customVariations','gyms','activeGymId','gymMemberships','glossaryHighlight','glossaryAsPage','settingsCollapse','lang',
   'readonly','warnStaleBodyweight','warnOtherBiometrics','biometricStaleDays','measureNag','rsFitAnim','heatAvatar','calcMode','ttsTips','ttsVoice','coachPersona','coachVoices','coachAuto','reflectPills','metronome','annunciation','plans','seededPlanIds','hrDevice',
   'hiddenCategories','cardioGoals','bioAutoLoad','sound','exerciseMedia','refView','stravaActivities','exerciseSetup','pinProfiles','stravaAutoLoad','uiFeedback','trackerPress','restCues','audioHeadphonesOnly','anatomyChart','planDefaults','trendExclude','hideBranding','favoritePlans','favoriteVars','avatar','planPickMinutes','splitPlan','program','meso','mediaWatched','brandMark','aiExport','glossaryRead','studyRead','studyPod','studyNudge','spUI','holdCue','cowork','podOptions','profileSavedAt','timelapse','planQueue','restCuePins','targetSort','fuzzySearch','rsAvatar','rsFigure','rsAvatars','rsFilter','stepLen','distUnit','exerciseNotes','exerciseMaxW','wtRungs','wtHideProj','appMilestones'];
@@ -12327,7 +12334,7 @@ const DEVICE_LOCAL_KEYS = new Set(['theme','themeChosen','sound','metronome','an
   'brandMark','hideBranding','maxWeightLb','maxWeightHard','warnStaleBodyweight','warnOtherBiometrics','biometricStaleDays','measureNag','rsFitAnim','heatAvatar','studyNudge','timelapse']);
 /* feat 962 — every one of these carries the time it was changed: `state.syncAt['unit']` for a setting, `state.syncAt['favoriteVars/<id>']` for one entry (a time without an entry = it was removed). Before, a push first
    took in the cloud copy whole, so a change made a second ago was undone by its own push, and a removal never reached the other device. saveState finds what changed by comparing with the last save, so no writer has to remember it. */
-const SYNC_ROWS = new Set(['gyms','customVariations','analysisRequests','planRequests','mediaSources','savedSupersets']);   // lists of rows with an id
+const SYNC_ROWS = new Set(['bpLog','gyms','customVariations','analysisRequests','planRequests','mediaSources','savedSupersets']);   // lists of rows with an id
 const SYNC_MAPS = new Set(['exerciseMedia','exerciseSetup','cardioGoals','favoritePlans','favoriteVars','hiddenVars','hiddenMovements','hiddenCategories','mediaWatched','glossaryRead','studyRead','studyPod',
   'logReview','periodReviews','sleepReviews','stepLen','exerciseNotes','exerciseMaxW','wtRungs','wtHideProj','appMilestones']);   // id → value
 const SYNC_COLLECTION_KEYS = new Set(['plans','bodyComp','stravaActivities','seededPlanIds',...SYNC_ROWS,...SYNC_MAPS]);   // plans, days and activities have their own rules in applyImport
@@ -12438,7 +12445,7 @@ function sessionTs(s) {
    gym, a measurement, a request, a look, a custom exercise. Putting it back also lifts its tombstone and stamps it newer than the delete, so the
    other device, which may have heard of the delete already, takes it back too. The trash itself stays on this device. Asking first is kept for wiping
    everything, for sets not saved yet when you change exercise (feat 499), and for readers who turned on hold-to-confirm. ---- */
-const TRASH_DAYS = 30, TRASH_MAX = 200, TRASH_LISTS = { gym: 'gyms', planreq: 'planRequests', ask: 'analysisRequests', look: 'rsAvatars', custom: 'customVariations' };
+const TRASH_DAYS = 30, TRASH_MAX = 200, TRASH_LISTS = { gym: 'gyms', planreq: 'planRequests', ask: 'analysisRequests', look: 'rsAvatars', custom: 'customVariations', bp: 'bpLog' };
 function trashList() { const cut = Date.now() - TRASH_DAYS * 864e5; return (Array.isArray(state.trash) ? state.trash : []).filter(e => e && e.id && e.data && new Date(e.at).getTime() >= cut); }
 function undoToast(msg, undo) { toast(msg, 8000, undo, t('Undo')); }
 function deleteWithUndo(kind, label, data, gone, back) {   // back: anything else that should return with Undo (a draft)
@@ -12471,7 +12478,7 @@ function removeExerciseFrom(session, varUuid, subUuid, back) {
   }, back);
 }
 function trashHtml() {
-  const L = trashList(), icon = { session: '🏋️', notes: '📝', plan: '📋', gym: '📍', body: '⚖️', planreq: '🤝', ask: '🔬', look: '🧍', custom: '✚' };
+  const L = trashList(), icon = { session: '🏋️', notes: '📝', plan: '📋', gym: '📍', body: '⚖️', planreq: '🤝', ask: '🔬', look: '🧍', custom: '✚', bp: '🩺' };
   return `<div style="font-size:13px;color:var(--text3);margin-bottom:8px;line-height:1.5;">${L.length ? t('Kept on this device for 30 days, then removed for good.') : t('Nothing deleted in the last 30 days.')}</div>
     ${L.length ? `<ul class="trash-list">${L.slice(0, _trashAll ? TRASH_MAX : 5).map(e => `<li><span>${icon[e.kind] || ''} ${escapeHtml(e.label)}<small>${escapeHtml(fmtAgo(e.at))}</small></span><button type="button" class="drawer-btn" data-trash-back="${escapeAttr(e.id)}">${t('Put back')}</button></li>`).join('')}</ul>` : ''}
     ${L.length > 5 && !_trashAll ? `<button type="button" class="drawer-btn" id="trash-all">${t('Show all {n}', { n: L.length })}</button>` : ''}`;
@@ -12588,6 +12595,7 @@ let state = {
   // ---- Body composition log (feat 24) — manual Garmin S2 scale entry ----
   bodyComp: [],        // [{date, weight, bodyFatPct, muscleMass, boneMass, bodyWaterPct, bmi, note, …girths (feat 220: neckCm/chestCm/waistCm/hipsCm/bicepsCm/thighCm/calfCm)}]
   bodyCompUnit: 'lb',  // display unit for body weight
+  bpLog: [],           // feat 972 — blood pressure: [{id, at, sys, dia, pulse, after, note, updatedAt}], mmHg; after: within 30 minutes of a workout
   // ---- Wireframe avatar (feat 220) — 'classic' keeps the original outline; 'profile' shapes it from gender/BMI/girths ----
   avatar: { style: 'classic', hat: 'none', hair: 'none' },
   // ---- Muscle volume weightings (feat 10/11) ----
@@ -12919,6 +12927,7 @@ function normalizeState() {
   // feat 261 — coerce the RPE/RIR mode to a known value; anything unset/legacy falls back to fully-off.
   if (['off','rpe','rir'].indexOf(state.workoutControls.rpeMode) === -1) state.workoutControls.rpeMode = 'off';
   if (!Array.isArray(state.bodyComp)) state.bodyComp = [];
+  state.bpLog = (Array.isArray(state.bpLog) ? state.bpLog : []).filter(r => r && typeof r.id === 'string' && !isNaN(Date.parse(r.at)) && bpOk(r.sys, r.dia, r.pulse));
   if (!Array.isArray(state.trendExclude)) state.trendExclude = []; // feat 165 — muscle groups excluded from the overall trend
   if (!state.favoritePlans || typeof state.favoritePlans !== 'object') state.favoritePlans = {}; // feat 178 — { planId: true }
   // feat 479 — the try-later queue: an ORDERED list of { id, at }. `at` is when you queued it, which is
@@ -21075,7 +21084,7 @@ function latestBodyCompWith(field) { return sortedBodyComp().find(e => e[field] 
    the scale readings, as before. */
 function bodyMeasures() {
   return [{ key: 'weightKg', label: 'Bodyweight', warn: 'bodyweight', scale: 1, core: 1 }, { key: 'bodyFatPct', label: 'Body Fat', warn: 'body fat', scale: 1 }, { key: 'muscleMassKg', label: 'Muscle', warn: 'muscle mass', scale: 1 },
-    { key: 'boneMassKg', label: 'Bone', warn: 'bone mass', scale: 1 }, { key: 'bodyWaterPct', label: 'Water', warn: 'body water', scale: 1 }]
+    { key: 'boneMassKg', label: 'Bone', warn: 'bone mass', scale: 1 }, { key: 'bodyWaterPct', label: 'Water', warn: 'body water', scale: 1 }, { key: 'bp', label: 'Blood pressure', bp: 1 }]
     .concat(GIRTH_FIELDS.map(g => ({ key: g.key, label: g.label, tape: 1 })), LENGTH_FIELDS.map(g => ({ key: g.key, label: g.label, len: 1, core: g.key === 'inseamCm' })), [{ key: 'heightCm', label: 'Height', profile: 1, core: 1 }]);
 }
 function measureNagSet(m) { const v = state.measureNag && state.measureNag[m.key]; return typeof v === 'number' && v >= 0 ? v : null; }
@@ -21083,13 +21092,13 @@ function measureNagDays(m) {
   const own = measureNagSet(m); if (own != null) return own;
   if (m.key === 'weightKg') return state.warnStaleBodyweight === false ? 0 : biometricStaleDays();
   if (m.scale) return state.warnOtherBiometrics === true ? biometricStaleDays() : 0;
-  return m.tape ? 30 : 365;
+  return m.tape || m.bp ? 30 : 365;
 }
 function measuresDue() {
   const out = [];
   bodyMeasures().forEach(m => { const n = measureNagDays(m); if (!(n > 0)) return;
     if (m.profile) { if (!(state.profile && state.profile.heightCm > 0)) out.push({ m, days: null }); return; }
-    const e = latestBodyCompWith(m.key);
+    const bp = m.bp && bpSorted()[0], e = m.bp ? bp && { date: bp.at } : latestBodyCompWith(m.key);   // feat 972
     if (!e) { if (m.scale || m.core || measureNagSet(m) > 0) out.push({ m, days: null }); return; }
     const d = Math.floor(daysSinceIso(e.date)); if (d > n) out.push({ m, days: d }); });
   return out;
@@ -21117,6 +21126,8 @@ function openMeasureNagSheet() {
 function measuresDueGo() {   // to where the due ones are entered: the Body page's form, or the profile when only the height is missing
   const due = measuresDue();
   if (due.length && due.every(x => x.m.profile)) { openSettingsDrawer(); toast(t('Height is in Settings, under Profile'), 4000); return; }
+  if (due.some(x => x.m.bp)) bpFormOpen = true;
+  if (due.length && due.every(x => x.m.bp)) { navTo('body'); requestAnimationFrame(() => document.getElementById('bp-card')?.scrollIntoView({ block: 'start' })); return; }
   bodyFormOpen = true; bodyFormTape = due.some(x => x.m.tape || x.m.len); bodyEditDate = null; navTo('body');
 }
 // Freshness warnings shown when a workout starts: bodyweight (if enabled) + other biometrics (opt-in).
@@ -51401,7 +51412,7 @@ function _setsIn(arr) { return arr.reduce((n, s) => n + (s.exercises || []).redu
 // settings = SETTINGS_KEYS minus the slices that have their own category, plus a fresh savedAt so a merge-import adopts them
 function _settingsSlice() {
   const o = { savedAt: new Date().toISOString() };
-  const own = new Set(['bodyComp', 'plans', 'stravaActivities', 'exerciseMedia', 'customVariations']);
+  const own = new Set(['bodyComp', 'bpLog', 'plans', 'stravaActivities', 'exerciseMedia', 'customVariations']);
   SETTINGS_KEYS.forEach(k => { if (!own.has(k) && k in state) o[k] = state[k]; });
   return o;
 }
@@ -51432,6 +51443,9 @@ function csvBodyComp() {
       b.neckCm ?? '', b.chestCm ?? '', b.waistCm ?? '', b.hipsCm ?? '', b.bicepsCm ?? '', b.thighCm ?? '', b.calfCm ?? ''].concat(_BODY_CM_MORE.map(k => b[k] ?? ''))));
   return rows;
 }
+function csvBp() {
+  return [['date', 'time', 'systolic_mmHg', 'diastolic_mmHg', 'pulse', 'after_training', 'note']].concat(bpSorted().reverse().map(r => [_dDay(r.at), _dTime(r.at), r.sys, r.dia, r.pulse ?? '', r.after ? 'yes' : '', r.note || '']));
+}
 function csvSleep() {
   const rows = [['date', 'sleep']];
   (state.sessions || []).filter(s => s.sleep).slice().sort((a, b) => new Date(a.date) - new Date(b.date)).forEach(s => rows.push([_dDay(s.date), s.sleep]));
@@ -51461,6 +51475,7 @@ function dataCats() {
   return [
     { key: 'workouts',   icon: '🏋️', label: 'Workouts',             n: sess.length,                  sub: _setsIn(sess) + ' sets', dates: sess.map(s => s.date),      json: () => ({ sessions: sess, deletedSessions: state.deletedSessions || [] }), csv: csvWorkouts },
     { key: 'bodycomp',   icon: '⚖️', label: 'Body composition',      n: bc.length,                    sub: '',                      dates: bc.map(b => b.date),        json: () => _withSaved({ bodyComp: bc }),    csv: csvBodyComp },
+    { key: 'bp',         icon: '🩺', label: 'Blood pressure',        n: bpSorted().length,            sub: '',                      dates: bpSorted().map(r => r.at),  json: () => _withSaved({ bpLog: state.bpLog || [] }), csv: csvBp },
     { key: 'sleep',      icon: '😴', label: 'Sleep notes',           n: sleepSess.length,             sub: '',                      dates: sleepSess.map(s => s.date), json: () => ({ sleep: sleepSess.map(s => ({ date: s.date, sleep: s.sleep })) }), csv: csvSleep },
     { key: 'strava',     icon: '🚴', label: 'Strava activities',     n: strava.length,                sub: '',                      dates: strava.map(a => a.startDate), json: () => _withSaved({ stravaActivities: strava }), csv: csvStrava },
     { key: 'plans',      icon: '📋', label: 'Plans',                 n: plans.length,                 sub: '',                      dates: [],                         json: () => _withSaved({ plans }),           csv: csvPlans },
@@ -51794,7 +51809,7 @@ const GIRTH_FIELDS = [
 ];
 // feat 915 - lengths, kept in the same dated entries as the girths (cm). The inseam sets the step length; all three are for the avatar's proportions.
 const LENGTH_FIELDS = [{ id: 'inseam', key: 'inseamCm', label: 'Inseam' }, { id: 'wingspan', key: 'wingspanCm', label: 'Arm span' }, { id: 'shoulderw', key: 'shoulderWidthCm', label: 'Shoulder width' }];
-// i18n-keys: Shoulders | Forearm | Wrist | Ankle | Inseam | Arm span | Shoulder width | Bodyweight | Body Fat | Muscle | Bone | Water | Height
+// i18n-keys: Blood pressure | Shoulders | Forearm | Wrist | Ankle | Inseam | Arm span | Shoulder width | Bodyweight | Body Fat | Muscle | Bone | Water | Height
 function girthUnit() { return state.bodyCompUnit === 'kg' ? 'cm' : 'in'; }
 function girthLabel(g) { return t(g.label); } // i18n-keys: Neck | Chest | Waist | Hips | Biceps | Thigh | Calf | Shoulders | Forearm | Wrist | Ankle
 function girthDisp(cm) {
@@ -51882,6 +51897,94 @@ function renderBodyTrends() {
   return `<div class="card-title" style="margin-top:6px;">📈 ${t('Body trends')}</div>
     <div class="bc-trends">${primCards}</div>
     ${girthCards ? `<details class="bc-trends-more"><summary>${t('Tape measurements')}</summary><div class="bc-trends">${girthCards}</div></details>` : ''}`;
+}
+
+/* feat 972 — BLOOD PRESSURE, and when to measure what. Readings are rows of state.bpLog (mmHg), so they sync, undo and export like the other lists;
+   they are NOT part of what goes to the AI channels (buildAppExportPayload names its fields). What the page judges is never one reading but the average
+   of the 7 days up to the latest one, on at least 3 days, against the European home limits (2024 ESC patient guide: 120/70 and 135/85). A reading
+   within 30 minutes of a workout is kept and left out of the average. 180/120 or more gets its own message at once. */
+const BP_LIMITS = { up: [120, 70], high: [135, 85], crisis: [180, 120] };
+const bpOk = (s, d, p) => Number.isInteger(s) && Number.isInteger(d) && s >= 60 && s <= 280 && d >= 30 && d <= 180 && s > d && (p == null || (Number.isInteger(p) && p >= 25 && p <= 240));
+const bpOver = (r, lim) => r.sys >= lim[0] || r.dia >= lim[1];
+let bpFormOpen = false, bpAll = false;
+function bpSorted() { return (state.bpLog || []).slice().sort((a, b) => Date.parse(b.at) - Date.parse(a.at)); }
+function bpAfterTraining(ms) {   // was a workout on, or over for less than 30 minutes?
+  return (state.sessions || []).some(s => { const start = Date.parse(s.date); if (!(start <= ms)) return false;
+    const end = Date.parse(s.endedAt) || (s.exercises || []).reduce((m, ex) => (ex.sets || []).reduce((n, x) => Math.max(n, Date.parse(x && x.ts) || 0), m), start);
+    return ms - end < 30 * 60000; });
+}
+function bpMean(rows) { const m = k => Math.round(rows.reduce((a, r) => a + r[k], 0) / rows.length); return rows.length ? { sys: m('sys'), dia: m('dia'), n: rows.length, days: new Set(rows.map(r => _localYmd(new Date(r.at)))).size } : null; }
+function bpWeek() {
+  const all = bpSorted().filter(r => !r.after); if (!all.length) return null;
+  const from = new Date(all[0].at); from.setHours(0, 0, 0, 0); from.setDate(from.getDate() - 6);
+  const rows = all.filter(r => Date.parse(r.at) >= from.getTime()), h = r => new Date(r.at).getHours(), avg = bpMean(rows);
+  return { avg, am: bpMean(rows.filter(r => h(r) < 12)), pm: bpMean(rows.filter(r => h(r) >= 17)), level: avg.days < 3 ? null : bpOver(avg, BP_LIMITS.high) ? 'high' : bpOver(avg, BP_LIMITS.up) ? 'up' : 'ok' };
+}
+function bpChartSvg() {   // one point a day, both numbers on one scale, the two home limits dashed
+  const by = new Map(); bpSorted().filter(r => !r.after).forEach(r => { const k = _localYmd(new Date(r.at)); by.set(k, (by.get(k) || []).concat(r)); });
+  const pts = [...by].map(([k, rows]) => ({ t: new Date(k + 'T00:00:00').getTime(), ...bpMean(rows) })).sort((a, b) => a.t - b.t).slice(-90); if (pts.length < 2) return '';
+  const W = 320, H = 130, lo = Math.min(60, ...pts.map(p => p.dia)) - 5, hi = Math.max(145, ...pts.map(p => p.sys)) + 5, t0 = pts[0].t, span = pts[pts.length - 1].t - t0;
+  const x = p => (6 + (p.t - t0) / span * (W - 46)).toFixed(1), y = v => (6 + (hi - v) / (hi - lo) * (H - 12)).toFixed(1), last = pts[pts.length - 1];
+  const line = (k, c) => `<polyline points="${pts.map(p => x(p) + ',' + y(p[k])).join(' ')}" fill="none" stroke="${c}" stroke-width="2"/>${pts.length < 32 ? pts.map(p => `<circle cx="${x(p)}" cy="${y(p[k])}" r="2.5" fill="${c}"/>`).join('') : ''}<text x="${W - 36}" y="${+y(last[k]) + 4}" font-size="12" fill="var(--text)">${last[k]}</text>`;
+  return `<svg class="bp-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${escapeAttr(t('Blood pressure by day'))}">${BP_LIMITS.high.map(v => `<line x1="6" x2="${W - 40}" y1="${y(v)}" y2="${y(v)}" stroke="var(--text3)" stroke-dasharray="4 3"/>`).join('')}${line('sys', 'var(--accent)')}${line('dia', '#2f9e8f')}</svg>
+    <div class="bc-trend-foot"><span>${appFont.fmt.date(new Date(t0))}</span><span>${appFont.fmt.date(new Date(last.t))}</span></div>
+    <div class="bp-note"><i style="background:var(--accent)"></i>${t('Upper number')} <i style="background:#2f9e8f"></i>${t('Lower number')} · ${t('Dashed: the home limits, 135 and 85')}</div>`;
+}
+const BP_HOW = () => [t('Measure in the morning, before breakfast, coffee, training and any blood pressure medicine, and again in the evening.'),
+  t('Wait at least 30 minutes after coffee, food, smoking or exercise. After a workout your blood pressure can read lower than usual for hours, so measure before you train.'),
+  t('Go to the toilet first. Then sit still for 5 minutes.'),
+  t('Sit with your back supported, your feet flat and your legs uncrossed. Rest your arm at the height of your heart, and do not talk.'),
+  t('Use an upper-arm monitor. The first time, measure both arms. After that, always use the arm that read higher.'),
+  t('Take two readings, 1 to 2 minutes apart.'),
+  t('Measure for 7 days in a row, or at least 3. One reading on its own says little.'),
+  t('If you are pregnant or have an irregular heartbeat, ask your doctor which monitor and which limits suit you.')];
+function measureHowHtml() {
+  const rows = [[t('Bodyweight'), t('In the morning, after the toilet and before you eat or drink, in the same amount of clothing. Compare one week with another, not one day with the next.')],
+    [t('Body fat, muscle and water'), t('Together with your weight, before training. Food, drink and sweat change what the scale reads, so follow the trend over weeks.')],
+    [t('Tape measurements'), t('In the morning before you eat, and not after training, when your muscles are swollen. Measure at the same spot with the tape just touching the skin.')],
+    [t('Resting heart rate'), t('Right after you wake up, still lying down, before coffee.')],
+    [t('Height and lengths'), t('In the morning, without shoes. You are a little shorter by the evening.')],
+    [t('Blood pressure'), t('In the morning before breakfast and training, and again in the evening. The full steps are under Blood pressure, below.')]];
+  return `<details class="card measure-how" id="measure-how"><summary>${t('🕗 The best time to measure')}</summary><dl>${rows.map(([a, b]) => `<dt>${escapeHtml(a)}</dt><dd>${escapeHtml(b)}</dd>`).join('')}</dl></details>`;
+}
+function bpCardHtml() {
+  const L = bpSorted(), w = bpWeek(), last = L[0], bp = r => r ? `${r.sys}/${r.dia}` : '—';
+  const tile = (label, r, sub) => `<div class="stat-tile"><div class="stat-label">${label}</div><div class="stat-value">${bp(r)}</div><div class="stat-sub">${sub || ''}</div></div>`, count = r => r ? t.n('{n} reading', '{n} readings', r.n, { n: r.n }) : '';
+  const say = { ok: t('✓ Your average is in the normal range for home readings, below 120/70.'), up: t('▲ Your average is 120/70 or more, but below 135/85. Doctors call this elevated. Mention it at your next visit.'), high: t('⚠ Your average is 135/85 or more, which counts as high at home. Show these readings to a doctor.') };
+  const inp = (id, label, ph) => `<label>${label}<input type="number" inputmode="numeric" enterkeyhint="next" id="${id}" placeholder="${ph}" min="0" step="1"></label>`;
+  const now = new Date(), local = _localYmd(now) + 'T' + String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+  return `<div class="card" id="bp-card"><div class="card-title">🩺 ${t('Blood pressure')}</div>
+    ${last && Date.now() - Date.parse(last.at) < 864e5 && bpOver(last, BP_LIMITS.crisis) ? `<div class="bp-crisis" role="alert">${t('This reading is very high. Rest for 5 minutes and measure again. If you have chest pain, back pain, shortness of breath, numbness, weakness, changed vision or trouble speaking, call the emergency number now. If it stays this high without any of these, call a doctor today, and do not train.')}</div>` : ''}
+    ${last ? `<div class="stats-grid">${tile(t('Latest'), last, last.pulse ? t('pulse {n}', { n: last.pulse }) : 'mmHg')}${tile(t('7-day average'), w && w.avg, count(w && w.avg))}${tile(t('Morning'), w && w.am, count(w && w.am))}${tile(t('Evening'), w && w.pm, count(w && w.pm))}</div>
+      <div class="bp-say" data-level="${w && w.level || ''}">${w && w.level ? say[w.level] : t('Measure on at least 3 days in one week to get an average you can trust.')}</div>${bpChartSvg()}` : `<div class="bp-note">${t('No readings yet. Add the two numbers from your monitor, and your pulse if it shows one.')}</div>`}
+    <button type="button" class="measure-due-btn ${bpFormOpen ? '' : 'primary'}" id="bp-add" aria-expanded="${bpFormOpen}">${bpFormOpen ? t('✕ Cancel') : t('+ Add blood pressure')}</button>
+    ${bpFormOpen ? `<div class="bp-form">${bpAfterTraining(Date.now()) ? `<div class="bp-note">${t('You trained less than 30 minutes ago. This reading will be saved but left out of your average.')}</div>` : ''}
+      ${[1, 2].map(i => `<fieldset><legend>${i === 1 ? t('First reading') : t('Second reading, 1 to 2 minutes later (optional)')}</legend>${inp('bp-s' + i, t('Upper number'), '120')}${inp('bp-d' + i, t('Lower number'), '80')}${inp('bp-p' + i, t('Pulse'), '60')}</fieldset>`).join('')}
+      <label>${t('Date and time')}<input type="datetime-local" id="bp-at" value="${local}" max="${local}"></label>
+      <label>${t('Note (optional)')}<input type="text" id="bp-note" maxlength="200" enterkeyhint="done"></label>
+      <button type="button" class="measure-due-btn primary" id="bp-save">${t('Save')}</button></div>` : ''}
+    <details class="measure-how" ${last ? '' : 'open'}><summary>${t('When and how to measure')}</summary><ol>${BP_HOW().map(x => `<li>${escapeHtml(x)}</li>`).join('')}</ol></details>
+    ${L.length ? `<ul class="bp-list">${L.slice(0, bpAll ? L.length : 6).map(r => `<li><span><b>${bp(r)}</b>${r.pulse ? ' · ' + t('pulse {n}', { n: r.pulse }) : ''}<small>${appFont.fmt.dateTime(new Date(r.at))}${r.after ? ' · ' + t('after training, not in the average') : ''}${r.note ? ' · ' + escapeHtml(r.note) : ''}</small></span><button type="button" class="eh-action-btn del" data-bp-del="${escapeAttr(r.id)}" aria-label="${escapeAttr(t('Delete {name}', { name: bp(r) }))}">${t('Del')}</button></li>`).join('')}</ul>${L.length > 6 && !bpAll ? `<button type="button" class="measure-due-btn" id="bp-all">${t('Show all {n}', { n: L.length })}</button>` : ''}` : ''}
+    <div class="bp-note">${t('GymTracker does not diagnose. The limits are the European ones for readings at home. American guidelines call 130/80 high. Never change your medicine because of these numbers without asking your doctor.')}</div></div>`;
+}
+function saveBp(main) {
+  if (roBlocked('save blood pressure')) return;
+  const num = id => { const v = document.getElementById(id).value.trim(); return v === '' ? null : Number(v); }, at = new Date(document.getElementById('bp-at').value), rows = [];
+  if (isNaN(at.getTime()) || at.getTime() > Date.now() + 60000) { toast(t('Pick a date and time that is not in the future')); return; }
+  for (const i of [1, 2]) { const [s, d, p] = ['bp-s', 'bp-d', 'bp-p'].map(k => num(k + i)); if (i === 2 && s == null && d == null && p == null) continue;
+    if (!bpOk(s, d, p)) { toast(t('Check the numbers: the upper one comes first and is the larger, for example 120 and 80')); document.getElementById('bp-s' + i).focus(); return; }
+    rows.push({ id: newUuid(), at: new Date(at.getTime() + (i - 1) * 1000).toISOString(), sys: s, dia: d, pulse: p }); }   // a second apart, so the two keep their order
+  const note = document.getElementById('bp-note').value.trim().slice(0, 200), after = bpAfterTraining(at.getTime());
+  rows.forEach(r => { if (note) r.note = note; if (after) r.after = true; r.updatedAt = new Date().toISOString(); });
+  state.bpLog = (state.bpLog || []).concat(rows); bpFormOpen = false; saveState(); logInfo('Blood pressure saved'); renderBody(main); toast(t('Blood pressure saved'));
+}
+function bindBp(main) {
+  main.querySelector('#bp-add')?.addEventListener('click', () => { bpFormOpen = !bpFormOpen; renderBody(main); if (bpFormOpen) document.getElementById('bp-s1')?.focus(); });
+  main.querySelector('#bp-save')?.addEventListener('click', () => saveBp(main));
+  main.querySelector('#bp-all')?.addEventListener('click', () => { bpAll = true; renderBody(main); });
+  main.querySelectorAll('[data-bp-del]').forEach(b => b.addEventListener('click', () => holdFirst(b).then(ok => {
+    const r = (state.bpLog || []).find(x => x.id === b.dataset.bpDel); if (!ok || !r || roBlocked('delete a reading')) return;
+    deleteWithUndo('bp', `${r.sys}/${r.dia}, ${appFont.fmt.date(new Date(r.at))}`, r, () => { state.bpLog = state.bpLog.filter(x => x.id !== r.id); }); })));
 }
 
 function renderBody(main) {
@@ -51977,6 +52080,8 @@ function renderBody(main) {
     </div>`;
   }
 
+  html += measureHowHtml() + bpCardHtml();   // feat 972
+
   // History list
   if (entries.length) {
     html += `<div class="card-title" style="margin-top:6px;">${t('History')}</div>`;
@@ -52042,6 +52147,7 @@ function renderBody(main) {
     const rd = new FileReader(); rd.onload = () => importBiometrics(String(rd.result || '')); rd.readAsText(f);
   });
   main.querySelector('#bc-save-btn')?.addEventListener('click', () => saveBodyEntry(main));
+  bindBp(main);   // feat 972
   main.querySelectorAll('[data-bc-edit]').forEach(b => b.addEventListener('click', () => {
     bodyEditDate = b.dataset.bcEdit; bodyFormOpen = true; renderBody(main);
   }));
@@ -57954,7 +58060,7 @@ document.addEventListener('keydown', e => {
 document.addEventListener('click', uiTapFeedback, true);
 
 // feat 53 — single source of truth for the build stamp; auto-rewritten by the .githooks pre-commit hook.
-const APP_BUILD = 'build 688 · 2026-12-26 09:35';
+const APP_BUILD = 'build 689 · 2026-12-26 18:51';
 
 /* ============================================================
    REST TIMER RUNTIME (feat 51) — global bar + 1s tick.
