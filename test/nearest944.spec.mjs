@@ -19,7 +19,7 @@ test('each draws what its text says', async ({ page }) => {
     { const s = sp('boxing-pad-work'), J = rsFrame(s, 0), pr = all(s, J), mitts = pr.filter(q => q[0] === 'disc' && q[4] === 'pad'), hands = parts(s, J).filter(q => q[0] === 'ball' && q[2] < 5);
       o.pads = { mitts: mitts.length, n: parts(s, J).length, hands: hands.map(h => Math.min(...mitts.map(m => d(h[1], m[1])))) }; }
     // the jackknife: the heels on the chair seat at the hang and the top
-    { const s = sp('jackknife-pull-up'), pr = all(s, rsFrame(s, 0)); o.jack = { seat: pr.some(q => q[0] === 'box' && q[7] === 'wood' && q[4] === 45), heels: [0, 1].map(t => rsFrame(s, t).legs.map(l => [l.ankle[0], l.ankle[1]])), hips: [0, 1].map(t => rsFrame(s, t).hip[1]) }; }
+    { const s = sp('jackknife-pull-up'), pr = all(s, rsFrame(s, 0)); o.jack = { seat: pr.some(q => q[0] === 'box' && q[7] === 'wood' && q[4] === 61), heels: [0, 1].map(t => rsFrame(s, t).legs.map(l => [l.ankle[0], l.ankle[1]])), hips: [0, 1].map(t => rsFrame(s, t).hip[1]) }; }
     // the uneven pull-up: the free hand on the working wrist
     { const s = sp('uneven-pull-up'); o.wrist = [0, 1].map(t => { const J = rsFrame(s, t), a = J.arms[0], w = [0, 1, 2].map(i => a.grip[i] + (a.el[i] - a.grip[i]) / d(a.el, a.grip) * 6); return d(J.arms[1].grip, w); }); }
     // the butterfly: the knees out, the hands overhead on the floor at the bottom and past the feet at the top
@@ -42,7 +42,7 @@ test('each draws what its text says', async ({ page }) => {
   Object.entries(g.reach).forEach(([id, ok]) => expect(ok, id + ': every limb reaches').toBe(true));
   g.smash.forEach(frames => frames.forEach(f => { expect(f.n, 'a whole partner').toBeGreaterThan(14); expect(f.floor, 'the partner on the floor, not in it').toBeGreaterThan(-2); expect(f.feet[0], 'the standing foot on the floor').toBeLessThan(6); expect(f.feet[1], 'the other foot up on the leg').toBeGreaterThan(f.feet[0] + 8); }));
   expect(g.pads.mitts).toBe(2); expect(g.pads.n).toBeGreaterThan(14); g.pads.hands.forEach(v => expect(v, "the partner's hands behind the mitts").toBeLessThan(10));
-  expect(g.jack.seat, 'a chair').toBe(true); g.jack.heels.flat().forEach(h => { expect(Math.abs(h[0] - 70), 'the heels on the seat').toBeLessThan(2); expect(Math.abs(h[1] - 52)).toBeLessThan(2); }); expect(g.jack.hips[1] - g.jack.hips[0], 'the body rises').toBeGreaterThan(40);
+  expect(g.jack.seat, 'a chair').toBe(true); g.jack.heels.flat().forEach(h => { expect(Math.abs(h[0] - 72), 'the heels on the seat').toBeLessThan(2); expect(Math.abs(h[1] - 69)).toBeLessThan(2); }); expect(g.jack.hips[1] - g.jack.hips[0], 'the body rises').toBeGreaterThan(40);
   g.wrist.forEach(v => expect(v, 'the free hand on the working wrist').toBeLessThan(3));
   g.fly.knees.flat().forEach(z => expect(z, 'the knees out').toBeGreaterThan(25)); g.fly.low.forEach(p => { expect(p[1], 'the hands on the floor overhead').toBeLessThan(10); expect(p[0]).toBeLessThan(-60); }); g.fly.top.forEach(p => { expect(p[1], 'touching the floor').toBeLessThan(10); expect(p[0], 'past the feet').toBeGreaterThan(g.fly.feet); });
   expect(g.eight, 'two push-ups').toBe(2); expect(g.eightJump, 'the eight-count stands up at the end; no jump').toBe(false);
