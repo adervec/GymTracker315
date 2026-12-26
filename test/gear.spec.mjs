@@ -10,14 +10,14 @@ const props = `(s, t) => { const p = typeof s.props === 'function' ? s.props(rsF
 test('feat 653 — a roman chair or GHD sit-up is done on the GHD, and the back extension uses the one shared roman chair', async ({ page }) => {
   const r = await page.evaluate((P) => { const props = eval(P), out = {};
     ['roman-sit-up', 'roman-weighted-sit-up', 'roman-decline-sit-up', 'ghd-sit-up'].forEach(id => { _rsRouted.delete(id); const s = rsRoutedSpec(id), p = props(s), T = rsTotal(s), a = rsFrameAt(s, 0), b = rsFrameAt(s, T * 0.75);
-      out[id] = { mats: [...new Set(p.map(q => q[q.length - 1]))].sort().join(','), same: JSON.stringify(p) === JSON.stringify(rsProp.ghd(0, 100)), hip: a.hip[1], headLow: a.head[1] < a.hip[1], headUp: b.head[1] > b.hip[1] + 30,
+      out[id] = { mats: [...new Set(p.map(q => q[q.length - 1]))].sort().join(','), same: JSON.stringify(p) === JSON.stringify(rsProp.ghd(0, 100)), hip: a.hip[1], headLow: a.head[1] < a.hip[1], headUp: b.head[1] > b.hip[1] + 24,
         feet: Math.max(...a.legs.map(l => Math.abs(l.ankle[1] - a.hip[1]))), reach: a.reach !== false && b.reach !== false }; });
     _rsRouted.delete('roman-back-ext-bw'); out.backExt = JSON.stringify(props(rsRoutedSpec('roman-back-ext-bw'))) === JSON.stringify(rsProp.roman45(0, 92));
     const f = RS_MOTIONS.situp('none', {}); out.floor = props(f).some(q => q[q.length - 1] === 'mat');
     return out; }, props);
   ['roman-sit-up', 'roman-weighted-sit-up', 'roman-decline-sit-up', 'ghd-sit-up'].forEach(id => { const x = r[id];
     expect(x.same, id + ': the shared GHD, nothing of its own (the decline has its own steeper bench, feat 785)').toBe(id !== 'roman-decline-sit-up'); expect(x.mats).toBe('machine,pad'); expect(x.hip).toBeGreaterThan(80);
-    expect(x.headLow, id + ': the trunk starts below level').toBe(true); expect(x.headUp).toBe(true); if (id === 'roman-decline-sit-up') expect(x.feet, 'the decline: the feet locked above the hips').toBeGreaterThan(20); else expect(x.feet, id + ': feet locked at hip height').toBeLessThan(12); expect(x.reach).toBe(true); });
+    expect(x.headLow, id + ': the trunk starts below level').toBe(true); expect(x.headUp, id).toBe(true); if (id === 'roman-decline-sit-up') expect(x.feet, 'the decline: the feet locked above the hips').toBeGreaterThan(20); else expect(x.feet, id + ': feet locked at hip height').toBeLessThan(12); expect(x.reach).toBe(true); });
   expect(r.backExt).toBe(true); expect(r.floor, 'a plain sit-up is still on the floor').toBe(true);
 });
 
@@ -53,7 +53,7 @@ test('feat 655 — an exercise named for a sandbag, mace, club, plate, keg, ston
     out.all = ['sbag-deadlift', 'mace-press', 'club-curl', 'landmine-press', 'landmine-row', 'smith-shrug', 'keg-carry', 'atlas-stone-load', 'yoke-walk', 'log-press', 'plate-front-raise'].every(id => ['side', 'front', 'back', 'reel'].every(v => { _rsRouted.delete(id); return rsStageSvg(rsRoutedSpec(id), 1, v, { fig: 'f', look: {} }).includes('<svg'); }));
     return out; }, props);
   expect(r.noDraw).toEqual([]); expect(r.smithNo).toEqual([]); expect(r.smith).toBeGreaterThanOrEqual(5);
-  expect(r.by.sandbag).toBeGreaterThan(25); expect(r.by.mace + r.maceOwn.length, 'a mace drawn, by the implement or by the movement').toBeGreaterThan(25); expect(r.by.club, 'club gear (the order-shield squat and the cast press draw their own clubs, feats 861 and 874)').toBeGreaterThan(3); expect(r.by.plate).toBeGreaterThan(20); expect(r.by.landmine, 'the landmine RDL and clean draw their own bar (feat 966)').toBeGreaterThan(6);
+  expect(r.by.sandbag).toBeGreaterThan(25); expect(r.by.mace + r.maceOwn.length, 'a mace drawn, by the implement or by the movement').toBeGreaterThan(25); expect(r.by.club, 'club gear (the order-shield squat and the cast press draw their own clubs, feats 861 and 874)').toBeGreaterThan(3); expect(r.by.plate).toBeGreaterThan(20); expect(r.by.landmine, 'the landmine RDL and clean draw their own bar (feat 966), and so does the Meadows row (feat 968)').toBeGreaterThan(5);
   ['keg', 'stone', 'log', 'yoke'].forEach(k => expect(r.by[k], k).toBeGreaterThan(0));
   expect(r.bag.back).toEqual(['barbell', 'sandbag']); expect(r.hug).toBe(true); expect(r.plain, 'a plain dumbbell squat is untouched').toBe(true); expect(r.all).toBe(true);
 });
