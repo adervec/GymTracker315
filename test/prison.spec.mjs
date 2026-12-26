@@ -54,7 +54,7 @@ test('a part-range exercise stays in its part of the range', async ({ page }) =>
   expect(r.prisoner[0], 'the prisoner push-up goes all the way down').toBe(r.push[0]); expect(r.prisoner[1], 'and comes only halfway up').toBeLessThanOrEqual(mid(r.push) + 1);
   expect(r.half[1], 'the half push-up goes all the way up').toBe(r.push[1]); expect(r.half[0], 'and only halfway down').toBeGreaterThanOrEqual(mid(r.push) - 1);
   expect(r.halfHspu[1]).toBe(r.hspu[1]); expect(r.halfHspu[0]).toBeGreaterThanOrEqual(mid(r.hspu) - 1);
-  expect(r.halfSquat[1]).toBe(r.squat[1]); expect(r.halfSquat[0], 'the half squat stops well above the full squat').toBeGreaterThan(r.squat[0] + 15);
+  expect(r.halfSquat[1]).toBe(r.squat[1]); expect(r.halfSquat[0], 'the half squat stops with the thighs level, as its text says (feat 965)').toBeGreaterThan(45);
   expect(r.halfPistol[1]).toBe(r.pistol[1]); expect(r.halfPistol[0], 'the half one-leg squat stops well above the pistol').toBeGreaterThan(r.pistol[0] + 20);
   expect(r.halfPull[1]).toBe(r.pull[1]); expect(r.halfPull[0], 'the half pull-up starts halfway up').toBeGreaterThanOrEqual(mid(r.pull) - 1);
   expect(r.partial[1], 'the partial leg raise keeps the feet well below the hips').toBeLessThan(r.hang[0] - 40); expect(r.raise[1], 'where the full one brings them level').toBeGreaterThan(r.hang[0]);

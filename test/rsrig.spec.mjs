@@ -141,14 +141,14 @@ test('feat 626 — a name changes the picture: kneeling, wall, ball, preacher, d
     const hk = S(ids[0]), kp = S(ids[1]), ks = S(ids[2]), ws = S(ids[3]), pc = S(ids[4]), dp = S(ids[5]), pu = RS_MOTIONS['push-up']('none', {}), ac = S(ids[6]), sb = S(ids[7]), sl = S(ids[8]);
     const bb = RS_MOTIONS['bench-press']('dumbbell', { ball: 1 }); bb.rig = true; rsApplyMods(bb, { ball: 1 });
     const h0 = rsFrame(hk, 0), k0 = rsFrame(ks, 0), k1 = rsFrame(ks, 1), w0 = rsFrame(ws, 0), a0 = rsFrame(ac, 0), a1 = rsFrame(ac, 1), p0 = rsFrame(pc, 0), hold = ws.phases.find(x => x.id === 'bottom');
-    return { bad, half: hk.low && hk.low.kind, rearKnee: h0.xf(h0.legs[1].knee)[1], kpHip: rsFrame(kp, 0).hip[1], kpKinds: kinds(kp, 0), ksKnee: Math.max(k0.legs[0].knee[1], k1.legs[0].knee[1]), ksRise: k1.hip[1] - k0.hip[1],
+    return { bad, half: hk.low && hk.low.kind, rearKnee: h0.xf(h0.legs[0].knee)[1], kpHip: rsFrame(kp, 0).hip[1], kpKinds: kinds(kp, 0), ksKnee: Math.max(k0.legs[0].knee[1], k1.legs[0].knee[1]), ksRise: k1.hip[1] - k0.hip[1],
       wsHold: [hold.sec, hold.label], wsLevel: Math.abs(w0.legs[0].hip[1] - w0.legs[0].knee[1]), wsKinds: kinds(ws, 0), pcKinds: kinds(pc, 0), pcFwd: p0.arms[0].el[0] - p0.arms[0].sh[0],
       dpKinds: kinds(dp, 0), dpUp: rsFrame(dp, 0).arms[0].grip[1] - rsFrame(pu, 0).arms[0].grip[1], alt: ac.alt, altGap: [a0.arms[0].grip[1] - a0.arms[1].grip[1], a1.arms[0].grip[1] - a1.arms[1].grip[1]],
       sbKinds: kinds(sb, 0), bbKinds: kinds(bb, 0.5), seat: sl.low && sl.low.kind };
   });
   expect(r.bad, 'every variant draws from every side').toEqual([]);
   expect(r.half).toBe('half');
-  expect(r.rearKnee, 'the rear knee is on the floor').toBeLessThan(9);
+  expect(r.rearKnee, 'the rear knee is on the floor').toBeLessThan(9);   // feat 965 — the knee on the side of the weight
   expect(r.kpHip, 'a kneeling pulldown has no seat').toBeCloseTo(50.2, 1);
   expect(r.kpKinds).not.toContain('box:pad');
   expect(r.ksKnee, 'the kneeling squat keeps its knees down').toBeLessThan(9);
@@ -225,7 +225,7 @@ test('feat 626 — no joint or foot jumps in one frame, in any of the movement t
       for (let i = 4; i < d.length - 4; i++) { const q = [d[i - 4], d[i - 3], d[i - 2], d[i + 2], d[i + 3], d[i + 4]].sort((x, y) => x - y), nb = (q[2] + q[3]) / 2; if (d[i] > 3.5 && d[i] > nb * 2.5 + 1.5 && d[i] >= d[i - 1] && d[i] >= d[i + 1]) out.push(m + ' ' + (i / 60).toFixed(2) + 's ' + who[i] + ' ' + d[i].toFixed(1) + 'cm'); }
       if (T === full && m !== 'tire-flip') { const e = dist(pts(rsFrameAt(spec, T - 1 / 60)), pts(rsFrameAt(spec, 0))); if (e[0] > 6) out.push(m + ' loop ' + e[1] + ' ' + e[0].toFixed(1) + 'cm'); } });   // feat 633 — the box jump steps back down, so every loop closes; feat 877: the tire flip travels a tire on per rep, tire and lifter together
     return { n: names.length, out }; });
-  expect(r.n).toBe(136);   // feat 905: + the bare foot; feat 945: + the tire flip machine; feat 955: + the face, the hand, one small muscle at a time; feat 963: + the shoulder, floor and leg drills, the one-hand lift and the hang on the hands
+  expect(r.n).toBe(137);   // feat 965: + the pendulum squat; feat 905: + the bare foot; feat 945: + the tire flip machine; feat 955: + the face, the hand, one small muscle at a time; feat 963: + the shoulder, floor and leg drills, the one-hand lift and the hang on the hands
   expect(r.out).toEqual([]);
 });
 
