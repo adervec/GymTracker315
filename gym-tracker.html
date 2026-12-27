@@ -5038,6 +5038,19 @@ body.workout-active.on-workout-page .topbar-shortcut-row { display: flex; } /* f
 
   /* feat 468 — Rucking. Tiles, the next-step card, then the sortable history (feat 456's house table). */
   .ruck-page { padding: 4px 0 20px; }
+  .run-page { max-width: 720px; margin: 0 auto; }
+  .run-bars { display: flex; gap: 2px; height: 130px; align-items: stretch; margin-top: 8px; }
+  .run-bar { flex: 1; min-width: 0; padding: 0 1px; border: 0; border-bottom: 1px solid var(--border2); background: none; display: flex; align-items: flex-end; cursor: pointer; border-radius: 4px 4px 0 0; }
+  .run-bar i { display: block; width: 100%; background: var(--accent); opacity: 0.55; border-radius: 4px 4px 0 0; }
+  .run-bar.on { background: var(--bg3); } .run-bar.on i { opacity: 1; }
+  .run-week { font-size: 14px; color: var(--text); margin-top: 8px; line-height: 1.4; }
+  .run-note { font-size: 13px; line-height: 1.5; color: var(--text2); background: var(--bg3); border: 1px solid var(--border2); border-radius: 9px; padding: 10px 12px; margin-bottom: 12px; }
+  .run-year summary { display: flex; gap: 14px; align-items: center; min-height: 44px; cursor: pointer; font-size: 14px; color: var(--text2); } .run-year summary b { color: var(--text); }
+  .run-year summary::before { content: '▸'; } .run-year[open] summary::before { content: '▾'; }
+  .run-month { display: grid; grid-template-columns: 1.3fr 1fr 0.6fr 1fr; gap: 8px; padding: 7px 0; border-top: 1px solid var(--border); font-size: 13px; font-variant-numeric: tabular-nums; }
+  .run-month > :not(:first-child) { text-align: end; } .run-head { font-size: 12px; color: var(--text3); border-top: 0; }
+  .photo-tile { display: flex; gap: 12px; align-items: center; min-height: 56px; margin-bottom: 12px; padding: 10px 12px; background: var(--bg3); border: 1px solid var(--border2); border-radius: 9px; color: var(--text); text-decoration: none; }
+  .photo-tile span { font-size: 24px; } .photo-tile small { display: block; font-size: 12px; line-height: 1.4; color: var(--text2); font-weight: 400; }
   .ruck-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin-bottom: 12px; }
   .ruck-tile { background: var(--bg3, #131313); border: 1px solid var(--border2); border-radius: 9px; padding: 10px 12px; }
   .ruck-tile-v { font-size: 19px; font-weight: 800; color: var(--text, #fff); line-height: 1.2; }
@@ -12187,17 +12200,17 @@ const RUN_SHARE = { calves: [1, 1], quads: [0.8, 0.8], hamstrings: [0.5, 0.8], g
 const RUN_COST = 0.45, RUN_WINDOW_H = 56 * 24;
 const runLegsOn = () => state.runRecovery !== false;
 // Every run of the last 8 weeks, once: a run typed in by hand that the watch also sent is the same run.
-function recentRuns(nowMs) {
+function recentRuns(nowMs, hours = RUN_WINDOW_H) {
   const all = [];
   (state.sessions || []).forEach(s => { if (!s) return;
     (s.exercises || []).forEach(ex => { const c = ex.cardio; if (!c || !Object.hasOwn(RUN_VARS, ex.varUuid)) return;
       const min = c.sec > 0 ? c.sec / 60 : +c.elapsedMin; if (!(min > 0)) return;
       const d = new Date(s.date), own = c.ts && !s.stravaId ? new Date(c.ts) : null, ms = (own && own.toDateString() === d.toDateString() ? own : d).getTime();
-      const h = (nowMs - ms) / 3600000; if (!(h >= 0 && h <= RUN_WINDOW_H)) return;
+      const h = (nowMs - ms) / 3600000; if (!(h >= 0 && h <= hours)) return;
       const km = +c.distance > 0 ? toDistanceUnit(+c.distance, c.distanceUnit || 'km', 'km') : 0, alone = s.exercises.length === 1 && s.hr;   // a lifting day's heart rate says nothing about the run in it
       all.push({ ms, h, min: Math.min(min, 1440), km, kind: ex.varUuid, fed: !!s.stravaId, hr: alone && +s.hr.avg > 0 ? +s.hr.avg : 0, top: alone && +s.hr.max > 0 ? +s.hr.max : 0, rpe: +c.effort > 0 ? Math.min(10, +c.effort) : 0 }); }); });
   const fed = all.filter(x => x.fed), day = x => new Date(x.ms).toDateString();   // typed in between half an hour before the watch's start and three hours after the end
-  const runs = all.filter(x => x.fed || !fed.some(y => day(y) === day(x) && x.ms > y.ms - 18e5 && x.ms < y.ms + y.min * 6e4 + 108e5 && Math.abs(x.min - y.min) <= 0.25 * y.min));
+  const runs = all.filter(x => x.fed || !fed.some(y => x.ms > y.ms - 18e5 && x.ms < y.ms + y.min * 6e4 + 108e5 && day(y) === day(x) && Math.abs(x.min - y.min) <= 0.25 * y.min));
   const p95 = a => a.length ? a.sort((x, y) => x - y)[Math.min(a.length - 1, Math.floor(0.95 * a.length))] : 0;
   const hard = Math.max(p95(runs.filter(x => x.hr).map(x => x.hr)), 0.88 * p95(runs.filter(x => x.top).map(x => x.top))), pace = {};   // someone who only runs easy has no hard run to compare with; the peak heart rate helps there
   runs.forEach(x => { if (x.km) (pace[x.kind] = pace[x.kind] || []).push(x.km / x.min); });
@@ -37882,7 +37895,7 @@ const PAGES = {
   // ever just a nav list. Browsing happens in the compact nav-tree popover; the breadcrumb shows where you are.
   home:    { title:'GymTracker315', emoji:'🏠', kind:'menu', parent:null,    children:['train','study','settings'], primary:'workout' },
   train:   { title:'Train',   emoji:'🏋️', kind:'menu', parent:'home',  children:['reflect','execute','prepare'], primary:'workout' },
-  reflect: { title:'Reflect', emoji:'📊', kind:'menu', parent:'train', children:['log','summary','focus','archetypes','history','trends','volume','achievements','constellation','replay','progression','ruck','analysis'], primary:'log' },
+  reflect: { title:'Reflect', emoji:'📊', kind:'menu', parent:'train', children:['log','summary','focus','archetypes','history','trends','volume','achievements','constellation','replay','progression','running','ruck','analysis'], primary:'log' },
   execute: { title:'Execute', emoji:'⚡', kind:'menu', parent:'train', children:['workout','exercise','plan-detail'], primary:'workout' },   // feat 917 - the HIIT page left the menu: intervals are started from an exercise (the page is still at navTo('hiit'))
   prepare: { title:'Prepare', emoji:'🧰', kind:'menu', parent:'train', children:['gyms','body','equipment','plan-creator','split-planner'], primary:'gyms' },
   study:   { title:'Study',   emoji:'📚', kind:'menu', parent:'home',  children:['reference','media-gallery','glossary','anatomy','advice'], primary:'reference' },
@@ -37902,6 +37915,7 @@ const PAGES = {
   analysis:    { title:'Analysis',          emoji:'🔬', kind:'leaf', parent:'reflect', render:m=>renderAnalysisPage(m) }, // feat 450 — cowork-answered analysis-request queue
   replay:      { title:'Replay',           emoji:'⏪', kind:'leaf', parent:'reflect', render:m=>renderReplayPage(m) }, // feat 219
   progression: { title:'Progression',      emoji:'🚀', kind:'leaf', parent:'reflect', render:m=>renderProgressionPage(m) }, // feat 233
+  running:     { title:'Running',          emoji:'🏃', kind:'leaf', parent:'reflect', render:m=>renderRunningPage(m) }, // feat 974
   ruck:        { title:'Rucking',           emoji:'🎒', kind:'leaf', parent:'reflect', render:m=>renderRuckPage(m) }, // feat 468 — loaded-carry progression
   gyms:        { title:'Gyms',             emoji:'📍', kind:'leaf', parent:'prepare', tab:'gyms', render:m=>renderGymsTab(m) },
   body:        { title:'Body',             emoji:'🧍', kind:'leaf', parent:'prepare', tab:'body', render:m=>renderBody(m) },
@@ -37938,7 +37952,7 @@ function pageDef(id) { return PAGES[id] || PAGES.workout; }
 function pageTitle(id) {
   const d = PAGES[id]; if (!d) return id;
   return t(d.title);
-  // i18n-keys: GymTracker315 | Train | Reflect | Execute | Prepare | Study | Settings | Workout | Log | Summary | Fitness Focus | Fitness Archetypes | History | Trends | Volume | Achievement Paths | Constellation | Analysis | Replay | Progression | Rucking | Gyms | Body | Exercise | Plan Detail | HIIT Blocks | Equipment | Plan Creator | Split Planner | Reference | Glossary | Anatomy | Advice | Media Gallery | Profile | Cosmetic | Preferences | Session | Metronome & Cues | Library | Device | Analytics | Coach Voice | Data | Cowork & Sync | Help | About
+  // i18n-keys: GymTracker315 | Train | Reflect | Execute | Prepare | Study | Settings | Workout | Log | Summary | Fitness Focus | Fitness Archetypes | History | Trends | Volume | Achievement Paths | Constellation | Analysis | Replay | Progression | Running | Rucking | Gyms | Body | Exercise | Plan Detail | HIIT Blocks | Equipment | Plan Creator | Split Planner | Reference | Glossary | Anatomy | Advice | Media Gallery | Profile | Cosmetic | Preferences | Session | Metronome & Cues | Library | Device | Analytics | Coach Voice | Data | Cowork & Sync | Help | About
 }
 // feat 191 — the Reference page lives in #panel-reference; every other page lives in #panel-tracker. Called from
 // renderCurrentPage (after currentPage is set) so the right panel is surfaced for whatever page we land on.
@@ -45325,6 +45339,89 @@ const RUCK_SORTS = {
   date: e => new Date(e.date).getTime(), load: e => e.loadKg, dist: e => e.distanceKm || 0,
   pace: e => e.paceMinPerKm || Infinity, work: e => e.workKgKm, mins: e => e.minutes,
 };
+/* ============================================================
+   feat 974 — THE RUNNING PAGE. Distance by week, the longest run against the last 30 days, fitness with lifting counted, and older runs as
+   totals by month. The arithmetic is running.js, shared with Run315 (one original: CoworkSyncHub/running.js; CI takes the newest before the
+   tests). It is loaded when this page opens and never at start: if it is missing or breaks, this page says so and everything else goes on.
+   Stores nothing. No race predictions, no training paces, and no second tiredness score: readiness is the one number for that.
+   ============================================================ */
+let _runMath = null, _runTry = 0, _runWeek = 11;   // a second try needs a new address: the browser remembers that the first one failed
+const LIFT_LOAD_PER_RPE_HOUR = 10;   // as Run315 counts a gym session: hours × 10 × (mean set RPE − 2), RPE 7 when none was logged. Good to about a third either way
+function runActivities(runs) {
+  const TYPE = { 'c0ad0015-0015-4015-8015-000000000015': 'trail_running', '41cb3500-9d9d-40e1-ac39-3b3f05fdecc2': 'treadmill_running' }, out = runs.map(x => ({ type: TYPE[x.kind] || 'running', start: new Date(x.ms), distance_m: x.km ? x.km * 1000 : null, moving_s: x.min * 60, avg_hr: x.hr || null }));
+  const cut = Date.now() - 400 * 864e5;   // the curve looks back a year
+  (state.sessions || []).forEach(s => { if (!s) return; const at = new Date(s.date), t0 = at.getTime(); if (!(t0 > cut && t0 <= Date.now())) return;
+    let cardio = 0, sets = 0; const rpe = [];
+    (s.exercises || []).forEach(ex => { const c = ex.cardio, min = c ? Math.min(1440, +c.elapsedMin || 0) : 0;
+      if (c) { cardio += min; if (min > 0 && !Object.hasOwn(RUN_VARS, ex.varUuid)) out.push({ type: 'cardio', start: at, distance_m: null, moving_s: min * 60, avg_hr: s.exercises.length === 1 && s.hr && +s.hr.avg > 0 ? +s.hr.avg : null }); return; }
+      (ex.sets || []).forEach(x => { sets++; const p = setRpe(x); if (p != null) rpe.push(p); }); });
+    if (!sets) return;
+    const span = (new Date(s.endedAt || NaN).getTime() - t0) / 6e4, min = Math.max(0, Math.min(240, span > 0 ? span : sets * 3) - cardio);
+    out.push({ type: 'strength_training', start: at, load: min / 60 * LIFT_LOAD_PER_RPE_HOUR * Math.max(1, (rpe.length >= 3 ? rpe.reduce((a, b) => a + b, 0) / rpe.length : 7) - 2) }); });
+  return out;
+}
+function runMonths(runs) {   // newest first: { key: '2026-12', km, n, longest }
+  const by = {};
+  runs.forEach(x => { const k = _localYmd(new Date(x.ms)).slice(0, 7), m = by[k] = by[k] || { key: k, km: 0, n: 0, longest: 0 }; m.km += x.km; m.n++; m.longest = Math.max(m.longest, x.km); });
+  return Object.values(by).sort((a, b) => a.key < b.key ? 1 : -1);
+}
+const runDist = (km, max = 1) => appFont.fmt.distance(km * 1000, max);
+function renderRunningPage(main) {
+  const runs = recentRuns(Date.now(), Infinity).sort((a, b) => a.ms - b.ms);
+  if (!runs.length) {
+    main.innerHTML = `<div class="run-page"><div class="empty">${t('No runs yet. Runs from your watch arrive here by themselves once cloud sync and the AI runner are on, or you can log one by hand.')}<br><br><button class="measure-due-btn primary" id="run-log">${t('🏃 Log a run')}</button></div></div>`;
+    main.querySelector('#run-log').addEventListener('click', () => startExerciseFromSuggestion('c0ad0010-0010-4010-8010-000000000010'));
+    return;
+  }
+  const failed = e => { logError('Running page', e); if (currentPage === 'running') { main.innerHTML = `<div class="run-page"><div class="empty">${t('The Running page could not open. The rest of the app still works, and your runs are safe. Try again when you are online.')}<br><br><button class="measure-due-btn primary" id="run-retry">${t('Try again')}</button></div></div>`; main.querySelector('#run-retry').addEventListener('click', () => navTo('running')); } };
+  const draw = M => { try { drawRunningPage(main, runs, M); } catch (e) { failed(e); } };
+  if (_runMath) { draw(_runMath); return; }
+  main.innerHTML = `<div class="run-page" style="min-height:60vh;"></div>`;
+  appFont.busy(import('./running.js' + (_runTry ? '?again=' + _runTry : '')), t('Opening')).then(M => { _runMath = M; if (currentPage === 'running') draw(M); }).catch(e => { _runTry++; failed(e); });
+}
+function drawRunningPage(main, runs, M) {
+  const now = new Date(), acts = runActivities(runs), week = x => M.weekStart(new Date(x.ms)), last = runs[runs.length - 1], within = d => runs.filter(x => x.h <= d * 24);
+  const weeks = M.weeklyTotals(acts.filter(a => M.RUN_TYPES.has(a.type)), now, 12).map(([key, km, h]) => ({ key, km, min: h * 60, n: 0 })), at = Object.fromEntries(weeks.map(w => [w.key, w]));
+  runs.forEach(x => { const w = at[week(x)]; if (w) w.n++; });
+  const four = weeks.slice(-5, -1), avg = four.reduce((a, w) => a + w.km, 0) / 4, long30 = Math.max(0, ...within(30).map(x => x.km));
+  const tile = (v, l, sub) => `<div class="ruck-tile"><div class="ruck-tile-v">${v}</div><div class="ruck-tile-l">${l}</div>${sub ? `<div class="ruck-tile-s">${sub}</div>` : ''}</div>`;
+  const top = Math.max(1, ...weeks.map(w => w.km)), dur = m => m >= 60 ? `${Math.floor(m / 60)}:${String(Math.floor(m % 60)).padStart(2, '0')} h` : Math.round(m) + ' min';
+  const weekLine = w => t('Week of {date}: {distance} in {time}, {runs}', { date: appFont.fmt.date(new Date(w.key + 'T00:00:00')), distance: runDist(w.km), time: dur(w.min), runs: t.n('{n} run', '{n} runs', w.n) });
+  _runWeek = Math.max(0, Math.min(11, _runWeek));
+  const spike = last.h <= 14 * 24 && last.km ? M.sessionSpike(runs.map(x => [M.dayKey(new Date(x.ms)), x.km * 1000])) : null;
+  const jump = spike && spike[0] > 1 + M.SPIKE_NOTE ? `<div class="run-note">${escapeHtml(t('Your last run was {distance}, {pct}% longer than any run in the 30 days before it. In a study of 5,205 runners, injuries were more common after a jump of more than 10%.', { distance: runDist(spike[1] / 1000), pct: Math.round((spike[0] - 1) * 100) }))}</div>` : '';
+  // fitness: a line that rises over weeks, and the load of the last seven days; one point a week, or every rest day is a tooth
+  const [hr, spd] = M.thresholds(acts), curve = M.loadCurve(M.dailyLoads(acts, hr, spd), M.dayKey(now), 182).filter((_, i) => i % 7 === 0), W = 320, H = 130, hi = Math.max(10, ...curve.map(c => Math.max(c[2], c[3])));
+  const px = i => (6 + i / (curve.length - 1) * (W - 46)).toFixed(1), py = v => (8 + (hi - v) / hi * (H - 16)).toFixed(1), end = curve[curve.length - 1], line = (k, c, w) => `<polyline points="${curve.map((q, i) => px(i) + ',' + py(q[k])).join(' ')}" fill="none" stroke="${c}" stroke-width="${w}"/>`;
+  const close = Math.abs(py(end[2]) - py(end[3])) < 13, label = (k, up) => `<text x="${W - 36}" y="${Math.max(12, Math.min(H - 2, +py(end[k]) + 4 + (close ? (up ? -7 : 7) : 0))).toFixed(1)}" font-size="12" fill="var(--text)">${Math.round(end[k])}</text>`;
+  const months = runMonths(runs), years = [...new Set(months.map(m => m.key.slice(0, 4)))], name = k => appFont.fmt.months()[+k.slice(5) - 1];
+  const sum = ms => ({ km: ms.reduce((a, m) => a + m.km, 0), n: ms.reduce((a, m) => a + m.n, 0) });
+  main.innerHTML = `<div class="run-page">
+    <div class="ruck-tiles">
+      ${tile(runDist(weeks[11].km), t('This week'), t.n('{n} run', '{n} runs', weeks[11].n))}
+      ${tile(runDist(avg), t('Usual week'), t('Average of the 4 weeks before'))}
+      ${tile(runDist(long30), t('Longest run'), t('In the last 30 days'))}
+      ${tile(runDist(last.km), t('Last run'), escapeHtml(appFont.fmt.date(new Date(last.ms))) + ' · ' + dur(last.min))}
+    </div>
+    ${jump}
+    <div class="card"><div class="card-title">${t('Distance by week')}</div>
+      <div class="run-bars" role="group" aria-label="${escapeAttr(t('Distance by week'))}">${weeks.map((w, i) => `<button type="button" class="run-bar${i === _runWeek ? ' on' : ''}" data-run-week="${i}" aria-pressed="${i === _runWeek}" aria-label="${escapeAttr(weekLine(w))}"><i style="height:${w.km ? Math.max(3, w.km / top * 100).toFixed(1) : 0}%"></i></button>`).join('')}</div>
+      <div class="bc-trend-foot"><span>${appFont.fmt.date(new Date(weeks[0].key + 'T00:00:00'))}</span><span>${t('This week')}</span></div>
+      <div class="run-week" aria-live="polite">${escapeHtml(weekLine(weeks[_runWeek]))}</div></div>
+    <div class="card"><div class="card-title">${t('Fitness')}</div>
+      <svg class="bp-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${escapeAttr(t('Fitness and recent load over the last six months'))}"><line x1="6" x2="${W - 40}" y1="${py(0)}" y2="${py(0)}" stroke="var(--border2)"/>${line(3, 'var(--text3)', 1.5)}${line(2, 'var(--accent)', 2.5)}${label(2, end[2] >= end[3])}${label(3, end[3] > end[2])}</svg>
+      <div class="bc-trend-foot"><span>${appFont.fmt.date(new Date(curve[0][0] + 'T00:00:00'))}</span><span>${appFont.fmt.date(now)}</span></div>
+      <div class="bp-note"><i style="background:var(--accent)"></i>${t('Fitness: your average load over about six weeks')}<br><i style="background:var(--text3)"></i>${t('Recent load: the last week or so')}</div>
+      <div class="bp-note">${t('Load is time and effort together: an hour as hard as you can hold is 100. Runs, other cardio and lifting all count. Lifting is a rough estimate, good to about a third either way. For how ready you are today, see Recovery on the Volume page.')}</div></div>
+    <div class="card"><div class="card-title">${t('Totals by month')}</div>
+      ${years.map((y, i) => { const ms = months.filter(m => m.key.startsWith(y)), all = sum(ms);
+        return `<details class="run-year"${i ? '' : ' open'}><summary><b>${y}</b><span>${escapeHtml(runDist(all.km, 0))}</span><span>${t.n('{n} run', '{n} runs', all.n)}</span></summary>
+        <div class="run-month run-head"><span>${t('Month')}</span><span>${t('Distance')}</span><span>${t('Runs')}</span><span>${t('Longest')}</span></div>
+        ${ms.map(m => `<div class="run-month"><span>${escapeHtml(name(m.key))}</span><span>${escapeHtml(runDist(m.km))}</span><span>${m.n}</span><span>${m.longest ? escapeHtml(runDist(m.longest)) : '—'}</span></div>`).join('')}</details>`; }).join('')}</div>
+  </div>`;
+  main.querySelectorAll('[data-run-week]').forEach(b => b.addEventListener('click', () => { _runWeek = +b.dataset.runWeek;
+    main.querySelectorAll('[data-run-week]').forEach(x => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); }); main.querySelector('.run-week').textContent = weekLine(weeks[_runWeek]); }));
+}
 function renderRuckPage(main) {
   const list = ruckEntries();
   const bwKg = (typeof getCurrentBodyweightKg === 'function' && getCurrentBodyweightKg()) || 0;
@@ -52145,6 +52242,7 @@ function renderBody(main) {
   }
 
   html += measureHowHtml() + bpCardHtml();   // feat 972
+  html += `<a class="photo-tile" href="https://adervec.github.io/BodybuildingProgressCoach/" target="_blank" rel="noopener"><span aria-hidden="true">📷</span><b>${t('Progress photos')}<small>${t('Opens Bodybuilding Progress Coach. GymTracker keeps no photos of you.')}</small></b></a>`;   // feat 974
 
   // History list
   if (entries.length) {
@@ -58124,7 +58222,7 @@ document.addEventListener('keydown', e => {
 document.addEventListener('click', uiTapFeedback, true);
 
 // feat 53 — single source of truth for the build stamp; auto-rewritten by the .githooks pre-commit hook.
-const APP_BUILD = 'build 690 · 2026-12-26 20:39';
+const APP_BUILD = 'build 691 · 2026-12-26 21:31';
 
 /* ============================================================
    REST TIMER RUNTIME (feat 51) — global bar + 1s tick.

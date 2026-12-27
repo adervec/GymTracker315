@@ -2,6 +2,9 @@
  {
   "date": "2026-12-26",
   "items": [
+   "New Running page under Reflect: distance for the last 12 weeks, your longest run in the last 30 days, a fitness line that also counts lifting and other cardio, and totals for every month you have logged.",
+   "The Running page tells you when your last run was much longer than anything in the 30 days before it.",
+   "Progress photos: a tile on the Body page opens Bodybuilding Progress Coach. GymTracker itself keeps no photos of you.",
    "Your runs now count in leg recovery. After a run, the readiness of your calves, quads, hamstrings and glutes goes down, by how long and hard the run was compared with what you usually do. You can turn it off in Settings.",
    "Blood pressure: log it on the Body page, one or two readings at a time, with your pulse. You see your 7-day average, mornings and evenings apart, and a chart.",
    "The Body page now says when to measure what: weight, body fat, tape, resting heart rate, height, and blood pressure step by step.",

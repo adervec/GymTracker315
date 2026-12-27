@@ -99,6 +99,15 @@ catch (e) { bad('sw.js SYNTAX ERROR -> ' + e.message); }
 if (/<link rel="manifest"/.test(html)) ok('app <head> links the manifest'); else bad('app missing <link rel="manifest">');
 if (/navigator\.serviceWorker\.register/.test(appHtml)) ok('app registers a service worker'); else bad('app missing SW registration');
 
+// ---- 5b. The running arithmetic shared with Run315 (feat 974): the newest copy still gives the known answers ----
+section('Shared running arithmetic');
+try {
+  const M = await import(new URL('../running.js', import.meta.url));
+  const hour = M.activityLoad({ type: 'running', moving_s: 3600, avg_hr: 170 }, 170, {}), spike = M.sessionSpike([['2026-05-20', 10000], ['2026-06-01', 14000]]);
+  const names = ['weekStart', 'dayKey', 'RUN_TYPES', 'weeklyTotals', 'thresholds', 'dailyLoads', 'loadCurve', 'SPIKE_NOTE'].filter((k) => M[k] == null);
+  if (Math.abs(hour - 100) < 1e-6 && spike[0] === 1.4 && !names.length) ok('running.js answers as expected'); else bad(`running.js changed: hour ${hour}, spike ${spike}, missing ${names}`);
+} catch (e) { bad('running.js does not load -> ' + e.message); }
+
 // ---- 6. Python helper scripts must compile ----
 section('Python helper scripts');
 const pybin = ['python3', 'python', 'py'].find((bin) => {

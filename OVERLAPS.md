@@ -7,6 +7,7 @@ after a plan. The hub's register is `../CoworkSyncHub/OVERLAPS.md`.
 Reviewed: 2026-12-26
 
 - [idea] GymTracker + Run315 + CelebrityCrusher + BlackMirrorBikeRide: each takes in the same Garmin and Strava activities its own way -> fetch once (the runner's Garmin and Strava connectors), keep one `shared-activities.json` in the shared Drive folder with Run315 as owner, the others read it (from the hub register)
+- [done] GymTracker + Run315: the same running arithmetic (load, fitness curve, weekly totals, distance jumps) -> one file, `running.js`, original in CoworkSyncHub, both apps take the newest copy in CI (feat 974)
 - [idea] GymTracker + Run315: a run can be logged as cardio in both -> GymTracker's cardio reads Run315's runs instead of storing its own (the hub's ledger already counts a double-logged run once) (from the hub register)
 - [idea] GymTracker + BodybuildingProgressCoach + MacroTrackro: weight and body composition are kept separately in each -> one `shared-body.json` with one owner; macro targets and physique trends read it (from the hub register)
 - [idea] MacroTrackro + GymTracker + Run315: daily calorie targets ignore the day's training -> MacroTrackro reads the day's sessions (the hub ledger, or shared-activities) to adjust the target (from the hub register)
