@@ -84,7 +84,7 @@ test('cardio fatigue is opt-in: per-muscle recovery is identical; only Training 
     const now = Date.now(), day = 86400000;
     const sess = (ago, v) => ({ id: 's' + ago + v.slice(0, 4), date: new Date(now - ago * day).toISOString(), origin: state.deviceId, exercises: [{ varUuid: v, subUuid: null, sets: [{ w: 100, r: 5 }, { w: 100, r: 5 }, { w: 100, r: 5 }] }] });
     state.sessions = [sess(1, bench), sess(2, squat), sess(3, row),
-      { id: 'cardioToday', date: new Date(now - 2 * 3600000).toISOString(), origin: state.deviceId, exercises: [{ varUuid: stravaSportToCardioVar('Run').varUuid, subUuid: null, sets: [], cardio: { elapsedMin: 60, effort: 9, distance: 10, distanceUnit: 'km', ts: new Date().toISOString() } }] }];
+      { id: 'cardioToday', date: new Date(now - 2 * 3600000).toISOString(), origin: state.deviceId, exercises: [{ varUuid: stravaSportToCardioVar('Ride').varUuid, subUuid: null, sets: [], cardio: { elapsedMin: 60, effort: 9, distance: 10, distanceUnit: 'km', ts: new Date().toISOString() } }] }];
     state.cowork.cardioFatigue = false;
     const recOff = JSON.stringify(recoveryReadiness(now));
     const trOff = trainingReadiness(now);

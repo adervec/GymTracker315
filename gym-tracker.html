@@ -4135,6 +4135,7 @@ body.workout-active.on-workout-page .topbar-shortcut-row { display: flex; } /* f
   .rec-bar-fill { height: 100%; border-radius: 5px; transition: width 0.3s; }
   .rec-fresh { background: #3fb950; } .rec-ready { background: #d2bd2a; } .rec-recovering { background: #e0883a; } .rec-fatigued { background: #e5534b; }
   .rec-pct { grid-area: pct; font-size: 12px; font-weight: 700; text-align: right; color: var(--text2); font-variant-numeric: tabular-nums; }
+  .rec-run { font-size: 13px; color: var(--text2); margin-top: 10px; line-height: 1.5; }
   .rec-meta { grid-area: meta; font-size: 12px; color: var(--text3); }
   .rec-allclear { font-size: 12px; color: var(--text2); padding: 4px 0; }
   .rec-note { font-size: 12px; color: var(--text3); margin-top: 11px; font-style: italic; }
@@ -12175,10 +12176,54 @@ function bpReferenceLoad(bp, nowMs) {
   (state.sessions || []).forEach(s => { const t = new Date(s.date).getTime(); if (t < since || t > nowMs) return; const v = bpSessionLoad(s, bp); if (v > 0.5) loads.push(v); });
   return Math.max(3, Math.min(20, _recMedian(loads) || 6));
 }
+/* feat 973 — RUNS TIRE THE LEGS. A run lowers the readiness of the calves, quads, hamstrings and glutes on the scale lifting uses (1 = a typical hard session right after it).
+   Size = hours × effort² × 100, as Run315 counts it. Effort: average heart rate against your own hard heart rate, else the effort you typed, else pace against your usual pace for that kind of run, else 0.75
+   (a hard kind of run: 0.95). The size is divided by what these legs normally carry right after a run (median of 8 weeks), so an everyday run is an everyday load and a first long one counts for more.
+   Published: the calf muscles give the most lift and drive at running speeds (Hamner 2012), the hips and hamstrings take over near sprinting (Dorn 2012), and after a marathon-effort run knee strength
+   was back by day 2 and calf strength by day 7 (Metra 2025, small). ESTIMATES: the shares, RUN_COST, and the slower calves after a long run. The shared feed has no climbing, so hills count too low. */
+const RUN_VARS = { 'c0ad0010-0010-4010-8010-000000000010': 0, 'c0ad0011-0011-4011-8011-000000000011': 0, 'c0ad0012-0012-4012-8012-000000000012': 0, 'c0ad0015-0015-4015-8015-000000000015': 0, '41cb3500-9d9d-40e1-ac39-3b3f05fdecc2': 0,   // outdoor, easy, zone 2, trail, treadmill
+  'c0ad0013-0013-4013-8013-000000000013': 1, 'c0ad0014-0014-4014-8014-000000000014': 1, '68f7f64f-816a-40a9-850f-b6b837fcd348': 1, 'e0216af0-a278-4299-ad45-817ff88e88a1': 1, '5b25ff05-3c08-4f7a-8fa1-6328e0bceafb': 1 };   // 1 = a hard kind: tempo, track, treadmill intervals and sprints, curved treadmill
+const RUN_SHARE = { calves: [1, 1], quads: [0.8, 0.8], hamstrings: [0.5, 0.8], glutes: [0.5, 0.7] };   // [easy, hard]
+const RUN_COST = 0.45, RUN_WINDOW_H = 56 * 24;
+const runLegsOn = () => state.runRecovery !== false;
+// Every run of the last 8 weeks, once: a run typed in by hand that the watch also sent is the same run.
+function recentRuns(nowMs) {
+  const all = [];
+  (state.sessions || []).forEach(s => { if (!s) return;
+    (s.exercises || []).forEach(ex => { const c = ex.cardio; if (!c || !Object.hasOwn(RUN_VARS, ex.varUuid)) return;
+      const min = c.sec > 0 ? c.sec / 60 : +c.elapsedMin; if (!(min > 0)) return;
+      const d = new Date(s.date), own = c.ts && !s.stravaId ? new Date(c.ts) : null, ms = (own && own.toDateString() === d.toDateString() ? own : d).getTime();
+      const h = (nowMs - ms) / 3600000; if (!(h >= 0 && h <= RUN_WINDOW_H)) return;
+      const km = +c.distance > 0 ? toDistanceUnit(+c.distance, c.distanceUnit || 'km', 'km') : 0, alone = s.exercises.length === 1 && s.hr;   // a lifting day's heart rate says nothing about the run in it
+      all.push({ ms, h, min: Math.min(min, 1440), km, kind: ex.varUuid, fed: !!s.stravaId, hr: alone && +s.hr.avg > 0 ? +s.hr.avg : 0, top: alone && +s.hr.max > 0 ? +s.hr.max : 0, rpe: +c.effort > 0 ? Math.min(10, +c.effort) : 0 }); }); });
+  const fed = all.filter(x => x.fed), day = x => new Date(x.ms).toDateString();   // typed in between half an hour before the watch's start and three hours after the end
+  const runs = all.filter(x => x.fed || !fed.some(y => day(y) === day(x) && x.ms > y.ms - 18e5 && x.ms < y.ms + y.min * 6e4 + 108e5 && Math.abs(x.min - y.min) <= 0.25 * y.min));
+  const p95 = a => a.length ? a.sort((x, y) => x - y)[Math.min(a.length - 1, Math.floor(0.95 * a.length))] : 0;
+  const hard = Math.max(p95(runs.filter(x => x.hr).map(x => x.hr)), 0.88 * p95(runs.filter(x => x.top).map(x => x.top))), pace = {};   // someone who only runs easy has no hard run to compare with; the peak heart rate helps there
+  runs.forEach(x => { if (x.km) (pace[x.kind] = pace[x.kind] || []).push(x.km / x.min); });
+  for (const k in pace) pace[k] = _recMedian(pace[k]);
+  runs.forEach(x => { const e = x.hr && hard ? x.hr / hard : x.rpe ? 0.55 + 0.05 * x.rpe : RUN_VARS[x.kind] ? 0.95 : x.km && pace[x.kind] ? 0.75 * x.km / x.min / pace[x.kind] : 0.75;
+    x.effort = Math.max(0.4, Math.min(1.15, e)); x.load = x.min / 60 * x.effort * x.effort * 100; });
+  return runs;
+}
+// { calves: { drop: 0..n, lastMs, lastDrop, run: the run that weighs most now, times: that run against your usual one }, … }, or null without runs
+function runLegFatigue(nowMs) {
+  const runs = runLegsOn() ? recentRuns(nowMs) : []; if (!runs.length) return null;
+  const out = {}, usualLoad = runs.length >= 4 ? _recMedian(runs.map(x => x.load)) : null;
+  for (const g in RUN_SHARE) { const [easy, fast] = RUN_SHARE[g];
+    const part = (x, h) => { const age = x.h - h; if (age < 0) return 0;
+      const hl = RECOVERY_HALFLIFE_H[g] * (g === 'calves' ? 1 + Math.max(0, Math.min(1, (x.min - 60) / 120)) : 1);
+      return x.load * (easy + (fast - easy) * Math.max(0, Math.min(1, (x.effort - 0.85) / 0.15))) * Math.pow(0.5, age / hl); };
+    const carried = h => runs.reduce((a, x) => a + part(x, h), 0);
+    const usual = Math.max(35 * easy, runs.length >= 4 ? _recMedian(runs.map(x => carried(x.h))) : 45 * easy), k = RUN_COST * easy / usual;
+    const run = runs.reduce((a, x) => part(x, 0) > part(a, 0) ? x : a), last = runs.reduce((a, x) => x.ms > a.ms ? x : a);
+    out[g] = { drop: k * carried(0), lastMs: last.ms, lastDrop: k * part(last, last.h), run, times: usualLoad ? run.load / usualLoad : null }; }
+  return out;
+}
 // Readiness 0..1 per group + when it was last trained and the decaying fatigue figure.
 function recoveryReadiness(nowMs) {
   nowMs = nowMs || Date.now();
-  const out = {};
+  const out = {}, legs = runLegFatigue(nowMs) || {};
   RECOVERY_BPS.forEach(bp => {
     const hl = RECOVERY_HALFLIFE_H[bp] || 30;
     let fatigue = 0, lastMs = null, lastLoad = 0;
@@ -12190,7 +12235,11 @@ function recoveryReadiness(nowMs) {
       fatigue += v * _bpSessionIntensity(s, bp) * Math.pow(0.5, hours / hl);
       if (lastMs == null || t > lastMs) { lastMs = t; lastLoad = v; }
     });
-    out[bp] = { bp, readiness: Math.max(0, Math.min(1, 1 - fatigue / bpReferenceLoad(bp, nowMs))), fatigue, lastMs, lastLoad };
+    const ref = bpReferenceLoad(bp, nowMs), ran = legs[bp];
+    out[bp] = { bp, readiness: 1, fatigue, lastMs, lastLoad };
+    if (ran) { out[bp].fatigue += ran.drop * ref; if (ran.drop >= 0.03) out[bp].run = { min: Math.round(ran.run.min), at: ran.run.ms, times: ran.times };
+      if (lastMs == null || ran.lastMs > lastMs) { out[bp].lastMs = ran.lastMs; out[bp].lastLoad = ran.lastDrop * ref; } }
+    out[bp].readiness = Math.max(0, Math.min(1, 1 - out[bp].fatigue / ref));
   });
   return out;
 }
@@ -12311,7 +12360,7 @@ const PENDING_KEY = 'overload_tracker_pending_v2';
 // On merge imports, these are preserved from local state.
 // On overwrite imports, these are replaced with the file's values.
 const SETTINGS_KEYS = ['pickerSearchScope','coworkReview','unit','tipsExpanded','tipsMode','maxWeightLb','maxWeightHard','alwaysConfirm','theme','autoSave','autoLoad','workoutControls',
-  'profile','dashboard','longPressConfirm','bpLog','bodyComp','bodyCompUnit','muscleWeights','muscleWeightPreset',
+  'profile','dashboard','longPressConfirm','bpLog','runRecovery','bodyComp','bodyCompUnit','muscleWeights','muscleWeightPreset',
   'hiddenVars','hiddenMovements','customVariations','gyms','activeGymId','gymMemberships','glossaryHighlight','glossaryAsPage','settingsCollapse','lang',
   'readonly','warnStaleBodyweight','warnOtherBiometrics','biometricStaleDays','measureNag','rsFitAnim','heatAvatar','calcMode','ttsTips','ttsVoice','coachPersona','coachVoices','coachAuto','reflectPills','metronome','annunciation','plans','seededPlanIds','hrDevice',
   'hiddenCategories','cardioGoals','bioAutoLoad','sound','exerciseMedia','refView','stravaActivities','exerciseSetup','pinProfiles','stravaAutoLoad','uiFeedback','trackerPress','restCues','audioHeadphonesOnly','anatomyChart','planDefaults','trendExclude','hideBranding','favoritePlans','favoriteVars','avatar','planPickMinutes','splitPlan','program','meso','mediaWatched','brandMark','aiExport','glossaryRead','studyRead','studyPod','studyNudge','spUI','holdCue','cowork','podOptions','profileSavedAt','timelapse','planQueue','restCuePins','targetSort','fuzzySearch','rsAvatar','rsFigure','rsAvatars','rsFilter','stepLen','distUnit','exerciseNotes','exerciseMaxW','wtRungs','wtHideProj','appMilestones'];
@@ -12624,6 +12673,7 @@ let state = {
   warnOtherBiometrics: false,   // also warn for other biometrics (body fat, muscle, etc.) — default off
   biometricStaleDays: 14,       // a reading older than this counts as "stale" (~2 weeks)
   rsFitAnim: false, heatAvatar: false,   // feat 916 - my build in exercise animations; the muscle map on my avatar
+  runRecovery: true,            // feat 973 - runs lower the readiness of the leg muscles
   measureNag: {},               // feat 915 - reminder interval in days for one measurement (0 = never); absent = the default
   // ---- On-screen-keypad calculator mode (feat 65); persistent, default off ----
   calcMode: false,
@@ -15508,7 +15558,7 @@ async function coworkAnalysisViaApi(auto) {
 /* ============================================================
    feat 318 — CLAUDE COWORK HUB (Phase 3: orphan Strava → cardio history + opt-in systemic fatigue). Strava
    activities with no matching workout (outdoor runs, rides, …) are inserted into History as cardio bouts,
-   deduped by stravaId. Cardio stays out of the per-muscle recovery model; an opt-in toggle lets recent hard
+   deduped by stravaId. Cardio other than running (feat 973) stays out of the per-muscle recovery model; an opt-in toggle lets recent hard
    cardio shave a few points off the composite Training Readiness only (a systemic, not muscle-specific, tax).
    ============================================================ */
 // Types come as Strava writes them (TrailRun) or as Garmin does (trail_running): tested in small letters without gaps, first match wins. The third part (feat 962) is where a type landed before
@@ -15594,7 +15644,7 @@ function cardioSystemicFatigue(nowMs) {
   const HALF = 36; let f = 0;
   (state.sessions || []).forEach(s => {
     const t = new Date(s.date).getTime(), hrs = (nowMs - t) / 3600000; if (hrs < 0 || hrs > HALF * 4) return;
-    (s.exercises || []).forEach(ex => { if (!ex.cardio) return; const min = +ex.cardio.elapsedMin || 0; if (min <= 0) return;
+    (s.exercises || []).forEach(ex => { if (!ex.cardio || (runLegsOn() && Object.hasOwn(RUN_VARS, ex.varUuid))) return; const min = +ex.cardio.elapsedMin || 0; if (min <= 0) return;   // feat 973 — a run already counts through the legs
       const eff = (ex.cardio.effort != null ? ex.cardio.effort : 6); // default moderate effort
       f += (min / 30) * (0.6 + 0.05 * eff) * Math.pow(0.5, hrs / HALF); }); // 30 min @ effort 8 ≈ 1.0
   });
@@ -17727,6 +17777,16 @@ function renderSettingsDrawer() {
     </div>
     <div class="drawer-setting-row">
       <div>
+        <div class="drawer-setting-label">${t('Count runs in leg recovery')}</div>
+        <div class="drawer-setting-sub">${t('Lowers the readiness of your calves, quads, hamstrings and glutes after a run, by how long and hard it was compared with your usual runs.')}</div>
+      </div>
+      <div class="drawer-pill-group">
+        <button class="drawer-pill ${runLegsOn() ? 'active' : ''}" data-runlegs="on">${t('On')}</button>
+        <button class="drawer-pill ${!runLegsOn() ? 'active' : ''}" data-runlegs="off">${t('Off')}</button>
+      </div>
+    </div>
+    <div class="drawer-setting-row">
+      <div>
         <div class="drawer-setting-label">${t('Newest set first')}</div>
         <div class="drawer-setting-sub">${t('Shows your latest set at the top of the current exercise, so that a long list never hides it')}</div>
       </div>
@@ -18305,7 +18365,7 @@ function renderSettingsDrawer() {
       ${state.cowork.enabled ? `<div class="drawer-data-row" style="flex-wrap:wrap;"><button class="drawer-btn" id="cowork-write-now">${t('🤝 Send requests')}</button><button class="drawer-btn" id="cowork-check-now">${t('↻ Check for replies')}</button></div>
       ${renderCoworkStatusBlock()}
       <div class="drawer-setting-row">
-        <div><div class="drawer-setting-label">${t('Count cardio in recovery')}</div><div class="drawer-setting-sub">${t('Let recent hard cardio (incl. imported Strava activities) gently lower your Training Readiness. Per-muscle recovery is unaffected.')}</div></div>
+        <div><div class="drawer-setting-label">${t('Count cardio in recovery')}</div><div class="drawer-setting-sub">${t('Let recent hard cardio (incl. imported Strava activities) gently lower your Training Readiness. Runs are left out while they count in leg recovery.')}</div></div>
         <div class="drawer-pill-group">
           <button class="drawer-pill ${state.cowork.cardioFatigue ? 'active' : ''}" data-cardiofatigue="on">${t('On')}</button>
           <button class="drawer-pill ${!state.cowork.cardioFatigue ? 'active' : ''}" data-cardiofatigue="off">${t('Off')}</button>
@@ -18651,6 +18711,7 @@ function renderSettingsDrawer() {
     toast((ok ? '🤖 ' : '⚠ ') + ((last && last.note) || 'done'));
     renderSettingsDrawer();
   });
+  body.querySelectorAll('[data-runlegs]').forEach(b => b.addEventListener('click', () => { state.runRecovery = b.dataset.runlegs === 'on'; saveState(); renderSettingsDrawer(); render(); }));   // feat 973
   body.querySelectorAll('[data-cardiofatigue]').forEach(b => b.addEventListener('click', () => { state.cowork.cardioFatigue = b.dataset.cardiofatigue === 'on'; saveState(); renderSettingsDrawer(); if (typeof render === 'function') render(); toast('Cardio in recovery: ' + (state.cowork.cardioFatigue ? 'on' : 'off')); })); // feat 318
   // feat 321 — POD options controls persist IMMEDIATELY to state (the generic drawer-pill handler below
   // re-renders the drawer on every pill click, which would otherwise discard unsaved form edits / reset pills).
@@ -46174,6 +46235,8 @@ function renderRecoveryCard() {
       <div class="rec-meta">${t('{emoji} {label} · trained {lastMs}', { emoji: (st.emoji), label: (st.label), lastMs: (sinceTxt(r.lastMs)) })}</div>
     </div>`;
   }).join('') : `<div class="rec-allclear">${t('✅ Everything recently trained has recovered.')}</div>`;
+  const run = (recovering.find(r => r.run) || {}).run;   // feat 973 — said once, not under each of the four leg muscles
+  const runLine = run ? `<div class="rec-run">🏃 ${escapeHtml(run.times >= 1.3 ? t('Your legs are also recovering from a {min} min run ({when}). It was about {x} times the load of your usual run.', { min: run.min, when: sinceTxt(run.at), x: appFont.fmt.number(run.times, { max: 1 }) }) : t('Your legs are also recovering from a {min} min run ({when}).', { min: run.min, when: sinceTxt(run.at) }))}</div>` : '';
   const lead = readyNames.length
     ? `🟢 Good to train: <b>${readyNames.slice(0, 6).map(escapeHtml).join(', ')}</b>`
     : `Everything you trained recently is still recovering. Consider a lighter day.`;
@@ -46183,6 +46246,7 @@ function renderRecoveryCard() {
     <div class="rec-head"><div class="card-title" style="margin:0;">${t('🔄 Recovery')}</div><button class="rec-info-btn" id="rec-info-btn" type="button" title="${escapeAttr(t('How this is estimated'))}" aria-label="${escapeAttr(t('How recovery is estimated'))}">ⓘ</button></div>
     <div class="rec-lead">${lead}</div>
     <div class="rec-list">${list}</div>
+    ${runLine}
     ${recSnap}
     <div class="rec-note">Estimated from your recent training volume${rpeEnabled() ? ' and RPE' : ''}, which counts for less each day. It is a rough guide, so go by how you feel too. The sleep and recovery numbers come from your wearable.</div>
   </div>`;
@@ -46291,7 +46355,7 @@ function renderVolume(main) {
   _bindHeatmapCard(main); // feat 217
   main.querySelector('#rec-info-btn')?.addEventListener('click', () => choiceDialog({ // feat 262
     title: t('How recovery is estimated'),
-    message: t('Each muscle group builds up fatigue from the volume of your recent sessions and loses it again over a few days (bigger groups take longer). Readiness compares that fatigue with your typical session for the group. It gets more exact when you log RPE/RIR. This is a rough guide and not medical advice, so always listen to your body.'),
+    message: t('Each muscle group builds up fatigue from the volume of your recent sessions and loses it again over a few days (bigger groups take longer). Readiness compares that fatigue with your typical session for the group. It gets more exact when you log RPE/RIR. This is a rough guide and not medical advice, so always listen to your body.') + (runLegsOn() ? ' ' + t('Runs count too, for your calves, quads, hamstrings and glutes: longer, harder and less usual runs count for more. How much each muscle gets is an estimate, and hills count too low because the imported runs do not say how much you climbed. You can turn this off in Settings.') : ''),
     choices: [{ label: t('Got it'), value: true, style: 'primary' }],
   }));
   // Cardio goals (feat 7)
@@ -58060,7 +58124,7 @@ document.addEventListener('keydown', e => {
 document.addEventListener('click', uiTapFeedback, true);
 
 // feat 53 — single source of truth for the build stamp; auto-rewritten by the .githooks pre-commit hook.
-const APP_BUILD = 'build 689 · 2026-12-26 18:51';
+const APP_BUILD = 'build 690 · 2026-12-26 20:39';
 
 /* ============================================================
    REST TIMER RUNTIME (feat 51) — global bar + 1s tick.
