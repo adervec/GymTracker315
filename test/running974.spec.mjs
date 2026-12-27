@@ -78,3 +78,14 @@ test('the Body page has a tile that opens Bodybuilding Progress Coach', async ({
   await expect(a).toHaveAttribute('href', 'https://adervec.github.io/BodybuildingProgressCoach/');
   expect((await a.boundingBox()).height).toBeGreaterThanOrEqual(44);
 });
+
+test('feat 975: a run or ride typed in by hand that the watch also sent counts once in every total', async ({ page }) => {
+  const r = await page.evaluate(() => { const RIDE = [...VAR_INDEX].find(([, i]) => i.family.id === 'bike')[0];
+    const typed = (d, h, min, km, v) => { const s = mkRun(d, km, min); delete s.stravaId; s.id = 't' + d + h; s.date = new Date(2026, 5, 17 - d, h).toISOString(); if (v) s.exercises[0].varUuid = v; return s; };
+    const ride = (d, h, min, km) => { const s = typed(d, h, min, km, RIDE); s.stravaId = 'ride' + d; return s; }, read = () => { const w = getWeeklyCardio(0), p = periodAgg(new Date(2026, 5, 15).getTime(), new Date(2026, 5, 22).getTime()); return [w.sessions, w.minutes, w.distance, p.cardio.sessions, p.cardio.minutes, dayDone(state.sessions).text]; };
+    state.sessions = [mkRun(0, 10, 60, 150)]; const one = read(); state.sessions.push(typed(0, 8, 58, 10)); const copy = read(); state.sessions.push(typed(0, 16, 58, 10)); const second = read();
+    state.sessions = [ride(1, 7, 60, 25), typed(1, 8, 62, 25, RIDE)]; const rides = read(); state.sessions = [ride(1, 7, 60, 25), typed(1, 8, 62, 9)]; const both = read();
+    return { one, copy, second, rides, both }; });
+  expect(r.one.slice(0, 5)).toEqual([1, 60, 10, 1, 60]); expect(r.copy, 'typed in an hour later: the same run').toEqual(r.one);
+  expect(r.second.slice(0, 3), 'an afternoon run is a run of its own').toEqual([2, 118, 20]); expect(r.rides[0], 'rides too').toBe(1); expect(r.both[0], 'a ride and a run are two things').toBe(2);
+});

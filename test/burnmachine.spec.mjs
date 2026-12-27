@@ -834,12 +834,12 @@ test('feat 746 — dips: rings, a weight belt, a band, one straight bar, the Rus
     return { reach, rings: [P(rd).some(q => q[0] === 'disc'), P(rd).some(q => q[5] === 'steel')], weight: P(sp('weighted-dip')).some(q => q[0] === 'disc'), band: P(sp('band-assisted-dip')).filter(q => q[5] === 'loop').length,
       straight: Math.round(F('straight-bar-dip', 0).arms[0].grip[0] - F('straight-bar-dip', 0).hip[0]), russian: Math.round(ru.arms[0].grip[0] - ru.arms[0].el[0]), shrug: Math.round(F('dip-shrug', 1).hip[1] - F('dip-shrug', 0).hip[1]), hold: sp('dip-bottom-hold').holdAt,
       lever: Math.round(F('long-lever-bridge-hold', 0).legs[0].ankle[0] - F('long-lever-bridge-hold', 0).hip[0]), raised: Math.round(F('feet-elevated-glute-bridge', 0).legs[0].ankle[1]), kband: P(sp('banded-glute-bridge')).some(q => q[5] === 'loop'),
-      frog: Math.round(F('frog-pump', 1).legs[0].knee[2]), wrestler: [Math.round(wr.head[1]), Math.round(wr.hip[1])], warrior: !!(sp('warrior-1-hold').phases.find(p => p.m && p.m.hipFlexors)) }; });
+      frog: Math.round(F('frog-pump', 1).legs[0].knee[2]), wrestler: [Math.round(wr.head[1]), Math.round(wr.hip[1])], warrior: !!(sp('warrior-1-hold').phases.find(p => p.m && p.m.quads)) }; });
   Object.entries(r.reach).forEach(([id, b]) => expect(b, id + ': reaches').toBe(0));
   expect(r.rings, 'ring dips: rings, no bars').toEqual([true, false]); expect(r.weight).toBe(true); expect(r.band, 'a band from each bar under the knees').toBe(3);
   expect(r.straight, 'straight-bar dip: the bar in front').toBeGreaterThan(20); expect(r.russian, 'Russian dip: the forearms along the bars').toBeGreaterThan(20); expect(r.shrug, 'dip shrug: a small rise').toBeGreaterThan(3); expect(r.hold).toBe('bottom');
   expect(r.lever, 'long lever: the feet far out').toBeGreaterThan(70); expect(r.raised, 'feet up on a bench').toBeGreaterThan(40); expect(r.kband).toBe(true); expect(r.frog, 'frog pump: the knees open').toBeGreaterThan(25);
-  expect(r.wrestler[0], 'wrestler bridge: the head on the mat').toBeLessThan(15); expect(r.wrestler[1], 'the hips high').toBeGreaterThan(50); expect(r.warrior, "the warrior names the hip flexors").toBe(true);
+  expect(r.wrestler[0], 'wrestler bridge: the head on the mat').toBeLessThan(15); expect(r.wrestler[1], 'the hips high').toBeGreaterThan(50); expect(r.warrior, "the warrior lights the front thigh (feat 975: the back hip is stretched, not worked)").toBe(true);
 });
 
 test('feat 747 — push-up variations: handles, rings, straps, bells, a BOSU, a ball, a mace, knuckles and fingertips; the leans; sphinx, scorpion, superman and Aztec; box and plate hops; the back band; the plus and the scapular push-up; the slider fly; the TRX flies back on the straps', async ({ page }) => {
