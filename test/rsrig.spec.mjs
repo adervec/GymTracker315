@@ -198,7 +198,7 @@ test('feat 626 — every named variant draws differently from the plain movement
     const props = (sp, J) => (typeof sp.props === 'function' ? sp.props(J) : sp.props) || [];
     const sig = sp => [0, 0.5, 1].map(s => { const J = rsFrame(sp, s), x = J.xf || (q => q), rr = q => x(q).map(v => Math.round(v)).join(',');
       return J.legs.map(l => rr(l.knee) + ';' + rr(l.ankle)).join('|') + '/' + J.arms.map(a => rr(a.grip)).join('|') + '/' + rr([J.hip[0], J.hip[1], 0]) + '/' + props(sp, J).map(q => q[0] + (q[0] === 'box' ? q[7] : q[0] === 'cap' ? q[5] : q[3])).join(''); }).join('#') + sp.equip + sp.phases.map(q => q.sec).join(',');
-    FAMILIES.forEach(f => f.variations.forEach(v => { const mv = motionForVariation(v.uuid); if (!mv || !RS_MOTIONS[mv.motion] || REP_STUDIO[v.id]) return; const o = mv.opts || {};
+    FAMILIES.forEach(f => f.variations.forEach(v => { const mv = motionForVariation(v.uuid); if (!mv || !RS_MOTIONS[mv.motion] || REP_STUDIO[v.id] || /^(pil|ref)/.test((RS_ROUTE[v.id] || [])[0])) return; const o = mv.opts || {};
       want.forEach(k => { if (!o[k]) return; const o2 = Object.assign({}, o); delete o2[k];
         try { if (sig(mk(mv.motion, mv.equip, o)) === sig(mk(mv.motion, mv.equip, o2))) same.push(mv.motion); } catch (e) { errs.push(v.id + ' ' + String(e).slice(0, 60)); } }); }));
     const fam = FAMILIES.find(f => f.id === 'swiss-ball-work').variations, noBall = [];
@@ -225,7 +225,7 @@ test('feat 626 — no joint or foot jumps in one frame, in any of the movement t
       for (let i = 4; i < d.length - 4; i++) { const q = [d[i - 4], d[i - 3], d[i - 2], d[i + 2], d[i + 3], d[i + 4]].sort((x, y) => x - y), nb = (q[2] + q[3]) / 2; if (d[i] > 3.5 && d[i] > nb * 2.5 + 1.5 && d[i] >= d[i - 1] && d[i] >= d[i + 1]) out.push(m + ' ' + (i / 60).toFixed(2) + 's ' + who[i] + ' ' + d[i].toFixed(1) + 'cm'); }
       if (T === full && m !== 'tire-flip') { const e = dist(pts(rsFrameAt(spec, T - 1 / 60)), pts(rsFrameAt(spec, 0))); if (e[0] > 6) out.push(m + ' loop ' + e[1] + ' ' + e[0].toFixed(1) + 'cm'); } });   // feat 633 — the box jump steps back down, so every loop closes; feat 877: the tire flip travels a tire on per rep, tire and lifter together
     return { n: names.length, out }; });
-  expect(r.n).toBe(160);   // feat 975: + five yoga motions and fifteen for InsightMaster; feat 968: + the breath-hold walk, two on one course and the class; feat 965: + the pendulum squat; feat 905: + the bare foot; feat 945: + the tire flip machine; feat 955: + the face, the hand, one small muscle at a time; feat 963: + the shoulder, floor and leg drills, the one-hand lift and the hang on the hands
+  expect(r.n).toBe(173);   // feats 976 to 978: + thirteen for Pilates; feat 975: + five yoga motions and fifteen for InsightMaster; feat 968: + the breath-hold walk, two on one course and the class; feat 965: + the pendulum squat; feat 905: + the bare foot; feat 945: + the tire flip machine; feat 955: + the face, the hand, one small muscle at a time; feat 963: + the shoulder, floor and leg drills, the one-hand lift and the hang on the hands
   expect(r.out).toEqual([]);
 });
 

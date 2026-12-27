@@ -20,8 +20,9 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('every new exercise is there with its text, its level, what it works and a drawing of its own', async ({ page }) => {
+  test.setTimeout(120000);   // 583 drawings, five views each
   const r = await page.evaluate(SKILLS => { const bad = [], sig = new Map(), ids = [], src = EXTRA_VARIATIONS.concat(...EXTRA_FAMILIES.map(f => f.variations)); let n = 0;
-    VAR_INDEX.forEach((i, u) => { const h = parseInt(u.slice(4, 8), 16); if (!u.startsWith('b1a1') || h < 0x580 || h > 0x6ff) return; n++; const id = i.variation.id, v = src.find(x => x.id === id), c = muscleContribForVar(u), st = stretchTargets(u); ids.push(id);
+    VAR_INDEX.forEach((i, u) => { const h = parseInt(u.slice(4, 8), 16); if (!u.startsWith('b1a1') || h < 0x580 || h > 0x7ff) return; n++; const id = i.variation.id, v = src.find(x => x.id === id), c = muscleContribForVar(u), st = stretchTargets(u); ids.push(id);
       if (!(v.cue && v.setup.length > 0 && v.movement.length > 1 && v.mistakes.length > 1 && Object.keys(v.programming).length && (!v.tip || v.tip.length > 20))) bad.push(id + ': text');
       if (/—|undefined/.test([v.title, v.best, v.cue, v.tip, v.warning].concat(v.setup, v.movement, v.mistakes).join(' '))) bad.push(id + ': wording');
       if (!difficultyOverrides[id]) bad.push(id + ': level'); if (!c && !st.length && !SKILLS.includes(id)) bad.push(id + ': works nothing'); const o = exerciseOrigin(v, i.family); if (!o || !o.sys) bad.push(id + ': no origin');
@@ -29,7 +30,7 @@ test('every new exercise is there with its text, its level, what it works and a 
       if (sig.has(k)) bad.push(id + ' is drawn as ' + sig.get(k)); sig.set(k, id);
       ['front', 'side', 'three', 'back', 'reel'].forEach(w => { if (/NaN|undefined/.test(rsStageSvg(s, T * 0.4, w, { noPath: true }))) bad.push(id + ' ' + w + ': broken'); }); });
     return { bad, n, ids }; }, SKILLS);
-  expect(r.bad).toEqual([]); expect(r.n, '88 of feat 955, the 79 missing ones of feat 963 and the 99 of yoga, feat 975').toBe(266); expect(r.ids).toEqual(expect.arrayContaining(FACE.concat(EYES, VOICE, HEAD, BODY)));
+  expect(r.bad).toEqual([]); expect(r.n, '88 of feat 955, the 79 missing ones of feat 963 the 99 of yoga, feat 975, and the 317 of Pilates, feats 976 to 978').toBe(583); expect(r.ids).toEqual(expect.arrayContaining(FACE.concat(EYES, VOICE, HEAD, BODY)));
 });
 
 test('the face, the eyes, the jaw sliders, the throat and the voice are muscles of the model, and quiet until you train them', async ({ page }) => {

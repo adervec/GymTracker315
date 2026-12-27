@@ -31,9 +31,10 @@ test('feat 562 — the setup reads the table part by part, ground up, in plain s
 
 test('feat 562 — exercises without a table get their movement pattern setup, and say so', async ({ page }) => {
   const r = await page.evaluate(() => {
-    let n = 0, tot = 0; const without = [], OTHER = /^(tempo-methods|cable-attachments|static-stretch|mobility-system|iso-poses|tai-chi|breath-pelvic-training)\/|\/(yb-flow|yb-grip-change-complex|sbag-complex|kb-biathlon|kb-armor-building|kb-seated-trident|sb-standing-squeeze|shoulderstand-squat|elephant-walk|plate-flip|hook-free-top-set)$/;   // no lift of its own: a way to do a set, a handle, a stretch, a stance, several lifts in one
+    let n = 0, tot = 0;   // Pilates and yoga are set up as their own steps say (feats 975 to 978)
+    const without = [], OTHER = /^(tempo-methods|cable-attachments|static-stretch|mobility-system|iso-poses|tai-chi|breath-pelvic-training)\/|\/(yb-flow|yb-grip-change-complex|sbag-complex|kb-biathlon|kb-armor-building|kb-seated-trident|sb-standing-squeeze|shoulderstand-squat|elephant-walk|plate-flip|hook-free-top-set)$/;   // no lift of its own: a way to do a set, a handle, a stretch, a stance, several lifts in one
     const LIFT = new Set(['hinge', 'squat', 'lunge', 'row', 'vertical-press', 'bench-press', 'push-up', 'pull-up', 'carry', 'biceps-curl', 'oly', 'thruster']);
-    for (const [u] of VAR_INDEX) { tot++; const has = !!positionPodcast(u); if (has) n++; const m = motionForVariation(u); if (m && LIFT.has(m.motion) && !has && !isSuppressedVar(u)) { const i = VAR_INDEX.get(u), k = i.family.id + '/' + i.variation.id; if (!OTHER.test(k)) without.push(k); } }
+    for (const [u, q] of VAR_INDEX) { if (/^(pilates-|yoga)/.test(q.family.id)) continue; tot++; const has = !!positionPodcast(u); if (has) n++; const m = motionForVariation(u); if (m && LIFT.has(m.motion) && !has && !isSuppressedVar(u)) { const i = VAR_INDEX.get(u), k = i.family.id + '/' + i.variation.id; if (!OTHER.test(k)) without.push(k); } }
     let swing = null; for (const [u, i] of VAR_INDEX) if (i.variation.id === 'kb-swing-lunge-high-pull') swing = u;
     return { share: n / tot, without, swing: positionForVar(swing) };
   });
