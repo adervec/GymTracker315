@@ -14132,6 +14132,7 @@ function normalizeState() {
   // feat 144 — default minimum completion % (0..100). 1% means "even 1 set counts the step as done".
   { const m = Number(state.planDefaults.minPct); state.planDefaults.minPct = isNaN(m) ? 1 : Math.min(100, Math.max(0, m)); }
   state.planDefaults.warmup = !!state.planDefaults.warmup;     // feat 311 — auto-prepend a warm-up block on plan start
+  state.planDefaults.coachChoices = Math.min(3, Math.max(1, Math.round(Number(state.planDefaults.coachChoices)) || 1));   // feat 981 — how many exercises the coach offers for a step
   state.planDefaults.cooldown = !!state.planDefaults.cooldown; // feat 311 — auto-append a cool-down / finisher block
   state.metronome = { bpm:60, audio:true, haptic:false, freq:880, accentFreq:1320, accentEvery:0, vol:0.3, mantra:false, setActiveOnly:true, ...(state.metronome && typeof state.metronome === 'object' ? state.metronome : {}) };
   // feat 206 — set start/end annunciations (spoken position cues); off by default. startLimit/endLimit
@@ -18799,6 +18800,13 @@ function renderSettingsDrawer() {
     </div>
     <div class="drawer-setting-row">
       <div>
+        <div class="drawer-setting-label">${t('🧠 Coach\'s choices for a plan step')}</div>
+        <div class="drawer-setting-sub">${t('How many exercises the coach suggests at the top of the list, the best one first.')}</div>
+      </div>
+      <div class="drawer-pill-group">${[1, 2, 3].map(n => `<button class="drawer-pill ${state.planDefaults.coachChoices === n ? 'active' : ''}" data-pref-coachn="${n}">${n}</button>`).join('')}</div>
+    </div>
+    <div class="drawer-setting-row">
+      <div>
         <div class="drawer-setting-label">${t('Rest timer')}</div>
         <div class="drawer-setting-sub">${t('A live, colour-coded timer for rest and sets, and a bar on every page while you train')}</div>
       </div>
@@ -19547,6 +19555,7 @@ function renderSettingsDrawer() {
       else if (btn.dataset.prefTts) { state.ttsTips = btn.dataset.prefTts === 'on'; saveState(); if (state.ttsTips) toast(t('Tips will be read aloud')); else { try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {} toast(t('Tip narration off')); } }
       else if (btn.dataset.prefReflectpills) { state.reflectPills = btn.dataset.prefReflectpills === 'on'; saveState(); renderSettingsDrawer(); if (typeof renderCurrentPage === 'function') renderCurrentPage(); toast('Reflect pills: ' + (state.reflectPills ? 'on' : 'off')); } // feat 309
       else if (btn.dataset.prefWarmup) { state.planDefaults = state.planDefaults || {}; state.planDefaults.warmup = btn.dataset.prefWarmup === 'on'; saveState(); renderSettingsDrawer(); toast('Auto warm-up: ' + (state.planDefaults.warmup ? 'on' : 'off')); } // feat 311
+      else if (btn.dataset.prefCoachn) { state.planDefaults.coachChoices = +btn.dataset.prefCoachn; saveState(); renderSettingsDrawer(); render(); }
       else if (btn.dataset.prefCooldown) { state.planDefaults = state.planDefaults || {}; state.planDefaults.cooldown = btn.dataset.prefCooldown === 'on'; saveState(); renderSettingsDrawer(); toast('Auto cool-down: ' + (state.planDefaults.cooldown ? 'on' : 'off')); } // feat 311
       else if (btn.dataset.prefVoice) { state.ttsVoice = btn.dataset.prefVoice === 'system' ? 'system' : 'auto'; _coachVoice = null; saveState(); annunce(state.ttsVoice === 'system' ? 'System voice' : 'Coach voice on. Get under the bar.'); toast('Voice: ' + (state.ttsVoice === 'system' ? 'system default' : 'gruff coach')); } // feat 210
       else if (btn.dataset.prefAnn) { const a = { ...annunciationCfg() }; const k = btn.dataset.prefAnn; if (k === 'start-on') a.start = true; else if (k === 'start-off') a.start = false; else if (k === 'end-on') a.end = true; else if (k === 'end-off') a.end = false; else if (k === 'duck-on') a.duck = true; else if (k === 'duck-off') { a.duck = false; if (typeof _annDuckOff === 'function') _annDuckOff(); } state.annunciation = a; saveState(); toast(/^start/.test(k) ? ('Set-start annunciation: ' + (a.start ? 'on' : 'off')) : /^end/.test(k) ? ('Set-end annunciation: ' + (a.end ? 'on' : 'off')) : ('Speech ducking: ' + (a.duck ? 'on' : 'off'))); } // feat 206/207/209
@@ -59060,7 +59069,27 @@ function stepNamedRows(results) {
   results.forEach(r => { r.variations.forEach(v => rows.set(v.uuid, { v, fam: r.family })); (r.secondaryVars || []).forEach(sv => { const i = VAR_INDEX.get(sv.v.uuid); if (i && !rows.has(sv.v.uuid)) rows.set(sv.v.uuid, { v: sv.v, fam: i.family }); }); });
   return (step.options || []).filter(o => o.type === 'variation').map(o => rows.get(standIn(o.uuid))).filter(Boolean);
 }
-function coachChoiceForStep(results, maps) {
+/* feat 981 — WHAT THE STEP ASKS FOR IN WORDS. "Hamstring curls from a second angle, for example lying down" should lead to a lying curl. The words of the
+   description are looked for in the names of the exercises the step allows; a word many of them share says nothing, a
+   rare one a lot. What follows "if", "than", "for", "because"... is a reason or about something else, and is left out. Returns 0 to 1 for each exercise that matches.
+   ponytail: English words only; a description in another language changes nothing, the other reasons then decide as before. */
+const STEP_WORD_SAME = [[/\b(one|single|1)[- ](arm|leg|hand)(ed)?\b|\bone (arm|leg|hand) at a time\b/g, (m, a, b, c, d) => ' single' + ({ hand: 'arm' }[b || d] || b || d) + ' '], [/dumbbells?/g, 'db'], [/kettlebells?/g, 'kb'], [/barbells?/g, 'bb'], [/\bsat\b/g, 'seated'], [/push[- ]?downs?/g, 'pushdown'], [/pull[- ]?downs?/g, 'pulldown'], [/romanian deadlifts?/g, 'rdl'], [/chest[- ]supported/g, 'chestsupported'], [/push[- ]?ups?/g, 'pushup'], [/pull[- ]?ups?/g, 'pullup'], [/chin[- ]?ups?/g, 'chinup'], [/sit[- ]?ups?/g, 'situp'], [/step[- ]?ups?/g, 'stepup'], [/get[- ]?ups?/g, 'getup'], [/wall sits?/g, 'wallsit'], [/t[- ]bar/g, 'tbar'], [/back squats?/g, 'backsquat squat'], [/ski[- ]?erg/g, 'skierg'], [/\bout(ward)? to the side\b/g, 'abduction'], [/\bfly(e?s)?\b|\bflies\b/g, 'flye']];
+const STEP_WORD_SKIP = new Set('the a an and or of to in on at by for from with your you it its this that these them then now so as is are be do does can until each every one two three both all any more most some first second third last next again set rep time day week work exercise movement lift muscle body leg arm hand foot feet knee head up down out off over into through between toward against under behind keep let make take get go come start finish end begin choose pick add build train help stay stop use hard heavy light moderate easy slow slowly weight load strong strength main good full still while when where which what how long short little lot minute second seconds side back hip chest shoulder elbow toe thigh waist forearm deep body bodyweight pair superset half round high low core ab abs biceps bicep triceps tricep glute hamstring quad lat bar pull squeeze stretch hold held holding support supported angle kind different new any other top bottom hinge grip'.split(' '));
+const _stepStem = w => w.replace(/(ss|[^aeiou]y)es$/, '$1').replace(/([^s])s$/, '$1').replace(/^(.{3,})(ing|ed)$/, '$1').replace(/(.)e$/, '$1').replace(/([^lsf])\1$/, '$1');
+function _stepWords(text) { let x = ' ' + String(text || '').toLowerCase() + ' '; STEP_WORD_SAME.forEach(([re, w]) => { x = x.replace(re, w); }); return x.split(/[^a-z0-9]+/).filter(w => w.length > 1 && !STEP_WORD_SKIP.has(w)).map(_stepStem).filter(w => w.length > 1 && !STEP_WORD_SKIP.has(w)); }
+function stepWordFit(step, list) {
+  const said = String(step.desc || '').replace(/\b(if|unless|not|without|instead of|rather than|than|before|after|as in|for (?:the|your|more|better|a|an)|because|so that|which|that|when|where|trains|builds?|helps?)\b[^.,;:]*/gi, ' '), want = [...new Set(_stepWords(said))], out = new Map(); if (!want.length) return out;
+  const rows = list.map(c => { const F = pickerSearchFields(c.v, c.fam); return { u: c.v.uuid, hit: [], own: _stepWords(c.v.title), size: c.v.title.split(/[^A-Za-z0-9]+/).filter(Boolean).length, name: new Set(_stepWords(c.v.title + ' ' + F.name)) }; });
+  // A word counts by how rare it is in the list, and not at all when more than a third share it. Other names of an exercise count only for a word that no real name has. The first
+  // sentence counts more, and two words side by side in both are a name.
+  const first = new Set(_stepWords(said.split(/[.;:]/)[0])), seq = _stepWords(said), pairs = new Set(seq.slice(1).map((w, i) => seq[i] + ' ' + w)), worth = new Map();
+  want.forEach(w => { const own = rows.filter(r => r.own.includes(w)), has = own.length ? own : rows.filter(r => r.name.has(w)); if (has.length && has.length <= Math.max(2, rows.length * 0.35)) { const v = Math.min(3, Math.log2(1 + rows.length / has.length) - 1) * (first.has(w) ? 1 : 0.6); worth.set(w, v); has.forEach(r => r.hit.push(w)); } });
+  let top = 0; rows.forEach(r => { r.fit = r.hit.reduce((a, w) => a + worth.get(w), 0);
+    if (r.hit.length) r.fit += 1.5 * r.own.slice(1).filter((w, i) => pairs.has(r.own[i] + ' ' + w) && (worth.has(w) || worth.has(r.own[i]))).length - 0.15 * (r.size - r.hit.length); top = Math.max(top, r.fit); });
+  if (top > 0) rows.forEach(r => { if (r.fit > 0) out.set(r.u, r.fit / Math.max(top, 2.5)); });
+  return out;
+}
+function coachChoiceForStep(results, maps, n = 1) {
   if (modalState.planStepFilter == null) return null;
   const plan = getActivePlan(), step = plan && plan.steps[modalState.planStepFilter]; if (!step) return null;
   const cand = [];
@@ -59072,12 +59101,18 @@ function coachChoiceForStep(results, maps) {
   const S = getActiveSession(), si = modalState.planStepFilter, had = S ? planStepAllocation(S, plan).saved[si] : 0;
   const fits = list.filter(c => { const e = S && S.exercises.find(x => x.varUuid === c.v.uuid && !x.cardio); return !e || planStepAllocation({ ...S, exercises: S.exercises.map(x => x === e ? { ...e, sets: [...e.sets, ...Array(step.sets || 1).fill({ ts: new Date().toISOString() })] } : x) }, plan).saved[si] > had; });
   const named = fits.filter(c => stepNames(step, c.v.uuid));   // feat 980 — a step that names exercises is meant for one of them
-  const cut90 = Date.now() - 90 * 864e5, load = step.load || 'moderate';
-  let best = null;
-  (named.length ? named : fits).forEach(c => {
+  const cut90 = Date.now() - 90 * 864e5, load = step.load || 'moderate', pool = named.length ? named : fits;
+  const asks = stepWordFit(step, pool), easy = load === 'light' || /\b(easy|recover\w*|gentle|gently|can rest|pump)\b/i.test(step.desc || '');   // feat 981
+  const key = x => JSON.stringify((x.options || []).map(({ id, ...o }) => o)), again = plan.steps.slice(0, si).some(x => key(x) === key(step)) && !/\b(again|back to|same)\b/i.test(step.desc || ''), doneNow = new Set(S ? S.exercises.map(x => x.varUuid) : []);
+  const scored = [];
+  pool.forEach(c => {
     const u = c.v.uuid, why = [], t = maps.touch.get(u), lv = maps.lastVar.get(c.fam.id);
     let sc = 0;
     const days = t ? [...t.days].filter(d => new Date(d).getTime() >= cut90).length : 0;
+    const ask = asks.get(u); if (ask) { sc += 3.5 * ask; if (ask > 0.6) why.push('fits what the step asks for'); }
+    if (easy) { const d = getDifficulty(c.v.id, c.fam.id); if (d === 'adv' || d === 'exp') sc -= 0.8; }   // a light second round is no place for Nordics
+    if (/\bhold\b/i.test(c.v.title) && !/\b(hold|holds|still|static)\b/i.test(step.desc || '')) sc -= 0.8;   // a static hold only where the step wants one
+    if (again && doneNow.has(u)) sc -= 2;   // the same movement a second time: another exercise than before
     if (!t) { sc -= 0.5; } else { sc += Math.min(1, days / 6); if (days >= 3) why.push(`you know it (${days} sessions lately)`); }
     const tr = e1rmTrend(maps.trend.get(u));
     if (tr && tr.dir === 'up') { sc += 0.6; why.push(`trending up ${tr.pct > 0 ? '+' + tr.pct + '%' : ''}`.trim()); }
@@ -59091,9 +59126,9 @@ function coachChoiceForStep(results, maps) {
     if (load === 'heavy' && COACH_PICK_HEAVY.test(name)) { sc += 0.3; why.push('stable to load heavy'); }
     if (load === 'light' && COACH_PICK_LIGHT.test(name)) { sc += 0.3; why.push('easy to tune for a light step'); }
     if (isFavVar(u)) { sc += 0.25; why.push('a favourite'); }
-    if (!best || sc > best.score) best = { v: c.v, fam: c.fam, score: sc, why };
+    scored.push({ v: c.v, fam: c.fam, score: sc, why });
   });
-  return best;
+  return scored.sort((a, b) => b.score - a.score).slice(0, n);
 }
 // feat 68 — results are a separate fragment so typing re-renders only the list, leaving the search
 // input and its ✕ button untouched (fixes the jiggly/inconsistent clear button + focus juggling).
@@ -59156,10 +59191,10 @@ function renderPickerResults() {
     if (sc.length) best = `<div class="picker-family-group picker-best"><div class="picker-family-header">${t('🎯 Best matches')}</div>${sc.slice(0, 5).map(c => varRow(c.v, c.fam, ' usual best', `<div class="picker-var-secfrom">${escapeHtml(c.fam.title)}</div>`)).join('')}</div>`;
   }
   // feat 549 — on a plan step, the coach's pick leads the list
-  const cc = stepSet ? coachChoiceForStep(results, { touch, trend, vul, lastVar }) : null;
-  const coach = cc ? `<div class="picker-family-group picker-usual picker-coach"><div class="picker-family-header">${t('🧠 Coach\'s choice')}</div>${varRow(cc.v, cc.fam, ' usual coach',
-    `<div class="picker-var-secfrom">${escapeHtml(cc.fam.title)}${cc.why.length ? ' · ' + escapeHtml(cc.why.slice(0, 3).join(' · ')) : ''}</div>`)}</div>` : '';
-  const nr = stepSet ? stepNamedRows(results) : [], named = nr.length && nr.length < shown && !(cc && nr.length === 1 && nr[0].v.uuid === cc.v.uuid)
+  const ccs = stepSet && coachChoiceForStep(results, { touch, trend, vul, lastVar }, state.planDefaults.coachChoices) || [];
+  const coach = ccs.length ? `<div class="picker-family-group picker-usual picker-coach"><div class="picker-family-header">${t('🧠 Coach\'s choice')}</div>${ccs.map(cc => varRow(cc.v, cc.fam, ' usual coach',
+    `<div class="picker-var-secfrom">${escapeHtml(cc.fam.title)}${cc.why.length ? ' · ' + escapeHtml(cc.why.slice(0, 3).join(' · ')) : ''}</div>`)).join('')}</div>` : '';
+  const nr = stepSet ? stepNamedRows(results) : [], named = nr.length && nr.length < shown && !nr.every(x => ccs.some(cc => cc.v.uuid === x.v.uuid))
     ? `<div class="picker-family-group picker-usual picker-named"><div class="picker-family-header">${t('📋 Named in this step')}</div>${nr.map(c => varRow(c.v, c.fam, ' usual', `<div class="picker-var-secfrom">${escapeHtml(c.fam.title)}</div>`)).join('')}</div>` : '';   // feat 980 — first the ones the plan means, then the rest of the movement
   const dym = !results.length && modalState.pickerSearch.trim() ? pickerDidYouMean(modalState.pickerSearch.trim()) : null;
   const widened = _pickerWidened ? `<div class="picker-widened">${t('No exercise has that name. These match in muscles, equipment or description.')}</div>` : '';   // feat 604
@@ -63142,7 +63177,7 @@ document.addEventListener('keydown', e => {
 document.addEventListener('click', uiTapFeedback, true);
 
 // feat 53 — single source of truth for the build stamp; auto-rewritten by the .githooks pre-commit hook.
-const APP_BUILD = 'build 695 · 2027-01-01 01:27';
+const APP_BUILD = 'build 696 · 2027-01-01 09:44';
 
 /* ============================================================
    REST TIMER RUNTIME (feat 51) — global bar + 1s tick.

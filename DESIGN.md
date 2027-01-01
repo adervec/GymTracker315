@@ -2867,6 +2867,15 @@ They share variation **UUIDs**.
   - the step's load: heavy favours barbell / machine / smith, light favours dumbbell / cable / band, +0.3;
   - a favourite +0.25.
 
+  - the words of the step (feat 981, `stepWordFit`): up to +3.5 for the exercise whose name holds the words of the
+    step's description, so "pistol squats" leads to a pistol squat. A word counts by how rare it is among the
+    exercises of the step; filler words, body parts and what follows "if", "than", "for" or "because" do not count.
+    English only: other words change nothing;
+  - a light or easy step: −0.8 for an advanced exercise; a static hold the step does not ask for: −0.8;
+  - the same step a second time in a plan: −2 for an exercise already done today.
+
+  Settings offers 1, 2 or 3 choices (`planDefaults.coachChoices`, 1 by default), the best one first.
+
   The row is styled like Your usual (`.usual`), so 🎲 never draws it. Hand-weighted, a ponytail note says so.
   `test/coachchoice.spec.mjs`.
 - **The holds pass (feat 548):** two halves. (1) `exMode` under-detected holds. It only knew hang / hold / plank /
