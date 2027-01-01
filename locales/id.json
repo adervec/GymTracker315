@@ -437,6 +437,7 @@
  "Count": "Hitung",
  "Countdown length / count-up finish point{p1}": "Durasi hitung mundur / titik akhir hitung maju{p1}",
  "Countdown": "Hitung mundur",
+ "Counted from how long each exercise takes.": "Dihitung dari lama setiap gerakan.",
  "Counting toward a record": "Menghitung menuju rekor",
  "Cowboy hat": "Topi koboi",
  "Cowork & Sync": "Cowork & Sinkron",
@@ -637,6 +638,7 @@
  "Finish the open set first: enter its reps": "Selesaikan dulu set yang terbuka: masukkan repetisinya",
  "Finisher steps added": "Set penutup ditambahkan",
  "Finisher: {head} came up short of what the plan meant for it. Optional.": "Finisher: {head} kurang dari yang direncanakan. Opsional.",
+ "Finishers": "Finisher",
  "First reading": "Pengukuran pertama",
  "First step": "Langkah pertama",
  "First time with this plan": "Pertama kali dengan rencana ini",
@@ -706,6 +708,7 @@
  "Glutes and hips": "Glutes dan pinggul",
  "Gluteus medius": "Gluteus medius",
  "Go for it": "Lakukan",
+ "Go on to: {part}": "Lanjut ke: {part}",
  "Go to the toilet first. Then sit still for 5 minutes.": "Ke toilet dulu. Lalu duduk diam selama 5 menit.",
  "Go": "Buka",
  "Goatee": "Janggut kambing",
@@ -809,6 +812,7 @@
  "How the projected finish drifted as the workout progressed": "Bagaimana perkiraan waktu selesai bergeser selama latihan berlangsung",
  "How this is estimated": "Cara ini diperkirakan",
  "How this set ranks among people who log this lift, for your bodyweight, sex and age: the e1RM is about {ratio}× bodyweight": "Peringkat set ini di antara orang yang mencatat angkatan ini, menurut berat badan, jenis kelamin, dan usia Anda: e1RM sekitar {ratio}× berat badan",
+ "How to run it": "Cara menjalankannya",
  "How your sessions look. This is for information and does not measure progress. Based on {length} workout.|How your sessions look. This is for information and does not measure progress. Based on {length} workouts.": {
   "other": "Gambaran sesi Anda. Ini sekadar informasi dan tidak mengukur kemajuan. Berdasarkan {length} latihan."
  },
@@ -1042,6 +1046,7 @@
  "Move down": "Pindah ke bawah",
  "Move to which exercise? (type 2 letters or more)": "Pindah ke gerakan mana? (ketik minimal 2 huruf)",
  "Move up": "Pindah ke atas",
+ "Moved to “{part}”": "Dipindahkan ke “{part}”",
  "Moved": "Dipindahkan",
  "Movement Quick Cue · {title}": "Petunjuk Cepat Pola Gerakan · {title}",
  "Movement": "Pola gerakan",
@@ -1663,6 +1668,9 @@
  "Sternocleidomastoid": "Sternokleidomastoideus",
  "Sternum": "Sternum",
  "Still missing: {list}.": "Masih kurang: {list}.",
+ "Still to do in this plan: {n} exercise under “{part}”.|Still to do in this plan: {n} exercises under “{part}”.": {
+  "other": "Masih tersisa di rencana ini: {n} gerakan di “{part}”."
+ },
  "Stop": "Berhenti",
  "Stopped, nothing saved": "Dihentikan, tidak ada yang disimpan",
  "Straps and belts": "Strap dan sabuk",
@@ -1778,8 +1786,10 @@
  "This lift moves about {pct}% of your bodyweight, so every rep counts toward its estimated 1RM; added load is in {u}, snapped to the nearest {step}.": "Angkatan ini memindahkan sekitar {pct}% berat badanmu, jadi setiap repetisi dihitung untuk perkiraan 1RM-nya; beban tambahan dalam {u}, dibulatkan ke {step} terdekat.",
  "This month <span class=\"cowork-log-sub\">runs per day · red = a failure</span>": "Bulan ini <span class=\"cowork-log-sub\">eksekusi per hari · merah = gagal</span>",
  "This must be more than 0": "Nilai harus lebih dari 0",
+ "This plan has its own warm-up and cool-down. Turn off what you want to leave out, and choose the volume.": "Rencana ini punya pemanasan dan pendinginan sendiri. Matikan yang ingin Anda lewati, lalu pilih volumenya.",
  "This reading is very high. Rest for 5 minutes and measure again. If you have chest pain, back pain, shortness of breath, numbness, weakness, changed vision or trouble speaking, call the emergency number now. If it stays this high without any of these, call a doctor today, and do not train.": "Hasil ini sangat tinggi. Istirahat 5 menit lalu ukur lagi. Jika Anda merasakan nyeri dada, nyeri punggung, sesak napas, mati rasa, lemah, perubahan penglihatan, atau sulit berbicara, segera hubungi nomor darurat. Jika tetap setinggi ini tanpa tanda-tanda tersebut, hubungi dokter hari ini, dan jangan latihan.",
  "This week": "Minggu ini",
+ "This workout is open on another device. Change it there.": "Latihan ini terbuka di perangkat lain. Ubah di sana.",
  "This workout was": "Latihan ini adalah",
  "This workout": "Latihan ini",
  "This {platform} link cannot be shown here.": "Tautan {platform} ini tidak dapat ditampilkan di sini.",
@@ -1962,6 +1972,7 @@
  "What the exercise sheet shows first: 💡 short cues or the 📖 full reference": "Yang pertama ditampilkan di lembar gerakan: 💡 petunjuk singkat atau 📖 referensi lengkap",
  "What the next-set coach may use. Every factor is on by default. If you switch one off, it is ignored, and the \"why\" list says so.": "Apa saja yang boleh digunakan pelatih set berikutnya. Semua faktor menyala secara default. Jika Anda mematikan salah satunya, faktor itu diabaikan, dan daftar \"mengapa\" menyebutkannya.",
  "What this app does": "Apa yang dilakukan aplikasi ini",
+ "What to have ready": "Yang perlu disiapkan",
  "What your recent holds predict": "Prediksi dari waktu tahan terbaru Anda",
  "When a set beats your last session but is not a record.": "Saat sebuah set melampaui sesi terakhir Anda tetapi bukan rekor.",
  "When a set beats your record: \"New record: 205 for 8\".": "Saat sebuah set memecahkan rekor Anda: \"New record: 205 for 8\".",
@@ -1970,6 +1981,7 @@
  "When live in-session analytics appear while you train.": "Kapan analitik langsung dalam sesi muncul saat Anda berlatih.",
  "When plan done": "Saat rencana selesai",
  "When the plan is done but a muscle came up short and optional finisher steps appear.": "Saat rencana selesai tetapi ada otot yang kurang dan muncul set penutup opsional.",
+ "When to stop and get help": "Kapan berhenti dan mencari bantuan",
  "When you finish a set, a short melody compares it with your earlier sets: a rising fanfare for a PR, a neutral note for a match, a falling pair for a weaker set.": "Saat Anda menyelesaikan sebuah set, melodi pendek membandingkannya dengan set-set Anda sebelumnya: fanfare naik untuk PR, satu nada netral untuk hasil setara, dua nada turun untuk set yang lebih lemah.",
  "When you rest past the target, you are reminded again each time this many seconds pass, so that a glance at the phone does not become six minutes. 0 turns it off.": "Jika istirahat Anda melewati target, Anda diingatkan lagi setiap kali jumlah detik ini berlalu, agar melirik ponsel sebentar tidak berubah menjadi enam menit. Nilai 0 mematikannya.",
  "Where you are when you enter a weight: \"Set 2 of 4\".": "Posisi Anda saat memasukkan berat: \"Set 2 of 4\".",
@@ -1997,7 +2009,6 @@
  "Workout Session": "Sesi Latihan",
  "Workout Timeline": "Lini Masa Latihan",
  "Workout already in progress": "Latihan sudah berlangsung",
- "Workout auto-ended (no activity)": "Latihan berakhir otomatis (tidak ada aktivitas)",
  "Workout elapsed": "Waktu latihan berjalan",
  "Workout end": "Akhir latihan",
  "Workout ended at {endTime}": "Latihan berakhir pada {endTime}",
@@ -2029,6 +2040,7 @@
  "Your best set from the last session: \"Last time: 200 for 9. Beat it.\"": "Set terbaik Anda dari sesi terakhir: \"Last time: 200 for 9. Beat it.\"",
  "Your best: about {w}{u} e1RM, which is <b>{tier}</b>": "Terbaik Anda: sekitar {w}{u} e1RM, yaitu <b>{tier}</b>",
  "Your build comes from your weight and tape measurements, your proportions from height, inseam, arm span and shoulder width.": "Bentuk tubuh Anda berasal dari berat badan dan ukuran pita ukur, proporsi Anda dari tinggi badan, panjang kaki bagian dalam, rentang lengan, dan lebar bahu.",
+ "Your changes were not saved": "Perubahan Anda tidak disimpan",
  "Your data stays in this browser on this device. If you connect Google Drive, a copy is kept in a private app folder that only this app can read, not in your Drive files.": "Data Anda tetap di browser ini pada perangkat ini. Jika Anda menghubungkan Google Drive, salinan disimpan di folder aplikasi pribadi yang hanya bisa dibaca aplikasi ini, bukan di file Drive Anda.",
  "Your face, close up": "Wajah Anda dari dekat",
  "Your last run was {distance}, {pct}% longer than any run in the 30 days before it. In a study of 5,205 runners, injuries were more common after a jump of more than 10%.": "Lari terakhir Anda {distance}, {pct}% lebih jauh dari lari mana pun dalam 30 hari sebelumnya. Dalam studi terhadap 5.205 pelari, cedera lebih sering terjadi setelah lonjakan lebih dari 10%.",
@@ -2391,6 +2403,9 @@
  "{n} day ago|{n} days ago": {
   "other": "{n} hari lalu"
  },
+ "{n} exercise|{n} exercises": {
+  "other": "{n} gerakan"
+ },
  "{n} file|{n} files": {
   "other": "{n} file"
  },
@@ -2526,6 +2541,7 @@
  "· all muted above": "· semua dibisukan di atas",
  "· bar {bar} + {perSide}/side · {bd}": "· bar {bar} + {perSide}/sisi · {bd}",
  "· was {orig}": "· sebelumnya {orig}",
+ "“{part}” is done. Go on with “{next}” when you like.": "“{part}” selesai. Lanjutkan dengan “{next}” kapan pun Anda mau.",
  "… session|… sessions": {
   "other": "… sesi"
  },
@@ -2731,6 +2747,7 @@
  "🎼 Set-quality sound": "🎼 Suara kualitas set",
  "🏁 End workout": "🏁 Akhiri latihan",
  "🏁 End": "🏁 Akhiri",
+ "🏁 The day is over. Your workout ended at its last set.": "🏁 Hari sudah berakhir. Latihan Anda berakhir pada set terakhirnya.",
  "🏃 Cardio Goals": "🏃 Target Kardio",
  "🏃 Log a run": "🏃 Catat lari",
  "🏃 Motion": "🏃 Gerak",
@@ -2791,6 +2808,7 @@
  "📋 By plan": "📋 Per rencana",
  "📋 Duplicated {set}": "📋 {set} diduplikasi",
  "📋 Export Reference CSV": "📋 Ekspor Referensi CSV",
+ "📋 Named in this step": "📋 Disebut di langkah ini",
  "📋 Paste sheet to import": "📋 Tempel lembar untuk diimpor",
  "📋 Plan step min completion": "📋 Penyelesaian minimum langkah rencana",
  "📋 Plans": "📋 Rencana",

@@ -438,6 +438,7 @@
  "Count": "Zählen",
  "Countdown length / count-up finish point{p1}": "Countdown-Länge / Endpunkt beim Hochzählen{p1}",
  "Countdown": "Countdown",
+ "Counted from how long each exercise takes.": "Berechnet aus der Dauer jeder Übung.",
  "Counting toward a record": "Zählen bis zum Rekord",
  "Cowboy hat": "Cowboyhut",
  "Cowork & Sync": "Cowork & Sync",
@@ -640,6 +641,7 @@
  "Finish the open set first: enter its reps": "Schließe zuerst den offenen Satz ab: Gib seine Wiederholungen ein",
  "Finisher steps added": "Zusatzsätze hinzugefügt",
  "Finisher: {head} came up short of what the plan meant for it. Optional.": "Finisher: {head} kam zu kurz gegenüber dem, was der Plan vorsah. Optional.",
+ "Finishers": "Finisher",
  "First reading": "Erste Messung",
  "First step": "Erster Schritt",
  "First time with this plan": "Zum ersten Mal mit diesem Plan",
@@ -710,6 +712,7 @@
  "Glutes and hips": "Gesäß und Hüfte",
  "Gluteus medius": "Gluteus medius",
  "Go for it": "Leg los",
+ "Go on to: {part}": "Weiter mit: {part}",
  "Go to the toilet first. Then sit still for 5 minutes.": "Geh zuerst auf die Toilette. Sitz dann 5 Minuten still.",
  "Go": "Los",
  "Goatee": "Ziegenbart",
@@ -813,6 +816,7 @@
  "How the projected finish drifted as the workout progressed": "Wie sich das voraussichtliche Ende im Verlauf des Workouts verschoben hat",
  "How this is estimated": "Wie das geschätzt wird",
  "How this set ranks among people who log this lift, for your bodyweight, sex and age: the e1RM is about {ratio}× bodyweight": "Wie dieser Satz unter Leuten abschneidet, die diese Übung eintragen, für dein Körpergewicht, Geschlecht und Alter: Das e1RM ist etwa {ratio}× Körpergewicht",
+ "How to run it": "So läuft der Plan",
  "How your sessions look. This is for information and does not measure progress. Based on {length} workout.|How your sessions look. This is for information and does not measure progress. Based on {length} workouts.": {
   "one": "So sehen deine Sessions aus. Das dient der Information und misst keinen Fortschritt. Basiert auf {length} Training.",
   "other": "So sehen deine Sessions aus. Das dient der Information und misst keinen Fortschritt. Basiert auf {length} Trainings."
@@ -1049,6 +1053,7 @@
  "Move down": "Nach unten",
  "Move to which exercise? (type 2 letters or more)": "Zu welcher Übung verschieben? (mindestens 2 Buchstaben tippen)",
  "Move up": "Nach oben",
+ "Moved to “{part}”": "Verschoben nach “{part}”",
  "Moved": "Verschoben",
  "Movement Quick Cue · {title}": "Bewegungs-Kurzhinweis · {title}",
  "Movement": "Bewegung",
@@ -1674,6 +1679,10 @@
  "Sternocleidomastoid": "Sternocleidomastoideus",
  "Sternum": "Brustbein",
  "Still missing: {list}.": "Es fehlt noch: {list}.",
+ "Still to do in this plan: {n} exercise under “{part}”.|Still to do in this plan: {n} exercises under “{part}”.": {
+  "one": "In diesem Plan noch offen: {n} Übung unter “{part}”.",
+  "other": "In diesem Plan noch offen: {n} Übungen unter “{part}”."
+ },
  "Stop": "Stopp",
  "Stopped, nothing saved": "Gestoppt, nichts gespeichert",
  "Straps and belts": "Gurte und Manschetten",
@@ -1789,8 +1798,10 @@
  "This lift moves about {pct}% of your bodyweight, so every rep counts toward its estimated 1RM; added load is in {u}, snapped to the nearest {step}.": "Diese Übung bewegt etwa {pct}% deines Körpergewichts, daher zählt jede Wiederholung für ihr geschätztes 1RM; Zusatzlast in {u}, auf {step} gerundet.",
  "This month <span class=\"cowork-log-sub\">runs per day · red = a failure</span>": "Dieser Monat <span class=\"cowork-log-sub\">Läufe pro Tag · rot = ein Fehler</span>",
  "This must be more than 0": "Der Wert muss größer als 0 sein",
+ "This plan has its own warm-up and cool-down. Turn off what you want to leave out, and choose the volume.": "Dieser Plan hat ein eigenes Aufwärmen und ein eigenes Cool-down. Schalte aus, was du weglassen willst, und wähle das Volumen.",
  "This reading is very high. Rest for 5 minutes and measure again. If you have chest pain, back pain, shortness of breath, numbness, weakness, changed vision or trouble speaking, call the emergency number now. If it stays this high without any of these, call a doctor today, and do not train.": "Dieser Wert ist sehr hoch. Ruh dich 5 Minuten aus und miss noch einmal. Bei Brustschmerzen, Rückenschmerzen, Atemnot, Taubheit, Schwäche, Sehstörungen oder Schwierigkeiten beim Sprechen ruf sofort den Notruf an. Bleibt der Wert ohne eines dieser Zeichen so hoch, ruf noch heute in einer Arztpraxis an und trainiere nicht.",
  "This week": "Diese Woche",
+ "This workout is open on another device. Change it there.": "Dieses Workout ist auf einem anderen Gerät geöffnet. Ändere es dort.",
  "This workout was": "Dieses Training war",
  "This workout": "Dieses Workout",
  "This {platform} link cannot be shown here.": "Dieser {platform}-Link kann hier nicht angezeigt werden.",
@@ -1973,6 +1984,7 @@
  "What the exercise sheet shows first: 💡 short cues or the 📖 full reference": "Was das Übungsblatt zuerst zeigt: 💡 kurze Hinweise oder die 📖 vollständige Referenz",
  "What the next-set coach may use. Every factor is on by default. If you switch one off, it is ignored, and the \"why\" list says so.": "Was der Coach für den nächsten Satz nutzen darf. Jeder Faktor ist standardmäßig an. Schaltest du einen aus, wird er ignoriert, und die „Warum“-Liste sagt das auch.",
  "What this app does": "Was diese App macht",
+ "What to have ready": "Was bereitliegen soll",
  "What your recent holds predict": "Prognose aus deinen letzten Haltezeiten",
  "When a set beats your last session but is not a record.": "Wenn ein Satz deine letzte Session übertrifft, aber kein Rekord ist.",
  "When a set beats your record: \"New record: 205 for 8\".": "Wenn ein Satz deinen Rekord übertrifft: „New record: 205 for 8“.",
@@ -1981,6 +1993,7 @@
  "When live in-session analytics appear while you train.": "Wann Live-Analysen während des Trainings erscheinen.",
  "When plan done": "Wenn der Plan fertig ist",
  "When the plan is done but a muscle came up short and optional finisher steps appear.": "Wenn der Plan fertig ist, ein Muskel aber zu kurz kam und optionale Zusatzsätze erscheinen.",
+ "When to stop and get help": "Wann du aufhören und Hilfe holen solltest",
  "When you finish a set, a short melody compares it with your earlier sets: a rising fanfare for a PR, a neutral note for a match, a falling pair for a weaker set.": "Wenn du einen Satz beendest, vergleicht ihn eine kurze Melodie mit deinen früheren Sätzen: eine steigende Fanfare für einen PR, ein neutraler Ton bei Gleichstand, zwei fallende Töne für einen schwächeren Satz.",
  "When you rest past the target, you are reminded again each time this many seconds pass, so that a glance at the phone does not become six minutes. 0 turns it off.": "Pausierst du länger als das Ziel, wirst du jedes Mal wieder erinnert, wenn so viele Sekunden vergangen sind, damit aus einem Blick aufs Handy keine sechs Minuten werden. 0 schaltet es aus.",
  "Where you are when you enter a weight: \"Set 2 of 4\".": "Wo du stehst, wenn du ein Gewicht eingibst: \"Set 2 of 4\".",
@@ -2008,7 +2021,6 @@
  "Workout Session": "Trainingseinheit",
  "Workout Timeline": "Trainings-Zeitleiste",
  "Workout already in progress": "Es läuft bereits ein Training",
- "Workout auto-ended (no activity)": "Training automatisch beendet (keine Aktivität)",
  "Workout elapsed": "Trainingsdauer bisher",
  "Workout end": "Workout-Ende",
  "Workout ended at {endTime}": "Workout beendet um {endTime}",
@@ -2040,6 +2052,7 @@
  "Your best set from the last session: \"Last time: 200 for 9. Beat it.\"": "Dein bester Satz der letzten Session: \"Last time: 200 for 9. Beat it.\"",
  "Your best: about {w}{u} e1RM, which is <b>{tier}</b>": "Dein Bestwert: etwa {w}{u} e1RM, das ist <b>{tier}</b>",
  "Your build comes from your weight and tape measurements, your proportions from height, inseam, arm span and shoulder width.": "Dein Körperbau ergibt sich aus Gewicht und Maßband-Messungen, deine Proportionen aus Größe, Innenbeinlänge, Armspannweite und Schulterbreite.",
+ "Your changes were not saved": "Deine Änderungen wurden nicht gespeichert",
  "Your data stays in this browser on this device. If you connect Google Drive, a copy is kept in a private app folder that only this app can read, not in your Drive files.": "Deine Daten bleiben in diesem Browser auf diesem Gerät. Wenn du Google Drive verbindest, wird eine Kopie in einem privaten App-Ordner gespeichert, den nur diese App lesen kann – nicht in deinen Drive-Dateien.",
  "Your face, close up": "Dein Gesicht, ganz nah",
  "Your last run was {distance}, {pct}% longer than any run in the 30 days before it. In a study of 5,205 runners, injuries were more common after a jump of more than 10%.": "Dein letzter Lauf war {distance} lang, {pct} % länger als jeder Lauf in den 30 Tagen davor. In einer Studie mit 5.205 Läufern waren Verletzungen nach einem Sprung von mehr als 10 % häufiger.",
@@ -2424,6 +2437,10 @@
   "one": "vor {n} Tag",
   "other": "vor {n} Tagen"
  },
+ "{n} exercise|{n} exercises": {
+  "one": "{n} Übung",
+  "other": "{n} Übungen"
+ },
  "{n} file|{n} files": {
   "one": "{n} Datei",
   "other": "{n} Dateien"
@@ -2585,6 +2602,7 @@
  "· all muted above": "· oben alles stummgeschaltet",
  "· bar {bar} + {perSide}/side · {bd}": "· Stange {bar} + {perSide}/Seite · {bd}",
  "· was {orig}": "· war {orig}",
+ "“{part}” is done. Go on with “{next}” when you like.": "“{part}” ist fertig. Mach mit “{next}” weiter, wann du willst.",
  "… session|… sessions": {
   "one": "… Session",
   "other": "… Sessions"
@@ -2796,6 +2814,7 @@
  "🎼 Set-quality sound": "🎼 Satzqualitäts-Ton",
  "🏁 End workout": "🏁 Training beenden",
  "🏁 End": "🏁 Beenden",
+ "🏁 The day is over. Your workout ended at its last set.": "🏁 Der Tag ist vorbei. Dein Training endete mit dem letzten Satz.",
  "🏃 Cardio Goals": "🏃 Cardio-Ziele",
  "🏃 Log a run": "🏃 Lauf eintragen",
  "🏃 Motion": "🏃 Bewegung",
@@ -2861,6 +2880,7 @@
  "📋 By plan": "📋 Nach Plan",
  "📋 Duplicated {set}": "📋 {set} dupliziert",
  "📋 Export Reference CSV": "📋 Referenz-CSV exportieren",
+ "📋 Named in this step": "📋 In diesem Schritt genannt",
  "📋 Paste sheet to import": "📋 Tabelle zum Importieren einfügen",
  "📋 Plan step min completion": "📋 Mindesterfüllung pro Planschritt",
  "📋 Plans": "📋 Pläne",

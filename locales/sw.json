@@ -438,6 +438,7 @@
  "Count": "Hesabu",
  "Countdown length / count-up finish point{p1}": "Urefu wa kuhesabu kurudi nyuma / mwisho wa kuhesabu kwenda juu{p1}",
  "Countdown": "Hesabu kurudi nyuma",
+ "Counted from how long each exercise takes.": "Imehesabiwa kwa muda ambao kila zoezi huchukua.",
  "Counting toward a record": "Kuhesabu kuelekea rekodi",
  "Cowboy hat": "Kofia ya mchunga ng'ombe",
  "Cowork & Sync": "Ushirikiano na usawazishaji",
@@ -640,6 +641,7 @@
  "Finish the open set first: enter its reps": "Maliza kwanza seti iliyo wazi: weka marudio yake",
  "Finisher steps added": "Seti za kumalizia zimeongezwa",
  "Finisher: {head} came up short of what the plan meant for it. Optional.": "Zoezi la kumalizia: {head} halikufikia kile mpango ulichokusudia. Si lazima.",
+ "Finishers": "Mazoezi ya kumalizia",
  "First reading": "Kipimo cha kwanza",
  "First step": "Hatua ya kwanza",
  "First time with this plan": "Mara ya kwanza na mpango huu",
@@ -710,6 +712,7 @@
  "Glutes and hips": "Matako na nyonga",
  "Gluteus medius": "Gluteus medius",
  "Go for it": "Endelea tu",
+ "Go on to: {part}": "Endelea na: {part}",
  "Go to the toilet first. Then sit still for 5 minutes.": "Kwanza nenda chooni. Kisha kaa kimya kwa dakika 5.",
  "Go": "Nenda",
  "Goatee": "Ndevu za mbuzi",
@@ -813,6 +816,7 @@
  "How the projected finish drifted as the workout progressed": "Jinsi muda uliokadiriwa wa kumaliza ulivyobadilika mazoezi yalipoendelea",
  "How this is estimated": "Jinsi hili linavyokadiriwa",
  "How this set ranks among people who log this lift, for your bodyweight, sex and age: the e1RM is about {ratio}× bodyweight": "Nafasi ya seti hii kati ya watu wanaorekodi zoezi hili, kwa uzito wa mwili, jinsia na umri wako: e1RM ni takriban {ratio}× uzito wa mwili",
+ "How to run it": "Jinsi ya kuufuata",
  "How your sessions look. This is for information and does not measure progress. Based on {length} workout.|How your sessions look. This is for information and does not measure progress. Based on {length} workouts.": {
   "one": "Jinsi vipindi vyako vinavyoonekana. Hii ni taarifa tu na haipimi maendeleo. Kulingana na kipindi {length} cha mazoezi.",
   "other": "Jinsi vipindi vyako vinavyoonekana. Hii ni taarifa tu na haipimi maendeleo. Kulingana na vipindi {length} vya mazoezi."
@@ -1049,6 +1053,7 @@
  "Move down": "Sogeza chini",
  "Move to which exercise? (type 2 letters or more)": "Hamishia kwenye zoezi gani? (andika herufi 2 au zaidi)",
  "Move up": "Sogeza juu",
+ "Moved to “{part}”": "Imehamishwa hadi “{part}”",
  "Moved": "Imehamishwa",
  "Movement Quick Cue · {title}": "Kidokezo cha Haraka cha Mwendo · {title}",
  "Movement": "Mwendo",
@@ -1674,6 +1679,10 @@
  "Sternocleidomastoid": "Sternocleidomastoid",
  "Sternum": "Mfupa wa kidari",
  "Still missing: {list}.": "Bado vinakosekana: {list}.",
+ "Still to do in this plan: {n} exercise under “{part}”.|Still to do in this plan: {n} exercises under “{part}”.": {
+  "one": "Bado limebaki katika mpango huu: zoezi {n} chini ya “{part}”.",
+  "other": "Bado yamebaki katika mpango huu: mazoezi {n} chini ya “{part}”."
+ },
  "Stop": "Simamisha",
  "Stopped, nothing saved": "Imesimamishwa, hakuna kilichohifadhiwa",
  "Straps and belts": "Mikanda na kamba bapa",
@@ -1789,8 +1798,10 @@
  "This lift moves about {pct}% of your bodyweight, so every rep counts toward its estimated 1RM; added load is in {u}, snapped to the nearest {step}.": "Zoezi hili husogeza takriban {pct}% ya uzito wa mwili wako, kwa hiyo kila marudio huhesabiwa kwenye 1RM yake inayokadiriwa; uzito wa ziada uko kwa {u}, umezungushwa hadi {step} iliyo karibu.",
  "This month <span class=\"cowork-log-sub\">runs per day · red = a failure</span>": "Mwezi huu <span class=\"cowork-log-sub\">uendeshaji kwa siku · nyekundu = kushindwa</span>",
  "This must be more than 0": "Thamani lazima iwe zaidi ya 0",
+ "This plan has its own warm-up and cool-down. Turn off what you want to leave out, and choose the volume.": "Mpango huu una kupasha mwili na kupoza mwili kwake wenyewe. Zima unachotaka kuacha, kisha uchague kiasi.",
  "This reading is very high. Rest for 5 minutes and measure again. If you have chest pain, back pain, shortness of breath, numbness, weakness, changed vision or trouble speaking, call the emergency number now. If it stays this high without any of these, call a doctor today, and do not train.": "Kipimo hiki kiko juu sana. Pumzika dakika 5 na upime tena. Kama una maumivu ya kifua, maumivu ya mgongo, upungufu wa pumzi, ganzi, udhaifu, mabadiliko ya kuona au shida ya kuzungumza, piga simu ya dharura sasa hivi. Kikibaki juu hivi bila dalili yoyote kati ya hizi, mpigie daktari leo, na usifanye mazoezi.",
  "This week": "Wiki hii",
+ "This workout is open on another device. Change it there.": "Mazoezi haya yamefunguliwa kwenye kifaa kingine. Yabadilishe huko.",
  "This workout was": "Mazoezi haya yalikuwa",
  "This workout": "Mazoezi haya",
  "This {platform} link cannot be shown here.": "Kiungo hiki cha {platform} hakiwezi kuonyeshwa hapa.",
@@ -1973,6 +1984,7 @@
  "What the exercise sheet shows first: 💡 short cues or the 📖 full reference": "Kile ambacho karatasi ya zoezi huonyesha kwanza: 💡 vidokezo vifupi au 📖 marejeo kamili",
  "What the next-set coach may use. Every factor is on by default. If you switch one off, it is ignored, and the \"why\" list says so.": "Vitu ambavyo kocha wa seti inayofuata anaweza kutumia. Kila kipengele kimewashwa kwa chaguo-msingi. Ukizima kimoja, hupuuzwa, na orodha ya \"kwa nini\" husema hivyo.",
  "What this app does": "Programu hii hufanya nini",
+ "What to have ready": "Vitu vya kuandaa",
  "What your recent holds predict": "Utabiri kutokana na muda wako wa hivi karibuni",
  "When a set beats your last session but is not a record.": "Seti inapozidi kipindi chako kilichopita lakini si rekodi.",
  "When a set beats your record: \"New record: 205 for 8\".": "Seti inapovunja rekodi yako: \"New record: 205 for 8\".",
@@ -1981,6 +1993,7 @@
  "When live in-session analytics appear while you train.": "Wakati uchambuzi wa moja kwa moja wa kipindi unaonekana unapofanya mazoezi.",
  "When plan done": "Mpango ukikamilika",
  "When the plan is done but a muscle came up short and optional finisher steps appear.": "Mpango ukikamilika lakini msuli fulani umepungukiwa na seti za kumalizia za hiari zikatokea.",
+ "When to stop and get help": "Wakati wa kuacha na kutafuta msaada",
  "When you finish a set, a short melody compares it with your earlier sets: a rising fanfare for a PR, a neutral note for a match, a falling pair for a weaker set.": "Unapomaliza seti, wimbo mfupi huilinganisha na seti zako za awali: tarumbeta inayopanda kwa PR, noti ya kawaida kwa seti iliyo sawa, noti mbili zinazoshuka kwa seti dhaifu zaidi.",
  "When you rest past the target, you are reminded again each time this many seconds pass, so that a glance at the phone does not become six minutes. 0 turns it off.": "Ukipumzika kupita lengo, unakumbushwa tena kila baada ya idadi hii ya sekunde, ili kutazama simu kidogo kusigeuke kuwa dakika sita. 0 huizima.",
  "Where you are when you enter a weight: \"Set 2 of 4\".": "Ulipo unapoweka uzito: \"Set 2 of 4\".",
@@ -2008,7 +2021,6 @@
  "Workout Session": "Kipindi cha Mazoezi",
  "Workout Timeline": "Mfuatano wa Muda wa Mazoezi",
  "Workout already in progress": "Mazoezi tayari yanaendelea",
- "Workout auto-ended (no activity)": "Mazoezi yameisha yenyewe (hakuna shughuli)",
  "Workout elapsed": "Muda wa mazoezi uliopita",
  "Workout end": "Mwisho wa mazoezi",
  "Workout ended at {endTime}": "Mazoezi yalimalizika saa {endTime}",
@@ -2040,6 +2052,7 @@
  "Your best set from the last session: \"Last time: 200 for 9. Beat it.\"": "Seti yako bora ya kipindi kilichopita: \"Last time: 200 for 9. Beat it.\"",
  "Your best: about {w}{u} e1RM, which is <b>{tier}</b>": "Bora yako: e1RM ya takriban {w}{u}, ambayo ni <b>{tier}</b>",
  "Your build comes from your weight and tape measurements, your proportions from height, inseam, arm span and shoulder width.": "Umbo lako linatokana na uzito wako na vipimo vya utepe, uwiano wako unatokana na urefu, urefu wa ndani wa mguu, upana wa mikono iliyonyooshwa na upana wa mabega.",
+ "Your changes were not saved": "Mabadiliko yako hayakuhifadhiwa",
  "Your data stays in this browser on this device. If you connect Google Drive, a copy is kept in a private app folder that only this app can read, not in your Drive files.": "Data yako inabaki kwenye kivinjari hiki katika kifaa hiki. Ukiunganisha Google Drive, nakala huhifadhiwa kwenye folda binafsi ya programu ambayo programu hii pekee inaweza kusoma, si kwenye faili zako za Drive.",
  "Your face, close up": "Uso wako, kwa karibu",
  "Your last run was {distance}, {pct}% longer than any run in the 30 days before it. In a study of 5,205 runners, injuries were more common after a jump of more than 10%.": "Mbio zako za mwisho zilikuwa {distance}, ndefu kwa {pct}% kuliko mbio zozote katika siku 30 zilizotangulia. Katika utafiti wa wakimbiaji 5,205, majeraha yalitokea zaidi baada ya ongezeko la zaidi ya 10%.",
@@ -2424,6 +2437,10 @@
   "one": "siku {n} iliyopita",
   "other": "siku {n} zilizopita"
  },
+ "{n} exercise|{n} exercises": {
+  "one": "zoezi {n}",
+  "other": "mazoezi {n}"
+ },
  "{n} file|{n} files": {
   "one": "Faili {n}",
   "other": "Faili {n}"
@@ -2585,6 +2602,7 @@
  "· all muted above": "· zote zimenyamazishwa hapo juu",
  "· bar {bar} + {perSide}/side · {bd}": "· baa {bar} + {perSide}/upande · {bd}",
  "· was {orig}": "· ilikuwa {orig}",
+ "“{part}” is done. Go on with “{next}” when you like.": "“{part}” imekamilika. Endelea na “{next}” unapotaka.",
  "… session|… sessions": {
   "one": "… kipindi",
   "other": "… vipindi"
@@ -2796,6 +2814,7 @@
  "🎼 Set-quality sound": "🎼 Sauti ya ubora wa seti",
  "🏁 End workout": "🏁 Maliza mazoezi",
  "🏁 End": "🏁 Maliza",
+ "🏁 The day is over. Your workout ended at its last set.": "🏁 Siku imeisha. Mazoezi yako yalimalizika kwenye seti yake ya mwisho.",
  "🏃 Cardio Goals": "🏃 Malengo ya Kadio",
  "🏃 Log a run": "🏃 Andika mbio",
  "🏃 Motion": "🏃 Mwendo",
@@ -2861,6 +2880,7 @@
  "📋 By plan": "📋 Kwa mpango",
  "📋 Duplicated {set}": "📋 {set} imenakiliwa tena",
  "📋 Export Reference CSV": "📋 Hamisha CSV ya Marejeleo",
+ "📋 Named in this step": "📋 Yaliyotajwa katika hatua hii",
  "📋 Paste sheet to import": "📋 Bandika jedwali ili kuingiza",
  "📋 Plan step min completion": "📋 Ukamilishaji wa chini wa hatua ya mpango",
  "📋 Plans": "📋 Mipango",

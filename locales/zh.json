@@ -437,6 +437,7 @@
  "Count": "计数",
  "Countdown length / count-up finish point{p1}": "倒计时时长 / 正计时结束点{p1}",
  "Countdown": "倒计时",
+ "Counted from how long each exercise takes.": "根据每个动作所需的时间计算。",
  "Counting toward a record": "向纪录计数",
  "Cowboy hat": "牛仔帽",
  "Cowork & Sync": "协作与同步",
@@ -637,6 +638,7 @@
  "Finish the open set first: enter its reps": "请先完成未结束的组：输入它的次数",
  "Finisher steps added": "已添加补充组",
  "Finisher: {head} came up short of what the plan meant for it. Optional.": "收尾：{head} 没有达到计划的量。可选。",
+ "Finishers": "收尾练习",
  "First reading": "第一次测量",
  "First step": "第一步",
  "First time with this plan": "第一次使用此计划",
@@ -706,6 +708,7 @@
  "Glutes and hips": "臀部和髋部",
  "Gluteus medius": "臀中肌",
  "Go for it": "开始吧",
+ "Go on to: {part}": "继续：{part}",
  "Go to the toilet first. Then sit still for 5 minutes.": "先去洗手间，然后静坐 5 分钟。",
  "Go": "前往",
  "Goatee": "山羊胡",
@@ -809,6 +812,7 @@
  "How the projected finish drifted as the workout progressed": "预计完成时间在锻炼过程中的变化",
  "How this is estimated": "这是如何估算的",
  "How this set ranks among people who log this lift, for your bodyweight, sex and age: the e1RM is about {ratio}× bodyweight": "按你的体重、性别和年龄，这一组在记录该动作的人中的排名：e1RM 约为体重的 {ratio} 倍",
+ "How to run it": "如何执行这个计划",
  "How your sessions look. This is for information and does not measure progress. Based on {length} workout.|How your sessions look. This is for information and does not measure progress. Based on {length} workouts.": {
   "other": "你的训练概况。仅供参考，不衡量进步。基于 {length} 次训练。"
  },
@@ -1042,6 +1046,7 @@
  "Move down": "下移",
  "Move to which exercise? (type 2 letters or more)": "移到哪个动作？（至少输入 2 个字符）",
  "Move up": "上移",
+ "Moved to “{part}”": "已移到“{part}”",
  "Moved": "已移动",
  "Movement Quick Cue · {title}": "基础动作快速提示 · {title}",
  "Movement": "基础动作",
@@ -1663,6 +1668,9 @@
  "Sternocleidomastoid": "胸锁乳突肌",
  "Sternum": "胸骨",
  "Still missing: {list}.": "还缺少：{list}。",
+ "Still to do in this plan: {n} exercise under “{part}”.|Still to do in this plan: {n} exercises under “{part}”.": {
+  "other": "这个计划还剩“{part}”中的 {n} 个动作。"
+ },
  "Stop": "停止",
  "Stopped, nothing saved": "已停止，未保存任何内容",
  "Straps and belts": "绑带与腰带",
@@ -1778,8 +1786,10 @@
  "This lift moves about {pct}% of your bodyweight, so every rep counts toward its estimated 1RM; added load is in {u}, snapped to the nearest {step}.": "这个动作大约移动你体重的 {pct}%，所以每一次都计入它的估算 1RM；附加重量单位为 {u}，取整到最接近的 {step}。",
  "This month <span class=\"cowork-log-sub\">runs per day · red = a failure</span>": "本月 <span class=\"cowork-log-sub\">每日运行次数 · 红色 = 失败</span>",
  "This must be more than 0": "数值必须大于 0",
+ "This plan has its own warm-up and cool-down. Turn off what you want to leave out, and choose the volume.": "这个计划自带热身和放松。关闭你想省略的部分，然后选择训练量。",
  "This reading is very high. Rest for 5 minutes and measure again. If you have chest pain, back pain, shortness of breath, numbness, weakness, changed vision or trouble speaking, call the emergency number now. If it stays this high without any of these, call a doctor today, and do not train.": "这次读数非常高。休息 5 分钟后再测一次。如果出现胸痛、背痛、呼吸急促、麻木、无力、视力变化或说话困难，请立即拨打急救电话。如果没有这些症状但读数仍然这么高，请今天就联系医生，并且不要训练。",
  "This week": "本周",
+ "This workout is open on another device. Change it there.": "本次锻炼正在另一台设备上进行。请在那台设备上更改。",
  "This workout was": "这次训练是",
  "This workout": "本次锻炼",
  "This {platform} link cannot be shown here.": "此 {platform} 链接无法在此显示。",
@@ -1962,6 +1972,7 @@
  "What the exercise sheet shows first: 💡 short cues or the 📖 full reference": "动作面板首先显示的内容：💡 简短要点或 📖 完整参考",
  "What the next-set coach may use. Every factor is on by default. If you switch one off, it is ignored, and the \"why\" list says so.": "下一组教练可以使用的因素。所有因素默认开启。关闭某项后，它会被忽略，“原因”列表中会注明。",
  "What this app does": "这个应用能做什么",
+ "What to have ready": "需要准备的东西",
  "What your recent holds predict": "根据近期保持的预测",
  "When a set beats your last session but is not a record.": "某一组超过上次训练但不是纪录时。",
  "When a set beats your record: \"New record: 205 for 8\".": "某一组打破你的纪录时：\"New record: 205 for 8\"。",
@@ -1970,6 +1981,7 @@
  "When live in-session analytics appear while you train.": "训练中实时分析何时出现。",
  "When plan done": "计划完成时",
  "When the plan is done but a muscle came up short and optional finisher steps appear.": "计划完成但某块肌肉练得不够、出现可选补充组时。",
+ "When to stop and get help": "何时停止并寻求帮助",
  "When you finish a set, a short melody compares it with your earlier sets: a rising fanfare for a PR, a neutral note for a match, a falling pair for a weaker set.": "完成一组时，会播放一段短旋律，把它与你以前的组作比较：PR 是上扬的号角声，持平是中性的单音，较弱的组是下降的双音。",
  "When you rest past the target, you are reminded again each time this many seconds pass, so that a glance at the phone does not become six minutes. 0 turns it off.": "休息超过目标后，每过这么多秒就再提醒你一次，以免看一眼手机变成六分钟。0 表示关闭。",
  "Where you are when you enter a weight: \"Set 2 of 4\".": "输入重量时您所在的位置：\"Set 2 of 4\"。",
@@ -1997,7 +2009,6 @@
  "Workout Session": "训练会话",
  "Workout Timeline": "训练时间线",
  "Workout already in progress": "训练已在进行中",
- "Workout auto-ended (no activity)": "训练已自动结束（无活动）",
  "Workout elapsed": "训练已用时间",
  "Workout end": "锻炼结束",
  "Workout ended at {endTime}": "训练结束于 {endTime}",
@@ -2029,6 +2040,7 @@
  "Your best set from the last session: \"Last time: 200 for 9. Beat it.\"": "您上次训练的最佳一组：\"Last time: 200 for 9. Beat it.\"",
  "Your best: about {w}{u} e1RM, which is <b>{tier}</b>": "你的最佳：e1RM 约 {w}{u}，等级为 <b>{tier}</b>",
  "Your build comes from your weight and tape measurements, your proportions from height, inseam, arm span and shoulder width.": "你的体型来自体重和围度测量，比例来自身高、内腿长、臂展和肩宽。",
+ "Your changes were not saved": "你的更改没有保存",
  "Your data stays in this browser on this device. If you connect Google Drive, a copy is kept in a private app folder that only this app can read, not in your Drive files.": "你的数据保存在此设备的此浏览器中。如果连接 Google Drive，副本会保存在只有本应用能读取的私有应用文件夹中，而不在你的 Drive 文件里。",
  "Your face, close up": "你的面部特写",
  "Your last run was {distance}, {pct}% longer than any run in the 30 days before it. In a study of 5,205 runners, injuries were more common after a jump of more than 10%.": "你上次跑了 {distance}，比之前 30 天内的任何一次都长 {pct}%。一项针对 5205 名跑者的研究发现，距离突增超过 10% 后受伤更常见。",
@@ -2391,6 +2403,9 @@
  "{n} day ago|{n} days ago": {
   "other": "{n} 天前"
  },
+ "{n} exercise|{n} exercises": {
+  "other": "{n} 个动作"
+ },
  "{n} file|{n} files": {
   "other": "{n} 个文件"
  },
@@ -2526,6 +2541,7 @@
  "· all muted above": "· 上方已全部静音",
  "· bar {bar} + {perSide}/side · {bd}": "· 杠铃杆 {bar} + 每侧 {perSide} · {bd}",
  "· was {orig}": "· 原为 {orig}",
+ "“{part}” is done. Go on with “{next}” when you like.": "“{part}”已完成。想继续时，就接着做“{next}”。",
  "… session|… sessions": {
   "other": "… 次训练"
  },
@@ -2731,6 +2747,7 @@
  "🎼 Set-quality sound": "🎼 组质量音效",
  "🏁 End workout": "🏁 结束训练",
  "🏁 End": "🏁 结束",
+ "🏁 The day is over. Your workout ended at its last set.": "🏁 这一天结束了。你的训练在最后一组时结束。",
  "🏃 Cardio Goals": "🏃 有氧目标",
  "🏃 Log a run": "🏃 记录一次跑步",
  "🏃 Motion": "🏃 动作",
@@ -2791,6 +2808,7 @@
  "📋 By plan": "📋 按计划",
  "📋 Duplicated {set}": "📋 已复制 {set}",
  "📋 Export Reference CSV": "📋 导出参考 CSV",
+ "📋 Named in this step": "📋 本步骤指定的动作",
  "📋 Paste sheet to import": "📋 粘贴表格以导入",
  "📋 Plan step min completion": "📋 计划步骤最低完成度",
  "📋 Plans": "📋 计划",

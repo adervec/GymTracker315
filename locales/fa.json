@@ -438,6 +438,7 @@
  "Count": "شمارش",
  "Countdown length / count-up finish point{p1}": "طول شمارش معکوس / نقطهٔ پایان شمارش رو به بالا{p1}",
  "Countdown": "شمارش معکوس",
+ "Counted from how long each exercise takes.": "بر اساس مدتی که هر حرکت طول می‌کشد حساب شده است.",
  "Counting toward a record": "شمارش به سوی رکورد",
  "Cowboy hat": "کلاه کابویی",
  "Cowork & Sync": "همکاری و همگام‌سازی",
@@ -640,6 +641,7 @@
  "Finish the open set first: enter its reps": "ابتدا ست باز را تمام کنید: تکرارهایش را وارد کنید",
  "Finisher steps added": "ست‌های تکمیلی اضافه شد",
  "Finisher: {head} came up short of what the plan meant for it. Optional.": "حرکت پایانی: {head} کمتر از آنچه برنامه می‌خواست کار شد. اختیاری.",
+ "Finishers": "حرکات پایانی",
  "First reading": "اندازه‌گیری اول",
  "First step": "مرحلهٔ اول",
  "First time with this plan": "نخستین بار با این برنامه",
@@ -710,6 +712,7 @@
  "Glutes and hips": "سرینی و لگن",
  "Gluteus medius": "سرینی میانی",
  "Go for it": "بزن بریم",
+ "Go on to: {part}": "ادامه با: {part}",
  "Go to the toilet first. Then sit still for 5 minutes.": "اول به دستشویی بروید. بعد ۵ دقیقه آرام بنشینید.",
  "Go": "برو",
  "Goatee": "ریش بزی",
@@ -813,6 +816,7 @@
  "How the projected finish drifted as the workout progressed": "تغییر زمان پایان پیش‌بینی‌شده در طول تمرین",
  "How this is estimated": "این چگونه برآورد می‌شود",
  "How this set ranks among people who log this lift, for your bodyweight, sex and age: the e1RM is about {ratio}× bodyweight": "جایگاه این ست میان کسانی که این حرکت را ثبت می‌کنند، با توجه به وزن بدن، جنس و سن شما: e1RM حدود {ratio}× وزن بدن است",
+ "How to run it": "روش اجرای آن",
  "How your sessions look. This is for information and does not measure progress. Based on {length} workout.|How your sessions look. This is for information and does not measure progress. Based on {length} workouts.": {
   "one": "جلسه‌های شما چه شکلی‌اند. این برای اطلاع است و پیشرفت را نمی‌سنجد. بر پایهٔ {length} تمرین.",
   "other": "جلسه‌های شما چه شکلی‌اند. این برای اطلاع است و پیشرفت را نمی‌سنجد. بر پایهٔ {length} تمرین."
@@ -1049,6 +1053,7 @@
  "Move down": "انتقال به پایین",
  "Move to which exercise? (type 2 letters or more)": "انتقال به کدام حرکت؟ (دست‌کم ۲ حرف بنویسید)",
  "Move up": "انتقال به بالا",
+ "Moved to “{part}”": "به «{part}» منتقل شد",
  "Moved": "منتقل شد",
  "Movement Quick Cue · {title}": "نشانهٔ سریع حرکت پایه · {title}",
  "Movement": "حرکت پایه",
@@ -1674,6 +1679,10 @@
  "Sternocleidomastoid": "جناغی‌چنبری‌پستانی",
  "Sternum": "جناغ",
  "Still missing: {list}.": "هنوز کم است: {list}.",
+ "Still to do in this plan: {n} exercise under “{part}”.|Still to do in this plan: {n} exercises under “{part}”.": {
+  "one": "هنوز در این برنامه مانده: {n} حرکت در «{part}».",
+  "other": "هنوز در این برنامه مانده: {n} حرکت در «{part}»."
+ },
  "Stop": "توقف",
  "Stopped, nothing saved": "متوقف شد، چیزی ذخیره نشد",
  "Straps and belts": "تسمه‌ها و کمربندها",
@@ -1789,8 +1798,10 @@
  "This lift moves about {pct}% of your bodyweight, so every rep counts toward its estimated 1RM; added load is in {u}, snapped to the nearest {step}.": "این حرکت حدود {pct}% از وزن بدن شما را جابه‌جا می‌کند، پس هر تکرار در 1RM تخمینی آن حساب می‌شود؛ بار اضافه به {u} است و به نزدیک‌ترین {step} گرد شده است.",
  "This month <span class=\"cowork-log-sub\">runs per day · red = a failure</span>": "این ماه <span class=\"cowork-log-sub\">اجراها در روز · قرمز = خطا</span>",
  "This must be more than 0": "مقدار باید بیشتر از 0 باشد",
+ "This plan has its own warm-up and cool-down. Turn off what you want to leave out, and choose the volume.": "این برنامه گرم کردن و سرد کردن خودش را دارد. آنچه را نمی‌خواهید خاموش کنید و حجم را انتخاب کنید.",
  "This reading is very high. Rest for 5 minutes and measure again. If you have chest pain, back pain, shortness of breath, numbness, weakness, changed vision or trouble speaking, call the emergency number now. If it stays this high without any of these, call a doctor today, and do not train.": "این اندازه خیلی بالاست. ۵ دقیقه استراحت کنید و دوباره اندازه بگیرید. اگر درد قفسهٔ سینه، کمردرد، تنگی نفس، بی‌حسی، ضعف، تغییر بینایی یا مشکل در حرف زدن دارید، همین حالا با شمارهٔ اورژانس تماس بگیرید. اگر بدون هیچ‌یک از این نشانه‌ها همین‌قدر بالا ماند، همین امروز با پزشک تماس بگیرید و تمرین نکنید.",
  "This week": "این هفته",
+ "This workout is open on another device. Change it there.": "این تمرین در دستگاه دیگری باز است. آن را همان‌جا تغییر دهید.",
  "This workout was": "این تمرین بود",
  "This workout": "این تمرین",
  "This {platform} link cannot be shown here.": "این پیوند {platform} را نمی‌توان اینجا نشان داد.",
@@ -1973,6 +1984,7 @@
  "What the exercise sheet shows first: 💡 short cues or the 📖 full reference": "آنچه برگهٔ حرکت اول نشان می‌دهد: 💡 نکته‌های کوتاه یا 📖 مرجع کامل",
  "What the next-set coach may use. Every factor is on by default. If you switch one off, it is ignored, and the \"why\" list says so.": "آنچه مربی ست بعدی می‌تواند به کار ببرد. همهٔ عوامل به‌طور پیش‌فرض روشن‌اند. اگر یکی را خاموش کنید نادیده گرفته می‌شود و فهرست «چرا» این را می‌گوید.",
  "What this app does": "این برنامه چه می‌کند",
+ "What to have ready": "چه چیزهایی آماده داشته باشید",
  "What your recent holds predict": "پیش‌بینی بر پایهٔ نگه‌داشتن‌های اخیر شما",
  "When a set beats your last session but is not a record.": "وقتی یک ست از جلسهٔ قبل شما بهتر است اما رکورد نیست.",
  "When a set beats your record: \"New record: 205 for 8\".": "وقتی یک ست رکورد شما را می‌شکند: «New record: 205 for 8».",
@@ -1981,6 +1993,7 @@
  "When live in-session analytics appear while you train.": "تحلیل‌های زندهٔ درون جلسه هنگام تمرین کِی ظاهر شوند.",
  "When plan done": "وقتی برنامه تمام شد",
  "When the plan is done but a muscle came up short and optional finisher steps appear.": "وقتی برنامه تمام شده اما عضله‌ای کم کار شده و ست‌های تکمیلی اختیاری ظاهر می‌شوند.",
+ "When to stop and get help": "چه زمانی دست بکشید و کمک بگیرید",
  "When you finish a set, a short melody compares it with your earlier sets: a rising fanfare for a PR, a neutral note for a match, a falling pair for a weaker set.": "وقتی ستی را تمام می‌کنید، ملودی کوتاهی آن را با ست‌های قبلی شما مقایسه می‌کند: نوای رو به بالا برای رکورد PR، نت خنثی برای برابری و دو نت رو به پایین برای ست ضعیف‌تر.",
  "When you rest past the target, you are reminded again each time this many seconds pass, so that a glance at the phone does not become six minutes. 0 turns it off.": "وقتی استراحتتان از هدف بگذرد، هر بار که این تعداد ثانیه بگذرد دوباره به شما یادآوری می‌شود تا یک نگاه به گوشی شش دقیقه نشود. 0 آن را خاموش می‌کند.",
  "Where you are when you enter a weight: \"Set 2 of 4\".": "جایی که هنگام واردکردن وزن هستید: \"Set 2 of 4\".",
@@ -2008,7 +2021,6 @@
  "Workout Session": "جلسهٔ تمرین",
  "Workout Timeline": "خط زمانی تمرین",
  "Workout already in progress": "تمرین از قبل در جریان است",
- "Workout auto-ended (no activity)": "تمرین خودکار پایان یافت (بدون فعالیت)",
  "Workout elapsed": "زمان سپری‌شدهٔ تمرین",
  "Workout end": "پایان تمرین",
  "Workout ended at {endTime}": "تمرین در {endTime} پایان یافت",
@@ -2040,6 +2052,7 @@
  "Your best set from the last session: \"Last time: 200 for 9. Beat it.\"": "بهترین ست شما در جلسهٔ قبل: \"Last time: 200 for 9. Beat it.\"",
  "Your best: about {w}{u} e1RM, which is <b>{tier}</b>": "بهترین شما: حدود {w}{u} e1RM، یعنی <b>{tier}</b>",
  "Your build comes from your weight and tape measurements, your proportions from height, inseam, arm span and shoulder width.": "هیکل شما از وزن و اندازه‌گیری‌های متری‌تان می‌آید و تناسب‌هایتان از قد، طول داخلی پا، طول دو دست باز و عرض شانه.",
+ "Your changes were not saved": "تغییرات شما ذخیره نشد",
  "Your data stays in this browser on this device. If you connect Google Drive, a copy is kept in a private app folder that only this app can read, not in your Drive files.": "داده‌های شما در همین مرورگر روی همین دستگاه می‌ماند. اگر Google Drive را وصل کنید، یک نسخه در پوشه خصوصی برنامه نگه داشته می‌شود که فقط همین برنامه می‌تواند بخواند، نه در میان فایل‌های Drive شما.",
  "Your face, close up": "صورت شما از نزدیک",
  "Your last run was {distance}, {pct}% longer than any run in the 30 days before it. In a study of 5,205 runners, injuries were more common after a jump of more than 10%.": "آخرین دویدن شما {distance} بود، {pct}٪ طولانی‌تر از هر دویدنی در ۳۰ روز پیش از آن. در پژوهشی روی ۵۲۰۵ دونده، آسیب‌ها پس از جهشی بیش از ۱۰٪ شایع‌تر بودند.",
@@ -2424,6 +2437,10 @@
   "one": "{n} روز پیش",
   "other": "{n} روز پیش"
  },
+ "{n} exercise|{n} exercises": {
+  "one": "{n} حرکت",
+  "other": "{n} حرکت"
+ },
  "{n} file|{n} files": {
   "one": "{n} فایل",
   "other": "{n} فایل"
@@ -2585,6 +2602,7 @@
  "· all muted above": "· همه در بالا بی‌صدا شده‌اند",
  "· bar {bar} + {perSide}/side · {bd}": "· میله {bar} + {perSide}/هر طرف · {bd}",
  "· was {orig}": "· قبلاً {orig} بود",
+ "“{part}” is done. Go on with “{next}” when you like.": "«{part}» تمام شد. هر وقت خواستید با «{next}» ادامه دهید.",
  "… session|… sessions": {
   "one": "… جلسه",
   "other": "… جلسه"
@@ -2796,6 +2814,7 @@
  "🎼 Set-quality sound": "🎼 صدای کیفیت ست",
  "🏁 End workout": "🏁 پایان تمرین",
  "🏁 End": "🏁 پایان",
+ "🏁 The day is over. Your workout ended at its last set.": "🏁 روز تمام شد. تمرین شما در آخرین ستش پایان یافت.",
  "🏃 Cardio Goals": "🏃 هدف‌های کاردیو",
  "🏃 Log a run": "🏃 ثبت دویدن",
  "🏃 Motion": "🏃 حرکت",
@@ -2861,6 +2880,7 @@
  "📋 By plan": "📋 بر اساس برنامه",
  "📋 Duplicated {set}": "📋 {set} تکثیر شد",
  "📋 Export Reference CSV": "📋 خروجی مرجع CSV",
+ "📋 Named in this step": "📋 نام‌برده در این مرحله",
  "📋 Paste sheet to import": "📋 چسباندن جدول برای ورود",
  "📋 Plan step min completion": "📋 حداقل تکمیل گام برنامه",
  "📋 Plans": "📋 برنامه‌ها",

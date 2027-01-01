@@ -46,6 +46,12 @@ for (let i = 0; i < scripts.length; i++) {
   }
 }
 
+// ---- 1b. One page, one namespace: a second function of the same name silently replaces the first ----
+const named = {};
+for (const s of scripts) for (const f of s.code.matchAll(/^(?:async )?function ([\w$]+)\s*\(/gm)) named[f[1]] = (named[f[1]] || 0) + 1;
+const twice = Object.keys(named).filter(k => named[k] > 1);
+twice.length ? bad(`declared twice, so the later one replaces the earlier: ${twice.join(', ')}`) : ok(`${Object.keys(named).length} function names, each declared once`);
+
 // ---- 2. Lint (on comment-stripped code so commented mentions don't false-trip) ----
 section('Lint');
 const allCode = scripts.map(s => s.code).join('\n;\n');

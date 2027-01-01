@@ -438,6 +438,7 @@
  "Count": "گنیں",
  "Countdown length / count-up finish point{p1}": "الٹی گنتی کی مدت / سیدھی گنتی کا اختتامی نقطہ{p1}",
  "Countdown": "الٹی گنتی",
+ "Counted from how long each exercise takes.": "ہر ورزش میں لگنے والے وقت سے شمار کیا گیا۔",
  "Counting toward a record": "ریکارڈ کی طرف گنتی",
  "Cowboy hat": "کاؤ بوائے ٹوپی",
  "Cowork & Sync": "کوورک اور سنک",
@@ -640,6 +641,7 @@
  "Finish the open set first: enter its reps": "پہلے کھلا سیٹ مکمل کریں: اس کے ریپس درج کریں",
  "Finisher steps added": "فنشر سیٹ شامل ہوئے",
  "Finisher: {head} came up short of what the plan meant for it. Optional.": "فنشر: {head} کو پلان سے کم کام ملا۔ اختیاری۔",
+ "Finishers": "فنشر",
  "First reading": "پہلی پیمائش",
  "First step": "پہلا مرحلہ",
  "First time with this plan": "اس پلان کے ساتھ پہلی بار",
@@ -710,6 +712,7 @@
  "Glutes and hips": "کولہے اور ہپس",
  "Gluteus medius": "گلوٹیئس میڈیئس",
  "Go for it": "شروع کریں",
+ "Go on to: {part}": "آگے بڑھیں: {part}",
  "Go to the toilet first. Then sit still for 5 minutes.": "پہلے بیت الخلا جائیں۔ پھر 5 منٹ سکون سے بیٹھیں۔",
  "Go": "جائیں",
  "Goatee": "بکرا داڑھی",
@@ -813,6 +816,7 @@
  "How the projected finish drifted as the workout progressed": "ورک آؤٹ کے دوران متوقع اختتامی وقت کیسے بدلتا رہا",
  "How this is estimated": "اس کا تخمینہ کیسے لگایا جاتا ہے",
  "How this set ranks among people who log this lift, for your bodyweight, sex and age: the e1RM is about {ratio}× bodyweight": "اس لفٹ کو لاگ کرنے والوں میں آپ کے جسمانی وزن، جنس اور عمر کے لحاظ سے اس سیٹ کا درجہ: e1RM جسمانی وزن کا تقریباً {ratio}× ہے",
+ "How to run it": "اسے کیسے کریں",
  "How your sessions look. This is for information and does not measure progress. Based on {length} workout.|How your sessions look. This is for information and does not measure progress. Based on {length} workouts.": {
   "one": "آپ کے سیشن کیسے دکھتے ہیں۔ یہ صرف معلومات کے لیے ہے اور پیش رفت نہیں ناپتا۔ {length} ورک آؤٹ پر مبنی۔",
   "other": "آپ کے سیشن کیسے دکھتے ہیں۔ یہ صرف معلومات کے لیے ہے اور پیش رفت نہیں ناپتا۔ {length} ورک آؤٹس پر مبنی۔"
@@ -1049,6 +1053,7 @@
  "Move down": "نیچے لے جائیں",
  "Move to which exercise? (type 2 letters or more)": "کس ورزش میں منتقل کریں؟ (2 یا زیادہ حروف ٹائپ کریں)",
  "Move up": "اوپر لے جائیں",
+ "Moved to “{part}”": "“{part}” میں منتقل ہو گیا",
  "Moved": "منتقل ہو گیا",
  "Movement Quick Cue · {title}": "حرکت کا فوری اشارہ · {title}",
  "Movement": "حرکت",
@@ -1674,6 +1679,10 @@
  "Sternocleidomastoid": "اسٹرنوکلائیڈومیسٹائیڈ",
  "Sternum": "اسٹرنم",
  "Still missing: {list}.": "ابھی باقی ہے: {list}۔",
+ "Still to do in this plan: {n} exercise under “{part}”.|Still to do in this plan: {n} exercises under “{part}”.": {
+  "one": "اس پلان میں ابھی باقی: “{part}” کی {n} ورزش۔",
+  "other": "اس پلان میں ابھی باقی: “{part}” کی {n} ورزشیں۔"
+ },
  "Stop": "روکیں",
  "Stopped, nothing saved": "روک دیا گیا، کچھ محفوظ نہیں ہوا",
  "Straps and belts": "پٹے اور بیلٹ",
@@ -1789,8 +1798,10 @@
  "This lift moves about {pct}% of your bodyweight, so every rep counts toward its estimated 1RM; added load is in {u}, snapped to the nearest {step}.": "یہ لفٹ آپ کے جسمانی وزن کا تقریباً {pct}% اٹھاتی ہے، اس لیے ہر ریپ اس کے اندازاً 1RM میں شمار ہوتا ہے؛ اضافی وزن {u} میں ہے، قریب ترین {step} تک گول کیا گیا۔",
  "This month <span class=\"cowork-log-sub\">runs per day · red = a failure</span>": "اس مہینے <span class=\"cowork-log-sub\">روزانہ رنز · سرخ = ناکامی</span>",
  "This must be more than 0": "یہ 0 سے زیادہ ہونا چاہیے",
+ "This plan has its own warm-up and cool-down. Turn off what you want to leave out, and choose the volume.": "اس پلان کا اپنا وارم اپ اور اپنا کول ڈاؤن ہے۔ جو چھوڑنا ہو اسے بند کریں اور والیوم منتخب کریں۔",
  "This reading is very high. Rest for 5 minutes and measure again. If you have chest pain, back pain, shortness of breath, numbness, weakness, changed vision or trouble speaking, call the emergency number now. If it stays this high without any of these, call a doctor today, and do not train.": "یہ پیمائش بہت زیادہ ہے۔ 5 منٹ آرام کریں اور دوبارہ ناپیں۔ اگر سینے میں درد، کمر درد، سانس پھولنا، سن ہونا، کمزوری، نظر میں تبدیلی یا بولنے میں دشواری ہو تو ابھی ایمرجنسی نمبر پر کال کریں۔ اگر ان میں سے کچھ نہ ہو اور پھر بھی اتنی ہی زیادہ رہے تو آج ہی ڈاکٹر کو کال کریں اور ورزش نہ کریں۔",
  "This week": "اس ہفتے",
+ "This workout is open on another device. Change it there.": "یہ ورک آؤٹ کسی دوسری ڈیوائس پر کھلا ہے۔ اسے وہیں تبدیل کریں۔",
  "This workout was": "یہ ورزش تھی",
  "This workout": "یہ ورک آؤٹ",
  "This {platform} link cannot be shown here.": "یہ {platform} لنک یہاں نہیں دکھایا جا سکتا۔",
@@ -1973,6 +1984,7 @@
  "What the exercise sheet shows first: 💡 short cues or the 📖 full reference": "ورزش کی شیٹ پہلے کیا دکھائے: 💡 مختصر اشارے یا 📖 مکمل حوالہ",
  "What the next-set coach may use. Every factor is on by default. If you switch one off, it is ignored, and the \"why\" list says so.": "اگلے سیٹ کا کوچ کیا کچھ استعمال کر سکتا ہے۔ ہر عامل ڈیفالٹ طور پر آن ہوتا ہے۔ کسی ایک کو بند کریں تو اسے نظرانداز کیا جاتا ہے، اور \"why\" کی فہرست یہ بتاتی ہے۔",
  "What this app does": "یہ ایپ کیا کرتی ہے",
+ "What to have ready": "کیا تیار رکھیں",
  "What your recent holds predict": "آپ کے حالیہ ہولڈز کے مطابق متوقع",
  "When a set beats your last session but is not a record.": "جب کوئی سیٹ آپ کے پچھلے سیشن سے بہتر ہو مگر ریکارڈ نہ ہو۔",
  "When a set beats your record: \"New record: 205 for 8\".": "جب کوئی سیٹ آپ کا ریکارڈ توڑے: \"New record: 205 for 8\"۔",
@@ -1981,6 +1993,7 @@
  "When live in-session analytics appear while you train.": "تربیت کے دوران سیشن کے اندر لائیو تجزیات کب ظاہر ہوں۔",
  "When plan done": "جب پلان مکمل ہو",
  "When the plan is done but a muscle came up short and optional finisher steps appear.": "جب منصوبہ مکمل ہو جائے مگر کوئی پٹھا پیچھے رہ جائے اور اختیاری فنشر سیٹ ظاہر ہوں۔",
+ "When to stop and get help": "کب رکیں اور مدد لیں",
  "When you finish a set, a short melody compares it with your earlier sets: a rising fanfare for a PR, a neutral note for a match, a falling pair for a weaker set.": "سیٹ مکمل ہونے پر ایک مختصر دھن اس کا موازنہ آپ کے پچھلے سیٹوں سے کرتی ہے: PR کے لیے چڑھتی ہوئی دھن، برابری کے لیے ایک سادہ سُر، کمزور سیٹ کے لیے اترتے ہوئے دو سُر۔",
  "When you rest past the target, you are reminded again each time this many seconds pass, so that a glance at the phone does not become six minutes. 0 turns it off.": "جب آرام ہدف سے لمبا ہو جائے تو ہر اتنے سیکنڈ گزرنے پر آپ کو پھر یاد دلاتا ہے، تاکہ فون پر ایک نظر چھ منٹ نہ بن جائے۔ 0 اسے بند کر دیتا ہے۔",
  "Where you are when you enter a weight: \"Set 2 of 4\".": "وزن درج کرتے وقت آپ کہاں ہیں: \"Set 2 of 4\"۔",
@@ -2008,7 +2021,6 @@
  "Workout Session": "ورزش سیشن",
  "Workout Timeline": "ورک آؤٹ ٹائم لائن",
  "Workout already in progress": "ورک آؤٹ پہلے سے جاری ہے",
- "Workout auto-ended (no activity)": "ورک آؤٹ خود بخود ختم ہو گیا (کوئی سرگرمی نہیں)",
  "Workout elapsed": "ورک آؤٹ کا گزرا ہوا وقت",
  "Workout end": "ورک آؤٹ کا اختتام",
  "Workout ended at {endTime}": "ورک آؤٹ {endTime} پر ختم ہوا",
@@ -2040,6 +2052,7 @@
  "Your best set from the last session: \"Last time: 200 for 9. Beat it.\"": "پچھلے سیشن میں آپ کا بہترین سیٹ: \"Last time: 200 for 9. Beat it.\"",
  "Your best: about {w}{u} e1RM, which is <b>{tier}</b>": "آپ کا بہترین: تقریباً {w}{u} e1RM، یعنی <b>{tier}</b>",
  "Your build comes from your weight and tape measurements, your proportions from height, inseam, arm span and shoulder width.": "آپ کی جسامت آپ کے وزن اور فیتے کی پیمائشوں سے بنتی ہے، اور آپ کے تناسب قد، ٹانگ کی اندرونی لمبائی، بازوؤں کے پھیلاؤ اور کندھوں کی چوڑائی سے۔",
+ "Your changes were not saved": "آپ کی تبدیلیاں محفوظ نہیں ہوئیں",
  "Your data stays in this browser on this device. If you connect Google Drive, a copy is kept in a private app folder that only this app can read, not in your Drive files.": "آپ کا ڈیٹا اسی آلے کے اسی براؤزر میں رہتا ہے۔ اگر آپ Google Drive جوڑیں تو ایک نقل ایک نجی ایپ فولڈر میں رکھی جاتی ہے جسے صرف یہی ایپ پڑھ سکتی ہے، آپ کی Drive فائلوں میں نہیں۔",
  "Your face, close up": "آپ کا چہرہ، قریب سے",
  "Your last run was {distance}, {pct}% longer than any run in the 30 days before it. In a study of 5,205 runners, injuries were more common after a jump of more than 10%.": "آپ کی آخری دوڑ {distance} کی تھی، جو اس سے پہلے کے 30 دنوں کی ہر دوڑ سے {pct}% لمبی تھی۔ 5,205 دوڑنے والوں کے ایک مطالعے میں 10% سے زیادہ کے اضافے کے بعد چوٹیں زیادہ عام تھیں۔",
@@ -2424,6 +2437,10 @@
   "one": "{n} دن پہلے",
   "other": "{n} دن پہلے"
  },
+ "{n} exercise|{n} exercises": {
+  "one": "{n} ورزش",
+  "other": "{n} ورزشیں"
+ },
  "{n} file|{n} files": {
   "one": "{n} فائل",
   "other": "{n} فائلیں"
@@ -2585,6 +2602,7 @@
  "· all muted above": "· اوپر سب خاموش ہیں",
  "· bar {bar} + {perSide}/side · {bd}": "· بار {bar} + {perSide}/طرف · {bd}",
  "· was {orig}": "· پہلے {orig} تھا",
+ "“{part}” is done. Go on with “{next}” when you like.": "“{part}” مکمل ہو گیا۔ جب چاہیں “{next}” کے ساتھ آگے بڑھیں۔",
  "… session|… sessions": {
   "one": "… سیشن",
   "other": "… سیشنز"
@@ -2796,6 +2814,7 @@
  "🎼 Set-quality sound": "🎼 سیٹ کے معیار کی آواز",
  "🏁 End workout": "🏁 ورک آؤٹ ختم کریں",
  "🏁 End": "🏁 ختم",
+ "🏁 The day is over. Your workout ended at its last set.": "🏁 دن ختم ہو گیا۔ آپ کا ورک آؤٹ اپنے آخری سیٹ پر ختم ہوا۔",
  "🏃 Cardio Goals": "🏃 کارڈیو اہداف",
  "🏃 Log a run": "🏃 دوڑ درج کریں",
  "🏃 Motion": "🏃 حرکت",
@@ -2861,6 +2880,7 @@
  "📋 By plan": "📋 پلان کے لحاظ سے",
  "📋 Duplicated {set}": "📋 {set} کی نقل بن گئی",
  "📋 Export Reference CSV": "📋 حوالہ CSV ایکسپورٹ کریں",
+ "📋 Named in this step": "📋 اس مرحلے میں درج",
  "📋 Paste sheet to import": "📋 درآمد کے لیے شیٹ چسپاں کریں",
  "📋 Plan step min completion": "📋 منصوبے کے مرحلے کی کم از کم تکمیل",
  "📋 Plans": "📋 پلانز",

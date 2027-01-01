@@ -44,7 +44,7 @@ test('finalizePlanExecution snapshots the execution with incomplete + skipped st
       stepsDone: snap.summary.stepsDone, stepsTotal: snap.summary.stepsTotal,
       incomplete: snap.incomplete.map(x => x.i), skipped: snap.skipped.map(x => x.i),
       incompleteRatio: snap.incomplete[0] ? `${snap.incomplete[0].logged}/${snap.incomplete[0].req}` : null,
-      hasDetail: !!snap.detail && Array.isArray(snap.detail.stepStats),
+      keys: Object.keys(snap).sort(),
     };
   });
   expect(r.stored).toBe(true);
@@ -55,7 +55,7 @@ test('finalizePlanExecution snapshots the execution with incomplete + skipped st
   expect(r.incomplete).toEqual([1]); // step index 1 (bench) started but under min
   expect(r.skipped).toEqual([2]);    // step index 2 (deadlift) untouched
   expect(r.incompleteRatio).toBe('1/2');
-  expect(r.hasDetail).toBe(true);
+  expect(r.keys, 'the counts are kept, not the set-by-set detail: nothing read it, and it filled the storage').toEqual(['at', 'incomplete', 'planId', 'planName', 'planRev', 'skipped', 'summary']);
 });
 
 test('finalizeEndWorkout historizes the plan execution end-to-end', async ({ page }) => {

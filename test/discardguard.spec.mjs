@@ -87,7 +87,7 @@ test('feat 499 — startExerciseFromSuggestion stays synchronous when there is n
   expect(r.n).toBe(1);
 });
 
-test('feat 499 — tapping a logged row to edit it also asks before overwriting the sheet', async ({ page }) => {
+test('feat 980 — tapping a logged row to edit it asks nothing (feat 499 did): the sheet you had comes back when it closes', async ({ page }) => {
   const r = await page.evaluate(() => {
     let a = null, b = null;
     for (const [u] of VAR_INDEX) { if (exMode(u).mode !== 'standard') continue; if (!a) { a = u; continue; } b = u; break; }
@@ -96,13 +96,10 @@ test('feat 499 — tapping a logged row to edit it also asks before overwriting 
     pending = { varUuid: a, subUuid: null, sets: [{ w: 100, r: 10 }, { w: 100, r: 9 }] };
     modalState.isEditing = false;
     editExisting(d, b, null);
-    return { dialog: !!document.querySelector('.choice-backdrop'), varUuid: pending.varUuid === a,
-      entered: pending.sets.filter(s => s.w !== '').length, editing: modalState.isEditing };
+    const open = { dialog: !!document.querySelector('.choice-backdrop'), logged: pending.varUuid === b, editing: modalState.isEditing }; closeLogModal();
+    return { ...open, varUuid: pending.varUuid === a, entered: pending.sets.filter(s => s.w !== '').length, after: modalState.isEditing };
   });
-  expect(r.dialog, 'overwriting an in-progress sheet must ask').toBe(true);
-  expect(r.varUuid, 'the sheet is untouched until confirmed').toBe(true);
-  expect(r.entered).toBe(2);
-  expect(r.editing, 'edit mode is not entered until confirmed').toBe(false);
+  expect(r).toEqual({ dialog: false, logged: true, editing: true, varUuid: true, entered: 2, after: false });
 });
 
 test('feat 499 — the dialog prints the exercise name literally, not HTML-escaped', async ({ page }) => {

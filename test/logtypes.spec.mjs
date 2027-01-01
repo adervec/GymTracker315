@@ -32,7 +32,7 @@ test('each exercise is logged the way it is done, and nothing in the table point
     'mobility-warmup/leg-swings': 'bodyweight/none', 'trx-work/trx-row': 'bodyweight/none', 'pilates-mat/pilates-teaser': 'bodyweight/none', 'plyometrics/box-jump': 'bodyweight/none', 'conditioning/burpee': 'bodyweight/none',
     'obliques/side-plank-reach': 'bodyweight/none', 'pull-up/band-assisted-pull-up': 'bodyweight/none',
     'push-ups/scorpion-push-up': 'bodyweight/vest', 'leg-curl/glute-ham-raise': 'bodyweight/vest', 'plyo-advanced/clap-push-up': 'bodyweight/vest', 'calf-raise/single-leg-calf': 'bodyweight/vest',
-    'bicep-curl/waiter-curl': 'standard', 'calf-raise/farmers-calf-raise': 'standard', 'kettlebell-specific/kb-plank-drag': 'standard', 'plyometrics/db-jump-squat': 'standard', 'plyo-advanced/medicine-ball-slam': 'standard',
+    'bicep-curl/waiter-curl': 'standard', 'toe-training/big-toe-press': 'standard', 'calf-raise/farmers-calf-raise': 'standard', 'kettlebell-specific/kb-plank-drag': 'standard', 'plyometrics/db-jump-squat': 'standard', 'plyo-advanced/medicine-ball-slam': 'standard',
     'equipment-hacks/cable-rope-climb': 'time', 'conditioning/mountain-climbers': 'time/none', 'corrective/jefferson-curl': 'standard',
     'movement-flow/duck-walk': 'distance', 'loaded-carries/farmers-walk': 'distance', 'conditioning/sled-push': 'distance', 'kettlebell-specific/kb-rack-walk': 'distance', 'plyometrics/bounds': 'distance/none',
     'lunge/walking-lunge': 'distance, steps', 'tibialis/toe-walk': 'distance, steps', 'movement-flow/bear-crawl': 'distance/none, steps', 'gymnastics-core/handstand-walk': 'distance/none, steps',

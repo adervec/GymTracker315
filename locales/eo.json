@@ -438,6 +438,7 @@
  "Count": "Nombri",
  "Countdown length / count-up finish point{p1}": "Daŭro de retronombrado / finpunkto de kalkulado supren{p1}",
  "Countdown": "Retronombrado",
+ "Counted from how long each exercise takes.": "Kalkulita laŭ la daŭro de ĉiu ekzerco.",
  "Counting toward a record": "Kalkulado al rekordo",
  "Cowboy hat": "Vakera ĉapelo",
  "Cowork & Sync": "Kunlaboro kaj sinkronigo",
@@ -640,6 +641,7 @@
  "Finish the open set first: enter its reps": "Unue finu la malfermitan serion: enigu ĝiajn ripetojn",
  "Finisher steps added": "Finaj serioj aldonitaj",
  "Finisher: {head} came up short of what the plan meant for it. Optional.": "Fina ekzerco: {head} ricevis malpli ol la plano celis. Nedeviga.",
+ "Finishers": "Finaj ekzercoj",
  "First reading": "Unua mezuro",
  "First step": "Unua paŝo",
  "First time with this plan": "Unua fojo kun ĉi tiu plano",
@@ -710,6 +712,7 @@
  "Glutes and hips": "Gluteoj kaj koksoj",
  "Gluteus medius": "Meza gluteo",
  "Go for it": "Ek al ĝi",
+ "Go on to: {part}": "Daŭrigi per: {part}",
  "Go to the toilet first. Then sit still for 5 minutes.": "Unue iru al la necesejo. Poste sidu senmove dum 5 minutoj.",
  "Go": "Iru",
  "Goatee": "Kaprobarbo",
@@ -813,6 +816,7 @@
  "How the projected finish drifted as the workout progressed": "Kiel la antaŭvidita fino ŝoviĝis dum la trejnado",
  "How this is estimated": "Kiel ĉi tio estas taksata",
  "How this set ranks among people who log this lift, for your bodyweight, sex and age: the e1RM is about {ratio}× bodyweight": "Kiel ĉi tiu serio rangas inter homoj, kiuj registras ĉi tiun levon, laŭ via korpopezo, sekso kaj aĝo: la e1RM estas ĉirkaŭ {ratio}× korpopezo",
+ "How to run it": "Kiel fari ĝin",
  "How your sessions look. This is for information and does not measure progress. Based on {length} workout.|How your sessions look. This is for information and does not measure progress. Based on {length} workouts.": {
   "one": "Kiel aspektas viaj seancoj. Ĉi tio estas nur informo kaj ne mezuras progreson. Bazita sur {length} trejnado.",
   "other": "Kiel aspektas viaj seancoj. Ĉi tio estas nur informo kaj ne mezuras progreson. Bazita sur {length} trejnadoj."
@@ -1049,6 +1053,7 @@
  "Move down": "Movi malsupren",
  "Move to which exercise? (type 2 letters or more)": "Movi al kiu ekzerco? (tajpu almenaŭ 2 literojn)",
  "Move up": "Movi supren",
+ "Moved to “{part}”": "Movita al “{part}”",
  "Moved": "Movita",
  "Movement Quick Cue · {title}": "Rapida gvidvorto de movo · {title}",
  "Movement": "Movo",
@@ -1674,6 +1679,10 @@
  "Sternocleidomastoid": "Sternokleidomastoido",
  "Sternum": "Sternumo",
  "Still missing: {list}.": "Ankoraŭ mankas: {list}.",
+ "Still to do in this plan: {n} exercise under “{part}”.|Still to do in this plan: {n} exercises under “{part}”.": {
+  "one": "Ankoraŭ farenda en ĉi tiu plano: {n} ekzerco sub “{part}”.",
+  "other": "Ankoraŭ farendaj en ĉi tiu plano: {n} ekzercoj sub “{part}”."
+ },
  "Stop": "Halti",
  "Stopped, nothing saved": "Haltigita, nenio konservita",
  "Straps and belts": "Rimenoj kaj zonoj",
@@ -1789,8 +1798,10 @@
  "This lift moves about {pct}% of your bodyweight, so every rep counts toward its estimated 1RM; added load is in {u}, snapped to the nearest {step}.": "Ĉi tiu levo movas ĉirkaŭ {pct}% de via korpopezo, do ĉiu ripeto kalkuliĝas al ĝia taksita 1RM; aldonita ŝarĝo estas en {u}, rondigita al la plej proksima {step}.",
  "This month <span class=\"cowork-log-sub\">runs per day · red = a failure</span>": "Ĉi tiu monato <span class=\"cowork-log-sub\">ruloj tage · ruĝa = malsukceso</span>",
  "This must be more than 0": "La valoro devas esti pli ol 0",
+ "This plan has its own warm-up and cool-down. Turn off what you want to leave out, and choose the volume.": "Ĉi tiu plano havas proprajn varmiĝon kaj malvarmiĝon. Malŝaltu tion, kion vi volas preterlasi, kaj elektu la volumenon.",
  "This reading is very high. Rest for 5 minutes and measure again. If you have chest pain, back pain, shortness of breath, numbness, weakness, changed vision or trouble speaking, call the emergency number now. If it stays this high without any of these, call a doctor today, and do not train.": "Ĉi tiu mezuro estas tre alta. Ripozu 5 minutojn kaj mezuru denove. Se vi havas brustdoloron, dorsodoloron, spirmankon, sensentecon, malforton, ŝanĝitan vidon aŭ malfacilon paroli, voku la urĝan numeron nun. Se ĝi restas tiel alta sen iu el tiuj signoj, voku kuraciston hodiaŭ, kaj ne trejnu.",
  "This week": "Ĉi tiu semajno",
+ "This workout is open on another device. Change it there.": "Ĉi tiu trejnado estas malfermita en alia aparato. Ŝanĝu ĝin tie.",
  "This workout was": "Ĉi tiu trejnado estis",
  "This workout": "Ĉi tiu trejnado",
  "This {platform} link cannot be shown here.": "Ĉi tiu {platform}-ligilo ne povas esti montrata ĉi tie.",
@@ -1973,6 +1984,7 @@
  "What the exercise sheet shows first: 💡 short cues or the 📖 full reference": "Kion la ekzerca folio montras unue: 💡 mallongajn gvidvortojn aŭ la 📖 plenan referencon",
  "What the next-set coach may use. Every factor is on by default. If you switch one off, it is ignored, and the \"why\" list says so.": "Kion la trejnisto por la sekva serio rajtas uzi. Ĉiu faktoro estas defaŭlte ŝaltita. Se vi malŝaltas unu, ĝi estas ignorata, kaj la listo „kial” diras tion.",
  "What this app does": "Kion ĉi tiu aplikaĵo faras",
+ "What to have ready": "Kion havi preta",
  "What your recent holds predict": "Prognozo laŭ viaj lastaj tenoj",
  "When a set beats your last session but is not a record.": "Kiam serio superas vian lastan seancon, sed ne estas rekordo.",
  "When a set beats your record: \"New record: 205 for 8\".": "Kiam serio superas vian rekordon: „New record: 205 for 8”.",
@@ -1981,6 +1993,7 @@
  "When live in-session analytics appear while you train.": "Kiam viva analizo aperas dum vi trejnas.",
  "When plan done": "Kiam la plano estas finita",
  "When the plan is done but a muscle came up short and optional finisher steps appear.": "Kiam la plano finiĝis, sed muskolo restis malantaŭe kaj aperas nedevigaj finaj serioj.",
+ "When to stop and get help": "Kiam ĉesi kaj serĉi helpon",
  "When you finish a set, a short melody compares it with your earlier sets: a rising fanfare for a PR, a neutral note for a match, a falling pair for a weaker set.": "Kiam vi finas serion, mallonga melodio komparas ĝin kun viaj antaŭaj serioj: leviĝanta fanfaro por PR, neŭtrala noto por egalo, du falantaj notoj por pli malforta serio.",
  "When you rest past the target, you are reminded again each time this many seconds pass, so that a glance at the phone does not become six minutes. 0 turns it off.": "Kiam vi ripozas pli longe ol la celo, vi ricevas novan memorigon ĉiufoje, kiam pasas tiom da sekundoj, por ke ekrigardo al la telefono ne iĝu ses minutoj. 0 malŝaltas ĝin.",
  "Where you are when you enter a weight: \"Set 2 of 4\".": "Kie vi estas, kiam vi enigas pezon: \"Set 2 of 4\".",
@@ -2008,7 +2021,6 @@
  "Workout Session": "Trejna sesio",
  "Workout Timeline": "Templinio de la trejnado",
  "Workout already in progress": "Trejnado jam daŭras",
- "Workout auto-ended (no activity)": "Trejnado aŭtomate finita (neniu aktiveco)",
  "Workout elapsed": "Pasinta tempo de la trejnado",
  "Workout end": "Fino de trejnado",
  "Workout ended at {endTime}": "Trejnado finiĝis je {endTime}",
@@ -2040,6 +2052,7 @@
  "Your best set from the last session: \"Last time: 200 for 9. Beat it.\"": "Via plej bona serio el la lasta seanco: \"Last time: 200 for 9. Beat it.\"",
  "Your best: about {w}{u} e1RM, which is <b>{tier}</b>": "Via plej bona: ĉirkaŭ {w}{u} e1RM, tio estas <b>{tier}</b>",
  "Your build comes from your weight and tape measurements, your proportions from height, inseam, arm span and shoulder width.": "Via korpoformo venas de via pezo kaj mezuroj per mezurbendo, viaj proporcioj de alteco, interna krurlongo, brakoetendo kaj ŝultrolarĝo.",
+ "Your changes were not saved": "Viaj ŝanĝoj ne estis konservitaj",
  "Your data stays in this browser on this device. If you connect Google Drive, a copy is kept in a private app folder that only this app can read, not in your Drive files.": "Viaj datumoj restas en ĉi tiu retumilo sur ĉi tiu aparato. Se vi konektas Google Drive, kopio estas konservata en privata aplikaĵa dosierujo, kiun nur ĉi tiu aplikaĵo povas legi, ne inter viaj Drive-dosieroj.",
  "Your face, close up": "Via vizaĝo, deproksime",
  "Your last run was {distance}, {pct}% longer than any run in the 30 days before it. In a study of 5,205 runners, injuries were more common after a jump of more than 10%.": "Via lasta kuro estis {distance}, je {pct}% pli longa ol ĉiu kuro en la 30 antaŭaj tagoj. En studo pri 5205 kurantoj, vundoj estis pli oftaj post salto de pli ol 10%.",
@@ -2424,6 +2437,10 @@
   "one": "antaŭ {n} tago",
   "other": "antaŭ {n} tagoj"
  },
+ "{n} exercise|{n} exercises": {
+  "one": "{n} ekzerco",
+  "other": "{n} ekzercoj"
+ },
  "{n} file|{n} files": {
   "one": "{n} dosiero",
   "other": "{n} dosieroj"
@@ -2585,6 +2602,7 @@
  "· all muted above": "· ĉio silentigita supre",
  "· bar {bar} + {perSide}/side · {bd}": "· stango {bar} + {perSide}/flanko · {bd}",
  "· was {orig}": "· estis {orig}",
+ "“{part}” is done. Go on with “{next}” when you like.": "“{part}” estas farita. Daŭrigu per “{next}” kiam vi volas.",
  "… session|… sessions": {
   "one": "… seanco",
   "other": "… seancoj"
@@ -2796,6 +2814,7 @@
  "🎼 Set-quality sound": "🎼 Sono de seria kvalito",
  "🏁 End workout": "🏁 Fini trejnadon",
  "🏁 End": "🏁 Fini",
+ "🏁 The day is over. Your workout ended at its last set.": "🏁 La tago finiĝis. Via trejnado finiĝis ĉe sia lasta serio.",
  "🏃 Cardio Goals": "🏃 Kardiaj celoj",
  "🏃 Log a run": "🏃 Registri kuron",
  "🏃 Motion": "🏃 Moviĝo",
@@ -2861,6 +2880,7 @@
  "📋 By plan": "📋 Laŭ plano",
  "📋 Duplicated {set}": "📋 Duobligita {set}",
  "📋 Export Reference CSV": "📋 Eksporti referencan CSV",
+ "📋 Named in this step": "📋 Nomitaj en ĉi tiu paŝo",
  "📋 Paste sheet to import": "📋 Alglui tabelon por importi",
  "📋 Plan step min completion": "📋 Min. plenumo de plana paŝo",
  "📋 Plans": "📋 Planoj",
