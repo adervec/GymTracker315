@@ -17,8 +17,8 @@ const shown = page => page.evaluate(() => ({ name: document.querySelector('.pv-n
 test('feat 982 — the picture opens the player, with the coach\'s choice, the dose and the words of the step', async ({ page }) => {
   await ready(page);
   await page.evaluate(() => plan([bench, { options: [{ type: 'variation', uuid: by('bb-ohp') }] }], true));
-  await expect.poll(() => page.evaluate(() => document.querySelectorAll('.step-pic img[src^="data:image/svg"]').length)).toBe(2);
-  await page.locator('.step-pic').first().click();
+  await expect.poll(() => page.evaluate(() => document.querySelectorAll('.plan-step .step-pic img[src^="data:image/svg"]').length)).toBe(2);
+  await page.locator('.plan-step .step-pic').first().click();
   await expect(page.locator('#motion-modal')).toHaveClass(/open/);
   const a = await shown(page), coach = await page.evaluate(() => { openStepPicker(0); const u = document.querySelector('.picker-coach .picker-var').dataset.varuuid; closeLogModal(); return displayName(u); });
   expect(a.name).toBe(coach); expect(a.info).toContain('Coach'); expect(a.title).toContain('Step 1 of 2');
@@ -55,7 +55,7 @@ test('feat 982 — fifty steps: only the pictures in view are drawn, and the pla
   const r = await page.evaluate(async () => {
     const ids = [...VAR_INDEX.keys()].filter(u => repStudioFor(u)).slice(0, 50);
     plan(ids.map(u => ({ options: [{ type: 'variation', uuid: u }] })), true); await new Promise(f => setTimeout(f, 1500));
-    const all = document.querySelectorAll('.step-pic').length, drawn = document.querySelectorAll('.step-pic img[src^="data:image/svg"]').length, main = document.getElementById('trk-main'), s = getActiveSession();
+    const all = document.querySelectorAll('.plan-step .step-pic').length, drawn = document.querySelectorAll('.plan-step .step-pic img[src^="data:image/svg"]').length, main = document.getElementById('trk-main'), s = getActiveSession();
     const time = f => { const t = performance.now(); for (let i = 0; i < 5; i++) f(); return (performance.now() - t) / 5; };
     return { all, drawn, figures: document.querySelectorAll('#trk-main .rs-svg').length, bind: time(() => stepPicBind(main, getActivePlan(), s)) };
   });

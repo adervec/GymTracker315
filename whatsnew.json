@@ -2,6 +2,9 @@
  {
   "date": "2027-01-02",
   "items": [
+   "During a plan, the Workout and Plan tabs open with the exercise you are on: it moves, and under it are the set, the suggested weight, what you did last time and the next exercise. One button logs the set. You can also do it later, swap it or see all steps.",
+   "“Short on time?” asks how many minutes you have left and suggests which sets to leave out, small lifts first. Nothing changes until you agree, and you can put the sets back.",
+   "The time of a plan now includes its warm-up and stretches. The suggested weight no longer runs off the edge, and the plan buttons are bigger.",
    "The preview of a plan or a program has a second view, “All at once”: a grid with every step moving side by side. Tap a tile to see that step large. The app remembers which view you used last.",
    "190 more built-in plans now come in parts, as the Golden Decagon does: a warm-up, the main work and stretches, picked for the muscles the plan trains. Long plans add optional self-massage. You can switch the warm-up or the stretches off when you start, and the app remembers that. A one-hour plan gets about ten minutes longer.",
    "When you start a plan at more or less volume, only the lifts change. Warm-up, stretches, self-massage, breathing and face drills keep their length, wherever they stand in the plan. A plan made of stretches still scales as a whole."

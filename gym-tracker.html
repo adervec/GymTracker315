@@ -3366,10 +3366,10 @@ body.workout-active.on-workout-page .topbar-shortcut-row { display: flex; } /* f
   .pv-use { width: 100%; margin-top: 12px; } .pv-steps { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; } .pv-steps button:disabled { opacity: .4; }
   .plan-step.current { border-color: var(--accent-border); background: var(--accent-bg); }
   .plan-step.done { opacity: 0.6; }
-  .plan-step-top { display: flex; align-items: center; gap: 8px; margin-bottom: 3px; }
+  .plan-step-top { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-bottom: 3px; }
   .plan-step-num { width: 18px; height: 18px; border-radius: 50%; background: var(--bg4); color: var(--text2); font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
   .plan-step.done .plan-step-num { background: var(--good); color: #06270f; }
-  .plan-step-sets { font-size: 12px; color: var(--text3); font-variant-numeric: tabular-nums; }
+  .plan-step-sets { white-space: nowrap; font-size: 12px; color: var(--text3); font-variant-numeric: tabular-nums; }
   .plan-step-sets.hit { color: var(--good-ink); font-weight: 700; }
   .plan-step-warn { font-size: 12px; font-weight: 700; color: var(--warn-ink); margin-left: auto; }
   /* feat 213 — a step whose option pool overlaps another step's (one exercise could satisfy both) */
@@ -3388,7 +3388,21 @@ body.workout-active.on-workout-page .topbar-shortcut-row { display: flex; } /* f
   /* feat 252 — "X/Y steps" underlined with a subtle progress bar at that fraction (--sf) */
   .steps-frac { background-image: linear-gradient(var(--accent), var(--accent)); background-repeat: no-repeat; background-position: 0 100%; background-size: calc(var(--sf, 0) * 100%) 2px; padding-bottom: 3px; border-radius: 1px; }
   .plan-progress-line b { color: var(--text); }
-  .plan-progress-line.plan-progress-open { cursor: pointer; display: inline-flex; align-items: center; }
+  .plan-progress-line.plan-progress-open { cursor: pointer; }
+  .plan-chip, .plan-page-btn, .plan-opt, .plan-step-skip, .plan-act, .qp-use, .qp-shuffle, .qp-time, .sp-chip { min-height: 44px; } .plan-step-skip { min-width: 44px; }   /* feat 987 — a thumb needs 44 px */
+  /* feat 988 — the exercise you are on, and the one after it */
+  .now-card { margin: 0 0 12px; padding: 12px; border: 1px solid var(--accent-border); border-radius: 12px; background: var(--bg2); }
+  .now-top { display: grid; grid-template-columns: minmax(120px, 42%) 1fr; gap: 12px; align-items: center; }
+  .now-fig { padding: 0; border: 0; border-radius: 10px; overflow: hidden; background: #1c1f24; cursor: pointer; line-height: 0; } .now-fig canvas { width: 100%; height: auto; }
+  .now-main { min-width: 0; min-height: 124px; } .now-k, .now-last { font-size: 12px; color: var(--text3); } .now-name { font-size: 17px; font-weight: 800; line-height: 1.2; margin: 2px 0 6px; overflow-wrap: anywhere; }
+  .now-set { font-size: 14px; font-weight: 700; color: var(--accent-ink); } .now-sug { font-size: 20px; font-weight: 800; margin: 2px 0; } .now-desc { font-size: 13px; color: var(--text2); line-height: 1.45; margin-top: 8px; }
+  .now-acts { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin-top: 10px; } .now-acts button, .now-log, .now-next { min-height: 44px; border-radius: 10px; font: 700 13px/1.25 inherit; font-family: inherit; cursor: pointer; }
+  .now-acts button { background: var(--bg3); border: 1px solid var(--border2); color: var(--text); padding: 6px; }
+  .now-log { width: 100%; min-height: 52px; margin-top: 10px; font-size: 16px; background: var(--accent); color: var(--on-accent, #0a0a0a); border: 0; }
+  .now-next { display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 10px; padding: 0; background: none; border: 0; color: var(--text2); text-align: start; } .now-next b { color: var(--text); } .now-next .step-pic { flex: none; }
+  body:has(.now-card) #trk-fab.empty { background: var(--bg2) !important; color: var(--accent-ink); border: 1px solid var(--accent-border); opacity: 1; }
+  .cut-list { margin: 0 0 12px; padding: 0; list-style: none; font-size: 14px; max-height: 45vh; overflow: auto; } .cut-list li { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--border2); } .cut-list span { white-space: nowrap; color: var(--text2); }
+  .pv-tile.done { opacity: .6; } .pv-tile.done b::before { content: '✓ '; color: var(--good-ink); } .pv-tile.current { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-border); }
   .plan-progress-line.plan-progress-open:hover b { color: var(--accent-ink); }
   .plan-progress-chev { color: var(--text3); margin-left: 5px; font-weight: 700; }
   .plan-progress-full { color: var(--text3); font-size: 12px; } /* feat 144 — "(N full)" steps-to-target hint */
@@ -40314,24 +40328,38 @@ function openPreviewTour(T) {   // { title, slides: [{ seg, sec, plan, si, S } |
    order that gives a rough loop first and a smooth one later. Tiles far off the screen give their pictures back. */
 const PV_N = 24, PV_W = 240, PV_H = 218, PV_KEEP = 18;
 const PV_ORDER = [...Array(PV_N).keys()].sort((a, b) => { const k = i => i % 12 === 0 ? 0 : i % 6 === 0 ? 1 : i % 3 === 0 ? 2 : 3; return k(a) - k(b) || a - b; });
+async function pvFrame(spec, R, k, still) {   // picture k of a rep
+  const v = spec.view0 && spec.view0 !== 'reel' ? spec.view0 : 'three', im = new Image();
+  im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(rsStageSvg(spec, still ? rsKeyTimes(spec)[1] : R * k / PV_N, v, { noPath: true }).replace('<svg ', `<svg width="${PV_W}" height="${PV_H}" `));
+  try { await im.decode(); } catch (_) { return null; }
+  const c = document.createElement('canvas'); c.width = PV_W; c.height = PV_H; c.getContext('2d').drawImage(im, 0, 0, PV_W, PV_H); return c;
+}
+const _pvLoops = new Map();   // feat 988 — the pictures of the last three exercises shown, so a redrawn page goes on at once
+function pvLoop(cv, u) {   // one exercise moving in a canvas, for as long as the canvas is on the page
+  const spec = repStudioFor(u); if (!spec) return; const still = matchMedia('(prefers-reduced-motion: reduce)').matches, R = rsTotal(spec), g = cv.getContext('2d'), on = () => cv.isConnected;
+  let L = _pvLoops.get(u) || { fr: [], n: 0 }; _pvLoops.delete(u); _pvLoops.set(u, L); if (_pvLoops.size > 3) _pvLoops.delete(_pvLoops.keys().next().value);
+  let at = -1, was = 0; const draw = k => { let j = k; for (let d = 0; d < PV_N && !L.fr[j = (k - d + PV_N) % PV_N]; d++); if (L.fr[j] && at !== L.fr[j]) { at = L.fr[j]; g.clearRect(0, 0, PV_W, PV_H); g.drawImage(at, 0, 0); } };
+  (async () => { while (on() && L.n < (still ? 1 : PV_N)) { const k = PV_ORDER[L.n], c = await pvFrame(spec, R, k, still); if (!L.fr[k]) { L.fr[k] = c; L.n++; } draw(0); await new Promise(x => setTimeout(x, 30)); } })();
+  draw(0); if (still) return;
+  const tick = ts => { if (!on()) return; if (ts - was > 60) { was = ts; draw(Math.floor(ts / 1000 / Math.min(4, R) % 1 * PV_N)); } requestAnimationFrame(tick); }; requestAnimationFrame(tick);
+}
 function pvModeHtml(grid) { return `<div class="rs-seg pv-mode" role="group" aria-label="${escapeAttr(t('View'))}">${[['one', t('One by one'), !grid], ['all', t('All at once'), grid]].map(([v, l, on]) => `<button type="button" class="${on ? 'active' : ''}" aria-pressed="${on}" data-pv-mode="${v}">${l}</button>`).join('')}</div>`; }
 function pvSetMode(v, T) { const on = v === 'all'; if (!!state.pvGrid !== on) { state.pvGrid = on; saveState(); } openPreviewTour(T); const b = document.querySelector(`#motion-modal [data-pv-mode="${v}"]`); if (b) b.focus({ preventScroll: true }); }
 function openPreviewGrid(T, top) {
   const modal = document.getElementById('motion-modal'), me = _pvTour = {}, still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const live = () => _pvTour === me && modal.classList.contains('open');
+  const x0 = T.grid[0], at0 = x0 && x0.S ? currentPlanStepIndex(x0.S, x0.plan) : -1, cur = T.grid.findIndex(x => x.S && x.si === at0);   // feat 988 — in a workout: done ones ticked, the one you are on lit
   let head = null, on = !still, time = 0, last = 0, busy = false;
   modal.innerHTML = `<div class="media-head"><div class="media-title">${escapeHtml(T.title)}</div><button class="media-close" onclick="closeMotionCarousel()" aria-label="${escapeAttr(t('Close'))}">✕</button></div>
     <div class="media-body rs-body pv-all"><div class="pv-allbar">${pvModeHtml(true)}${still ? '' : '<button type="button" class="choice-btn" data-pv-play></button>'}</div>
       <div class="pv-grid">${T.grid.map((x, i) => { const st = x.plan.steps[x.si], h = x.head !== head && x.head ? `<div class="pv-part">${escapeHtml(x.head)}</div>` : ''; head = x.head;
-        return `${h}<button type="button" class="pv-tile" data-pv-tile="${i}"><canvas width="${PV_W}" height="${PV_H}" aria-hidden="true"></canvas><b>${escapeHtml(optionLabel(st.options[0]))}</b><span>${escapeHtml(t.n('{n} set', '{n} sets', st.sets || 0, { n: st.sets || 0 }))}</span></button>`; }).join('')}</div></div>`;
+        const cls = !x.S ? '' : i === cur ? ' current' : stepStatus(x.S, st, x.plan).done ? ' done' : '';
+        return `${h}<button type="button" class="pv-tile${cls}" data-pv-tile="${i}"><canvas width="${PV_W}" height="${PV_H}" aria-hidden="true"></canvas><b>${escapeHtml(optionLabel(st.options[0]))}</b><span>${escapeHtml(t.n('{n} set', '{n} sets', st.sets || 0, { n: st.sets || 0 }))}</span></button>`; }).join('')}</div></div>`;
   const body = modal.querySelector('.pv-all'), play = modal.querySelector('[data-pv-play]'), say = () => { if (play) play.textContent = on ? '⏸ ' + t('Pause') : '▶ ' + t('Play'); };
   const tiles = [...modal.querySelectorAll('.pv-tile')].map((el, i) => ({ el, x: T.grid[i], g: el.querySelector('canvas').getContext('2d'), fr: [], n: 0, seen: false, at: -1 }));
   const pick = a => { if (a.picked) return; a.picked = true; const it = stepPreviewList(a.x.plan, a.x.si, a.x.S)[0]; if (!it) { a.el.classList.add('none'); a.n = PV_N; return; } a.u = it.u; a.spec = repStudioFor(it.u); a.R = rsTotal(a.spec); a.el.querySelector('b').textContent = displayName(it.u); };
   const draw = a => { const k = Math.floor(time / Math.min(4, a.R) % 1 * PV_N); let j = k; for (let d = 0; d < PV_N && !a.fr[j = (k - d + PV_N) % PV_N]; d++); if (a.fr[j] && a.at !== j) { a.at = j; a.g.clearRect(0, 0, PV_W, PV_H); a.g.drawImage(a.fr[j], 0, 0); } };
-  const make = async a => { pick(a); if (!a.u) return; const k = PV_ORDER[a.n++], v = a.spec.view0 && a.spec.view0 !== 'reel' ? a.spec.view0 : 'three', im = new Image();
-    im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(rsStageSvg(a.spec, still ? rsKeyTimes(a.spec)[1] : a.R * k / PV_N, v, { noPath: true }).replace('<svg ', `<svg width="${PV_W}" height="${PV_H}" `));
-    try { await im.decode(); } catch (_) { return; }
-    const c = document.createElement('canvas'); c.width = PV_W; c.height = PV_H; c.getContext('2d').drawImage(im, 0, 0, PV_W, PV_H); a.fr[k] = c; a.at = -1; if (!on) draw(a); };
+  const make = async a => { pick(a); if (!a.u) return; const k = PV_ORDER[a.n++], c = await pvFrame(a.spec, a.R, k, still); if (c) { a.fr[k] = c; a.at = -1; if (!on) draw(a); } };
   const pump = async () => { if (busy) return; busy = true;
     for (;;) { if (!live()) break; const a = tiles.filter(x => x.seen && x.n < (still ? 1 : PV_N)).sort((p, q) => p.n - q.n)[0]; if (!a) break; await make(a); await new Promise(r => setTimeout(r, 0)); }
     busy = false; };
@@ -40343,18 +40371,18 @@ function openPreviewGrid(T, top) {
     else if (b.dataset.pvTile) { const x = T.grid[+b.dataset.pvTile], y = body.scrollTop; openStepPreview(x.plan, x.si, x.S, () => openPreviewGrid(T, y)); } };
   document.getElementById('motion-backdrop').classList.add('open'); modal.classList.add('open', 'pv-over', 'pv-wide'); say(); if (top) body.scrollTop = top; tiles.forEach(a => io.observe(a.el)); requestAnimationFrame(tick);
 }
-function openPlanPreview(plan, S, whole) {
+function openPlanPreview(plan, S, whole, grid) {
   if (!plan) return; if (!S) plan = planShown(plan);   // feat 986
   const all = plan.steps.map((st, i) => i).filter(i => (plan.steps[i].options || []).length), long = all.length > PV_LONG, main = long ? planMainSteps(plan, 8) : all, list = whole || !long ? all : main, acc = planMuscleAcc(plan);
   if (!all.length) { toast(t('This plan has no exercises yet')); return; }
-  openPreviewTour({ title: plan.name, fill: true, top: _pvTop(acc), grid: all.map(i => ({ head: plan.steps[i].head || '', plan, si: i, S })),
-    slides: [...list.map(i => ({ seg: i, sec: 4, plan, si: i, S })), { seg: 'end', sec: 1, card: t('The whole plan'), sub: t.n('{n} set', '{n} sets', planTotalSets(plan), { n: planTotalSets(plan) }) + ' · ' + t('about {n} min', { n: estimatePlanMinutes(plan) }), acc }],
+  (grid ? openPreviewGrid : openPreviewTour)({ title: plan.name, fill: true, top: _pvTop(acc), grid: all.map(i => ({ head: plan.steps[i].head || '', plan, si: i, S })),
+    slides: [...list.map(i => ({ seg: i, sec: 4, plan, si: i, S })), { seg: 'end', sec: 1, card: t('The whole plan'), sub: t.n('{n} set', '{n} sets', planTotalSets(plan), { n: planTotalSets(plan) }) + ' · ' + t('about {n} min', { n: S ? estimatePlanMinutes(plan) : planMinutes(getPlan(plan.id) || plan) }), acc }],
     more: [t('More about this step'), x => openStepPreview(x.plan, x.si, x.S)],
     foot: long ? [whole ? t('Only the main lifts') : t.n('Show all {n} step', 'Show all {n} steps', all.length, { n: all.length }), () => openPlanPreview(plan, S, !whole)] : null });
 }
 function openProgramPreview(title, days) {   // days: [{ label, plan or nothing }]
   const acc = {}; days.forEach(d => { if (!d.plan) return; const a = d.acc = planMuscleAcc(d.plan); for (const k in a) acc[k] = (acc[k] || 0) + a[k]; }); if (!days.some(d => d.plan)) return;
-  const slides = days.flatMap((d, k) => d.plan ? [{ seg: k, name: d.label, sec: 2, card: d.label, sub: d.plan.name + ' · ' + t('about {n} min', { n: estimatePlanMinutes(d.plan) }), acc: d.acc, top: _pvTop(d.acc), open: d.plan },
+  const slides = days.flatMap((d, k) => d.plan ? [{ seg: k, name: d.label, sec: 2, card: d.label, sub: d.plan.name + ' · ' + t('about {n} min', { n: planMinutes(d.plan) }), acc: d.acc, top: _pvTop(d.acc), open: d.plan },
     ...planMainSteps(d.plan, 3).map(si => ({ seg: k, name: d.label, sec: 1.8, plan: d.plan, si }))] : [{ seg: k, name: d.label, sec: 1, card: d.label, sub: t('Rest') }]);
   slides.push({ seg: 'end', sec: 1, card: t('The whole program'), sub: t.n('{n} workout', '{n} workouts', days.filter(d => d.plan).length, { n: days.filter(d => d.plan).length }), acc });
   const grid = slides.filter(x => x.plan).map(x => ({ head: x.name + ' · ' + x.plan.name, plan: x.plan, si: x.si }));
@@ -44450,6 +44478,8 @@ function planParts(plan) {   // { warmup: steps, cooldown: steps }, both empty f
 }
 // a built-in plan of 40 minutes or more starts with its parts on, until you switch one off on the start sheet
 function partsByDefault(plan) { const off = (state.planDefaults || {}).partsOff || {}, on = !!plan && /^seed-/.test(plan.id || '') && estimatePlanMinutes(plan) >= 40, p = on ? planParts(plan) : {}; return { auto: !!(p.warmup || []).length, warmup: !!(p.warmup || []).length && !off.warmup, cooldown: !!(p.cooldown || []).length && !off.cooldown }; }
+// feat 987 — how long it takes as it will start: the warm-up and stretches the app adds are part of it
+function planMinutes(plan) { const m = estimatePlanMinutes(plan), b = partsByDefault(plan); if (!b.warmup && !b.cooldown) return m; const P = planParts(plan), L = [...(b.warmup ? P.warmup : []), ...(b.cooldown ? P.cooldown : [])]; return m + Math.round((timedMinutes(L) + L.reduce((n, st) => n + (st.secs == null ? st.sets : 0), 0)) / 5) * 5; }
 function planShown(plan) { const b = partsByDefault(plan); if (!b.warmup && !b.cooldown) return plan; const p = _withBookends(plan, b); delete p._bookended; return p; }   // as it will run, for looking at
 function _withBookends(plan, b) {   // the side it does not bring comes from the app
   const p = _withoutOff(plan, b), parts = planParts(getPlan(plan.id) || plan), add = (side, block) => b && b[side] && !ownBookends(plan, side) ? parts[side].length ? parts[side] : block.map(st => ({ ...st, bookend: side })) : [], warm = add('warmup', WARMUP_BLOCK), cool = add('cooldown', COOLDOWN_BLOCK);
@@ -44473,9 +44503,30 @@ function _scalePlan(plan, scale) {
   return { ...plan, steps: (plan.steps || []).map(st => st.bookend || only && fixedStep(st) ? st : { ...st, sets: Math.max(1, Math.round((st.sets || 0) * scale)) }) };
 }
 // the plan as this workout ran it: its revision, its volume and, when it has them, its own warm-up and stretches without the ones switched off
-function planAsRun(plan, s) { return _withDoneParts(_withoutOff(_scalePlan(planAtRevision(plan, s.planRev), s.planScale), s.bookends), s); }
-function getActivePlan() {
-  const s = getActiveSession();
+function planAsRun(plan, s) { return _withCuts(_withDoneParts(_withoutOff(_scalePlan(planAtRevision(plan, s.planRev), s.planScale), s.bookends), s), s); }
+/* feat 989 — SHORT ON TIME. session.planCuts = { plan, sets: { stepId: sets } }: what you agreed to leave out of this workout. The plan
+   itself keeps its sets; this run, and its grade, go by the shorter one. */
+function _withCuts(plan, s) { const c = s && s.planCuts; if (!plan || !c || c.plan !== s.planId || !c.sets) return plan; return { ...plan, steps: plan.steps.map(st => Object.hasOwn(c.sets, st.id) ? { ...st, sets: Math.min(st.sets || 0, Math.max(0, +c.sets[st.id] || 0)) } : st).filter(st => st.sets > 0 || !Object.hasOwn(c.sets, st.id)) }; }
+// what gives way first: [kind, how many sets of it stay]. Finishers and rolling go, then small lifts and stretches shrink; a heavy lift keeps at least one set
+const CUT_ORDER = [[0, 0], [1, 0], [2, 1], [3, 1], [4, 2], [5, 3], [3, 0], [2, 0], [4, 1], [5, 2], [4, 0], [6, 0], [5, 1]];
+function planCutsFor(session, plan, minutes) {
+  const rs = computeRestStats(session, pending, true), per = (rs.avgSetTimeSec || 35) + (rs.avgInterSetRestSec || 105), past = lastMainDone(session, plan);
+  const L = plan.steps.map((st, i) => { const logged = stepStatus(session, st, plan).logged, kind = st.bookend === 'finisher' ? 0 : /^Self-massage/.test(st.head || '') ? 1 : st.bookend === 'cooldown' ? 2 : st.bookend === 'warmup' ? 6 : smallDrillStep(st) || st.load === 'light' ? 3 : st.load === 'heavy' ? 5 : 4;
+    return { st, logged, kind, sets: st.sets || 0, sec: st.secs != null ? st.secs : per, skip: !st.id || warmupOver(session, plan, i, past) }; }).filter(x => !x.skip);
+  const left = () => L.reduce((n, x) => n + Math.max(0, x.sets - x.logged) * x.sec, 0) / 60;
+  for (const [kind, keep] of CUT_ORDER) for (let more = true; more && left() > minutes;) { more = false; for (let i = L.length - 1; i >= 0 && left() > minutes; i--) { const x = L[i]; if (x.kind === kind && x.sets > Math.max(keep, x.logged)) { x.sets--; more = true; } } }
+  return { left: Math.round(left()), cuts: L.filter(x => x.sets < (x.st.sets || 0)).map(x => ({ id: x.st.id, label: stepLabelShort(x.st), from: x.st.sets, to: x.sets })) };
+}
+async function shortOnTime() {
+  const s = getActiveSession(), plan = getActivePlan(); if (!s || !plan) return; const now = computePlanETA(s, plan).remainingMin;
+  const min = await choiceDialog({ title: t('How many minutes do you have left?'), message: t('The plan needs about {n} more.', { n: now }), list: true, choices: [...[5, 10, 15, 20, 30, 45, 60, 75, 90, 120].filter(m => m < now).map(m => ({ label: t('{n} min', { n: m }), value: m })), { label: t('Cancel'), value: null }] });
+  if (!min || getActiveSession() !== s) return; const c = planCutsFor(s, plan, min); if (!c.cuts.length) return;
+  const ok = await choiceDialog({ title: t('About {n} min with these changes', { n: c.left }), message: c.left > min ? t('This is the shortest it gets with one set of each heavy lift.') : '', html: `<ul class="cut-list">${c.cuts.map(x => `<li><b>${escapeHtml(x.label)}</b><span>${escapeHtml(x.to ? t('sets: {a} → {b}', { a: x.from, b: x.to }) : t('left out'))}</span></li>`).join('')}</ul>`, choices: [{ label: t('Shorten this workout'), value: true, style: 'primary' }, { label: t('Keep the whole plan'), value: null }] });
+  if (!ok || getActiveSession() !== s) return; const was = s.planCuts && s.planCuts.plan === s.planId ? s.planCuts.sets : {};
+  s.planCuts = { plan: s.planId, sets: { ...was, ...Object.fromEntries(c.cuts.map(x => [x.id, x.to])) } }; touchSession(s); saveState(); render(); if (typeof refreshPlanStepBar === 'function') refreshPlanStepBar();
+}
+function getActivePlan() { const s = getActiveSession(); return _withCuts(_activePlanWhole(s), s); }
+function _activePlanWhole(s) {
   if (!s || !s.planId) return null;
   let plan = getPlan(s.planId); if (!plan) return null;
   plan = _scalePlan(plan, s.planScale); // feat 398 — this run's volume scale (½ / 1 / 2)
@@ -44563,7 +44614,7 @@ function planSiblingsHtml(plan) {
     const eff = planEffort(s), rel = eff > cur ? '▲ harder' : eff < cur ? '▼ easier' : '≈ same';
     return `<button type="button" class="plan-sib-row ${siblingEffortClass(eff, min, max)}" data-plan-sib="${escapeAttr(s.id)}" title="Open ${escapeAttr(s.name)}">
       <span class="psib-dot"></span>
-      <span class="psib-main"><span class="psib-name">${escapeHtml(s.name)}</span><span class="psib-sub">${t('{s} sets · intensity {s_}/5 · ~{s__} min', { s: (planTotalSets(s)), s_: (planIntensity(s)), s__: (estimatePlanMinutes(s)) })}</span></span>
+      <span class="psib-main"><span class="psib-name">${escapeHtml(s.name)}</span><span class="psib-sub">${t('{s} sets · intensity {s_}/5 · ~{s__} min', { s: (planTotalSets(s)), s_: (planIntensity(s)), s__: (planMinutes(s)) })}</span></span>
       <span class="psib-rel">${rel}</span>
     </button>`;
   }).join('');
@@ -45306,7 +45357,7 @@ function recentMegaLoad(days) {
 // feat 314 — under budget now scales ~proportionally to time used (a half-length plan ≈0.5), so a short plan no
 // longer wins a long window — the recommender tries to USE as much of the available time as possible.
 function planTimeScore(plan, minutes) {
-  const est = estimatePlanMinutes(plan), ratio = est / Math.max(5, minutes);
+  const est = planMinutes(plan), ratio = est / Math.max(5, minutes);
   if (ratio <= 1) return ratio;                        // reward fuller use of the time (45 min of a 180 min window ≈ 0.25)
   return Math.max(0, 1 - (ratio - 1));                 // over budget — 1.0 just over → 0 at 2× the budget
 }
@@ -45320,7 +45371,7 @@ function planFreshnessScore(plan, recentMega) {
 }
 // A short human reason for why a plan is recommended (time fit + freshness angle).
 function planRecReason(plan, minutes, recentMega, rec) {
-  const est = estimatePlanMinutes(plan), cat = planCategory(plan);
+  const est = planMinutes(plan), cat = planCategory(plan);
   const timeBit = est <= minutes ? `≈${est} min, fits your ${minutes}` : `≈${est} min (a touch over ${minutes})`;
   const topMega = Object.entries(planMegaDist(plan).mega).sort((a, b) => b[1] - a[1])[0];
   let freshBit = '';
@@ -45364,7 +45415,7 @@ function recommendPlans(minutes, limit, offset) {
     // Time-fit stays dominant; freshness (coarse push/pull/lower) + recovery (per muscle group) split the rest.
     return { plan, time, fresh, recov, score: time * 0.65 + fresh * 0.2 + recov * 0.15 + favBump };
   });
-  scored.sort((a, b) => b.score - a.score || estimatePlanMinutes(a.plan) - estimatePlanMinutes(b.plan));
+  scored.sort((a, b) => b.score - a.score || planMinutes(a.plan) - planMinutes(b.plan));
   // feat 395 — reshuffle: rotate a `limit`-wide window through the ranked list (wraps), so each tap shows the
   // next-best-fitting plans rather than re-running the same top three.
   const lim = limit || 3, n = scored.length;
@@ -45678,7 +45729,7 @@ function buildRecommendedSplit(opts) {
   const fixed = Array.isArray(opts.planIds) ? opts.planIds : [];   // feat 582 — a split written as specific plans uses them, day for day
   return slots.map((cat, i) => {
     const own = fixed[i] && plans.find(p => p.id === fixed[i]);
-    if (own) { used[own.id] = true; return { day: i + 1, slot: cat, plan: own, est: estimatePlanMinutes(own) }; }
+    if (own) { used[own.id] = true; return { day: i + 1, slot: cat, plan: own, est: planMinutes(own) }; }
     const cands = plans.filter(p => planCategory(p) === cat);
     const pool = cands.length ? cands : plans;
     const scored = pool.map(p => {
@@ -45689,7 +45740,7 @@ function buildRecommendedSplit(opts) {
     scored.sort((a, b) => b.score - a.score || planTotalSets(b.p) - planTotalSets(a.p));
     const pick = scored[0] ? scored[0].p : null;
     if (pick) used[pick.id] = true;
-    return { day: i + 1, slot: cat, plan: pick, est: pick ? estimatePlanMinutes(pick) : 0 };
+    return { day: i + 1, slot: cat, plan: pick, est: pick ? planMinutes(pick) : 0 };
   });
 }
 /* feat 456 — lay a recommended split out over EVERY day of its rotation (or over the Mon–Sun week), in
@@ -46205,13 +46256,16 @@ function startExerciseFromPlanOption(o, load, step, part) {
   _planLoadCtx = load || null;
   if (o.type === 'variation') { startExerciseFromSuggestion(standIn(o.uuid)); return; } // guards itself (feat 499) — never prompt twice for one tap
   const f = FAMILIES.find(x => x.id === resolveFamilyId(o.familyId));
+  pickForPlanStep(step, part, f ? f.title : '');
+}
+function pickForPlanStep(step, part, title) {   // the picker with what a step allows
   guardPendingDiscard(() => {           // feat 499
     pending.varUuid = null; pending.subUuid = null; pending.cardio = null; pending.sets = [{ w:'', r:'' }]; leaveSuperset(); savePending();
     modalState.pickerMega = 'all'; modalState.pickerSub = 'all'; modalState.pickerEquip = 'all';
     /* feat 909 — this used to type the movement's title into the search box: no exercise NAME holds it, so the search widened to
        every field, and a muscle part filtered nothing at all. Now it is the step, narrowed to the part you tapped. */
     const st = step != null && (getActivePlan() || { steps: [] }).steps[step];
-    modalState.pickerSearch = !st && f ? f.title : '';
+    modalState.pickerSearch = !st && title ? title : '';
     openLogModal();
     if (st) { modalState.planStepFilter = step; modalState.planStepPart = st.options.length > 1 ? part : null; }
     modalState.showPicker = true;
@@ -46239,7 +46293,7 @@ let _plansPage = 0; // feat 240 — paginate the (filtered) plan list
 const PLAN_SORTS = [
   { id: 'cat',       label: 'Category', cmp: null },  // null = keep the grouped, favourites-first order
   { id: 'name',      label: 'Name',      cmp: (a, b) => a.name.localeCompare(b.name) },
-  { id: 'minutes',   label: 'Length',    cmp: (a, b) => estimatePlanMinutes(a) - estimatePlanMinutes(b) },
+  { id: 'minutes',   label: 'Length',    cmp: (a, b) => planMinutes(a) - planMinutes(b) },
   { id: 'sets',      label: 'Sets',      cmp: (a, b) => planTotalSets(b) - planTotalSets(a) },
   { id: 'intensity', label: 'Intensity', cmp: (a, b) => planIntensity(b) - planIntensity(a) },
   { id: 'recent',    label: 'Last run',  cmp: (a, b) => _planLastRunTs(b) - _planLastRunTs(a) },
@@ -46473,7 +46527,7 @@ const _planRowHtml = (p) => {
         <span class="plan-c-name plan-row-name">${(p.source==='daily'&&p.dailyDate)?`<span class="plan-day-tag">🗓️ ${escapeHtml(coworkFmtDay(p.dailyDate))}</span> `:''}${escapeHtml(p.name)}</span>
         <span class="plan-c-cat">${escapeHtml(planCategory(p))}</span>
         <span class="plan-c-int" title="Intensity ${planIntensity(p)}/5">${intensityDots(p)}</span>
-        <span class="plan-c-min">${estimatePlanMinutes(p)}m</span>
+        <span class="plan-c-min">${planMinutes(p)}m</span>
         <span class="plan-c-sets" data-long="${escapeAttr(t.n('{n} set', '{n} sets', planTotalSets(p), { n: planTotalSets(p) }))}">${planTotalSets(p)}</span>
       </button>
       ${favStarHtml(isFavPlan(p.id), `data-fav-plan="${escapeAttr(p.id)}"`)}
@@ -46482,7 +46536,7 @@ const _planRowHtml = (p) => {
     </div>
     ${open ? `<div class="plan-row-detail">
       ${p.desc ? `<div class="plan-row-desc">${escapeHtml(p.desc)}</div>` : ''}
-      <div class="plan-row-sub">${p.steps.length} step${p.steps.length===1?'':'s'} · ~${planTotalSets(p)} sets · ~${estimatePlanMinutes(p)} min${(() => { const i = planLastRunInfo(p.id); return ' · ' + (i ? escapeHtml(t('{count}× done', { count: i.count }) + ' · ' + planLastRunText(i, true)) : escapeHtml(t('Not run yet'))); })()}</div>
+      <div class="plan-row-sub">${p.steps.length} step${p.steps.length===1?'':'s'} · ~${planTotalSets(p)} sets · ~${planMinutes(p)} min${(() => { const i = planLastRunInfo(p.id); return ' · ' + (i ? escapeHtml(t('{count}× done', { count: i.count }) + ' · ' + planLastRunText(i, true)) : escapeHtml(t('Not run yet'))); })()}</div>
       <div class="plan-row-actions">
         ${p.media ? `<button class="drawer-btn" data-plan-media="${p.id}" title="${escapeAttr(t('Watch attached video'))}">🎬</button>` : ''}
         <button class="drawer-btn" data-plan-use="${p.id}">${t('Use')}</button>
@@ -46505,7 +46559,7 @@ function planQueueHtml() {
     const pl = getPlan(e.id);
     return `<div class="pq-row${i === 0 ? ' next' : ''}">
       <span class="pq-pos">${i === 0 ? '▶' : i + 1}</span>
-      <button type="button" class="pq-name" data-queue-open="${escapeAttr(e.id)}" title="${escapeAttr(t('Open this plan'))}">${t('{name}<span class="pq-meta">{pl}m · {pl_} sets · {p4}</span>', { name: (escapeHtml(pl.name)), pl: (estimatePlanMinutes(pl)), pl_: (planTotalSets(pl)), p4: (escapeHtml(planCategory(pl))) })}</button>
+      <button type="button" class="pq-name" data-queue-open="${escapeAttr(e.id)}" title="${escapeAttr(t('Open this plan'))}">${t('{name}<span class="pq-meta">{pl}m · {pl_} sets · {p4}</span>', { name: (escapeHtml(pl.name)), pl: (planMinutes(pl)), pl_: (planTotalSets(pl)), p4: (escapeHtml(planCategory(pl))) })}</button>
       <button type="button" class="pq-btn" data-queue-up="${escapeAttr(e.id)}" ${i === 0 ? 'disabled' : ''} aria-label="${escapeAttr(t('Move up'))}">▲</button>
       <button type="button" class="pq-btn" data-queue-down="${escapeAttr(e.id)}" ${i === q.length - 1 ? 'disabled' : ''} aria-label="${escapeAttr(t('Move down'))}">▼</button>
       <button type="button" class="pq-btn pq-use" data-plan-use="${escapeAttr(e.id)}" title="${escapeAttr(t('Use for today\'s workout'))}">${t('Use')}</button>
@@ -46515,7 +46569,7 @@ function planQueueHtml() {
   return `<div class="pq-card">
     <div class="pq-head">
       <span class="pq-title">${t('⏳ Try later')}</span>
-      <span class="pq-count">${t('{length} queued · ~{p2} min', { length: (q.length), p2: (q.reduce((n, e) => n + estimatePlanMinutes(getPlan(e.id)), 0)) })}</span>
+      <span class="pq-count">${t('{length} queued · ~{p2} min', { length: (q.length), p2: (q.reduce((n, e) => n + planMinutes(getPlan(e.id)), 0)) })}</span>
       <button type="button" class="pq-clear" id="pq-clear">${t('Clear')}</button>
     </div>
     ${rows}
@@ -46559,7 +46613,7 @@ function renderPlansList(body) {
     if (_plansQueueOnly && !isQueuedPlan(p.id)) return false; // feat 479
     if (_plansCatFilter.size && !_plansCatFilter.has(planCategory(p))) return false; // feat 373 — multi-select (empty = all)
     if (_plansLenActive()) { // feat 374 — minute range; a thumb at the slider extreme means "open-ended" on that side
-      const m = estimatePlanMinutes(p);
+      const m = planMinutes(p);
       if (_plansLenRange.min > PLAN_LEN_MIN && m < _plansLenRange.min) return false;
       if (_plansLenRange.max < PLAN_LEN_MAX && m > _plansLenRange.max) return false;
     }
@@ -47120,6 +47174,41 @@ document.addEventListener('click', e => { const b = e.target && e.target.closest
 // feat 246 — the workout tab shows only a COMPACT plan strip (name · progress · ETC) that taps through to the
 // full Plan Detail page; the verbose step-by-step card was relocated there to reclaim space on the dashboard.
 // With no plan attached it falls back to the small "Use a plan / Today" bar (renderPlanGuide's no-plan branch).
+/* feat 988 — NOW: the exercise you are on, moving, with its set, weight and last time, and the one after it. Which exercise a free step
+   means (the coach's choice) can take a moment to work out, so the card shows the step at once and fills that in right after. */
+function nowPick(plan, i, S, work) {
+  const key = _pvKey(plan, i, S), sig = JSON.stringify([plan.steps[i], S.exercises.map(x => x.varUuid + (x.sets || []).length).join(), (getActiveGym() || {}).id || '']); let c = _pvPicks.get(key);
+  if ((!c || c.sig !== sig) && work) { const p = stepPreviewList(plan, i, S)[0]; if (p) _pvPicks.set(key, c = { u: p.u, sig }); }
+  return c && (c.sig === sig || !work) ? { u: c.u, sure: c.sig === sig } : null;
+}
+function nowSubs(u, S) { return [...new Set([...S.exercises.filter(x => x.varUuid === u).map(x => x.subUuid || null).reverse(), defaultSubUuid(VAR_INDEX.get(u).variation) || null, null, ...(state.sessions || []).flatMap(x => x === S ? [] : (x.exercises || []).filter(e => e.varUuid === u).map(e => e.subUuid || null))])]; }   // the grip you use today, the usual one, any other
+function nowCardHtml(session) {
+  const plan = getActivePlan(); if (!plan || session.endedAt) return ''; const i = currentPlanStepIndex(session, plan), st = plan.steps[i]; if (!st) return '';
+  const s = stepStatus(session, st, plan), c = nowPick(plan, i, session), u = c && c.u, load = st.load || 'moderate', j = currentPlanStepIndex(session, plan, i), nx = j !== i && plan.steps[j], cut = session.planCuts && session.planCuts.plan === session.planId;
+  let sug = '', last = '';
+  if (u) { const M = exMode(u), g = suggestedSetForOption({ type: 'variation', uuid: u }, load), timed = M.mode === 'time', bare = g.w == null && (timed || M.load === 'none');
+    sug = st.secs != null || bare ? (st.secs ? t('{n} seconds', { n: st.secs }) : '') : g.w != null ? `${g.w} ${state.unit}${timed ? '' : ' × ' + g.r}` : t('about {n} reps', { n: g.r });
+    const h = nowSubs(u, session).reduce((was, sub) => was || getHistoryByKey(u, sub).find(x => x.date !== session.date), null); if (h) last = t('Last time: {sets}', { sets: h.sets.slice(0, 5).map(x => fmtSetFor(u, x.w, x.r, x.u)).join(' · ') }); }
+  return `<section class="now-card" data-now="${i}" data-sure="${c && c.sure ? 1 : 0}"><div class="now-top"><button type="button" class="now-fig" data-step-pic-now="${i}" aria-label="${escapeAttr(t('Preview of step {n}', { n: i + 1 }))}"><canvas width="${PV_W}" height="${PV_H}"></canvas></button>
+    <div class="now-main"><div class="now-k">${escapeHtml(t('Step {a} of {b}', { a: i + 1, b: plan.steps.length }))}</div><div class="now-name">${escapeHtml(u ? displayName(u) : stepLabelShort(st))}</div>
+      <div class="now-set">${escapeHtml(t('Set {a} of {b}', { a: Math.min(s.logged + 1, st.sets || 1), b: st.sets || 1 }))}</div>${sug ? `<div class="now-sug">${escapeHtml(sug)}</div>` : ''}${last ? `<div class="now-last">${escapeHtml(last)}</div>` : ''}</div></div>
+    ${st.desc ? `<div class="now-desc" data-clamp="3">${escapeHtml(st.desc)}</div>` : ''}
+    <button type="button" class="now-log">${escapeHtml(t('Log set {a}', { a: s.logged + 1 }))}</button>
+    <div class="now-acts">${nx && st.id ? `<button type="button" data-now-do="later">${escapeHtml(t('Do later'))}</button>` : ''}<button type="button" data-now-do="swap">${escapeHtml(t('Swap'))}</button><button type="button" data-now-do="all">${escapeHtml(t('All steps'))}</button>${cut ? `<button type="button" data-now-do="uncut">${escapeHtml(t('Put the sets back'))}</button>` : ''}${computePlanETA(session, plan).remainingMin > 5 ? `<button type="button" data-now-do="short">${escapeHtml(t('Short on time?'))}</button>` : ''}</div>
+    ${nx ? `<div class="now-next">${stepPicHtml(plan, j, session)}<span>${escapeHtml(t('Next'))}<br><b>${escapeHtml((k => k ? displayName(k.u) : stepLabelShort(nx))(nowPick(plan, j, session)))}</b> · ${escapeHtml(t.n('{n} set', '{n} sets', nx.sets || 0, { n: nx.sets || 0 }))}</span></div>` : ''}</section>`;
+}
+function bindNowCard(main) {
+  const el = main.querySelector('.now-card'), S = getActiveSession(), plan = getActivePlan(); if (!el || !S || !plan) return; const i = +el.dataset.now, st = plan.steps[i], c = nowPick(plan, i, S), cv = el.querySelector('canvas');
+  if (el.dataset.sure === '0') setTimeout(() => { if (!el.isConnected || !nowPick(plan, i, S, true)) return; const j = currentPlanStepIndex(S, plan, i); if (plan.steps[j]) nowPick(plan, j, S, true); const d = document.createElement('div'); d.innerHTML = nowCardHtml(S); if (!d.firstElementChild) return; el.replaceWith(d.firstElementChild); const n = main.querySelector('.now-card'); n.dataset.sure = 1; bindNowCard(main); stepPicBind(n, plan, S); }, 60);
+  if (c) pvLoop(cv, c.u);
+  el.querySelector('.now-fig').onclick = () => openStepPreview(plan, i, S);
+  el.querySelector('.now-log').onclick = () => { const k = nowPick(plan, i, S, true); if (!k) { pickForPlanStep(i, null); return; } if (pending.varUuid === k.u) { openLogModal(); return; } const did = S.exercises.filter(x => x.varUuid === k.u).pop(); guardPendingDiscard(() => { _startExerciseNow(k.u, VAR_INDEX.get(k.u)); _planLoadCtx = st.load || null; if (did) { pending.subUuid = did.subUuid || null; savePending(); } renderModal(); }, { all: true }); };
+  el.querySelectorAll('[data-now-do]').forEach(b => b.onclick = () => { const k = b.dataset.nowDo;
+    if (k === 'later') { toggleStepSkip(S, st); toast(t('“{name}” comes back at the end', { name: stepLabelShort(st) })); render(); if (typeof refreshPlanStepBar === 'function') refreshPlanStepBar(); }
+    else if (k === 'swap') pickForPlanStep(i, null); else if (k === 'short') shortOnTime();
+    else if (k === 'uncut') { delete S.planCuts; touchSession(S); saveState(); render(); if (typeof refreshPlanStepBar === 'function') refreshPlanStepBar(); }
+    else openPlanPreview(plan, S, false, true); });
+}
 function renderPlanStrip(session) {
   const plan = getActivePlan();
   if (!plan) return renderPlanGuide(session);
@@ -47127,7 +47216,7 @@ function renderPlanStrip(session) {
   const eta = computePlanETA(session, plan);
   const more = sum.complete && ownBookends(plan) && eta.remainingMin > 0;   // feat 980 — the lifts are done, its stretches are left
   const etc = (sum.complete && sum.finLeft) ? t.n('{n} finisher left', '{n} finishers left', sum.finLeft, { n: sum.finLeft }) : sum.complete && !more ? 'complete 🎉' : (eta.remainingMin > 0 ? `ETC ~${eta.remainingMin}m` : 'almost done');
-  return `<div class="plan-strip${sum.complete ? ' complete' : ''}" id="plan-strip" role="button" tabindex="0" title="${escapeAttr(t('Open the full plan detail'))}">
+  return nowCardHtml(session) + `<div class="plan-strip${sum.complete ? ' complete' : ''}" id="plan-strip" role="button" tabindex="0" title="${escapeAttr(t('Open the full plan detail'))}">
     <span class="ps-name">📋 ${escapeHtml(plan.name)}</span>
     <span class="ps-prog">${t('<b>{setsDone}/{setsTarget}</b> sets · {p3} · {etc}', { setsDone: (sum.setsDone), setsTarget: (sum.setsTarget), p3: (stepsFracHtml(sum.stepsDone, sum.stepsTotal)) + (sum.workTotal ? t(' · <b>{pct}%</b> effort', { pct: sum.workPct }) : ''), etc: (etc) })}</span>
     <span class="ps-go">${t('🗺️ Details ›')}</span>
@@ -47197,7 +47286,7 @@ function renderPlanGuide(session) {
   const stepList = Array.isArray(steps) ? steps : [], nDone = stepDone.filter(Boolean).length;
   const stepsShown = planPartsHtml(plan, stepList.map((h, i) => collapsed && stepDone[i] ? '' : h), 'plan-steps', curIdx, i => !stepDone[i]);   // feat 980
   const hiddenNote = (collapsed && nDone) ? `<button type="button" class="plan-steps-hidden" id="plan-show-all">${t.n('✓ {n} finished step hidden · show all', '✓ {n} finished steps hidden · show all', nDone, { n: nDone })}</button>` : '';
-  return `<div class="plan-card${sum.complete ? ' complete' : ''}${collapsed ? ' collapsed' : ''}">
+  return nowCardHtml(session) + `<div class="plan-card${sum.complete ? ' complete' : ''}${collapsed ? ' collapsed' : ''}">
     <div class="plan-card-head" id="plan-collapse-toggle" role="button" tabindex="0" title="${collapsed ? 'Expand plan' : 'Collapse plan'}"><span class="plan-card-name"><span class="plan-collapse-chevron">${collapsed ? '▸' : '▾'}</span> 📋 ${escapeHtml(plan.name)}</span><span class="plan-card-eta">${headEta}</span></div>
     ${progLine}
     ${collapsed ? `<div class="plan-card-left">${hiddenNote}${stepsShown}</div>` : ''}
@@ -47559,7 +47648,7 @@ function exHistoryPreviewHtml(varUuid, subUuid) {
 // session. All selectors are guarded, so calling this on a container without a plan card is a harmless no-op.
 function bindPlanGuide(main) {
   if (!main) return;
-  stepPicBind(main, getActivePlan(), getActiveSession());   // feat 982
+  stepPicBind(main, getActivePlan(), getActiveSession()); bindNowCard(main);   // feat 982, 988
   main.querySelector('#plan-collapse-toggle')?.addEventListener('click', togglePlanCollapsed); // feat 127
   main.querySelector('#plan-show-all')?.addEventListener('click', togglePlanCollapsed); // feat 598
   main.querySelector('#plan-collapse-toggle')?.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); togglePlanCollapsed(); } });
@@ -63443,7 +63532,7 @@ document.addEventListener('keydown', e => {
 document.addEventListener('click', uiTapFeedback, true);
 
 // feat 53 — single source of truth for the build stamp; auto-rewritten by the .githooks pre-commit hook.
-const APP_BUILD = 'build 705 · 2027-01-02 13:13';
+const APP_BUILD = 'build 706 · 2027-01-02 13:56';
 
 /* ============================================================
    REST TIMER RUNTIME (feat 51) — global bar + 1s tick.

@@ -2880,6 +2880,12 @@ They share variation **UUIDs**.
   extras (`repStudioHtml(uuid, true)`) in the motion sheet. Order of the exercises (`stepPreviewList`): logged in this
   workout for this step, the coach's order, the rest. It builds its list the way the picker does, so the two always agree on
   the coach's choice. `coachChoiceForStep` takes any plan through its fourth argument. With reduced motion it opens paused.
+- **Plan times (feat 987, `planMinutes`).** What the reader sees and filters by includes the parts a plan starts with. `estimatePlanMinutes`
+  stays the lifts only: it decides which plans get parts.
+- **The Now card (feat 988, `nowCardHtml`, `bindNowCard`, `pvLoop`).** On the Workout and Plan tabs: the current exercise moving, its set,
+  suggestion and last time, Log set, Do later, Swap, All steps, Next. It shows the step at once and fills in the coach's choice after.
+- **Short on time (feat 989, `planCutsFor`, `CUT_ORDER`, `session.planCuts`).** Sets left out of this run only, agreed first. The plan is not
+  changed, and the finished run is judged by the shorter one (`_withCuts` in `getActivePlan` and `planAsRun`).
 - **All at once (feat 985, `openPreviewGrid`, `state.pvGrid`).** The preview as a grid of moving tiles. A figure costs about 20 ms to draw,
   so each visible tile gets its rep as 24 small canvases, made one at a time in an order that loops roughly first and smoothly later;
   tiles out of sight give theirs back (`PV_KEEP`). Reduced motion: one still each.
