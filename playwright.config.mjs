@@ -22,6 +22,8 @@ export default defineConfig({
     // The app's default theme follows the device (feat 559); the suite was written against the dark default.
     // A spec that needs light mode emulates it (test/whatsnewtheme.spec.mjs).
     colorScheme: 'dark',
+    // Tests make no sound (house standard): Chrome muted here, speech at volume 0 via serve.mjs --quiet.
+    launchOptions: { args: ['--mute-audio'] },
   },
   // GymTracker315 is built for Android Chrome, so we test both a desktop Chromium
   // viewport and an emulated Pixel (mobile UA, touch, small viewport) — the boot
@@ -31,7 +33,7 @@ export default defineConfig({
     { name: 'mobile-pixel', use: { ...devices['Pixel 7'] } },
   ],
   webServer: {
-    command: `node test/serve.mjs ${PORT}`,
+    command: `node test/serve.mjs ${PORT} --quiet`,
     url: `http://127.0.0.1:${PORT}/gym-tracker.html`,
     reuseExistingServer: !process.env.CI,
     timeout: 30000,
