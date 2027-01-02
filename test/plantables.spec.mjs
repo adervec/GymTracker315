@@ -45,11 +45,8 @@ test('feat 456 — "All" leaves out the Plans of the Day feed; its own chip (and
   expect(found.length).toBe(2);
 });
 
-test('feat 456 — the list is a table with sortable columns; tapping the active one flips direction', async ({ page }) => {
+test('feat 456 — the list can be sorted; tapping the active choice flips direction', async ({ page }) => {
   await seed(page);
-  const head = await page.evaluate(() => [...document.querySelectorAll('#trk-main .plan-thead span')].map(s => s.textContent).filter(Boolean));
-  expect(head).toEqual(['Plan', 'Category', 'Int', 'Time', 'Sets']);
-
   const byName = await page.evaluate(() => { document.querySelector('#trk-main [data-plan-sort="name"]').click();
     return [...document.querySelectorAll('#trk-main .plan-row .plan-c-name')].map(e => e.textContent.trim()); });
   expect(byName).toEqual(['Alpha Push', 'Bravo Legs', 'Charlie Pull']);
@@ -66,27 +63,11 @@ test('feat 456 — the list is a table with sortable columns; tapping the active
   expect(bySets.heads).toBe(0);
 });
 
-test('feat 456 — exactly one plan description is open at a time, and the ★ stays reachable when collapsed', async ({ page }) => {
-  await seed(page);
-  const r = await page.evaluate(() => {
-    const q = () => document.querySelectorAll('#trk-main .plan-row-desc').length;
-    const collapsed = { descs: q(), stars: document.querySelectorAll('#trk-main [data-fav-plan]').length };
-    document.querySelector('#trk-main [data-plan-expand]').click();
-    const one = { descs: q(), text: document.querySelector('#trk-main .plan-row-desc').textContent, acts: document.querySelectorAll('#trk-main .plan-row-actions [data-plan-use]').length };
-    // open a different row → the first closes
-    const rows = [...document.querySelectorAll('#trk-main .plan-row [data-plan-expand]')];
-    rows[rows.length - 1].click();
-    const still = { descs: q(), openId: _plansExpandId };
-    document.querySelector(`#trk-main [data-plan-expand="${still.openId}"]`).click();  // tap again → closes
-    return { collapsed, one, still, after: q() };
-  });
-  expect(r.collapsed.descs).toBe(0);                       // nothing expanded by default
-  expect(r.collapsed.stars).toBe(3);                       // one ★ per row, no expansion needed
-  expect(r.one.descs).toBe(1);
-  expect(r.one.text).toContain('only shows when the row is open');
-  expect(r.one.acts).toBe(1);                              // Use/Edit/Del appear with the description
-  expect(r.still.descs).toBe(1);                           // still exactly one
-  expect(r.after).toBe(0);
+test('feat 990, 991 — a plan is a tile with a star; tapping it opens its page, and Back returns to the list', async ({ page }) => {
+  await seed(page); expect(await page.evaluate(() => document.querySelectorAll('#trk-main .plan-row [data-fav-plan]').length)).toBe(3);
+  await page.locator('.plan-row[data-plan-row="a"] .plan-tile').click();
+  await expect(page.locator('.plan-page-name')).toHaveText('Alpha Push'); await expect(page.locator('.plan-page-desc')).toContainText('only shows when'); await expect(page.locator('.plan-page [data-plan-use]')).toHaveCount(1);
+  await page.goBack(); await expect(page.locator('.plan-row')).toHaveCount(3);
 });
 
 test('feat 456 — a 28-day split lists all 28 days, not just its 16 sessions', async ({ page }) => {
@@ -133,32 +114,8 @@ test('feat 456 — the split table renders every day, with Use on the row and th
   expect(r.expand).toBe('d0');
 });
 
-test('feat 456 — themed splits are a sortable table; one tap still selects, the chevron shows the blurb', async ({ page }) => {
-  const r = await page.evaluate(() => {
-    state.splitPlan = { sessions: 3, days: 7, minutes: 60 };
-    state.spUI = { collapse: { themes: false }, themeFilter: 'all' };
-    navTo('split-planner');
-    const main = document.getElementById('trk-main');
-    const ids = () => [...document.querySelectorAll('#trk-main .sp-themes [data-sp-theme]')].map(b => b.dataset.spTheme);
-    const blurbs = () => document.querySelectorAll('#trk-main .sp-theme-blurb').length;
-    const collapsed = blurbs();
-    document.querySelector('#trk-main [data-theme-sort="days"]').click();       // sort by rotation length
-    const byDays = [...document.querySelectorAll('#trk-main .sp-themes [data-sp-theme]')]
-      .map(b => themeDays(THEMED_SPLITS.find(t => t.id === b.dataset.spTheme)));
-    document.querySelector('#trk-main [data-theme-sort="days"]').click();       // flip
-    const desc = [...document.querySelectorAll('#trk-main .sp-themes [data-sp-theme]')]
-      .map(b => themeDays(THEMED_SPLITS.find(t => t.id === b.dataset.spTheme)));
-    document.querySelector('#trk-main [data-sp-theme-exp="oak"]').click();      // chevron → blurb only
-    const afterChevron = { blurbs: blurbs(), theme: state.splitPlan.theme };
-    document.querySelector('#trk-main [data-sp-theme="oak"]').click();          // row → selects, one tap
-    return { count: ids().length, collapsed, byDays, desc, afterChevron, theme: state.splitPlan.theme, sessions: state.splitPlan.sessions };
-  });
-  expect(r.count).toBeGreaterThanOrEqual(25);
-  expect(r.collapsed).toBe(0);                                   // every blurb collapsed by default
-  expect(r.byDays).toEqual([...r.byDays].sort((a, b) => a - b)); // ascending
-  expect(r.desc).toEqual([...r.desc].sort((a, b) => b - a));     // flipped to descending
-  expect(r.afterChevron.blurbs).toBe(1);
-  expect(r.afterChevron.theme, 'the chevron must not select the split').toBeFalsy();
-  expect(r.theme).toBe('oak');                                   // one tap on the row still selects
-  expect(r.sessions).toBe(6);
+test('feat 993 — themed splits are tiles; one tap chooses, and the days show with the description', async ({ page }) => {
+  await page.evaluate(() => { state.program = null; state.splitPlan = { sessions: 3, days: 7, minutes: 60 }; state.spUI = { collapse: { themes: false }, themeFilter: 'all' }; navTo('split-planner'); });
+  expect(await page.locator('.sp-themes [data-sp-theme]').count()).toBeGreaterThanOrEqual(25); await page.locator('[data-sp-theme="oak"]').click();
+  expect(await page.evaluate(() => [state.splitPlan.theme, state.splitPlan.sessions])).toEqual(['oak', 6]); await expect(page.locator('#sp-rec .sp-intro')).toContainText('beach bodybuilders'); await expect(page.locator('#sp-rec')).toBeInViewport();
 });

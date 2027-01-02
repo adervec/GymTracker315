@@ -2886,6 +2886,15 @@ They share variation **UUIDs**.
   suggestion and last time, Log set, Do later, Swap, All steps, Next. It shows the step at once and fills in the coach's choice after.
 - **Short on time (feat 989, `planCutsFor`, `CUT_ORDER`, `session.planCuts`).** Sets left out of this run only, agreed first. The plan is not
   changed, and the finished run is judged by the shorter one (`_withCuts` in `getActivePlan` and `planAsRun`).
+- **Plans as tiles on shelves (feat 990, `_planRowHtml`, `planPicsBind`, `quickPickHtml`).** The list opens with the plan for you, then shelves, then one
+  tile per type. A library of 40 plans or fewer shows itself without shelves. Pictures are drawn one at a time and only for tiles on the screen; only the top
+  tile moves. A plan that fits the time without its warm-up and stretches still counts as fitting (`planTimeScore`).
+- **The page of a plan (feat 991, `renderPlanPage`, `planPageOpen`).** It replaces the read-only editor. It shows the plan as it will run (`planShown`) and
+  changes nothing by itself. A copy gets new ids, so the original keeps its past runs.
+- **The program first (feat 993, `openProgramDay`, `setProgramDays`).** A tap on a day opens a sheet instead of stepping through the plans. Every change can be
+  undone. `pool` is rebuilt in the order of the days, because "By what I did" follows it. A program set to rest on every day keeps its last pool.
+- **The report of a run (feat 992, `_planExecCompareHtml`).** Beside the run before it, of any revision. "Stronger on" compares the best estimated 1RM of the
+  same exercise with the same grip. Rest suggestions show only while the workout runs.
 - **All at once (feat 985, `openPreviewGrid`, `state.pvGrid`).** The preview as a grid of moving tiles. A figure costs about 20 ms to draw,
   so each visible tile gets its rep as 24 small canvases, made one at a time in an order that loops roughly first and smoothly later;
   tiles out of sight give theirs back (`PV_KEEP`). Reduced motion: one still each.

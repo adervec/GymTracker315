@@ -49,12 +49,12 @@ test('feat 582 — the Iron Hexagon theme lays out those exact plans, day for da
     state.plans = state.plans.filter(p => p.id !== 'seed-hex-pull');                                          // a deleted plan falls back to the usual pick
     const gap = buildRecommendedSplit({ sessions: 6, minutes: 150, slots: t.slots, planIds: t.plans });
     const oak = themedSplit('oak'), plain = buildRecommendedSplit({ sessions: 6, minutes: 60, slots: oak.slots, planIds: oak.plans });
-    return { name: t.name, days: themeDays(t), ids: split.map(d => d.plan.id), est: split.map(d => d.est), gap: [gap[1].slot, gap[1].plan && gap[1].plan.id !== 'seed-hex-pull', gap[0].plan.id], plain: plain.length };
+    return { name: t.name, days: themeDays(t), ids: split.map(d => d.plan.id), est: split.every(d => d.est === planMinutes(d.plan) && d.est >= 150), gap: [gap[1].slot, gap[1].plan && gap[1].plan.id !== 'seed-hex-pull', gap[0].plan.id], plain: plain.length };
   });
   expect(r.name).toBe('The Iron Hexagon');
   expect(r.days).toBe(7);                                  // six sessions and a rest day
   expect(r.ids).toEqual(IDS);
-  expect(r.est).toEqual([150, 150, 150, 150, 150, 150]);
+  expect(r.est).toBe(true);                                // feat 987 — the time shown has the warm-up and stretches in it
   expect(r.gap).toEqual(['Pull', true, 'seed-hex-push']);
   expect(r.plain).toBe(6);                                 // themes without their own plans work as before
 });

@@ -139,7 +139,8 @@ test('feat 479 — the panel appears only when there is something queued, and dr
     document.querySelector('.pq-drop').click();
     out.afterDrop = planQueueCount();
     // every plan ROW carries a toggle, and it toggles
-    const rowBtn = document.querySelector('.plan-row [data-queue-plan]');
+    planPageOpen('seed-legs');   // feat 991 — the button is on the page of the plan
+    const rowBtn = document.querySelector('.plan-page [data-queue-plan]');
     const rowId = rowBtn.dataset.queuePlan, was = isQueuedPlan(rowId);
     rowBtn.click();
     out.rowToggles = isQueuedPlan(rowId) !== was;
@@ -161,6 +162,7 @@ test('feat 479 — the Queued chip filters the list to the queue', async ({ page
   const r = await page.evaluate((P) => {
     navTo('plan-creator');
     P.slice(0, 2).forEach(queuePlan);
+    _plansAll = true;   // feat 990 — the list instead of the shelves
     renderPlansOverlay();
     const all = document.querySelectorAll('.plan-row').length;
     document.querySelector('[data-plan-queued]').click();

@@ -92,8 +92,7 @@ test('one part is open at a time: the one you are in, or one you opened; the thr
   await page.locator('.plan-part > summary').nth(0).click(); expect((await parts())[0][0], 'a finished part can be read again').toBe('▾');
   for (const [k, n] of [['run', 11], ['bring', 5], ['doctor', 5]]) { await page.locator(`.plan-card [data-deca="${k}"]`).click(); await expect(page.locator('.choice-backdrop.open .deca-list dt')).toHaveCount(n); await page.evaluate(() => document.querySelector('.choice-backdrop.open .choice-btn').click()); await page.clock.runFor(300); await expect(page.locator('.choice-backdrop')).toHaveCount(0); }
   // the lists are there before you start, too, and no other plan shows them
-  await page.evaluate(() => { openPlansOverlay(); _plansSearch = 'golden decagon'; _plansExpandId = 'seed-deca-3'; renderPlansOverlay(); }); await expect(page.locator('[data-deca]')).toHaveCount(3);
-  await page.evaluate(() => { _plansEditId = 'seed-deca-3'; _plansViewMode = true; renderPlansOverlay(); }); await expect(page.locator('[data-deca]')).toHaveCount(3); await expect(page.locator('.plan-part[open]')).toHaveCount(1);
+  await page.evaluate(() => openPlanView('seed-deca-3')); await expect(page.locator('[data-deca]')).toHaveCount(3); await expect(page.locator('.plan-part[open]')).toHaveCount(1);
   await page.evaluate(() => { _plansEditId = 'seed-express'; renderPlansOverlay(); });   // feat 986 - the longer plans have parts too
   await expect(page.locator('[data-deca]')).toHaveCount(0); await expect(page.locator('.plan-part')).toHaveCount(0);
 });

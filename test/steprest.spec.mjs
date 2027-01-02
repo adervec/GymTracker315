@@ -20,7 +20,7 @@ test('suggested rest scales with the heavier adjacent load', async ({ page }) =>
   expect(r.moderate).toBeGreaterThan(r.light);
 });
 
-test('the execution view interleaves a suggested-rest divider between steps (one fewer than steps)', async ({ page }) => {
+test('feat 992 — a workout that is running shows a suggested rest between steps (one fewer than steps); a finished one does not', async ({ page }) => {
   const r = await page.evaluate(() => {
     let squat = null, bench = null, dead = null;
     for (const [u, i] of VAR_INDEX) {
@@ -33,17 +33,18 @@ test('the execution view interleaves a suggested-rest divider between steps (one
       { id: 'b', sets: 3, load: 'moderate', options: [{ type: 'movement', familyId: 'flat-bench-press' }] },
       { id: 'c', sets: 3, load: 'light', options: [{ type: 'movement', familyId: 'deadlift' }] },
     ] }];
-    const sess = { id: 'S', date: '2026-06-05T10:00:00Z', endedAt: '2026-06-05T11:00:00Z', planId: 'P', planRev: 1, exercises: [] };
+    const sess = { id: 'S', date: new Date().toISOString(), endedAt: null, planId: 'P', planRev: 1, exercises: [] };
     state.sessions = [sess];
     const body = document.createElement('div');
     renderPlanExecutionView(body, state.plans[0], sess);
     const dividers = body.querySelectorAll('.pexec-step-rest').length;
     const steps = body.querySelectorAll('.pexec-step').length;
-    return { dividers, steps, html: body.innerHTML };
+    const html = body.innerHTML; sess.endedAt = new Date().toISOString(); renderPlanExecutionView(body, state.plans[0], sess);
+    return { dividers, steps, html, finished: body.querySelectorAll('.pexec-step-rest').length };
   });
   expect(r.steps).toBe(3);
   expect(r.dividers).toBe(2);                  // between 3 steps → 2 dividers
-  expect(r.html).toMatch(/suggested rest/);
+  expect(r.html).toMatch(/suggested rest/); expect(r.finished).toBe(0);
 });
 
 test('a single-step plan shows no divider', async ({ page }) => {

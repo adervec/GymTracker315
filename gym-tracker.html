@@ -2651,7 +2651,7 @@ body.workout-active.on-workout-page .topbar-shortcut-row { display: flex; } /* f
   .qp-rec-main { flex: 1; min-width: 0; }
   .qp-rec-name { font-size: 13px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .qp-fav { color: var(--accent-ink); font-size: 12px; }
-  .qp-rec-reason { font-size: 12px; color: var(--text3); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .qp-rec-reason { font-size: 12px; color: var(--text3); margin-top: 1px; line-height: 1.4; }
   .qp-use { flex-shrink: 0; font-size: 12px; font-weight: 700; background: var(--accent); border: none; color: var(--on-accent, #0a0a0a); padding: 7px 14px; border-radius: 8px; cursor: pointer; font-family: inherit; }
   /* feat 229 — Split Planner */
   .sp-intro { font-size: 12px; color: var(--text3); line-height: 1.5; margin-bottom: 12px; }
@@ -2663,30 +2663,9 @@ body.workout-active.on-workout-page .topbar-shortcut-row { display: flex; } /* f
   .sp-note { font-size: 12px; color: var(--warn-ink); margin-top: 8px; line-height: 1.4; }
   /* feat 255 — themed split picker */
   /* feat 456 — themed splits as a sortable table (was an auto-fill card grid) */
-  .sp-themes { display: flex; flex-direction: column; gap: 2px; max-height: 420px; overflow-y: auto; }
-  .sp-thead-theme, .sp-theme-tap { display: grid; grid-template-columns: 1fr 40px 30px; gap: 8px; align-items: center; text-align: left; }
-  .sp-thead-theme { grid-template-columns: 1fr 40px 30px 22px; padding: 4px 8px 5px; position: sticky; top: 0; background: var(--bg2); z-index: 1; border-bottom: 1px solid var(--border2); }
-  .sp-theme-row { border-radius: 8px; border: 1px solid var(--border2); background: var(--bg3); }
-  .sp-theme-row.active { border-color: var(--accent); background: var(--accent-bg); }
-  .sp-theme-line { display: flex; align-items: stretch; }
-  .sp-theme-line .sp-theme-tap { flex: 1; min-width: 0; border: none; background: none; border-radius: 8px 0 0 8px; color: var(--text); }
-  .sp-theme-line .sp-c-chev { flex: 0 0 30px; background: none; border: none; border-left: 1px solid var(--border2); color: var(--text3); font-size: 11px; cursor: pointer; font-family: inherit; }
-  .sp-c-h { background: none; border: none; padding: 0; font-family: inherit; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text3); cursor: pointer; text-align: left; }
-  .sp-c-h.active { color: var(--accent-ink); }
-  .sp-c-tdays, .sp-c-tsess { font-size: 12px; color: var(--text2); text-align: right; font-variant-numeric: tabular-nums; }
-  .sp-c-h.sp-c-tdays, .sp-c-h.sp-c-tsess { text-align: right; }
-  .sp-c-tname { min-width: 0; font-size: 12.5px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .sp-theme { color: var(--text); font-family: inherit; }
-  .sp-theme-tap { padding: 8px; font-family: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-  .sp-theme-on { color: var(--accent-ink); }
-  .sp-theme-emoji { font-size: 14px; line-height: 1; }
-  .sp-theme-name { font-size: 12.5px; font-weight: 800; }
-  .sp-theme-tag { font-size: 12px; color: var(--text3); margin-left: 6px; font-weight: 400; }
-  .sp-theme.active .sp-theme-tag { color: var(--accent-ink); }
-  .sp-theme-detail { padding: 0 9px 9px; }
-  .sp-theme-blurb { font-size: 12px; color: var(--text2); line-height: 1.45; margin-bottom: 6px; }
-  .sp-theme-seq { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
-  .sp-seq-pill { font-size: 12px; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: var(--bg4); color: var(--text3); }
+  .sp-themes { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; } .sp-theme { min-width: 0; } .sp-theme.active .plan-tile { border-color: var(--accent); background: var(--accent-bg); } .plan-pics.three { grid-template-columns: repeat(3, 1fr); aspect-ratio: 2.2; }
+  .pv-prog, #plan-exec-back, button.sp-c-chev { min-height: 44px; }
+  .sp-change-btn { display: block; width: 100%; min-height: 48px; margin: 0 0 14px; } .sp-save, .sp-clear, .sp-use { min-height: 44px; } .sp-theme-search { min-height: 44px; }
   /* feat 283 — collapsible split-planner sections + themed-split search/filter */
   .sp-sec-head { cursor: pointer; -webkit-tap-highlight-color: transparent; user-select: none; }
   .sp-sec-chev { display: inline-block; font-size: 11px; color: var(--text3); transition: transform 0.12s; margin-right: 2px; }
@@ -2846,16 +2825,11 @@ body.workout-active.on-workout-page .topbar-shortcut-row { display: flex; } /* f
   .pg-today.rest { background: var(--bg3); border-color: var(--border2); }
   .pg-today-lbl { font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text3); font-weight: 800; }
   .pg-today-name { font-size: 14px; font-weight: 800; color: var(--text); }
-  .pg-week { display: flex; flex-direction: column; gap: 5px; }
-  .pg-day { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; background: var(--bg2); border: 1px solid var(--border2); border-radius: 9px; padding: 8px 11px; color: var(--text); font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-  .pg-day.rest { opacity: 0.62; }
-  .pg-day.today { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent-border) inset; }
-  .pg-dow { flex-shrink: 0; width: 72px; font-size: 12px; font-weight: 800; color: var(--text3); }
-  .pg-day.today .pg-dow { color: var(--accent-ink); }
-  .pg-plan { flex: 1; min-width: 0; font-size: 12.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .pg-day.rest .pg-plan { font-weight: 600; color: var(--text3); }
+  .pg-week { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: 6px; }
+  .pg-day { flex: 0 0 122px; display: flex; flex-direction: column; gap: 3px; padding: 0 0 9px; text-align: start; background: var(--bg2); border: 1px solid var(--border2); border-radius: 12px; overflow: hidden; color: var(--text); font-family: inherit; cursor: pointer; scroll-snap-align: start; }
+  .pg-day.rest .plan-pics { background: var(--bg3); } .pg-day.today { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; } .pg-day > :not(.plan-pics) { padding-inline: 9px; }
+  .pg-dow { font-size: 12px; font-weight: 800; color: var(--text2); margin-top: 4px; } .pg-day.today .pg-dow { color: var(--accent-ink); } .pg-plan { font-size: 13px; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; } .pg-day.rest .pg-plan { font-weight: 600; color: var(--text3); }
   .plan-pick-btn.pg-start { background: var(--accent); border-color: var(--accent); color: var(--on-accent, #0a0a0a); max-width: 60%; overflow: hidden; text-overflow: ellipsis; }
-  /* feat 231 — program adherence */
   .pg-adh { font-size: 12px; color: var(--text2); font-weight: 600; margin-bottom: 11px; display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
   .pg-adh b { color: var(--text); font-weight: 800; }
   .pg-missed-txt { color: var(--warn-ink); font-weight: 700; }
@@ -2864,7 +2838,7 @@ body.workout-active.on-workout-page .topbar-shortcut-row { display: flex; } /* f
   .pg-dot.part { background: #d8a83a; border-color: #d8a83a; }
   .pg-dot.full { background: var(--good); border-color: var(--good); }
   .pg-trend-lbl { font-size: 12px; color: var(--text3); font-weight: 700; margin-left: 3px; }
-  .pg-status { flex-shrink: 0; font-size: 13px; font-weight: 800; width: 18px; text-align: center; }
+  .pg-status { font-size: 13px; font-weight: 800; }
   .pg-day.pg-done .pg-status, .pg-day.pg-done .pg-plan { color: var(--good-ink); }
   .pg-day.pg-off-plan .pg-status { color: var(--gold-ink); }
   .pg-day.pg-missed .pg-status { color: var(--warn-ink); }
@@ -2924,30 +2898,26 @@ body.workout-active.on-workout-page .topbar-shortcut-row { display: flex; } /* f
   .prog-target.prog-add-load .prog-target-aim b { color: var(--good-ink); }
   .prog-target-note { display: block; font-size: 12px; color: var(--text3); margin-top: 1px; }
   .prog-prefill { flex-shrink: 0; font-size: 12px; font-weight: 800; background: var(--accent); border: none; color: var(--on-accent, #0a0a0a); padding: 8px 13px; border-radius: 8px; cursor: pointer; font-family: inherit; white-space: nowrap; }
-  /* feat 456 — the plan list as a table: fixed columns always visible, description + actions only on the
-     one expanded row. One shared grid template keeps the header and every row in the same columns. */
-  .plan-row { border-bottom: 1px solid var(--border); }
-  .plan-thead, .plan-row-tap { display: grid; grid-template-columns: 1fr 64px 46px 42px 34px; gap: 8px; align-items: center; text-align: left; }
-  .plan-thead { grid-template-columns: 1fr 64px 46px 42px 34px 56px; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text3); padding: 6px 2px 5px; border-bottom: 1px solid var(--border2); }
-  .plan-row-line { display: flex; align-items: center; gap: 4px; }
-  .plan-row-tap { flex: 1; min-width: 0; background: none; border: none; padding: 9px 2px; font-family: inherit; color: var(--text); cursor: pointer; -webkit-tap-highlight-color: transparent; }
-  .plan-c-chev { flex: 0 0 22px; background: none; border: none; padding: 6px 0; font-family: inherit; cursor: pointer; }
-  .plan-row.open .plan-row-line { background: var(--accent-bg); border-radius: 8px 8px 0 0; }
-  .plan-c-name { font-size: 13.5px; font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .plan-row.open .plan-c-name { white-space: normal; }
-  .plan-row-fav { color: var(--gold-ink); }
-  .plan-c-cat { font-size: 12px; color: var(--text3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .plan-c-int { font-size: 10px; letter-spacing: -0.5px; }
-  .plan-c-min, .plan-c-sets { font-size: 12px; color: var(--text2); text-align: right; font-variant-numeric: tabular-nums; }
-  .plan-c-chev { font-size: 10px; color: var(--text3); text-align: center; }
-  .plan-row-detail { padding: 2px 4px 10px; }
-  .plan-row-sub { font-size: 12px; color: var(--text3); margin-top: 2px; }
-  .plan-row-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 7px; }
+  /* feat 990 — plans as tiles, and the shelves they stand on */
+  .plan-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(158px, 1fr)); gap: 10px; } .plan-tiles .plan-cat-head { grid-column: 1 / -1; }
+  .plan-row { position: relative; min-width: 0; } .plan-tile { display: flex; flex-direction: column; gap: 3px; width: 100%; height: 100%; padding: 0 0 9px; background: var(--bg2); border: 1px solid var(--border2); border-radius: 12px; overflow: hidden; text-align: start; font-family: inherit; color: var(--text); cursor: pointer; }
+  .plan-tile > span:not(.plan-pics) { padding-inline: 10px; } .plan-c-name { font-size: 14px; font-weight: 700; line-height: 1.25; margin-top: 5px; overflow-wrap: anywhere; } .plan-tile-meta { font-size: 12.5px; color: var(--text2); } .plan-tile-last { font-size: 12px; color: var(--text3); }
+  .plan-pics { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: 1px; aspect-ratio: 1.1; background: #2a2e35; overflow: hidden; } .plan-pics > * { display: block; min-width: 0; min-height: 0; background: #1c1f24; overflow: hidden; } .plan-pics img, .plan-pics canvas { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .plan-pics .map { background: var(--bg3); } .plan-pics .pv-map { display: flex; justify-content: center; height: 100%; margin: 0; padding: 3px 0; gap: 2px; } .plan-pics .pv-map img { width: auto; height: 100%; object-fit: contain; } .plan-pics.one { display: block; aspect-ratio: 1.5; } .plan-pics.one i { height: 100%; }
+  .plan-row .fav-star { position: absolute; top: 0; inset-inline-end: 0; min-width: 44px; min-height: 44px; text-shadow: 0 0 4px #000; color: #fff; } .plan-row .fav-star.on { color: #ffc93c; }
+  .plan-shelf { margin: 0 0 18px; } .plan-shelf-head { display: flex; align-items: center; justify-content: space-between; min-height: 44px; font-size: 15px; } .plan-shelf-row { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: 6px; } .plan-shelf-row .plan-row { flex: 0 0 158px; scroll-snap-align: start; }
+  .plan-types { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; } .plan-type { display: flex; flex-direction: column; justify-content: center; gap: 2px; min-height: 72px; padding: 0 0 8px; background: var(--bg2); border: 1px solid var(--border2); border-radius: 12px; overflow: hidden; color: var(--text); font-family: inherit; font-size: 13.5px; cursor: pointer; } .plan-type > span:last-child { font-size: 12px; color: var(--text3); }
+  .plan-find { display: flex; gap: 8px; align-items: center; margin-bottom: 9px; } .plan-find .plans-search { margin: 0; flex: 1; min-width: 0; min-height: 44px; } .plan-filters { padding: 10px; margin-bottom: 10px; border: 1px solid var(--border2); border-radius: 12px; } .plan-filters .plan-chips, .plan-filters .plan-sort { flex-wrap: wrap; overflow: visible; }
+  .qp-hero { flex-wrap: wrap; } .qp-hero .qp-pics { flex: 1 0 100%; } .qp-hero .plan-pics { grid-template-columns: 2fr 1fr 1fr; grid-template-rows: 1fr 1fr; aspect-ratio: 1.9; } .qp-hero .plan-pics > :first-child { grid-row: 1 / 3; } .qp-hero .plan-pics .map { grid-column: 2 / 4; } .qp-hero .qp-rec-main { flex: 1 0 100%; } .qp-hero .qp-rec-name { font-size: 17px; white-space: normal; } .qp-hero .qp-use { flex: 2; font-size: 15px; } .qp-hero .qp-see { flex: 1; }
+  @media (min-width: 700px) { .qp-hero .qp-pics { flex: 0 0 400px; } .qp-hero .qp-rec-main { flex: 1 0 50%; } .qp-hero .qp-use, .qp-hero .qp-see { flex: 0 0 200px; } }
+  .qp-pics { flex: 0 0 84px; padding: 0; border: 0; border-radius: 9px; overflow: hidden; background: #1c1f24; cursor: pointer; }
+  .plan-page h3 { font-size: 15px; margin: 20px 0 8px; } .plan-page-name { font-size: 22px; line-height: 1.2; margin: 12px 0 4px; } .plan-page-meta { font-size: 13px; color: var(--text2); line-height: 1.5; } .plan-page-desc { font-size: 14px; line-height: 1.55; margin: 10px 0; }
+  .plan-page-go { display: grid; grid-template-columns: 2fr 1fr; gap: 8px; margin: 12px 0 8px; } .plan-page-go .now-log { margin: 0; } .plan-page-acts { display: grid; grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); gap: 8px; margin-bottom: 10px; } .plan-page .drawer-btn { min-height: 44px; }
+  .pp-steps { display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 10px; } .pp-step { display: flex; flex-direction: column; gap: 3px; min-width: 0; padding-bottom: 8px; background: var(--bg2); border: 1px solid var(--border2); border-radius: 12px; overflow: hidden; } .pp-step > :not(.step-pic) { padding-inline: 10px; } .pp-step b { font-size: 13.5px; line-height: 1.25; margin-top: 5px; } .pp-step span { font-size: 12px; color: var(--text2); } .pp-step small { font-size: 12px; line-height: 1.4; color: var(--text3); } .pp-step .step-pic { width: 100%; height: auto; aspect-ratio: 1.1; border: 0; border-radius: 0; }
+  .plan-page-map { min-height: 210px; } .plan-page-map .pv-map { display: flex; justify-content: center; gap: 14px; } .plan-page-map img { height: 210px; width: auto; } .plan-page-runs { display: grid; gap: 8px; } .plan-page-runs button { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 48px; padding: 8px 12px; background: var(--bg2); border: 1px solid var(--border2); border-radius: 10px; color: var(--text); font: inherit; font-size: 13.5px; cursor: pointer; }
   .plan-sort { display: flex; align-items: center; gap: 6px; overflow-x: auto; padding-bottom: 6px; -webkit-overflow-scrolling: touch; }
   .plan-sort-lbl { flex-shrink: 0; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text3); }
-  /* feat 925 - on a phone a plan is two lines: its whole name, then effort, time and sets. The table squeezed names to "Full Bod..." */
-  @media (max-width: 560px) { .plan-thead { display: none; } .plan-row-tap { grid-template-columns: auto auto 1fr; gap: 3px 14px; } .plan-c-name { grid-column: 1 / -1; white-space: normal; font-size: 14px; } .plan-c-cat { display: none; } .plan-c-int { font-size: 11px; } .plan-c-min, .plan-c-sets { text-align: start; }
-    .plan-c-sets[data-long], .sp-c-sets[data-long] { font-size: 0; } .plan-c-sets[data-long]::after, .sp-c-sets[data-long]::after { content: attr(data-long); font-size: 12px; }
+  @media (max-width: 560px) { .sp-c-sets[data-long] { font-size: 0; } .sp-c-sets[data-long]::after { content: attr(data-long); font-size: 12px; }
     .sp-thead { display: none !important; } .sp-day-tap { grid-template-columns: 42px 1fr auto auto !important; row-gap: 2px !important; } .sp-day-tap .sp-c-plan { grid-column: 2 / -1; grid-row: 2; white-space: normal; } .sp-day.rest { grid-template-columns: 42px auto 1fr !important; } .sp-day.rest > :nth-child(n+4) { display: none; } }
   /* feat 147 — plan picker: search + category/length filter chips + grouped headers */
   .plans-search { width: 100%; box-sizing: border-box; margin-bottom: 9px; padding: 9px 12px; font-size: 13px; border-radius: 9px; font-family: inherit; background: var(--input-bg); border: 1px solid var(--border2); color: var(--text); -webkit-appearance: none; }
@@ -2979,8 +2949,6 @@ body.workout-active.on-workout-page .topbar-shortcut-row { display: flex; } /* f
 .pq-use { color: var(--accent-ink); font-weight: 800; padding: 4px 9px; }
 .pq-drop { color: var(--text3); }
 .pq-note { font-size: 12px; color: var(--text3); margin-top: 5px; }
-.plan-queue-btn { background: none; border: 0; padding: 2px 4px; font-size: 14px; cursor: pointer; opacity: .38; filter: grayscale(1); flex-shrink: 0; }
-.plan-queue-btn.on { opacity: 1; filter: none; }
 /* feat 480 — Log ▸ Plans: two sortable tables over the same history */
 .pl-sum { font-size: 12px; color: var(--text3); margin: 6px 0 4px; }
 .pl-filter { font-size: 12px; color: var(--text2); margin: 6px 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -3081,16 +3049,7 @@ body.workout-active.on-workout-page .topbar-shortcut-row { display: flex; } /* f
   /* feat 162 — plan revision bar + history */
   .plan-rev-bar { background: var(--bg3); border: 1px solid var(--border2); border-radius: 9px; padding: 7px 9px; margin: 8px 0 4px; }
   /* feat 276 — read-only plan view: banner + hide every mutating control, freeze pills */
-  .plan-ro-banner { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; background: var(--accent-bg, rgba(180,138,255,0.12)); border: 1px solid var(--accent-border, rgba(180,138,255,0.4)); border-radius: 9px; padding: 9px 11px; margin: 6px 0 4px; font-size: 12.5px; color: var(--text2); }
-  .plan-ro-banner b { color: var(--accent-ink); }
-  .plan-ro-banner .drawer-btn { margin-left: auto; }
-  .plan-ro-wrap #plan-commit-btn, .plan-ro-wrap #plan-revert-btn, .plan-ro-wrap #plan-author-btn,
-  .plan-ro-wrap [data-step-up], .plan-ro-wrap [data-step-down], .plan-ro-wrap [data-step-del],
-  .plan-ro-wrap [data-add-opt], .plan-ro-wrap [data-opt-del], .plan-ro-wrap #plan-add-step-btn,
-  .plan-ro-wrap .plan-media-add, .plan-ro-wrap #plan-media-add-btn, .plan-ro-wrap #plan-media-del { display: none !important; }
-  .plan-ro-wrap .plan-edit-opt { padding-right: 8px; }
-  .plan-ro-wrap .pei-pill, .plan-ro-wrap .pel-pill { pointer-events: none; }
-  .plan-ro-wrap input:disabled, .plan-ro-wrap textarea:disabled { opacity: 1; color: var(--text); -webkit-text-fill-color: var(--text); }
+
   /* feat 277 — sibling plans (same exercises/order, different volume/intensity), colour-coded by effort */
   .plan-siblings { margin-top: 14px; border-top: 1px solid var(--border2); padding-top: 10px; }
   .plan-sib-head { font-size: 12.5px; font-weight: 800; color: var(--text); margin-bottom: 8px; }
@@ -3158,7 +3117,6 @@ body.workout-active.on-workout-page .topbar-shortcut-row { display: flex; } /* f
   .plan-card-name { font-size: 14px; font-weight: 700; color: var(--text); }
   .plan-card-desc { font-size: 12px; color: var(--text2); line-height: 1.5; margin: -2px 0 8px; }
   .plan-step-desc { font-size: 12px; color: var(--text3); line-height: 1.45; margin-top: 4px; }
-  .plan-row-desc { font-size: 12px; color: var(--text2); line-height: 1.45; margin: 2px 0; }
   .plan-hist-badge { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700; color: var(--accent-ink); background: var(--accent-bg); border: 1px solid var(--accent-border); padding: 2px 8px; border-radius: 10px; margin-top: 4px; max-width: 100%; overflow-wrap: break-word; word-break: break-word; white-space: normal; }
   .plan-card-eta { font-size: 12px; color: var(--text3); font-variant-numeric: tabular-nums; }
   /* feat 82 — plan intensity / estimate / per-step relative load */
@@ -3415,9 +3373,11 @@ body.workout-active.on-workout-page .topbar-shortcut-row { display: flex; } /* f
   .pexec-rollup { font-size: 12px; color: var(--text2); margin: 6px 0 12px; font-variant-numeric: tabular-nums; padding-bottom: 9px; border-bottom: 1px solid var(--border2); }
   .pexec-rollup b { color: var(--text); }
   .pexec-fullhint { color: var(--text3); font-size: 12px; }
-  .pexec-step { border: 1px solid var(--border2); border-left: 3px solid var(--border2); border-radius: 10px; padding: 9px 11px; margin-bottom: 9px; background: var(--bg2); }
-  .pexec-step.pe-full, .pexec-step.pe-min { border-left-color: var(--good); }
-  .pexec-step.pe-current { border-left-color: var(--accent); background: var(--accent-bg); }
+  .pexec-step { display: flex; flex-wrap: wrap; gap: 0 11px; border: 1px solid var(--border2); border-radius: 12px; padding: 9px 11px; margin-bottom: 9px; background: var(--bg2); } .pexec-step-main { flex: 1; min-width: 0; }
+  .pexec-pic { flex: 0 0 84px; height: 76px; border-radius: 9px; overflow: hidden; background: #1c1f24; } .pexec-pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .pexec-more { flex: 1 0 100%; } .pexec-more summary { min-height: 44px; display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: var(--text2); cursor: pointer; } .pexec-more summary::before { content: '▸'; font-size: 10px; } .pexec-more[open] summary::before { content: '▾'; }
+  .pexec-vs { margin: 0 0 12px; } .pexec-vs h3 { font-size: 14px; margin: 0 0 8px; } .pexec-vs p { font-size: 13px; line-height: 1.45; margin: 8px 0 0; } .pexec-vs-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } .pexec-vs-grid > div { display: flex; flex-direction: column; gap: 1px; padding: 9px 11px; background: var(--bg2); border: 1px solid var(--border2); border-radius: 12px; font-size: 12px; color: var(--text2); } .pexec-vs-grid b { font-size: 20px; color: var(--text); font-variant-numeric: tabular-nums; }
+  .pexec-step.pe-current { border-color: var(--accent); background: var(--accent-bg); }
   .pexec-step.pe-todo { opacity: 0.72; }
   .pexec-step-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 5px; }
   .pexec-step-num { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text3); }
@@ -3433,7 +3393,6 @@ body.workout-active.on-workout-page .topbar-shortcut-row { display: flex; } /* f
   .pexec-effort { font-size: 12px; font-weight: 700; margin-left: 4px; }
   .pexec-effort.hit { color: var(--good-ink); } .pexec-effort.miss { color: var(--text3); }
   .pexec-satisfied { background: var(--bg3); border-radius: 8px; padding: 7px 9px; }
-  .pexec-sat-lbl { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text3); margin-bottom: 5px; }
   .pexec-used + .pexec-used { margin-top: 7px; padding-top: 7px; border-top: 1px solid var(--border2); }
   .pexec-used-name { font-size: 13px; font-weight: 700; color: var(--text); }
   .pexec-used-sets { font-size: 12px; color: var(--text2); margin-top: 2px; font-variant-numeric: tabular-nums; }
@@ -5705,12 +5664,12 @@ select.wl-in { padding: 7px 6px; }
   .wc-btn.start { min-height: 52px; font-size: 15px; }
   .modal-back { width: 44px; height: 44px; border-radius: 22px; inset-block-start: calc(12px + env(safe-area-inset-top, 0px)); inset-inline-start: 12px; }
   .tt-crumb, .topbar-brand-btn { min-height: 41px; }   /* the two rows of the top bar are 41 px each */
-  .fav-star, .plan-queue-btn, button.plan-c-chev, .session-share-btn { min-width: 40px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+  .fav-star, .session-share-btn { min-width: 40px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
   .fav-star { font-size: 20px; } .picker-var .fav-star { margin: -6px -6px -6px 0; } .picker-var-arrow { display: none; }
   .session-share-btn { margin: -10px -8px -10px 0; } .gloss-read-toggle { position: relative; min-width: 26px; min-height: 26px; } .gloss-read-toggle::before { content: ''; position: absolute; inset: -9px; }
   .exercise:not(.open) .ref-hide-btn, .exercise:not(.open) .ref-media-btn.mov { display: none; }   /* a closed card in the Reference is its name; its two tools come with the open card */
   .set-remove { min-width: 38px; min-height: 44px; }
-  .plan-row-tap { min-height: 48px; } .picker-var { min-height: 52px; }
+  .picker-var { min-height: 52px; }
   .pod-chk { min-height: 44px; align-items: center; } .drawer-section-content input[type=checkbox], .pod-chk input { width: 22px; height: 22px; }
   #panel-tracker.active { display: flex; flex-direction: column; } #panel-tracker > #trk-main { width: 100%; min-width: 0; } #panel-tracker > header:not(.header-collapsed) { order: 9; border-bottom: none; background: none !important; padding: 0 14px 90px; }   /* the PDF button closes the page instead of taking a strip above it */
   .ex-actions:not(.open) .ex-act, .ex-act-toggle { min-height: 44px; min-width: 34px; justify-content: center; }
@@ -40225,17 +40184,22 @@ function stepPicHtml(plan, i, S) {
   const c = _pvPicks.get(_pvKey(plan, i, S));   // what it showed last, at once; stepPicBind looks whether it still holds
   return `<button type="button" class="step-pic" data-step-pic="${i}" aria-label="${escapeAttr(t('Preview of step {n}', { n: i + 1 }))}"><img alt="" width="62" height="56" src="${c && rsStill(c.u) || GEAR_BLANK}"></button>`;
 }
+// pictures, drawn one at a time and only once they come on the screen, so a tap never waits for a screenful. paint may return more jobs for the same place
+function paintSeen(els, paint) {
+  const q = []; let busy = false; els = [...els]; if (!els.length) return;
+  const next = () => { const j = q.shift(); if (!j) { busy = false; return; } if (j.el.isConnected) { const more = j.job ? j.job() : paint(j.el); if (Array.isArray(more)) q.unshift(...more.map(job => ({ el: j.el, job }))); } setTimeout(next, 0); };
+  const ask = el => { q.push({ el }); if (!busy) { busy = true; setTimeout(next, 0); } };
+  if (typeof IntersectionObserver !== 'function') { els.forEach(ask); return; }
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); ask(e.target); } }), { rootMargin: '200px' }); els.forEach(x => io.observe(x));
+}
 function stepPicBind(root, plan, S) {
   const all = plan ? [...root.querySelectorAll('[data-step-pic]')] : []; if (!all.length) return;
-  const done = S ? S.exercises.map(x => x.varUuid + (x.sets || []).length).join() : '', gym = (getActiveGym() || {}).id || '', q = []; let busy = false;
+  const done = S ? S.exercises.map(x => x.varUuid + (x.sets || []).length).join() : '', gym = (getActiveGym() || {}).id || '';
   const paint = b => { const i = +b.dataset.stepPic, key = _pvKey(plan, i, S), sig = JSON.stringify([plan.steps[i], done, gym]); let c = _pvPicks.get(key);
     if (!c || c.sig !== sig) { const p = stepPreviewList(plan, i, S)[0]; if (!p) { b.remove(); return; } _pvPicks.set(key, c = { u: p.u, sig }); }
     const im = b.firstElementChild, src = rsStill(c.u); if (im.getAttribute('src') !== src) im.src = src; };
-  const next = () => { const b = q.shift(); if (!b) { busy = false; return; } if (b.isConnected) paint(b); setTimeout(next, 0); };   // one at a time, so a tap never waits for a screenful
-  const ask = b => { q.push(b); if (!busy) { busy = true; setTimeout(next, 0); } };
   all.forEach(b => b.addEventListener('click', e => { e.stopPropagation(); openStepPreview(plan, +b.dataset.stepPic, S); }));
-  if (typeof IntersectionObserver !== 'function') { all.forEach(ask); return; }
-  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); ask(e.target); } }), { rootMargin: '200px' }); all.forEach(b => io.observe(b));
+  paintSeen(all, paint);
 }
 function openStepPreview(plan, si, S, back) {
   const modal = document.getElementById('motion-modal'); let i = si, k = 0, list = []; if (!modal) return;
@@ -43060,7 +43024,7 @@ const LAYERS = [   // what can lie over a page, from the top down: [is it there?
   [() => _openEl('trk-modal'), () => { closeLogModal(); render(); }],
   [() => currentPage !== 'glossary' && currentPage !== 'anatomy' && _openEl('ref-gloss-panel'), () => closeGloss()],
   [() => currentPage === 'history' && historyView === 'detail', () => { historyView = 'list'; historyKey = null; render(); }],   // a view inside a page: back to its list
-  [() => currentPage === 'plan-creator' && document.querySelector('#optpick-back, #plan-hist-back, #plan-back-btn'), e => e.click()],
+  [() => currentPage === 'plan-creator' && document.querySelector('#optpick-back, #plan-hist-back, #plan-back-btn, #plan-clear-filters'), e => e.click()],
 ];
 function closeTopLayer() { for (const [is, shut] of LAYERS) { let e = null; try { e = is(); } catch (_) {} if (e) { shut(e); return true; } } return false; }
 let _navI = 0, _histI = 0, _histT = 0;
@@ -45105,13 +45069,13 @@ function _execScore(s) { return (s.finalScore && typeof s.finalScore.points === 
 function findPlanExecutions(planId, excludeId, rev) {
   let execs = (state.sessions || []).filter(s => s.planId === planId && s.endedAt && s.id !== excludeId);
   if (rev != null) execs = execs.filter(s => (s.planRev || null) === rev); // feat 162 — only compare to the SAME committed revision
-  if (!execs.length) return { recent: null, best: null, count: 0 };
+  if (!execs.length) return { recent: null, best: null, count: 0, all: [] };
   const byDate = execs.slice().sort((a, b) => new Date(b.date) - new Date(a.date));
   const recent = byDate[0];
   let best = execs[0];
   if (execs.some(s => _execScore(s) >= 0)) execs.forEach(s => { if (_execScore(s) > _execScore(best)) best = s; });
   else execs.forEach(s => { if (_execSets(s) > _execSets(best)) best = s; });
-  return { recent, best, count: execs.length };
+  return { recent, best, count: execs.length, all: byDate };   // newest first
 }
 
 /* ---- feat 163 — deep plan-execution analytics ----
@@ -45357,7 +45321,7 @@ function recentMegaLoad(days) {
 // feat 314 — under budget now scales ~proportionally to time used (a half-length plan ≈0.5), so a short plan no
 // longer wins a long window — the recommender tries to USE as much of the available time as possible.
 function planTimeScore(plan, minutes) {
-  const est = planMinutes(plan), ratio = est / Math.max(5, minutes);
+  const full = planMinutes(plan), lifts = estimatePlanMinutes(plan), est = full > minutes ? Math.max(lifts, Math.min(full, minutes)) : full, ratio = est / Math.max(5, minutes);   // feat 987 — it fits when it does without its warm-up and stretches
   if (ratio <= 1) return ratio;                        // reward fuller use of the time (45 min of a 180 min window ≈ 0.25)
   return Math.max(0, 1 - (ratio - 1));                 // over budget — 1.0 just over → 0 at 2× the budget
 }
@@ -45372,7 +45336,7 @@ function planFreshnessScore(plan, recentMega) {
 // A short human reason for why a plan is recommended (time fit + freshness angle).
 function planRecReason(plan, minutes, recentMega, rec) {
   const est = planMinutes(plan), cat = planCategory(plan);
-  const timeBit = est <= minutes ? `≈${est} min, fits your ${minutes}` : `≈${est} min (a touch over ${minutes})`;
+  const lifts = estimatePlanMinutes(plan), timeBit = est <= minutes ? `≈${est} min, fits your ${minutes}` : lifts <= minutes ? `≈${est} min, or ${lifts} without warm-up and stretches, fits your ${minutes}` : `≈${est} min (a touch over ${minutes})`;
   const topMega = Object.entries(planMegaDist(plan).mega).sort((a, b) => b[1] - a[1])[0];
   let freshBit = '';
   if (topMega) {
@@ -45772,11 +45736,12 @@ function splitPlanCfg() {
 function spUICfg() {
   if (!state.spUI || typeof state.spUI !== 'object') state.spUI = {};
   if (!state.spUI.collapse || typeof state.spUI.collapse !== 'object') state.spUI.collapse = { themes: true };
+  if (state.spUI.collapse.change == null) state.spUI.collapse.change = true;   // feat 993
   if (!state.spUI.themeFilter) state.spUI.themeFilter = 'all';
   return state.spUI;
 }
 let _spThemeSearch = ''; // transient — not persisted across sessions
-let _spExpandDay = null, _spExpandTheme = null; // feat 456 — the ONE split-day / themed-split row showing its detail
+let _spExpandDay = null; // feat 456 — the ONE split-day row showing its detail
 /* ============================================================
    feat 230 — SCHEDULED WEEKLY PROGRAM. The future-oriented layer over the split planner: save a recommended
    split as a day-by-day weekly program (state.program), then the app knows what's planned for each day —
@@ -45891,21 +45856,28 @@ function programNextUp() {
   }
   return null;
 }
-// Tap a weekday to cycle Rest → each distinct program plan → Rest (week mode).
-function cycleProgramDay(dow) {
-  const p = getProgram(); if (!p || !p.week) return;
-  const opts = [null].concat(p.pool || []);
-  let idx = opts.indexOf(p.week[dow] || null); if (idx < 0) idx = 0;
-  p.week[dow] = opts[(idx + 1) % opts.length];
-  saveState();
+/* feat 993 — CHANGING A DAY. Tapping a day used to step it through the program's plans one tap at a time. Now it opens a sheet: start it, preview
+   it, open its page, put another plan there, swap it with another day, or rest. i is the JS weekday of a week, or the day of a longer cycle. */
+const programDays = p => p.week || p.rotation;
+function setProgramDays(changes) {   // [[day, plan id or null]]; the pool is the plans in the order of the days, which "By what I did" follows
+  const p = getProgram(), D = p && programDays(p); if (!D) return;
+  const was = _deepClone(p); changes.forEach(([i, id]) => { if (i >= 0 && i < D.length) D[i] = id || null; });
+  const order = p.week ? [1, 2, 3, 4, 5, 6, 0].map(i => D[i]) : D, pool = [...new Set(order.filter(Boolean))]; if (pool.length) p.pool = pool;
+  saveState(); return () => { state.program = was; saveState(); renderCurrentPage(); };
 }
-// Tap a rotation day to cycle Rest → each distinct program plan → Rest (rotation mode).
-function cycleProgramRotDay(i) {
-  const p = getProgram(); if (!p || !Array.isArray(p.rotation) || i < 0 || i >= p.rotation.length) return;
-  const opts = [null].concat(p.pool || []);
-  let idx = opts.indexOf(p.rotation[i] || null); if (idx < 0) idx = 0;
-  p.rotation[i] = opts[(idx + 1) % opts.length];
-  saveState();
+function programSwapPlans(cur) {   // what can stand on a day: the program's own, then favorites, the queue and plans of the same kind
+  const p = getProgram(), kind = cur && planCategory(cur), ids = [...(p.pool || []), ...Object.keys(state.favoritePlans || {}).filter(isFavPlan), ...planQueue().map(e => e.id), ...(kind ? (state.plans || []).filter(x => planCategory(x) === kind).slice(0, 20).map(x => x.id) : [])];
+  return [...new Set(ids)].map(getPlan).filter(Boolean);
+}
+function openProgramDay(i, label) {
+  const p = getProgram(), D = p && programDays(p); if (!D) return; const plan = D[i] && getPlan(D[i]), name = k => p.week ? dowName(k) : t('Day {n}', { n: k + 1 }), what = k => (D[k] && getPlan(D[k]) || { name: t('Rest') }).name;
+  const put = (ch, msg) => { const undo = setProgramDays(ch); renderCurrentPage(); undoToast(msg, undo); };
+  choiceDialog({ title: label + ' · ' + what(i), choices: [...(plan ? [{ label: t('Start'), value: 'go', style: 'primary' }, { label: t('Preview'), value: 'see' }, { label: t('Open this plan'), value: 'open' }] : []), { label: plan ? t('Another plan for this day') : t('Put a plan on this day'), value: 'plan' }, { label: t('Swap with another day'), value: 'swap' }, ...(plan ? [{ label: t('Rest on this day'), value: 'rest' }] : []), { label: t('Cancel'), value: null }] }).then(v => {
+    if (v === 'go') planUseForWorkout(plan.id); else if (v === 'see') openPlanPreview(plan); else if (v === 'open') openPlanView(plan.id);
+    else if (v === 'rest') put([[i, null]], t('{day} is a rest day now', { day: label }));
+    else if (v === 'plan') choiceDialog({ title: label, list: true, choices: programSwapPlans(plan).map(x => ({ label: x.name + ' · ' + t('{n} min', { n: planMinutes(x) }), value: x.id, style: plan && x.id === plan.id ? 'primary' : '' })) }).then(id => { if (id && id !== D[i]) put([[i, id]], t('{day}: {plan}', { day: label, plan: getPlan(id).name })); });
+    else if (v === 'swap') choiceDialog({ title: t('Swap with another day'), list: true, choices: (p.week ? dowOrder() : D.map((x, k) => k)).filter(k => k !== i).map(k => ({ label: name(k) + ' · ' + what(k), value: k })) }).then(k => { if (k != null) put([[i, D[k]], [k, D[i]]], t('The days have changed places')); });
+  });
 }
 // feat 282 — the current rotation cycle's days (Day 1…N) with per-day status, for the rotation agenda.
 function programCycleDays() {
@@ -46017,34 +45989,10 @@ function renderSplitPlannerPage(main) {
   const themeInFilter = t => { const d = themeDays(t); return tf === 'all' || (tf === 'week' && d <= 7) || (tf === 'short' && d >= 8 && d <= 14) || (tf === 'long' && d >= 15); };
   const themesShown = THEMED_SPLITS.filter(themeInFilter);
   const themeFilterChips = THEME_LEN_FILTERS.map(f => `<button class="sp-chip ${tf === f.id ? 'active' : ''}" data-theme-filter="${f.id}">${f.label}</button>`).join('');
-  // feat 456 — themed splits as a sortable table (was a grid of cards): the blurb only shows for the row
-  // being looked at, so all of them fit on one screen and can be compared by length / session count.
-  const tSort = ui.themeSort || 'default';
-  const T_SORTS = { name: (a, b) => a.name.localeCompare(b.name), days: (a, b) => themeDays(a) - themeDays(b), sessions: (a, b) => a.slots.length - b.slots.length };
-  const themesSorted = T_SORTS[tSort] ? themesShown.slice().sort((a, b) => (ui.themeSortDesc ? -1 : 1) * T_SORTS[tSort](a, b)) : themesShown;
-  const tHead = (id, label, cls) => `<button class="sp-c-h ${cls} ${tSort === id ? 'active' : ''}" data-theme-sort="${id}">${label}${tSort === id ? (ui.themeSortDesc ? ' ↓' : ' ↑') : ''}</button>`;
-  const themeChips = `<div class="sp-thead-theme">${tHead('name', 'Split', 'sp-c-tname')}${tHead('days', 'Days', 'sp-c-tdays')}${tHead('sessions', 'Sess', 'sp-c-tsess')}<span class="sp-c-chev"></span></div>`
-    + themesSorted.map(tv => {
-      const hay = (tv.name + ' ' + tv.tag + ' ' + tv.blurb + ' ' + themeDays(tv) + 'day').toLowerCase();
-      const hidden = _spThemeSearch && !hay.includes(_spThemeSearch.trim().toLowerCase());
-      const open = _spExpandTheme === tv.id, active = cfg.theme === tv.id;
-      // the row itself still SELECTS in one tap (as before); the chevron is a separate button that reveals
-      // the blurb, so "collapsed descriptions" never costs an extra tap to actually pick a split.
-      return `<div class="sp-theme sp-theme-row${active ? ' active' : ''}${open ? ' open' : ''}" data-theme-search="${escapeAttr(hay)}"${hidden ? ' style="display:none"' : ''}>
-        <div class="sp-theme-line">
-          <button type="button" class="sp-theme-tap" data-sp-theme="${escapeAttr(tv.id)}" title="${escapeAttr(tv.blurb)}">
-            <span class="sp-c-tname"><span class="sp-theme-emoji">${tv.emoji}</span> <span class="sp-theme-name">${escapeHtml(tv.name)}</span>${active ? ' <span class="sp-theme-on">✓</span>' : ''}<span class="sp-theme-tag">${escapeHtml(tv.tag)}</span></span>
-            <span class="sp-c-tdays">${themeDays(tv)}d</span>
-            <span class="sp-c-tsess">${tv.slots.length}</span>
-          </button>
-          <button type="button" class="sp-c-chev" data-sp-theme-exp="${escapeAttr(tv.id)}" aria-expanded="${open}" aria-label="${escapeAttr(t('Show details'))}">${open ? '▾' : '▸'}</button>
-        </div>
-        ${open ? `<div class="sp-theme-detail">
-          <div class="sp-theme-blurb">${escapeHtml(tv.blurb)}</div>
-          <div class="sp-theme-seq">${tv.slots.map(sl => `<span class="sp-seq-pill">${escapeHtml(sl)}</span>`).join('')}</div>
-        </div>` : ''}
-      </div>`;
-    }).join('');
+  // feat 993 — themed splits as tiles: three of their days, the name, how long. One tap chooses; the days then show below, with their preview
+  const themeChips = themesShown.map(tv => { const hay = (tv.name + ' ' + tv.tag + ' ' + tv.blurb + ' ' + themeDays(tv) + 'day').toLowerCase(), active = cfg.theme === tv.id;
+      return `<div class="sp-theme${active ? ' active' : ''}" data-theme-search="${escapeAttr(hay)}"${_spThemeSearch && !hay.includes(_spThemeSearch.trim().toLowerCase()) ? ' style="display:none"' : ''}><button type="button" class="plan-tile" data-sp-theme="${escapeAttr(tv.id)}" aria-pressed="${active}">
+        <span class="plan-pics three" data-theme-pics="${escapeAttr(tv.id)}" aria-hidden="true"></span><span class="plan-c-name">${escapeHtml(tv.name)}</span><span class="plan-tile-meta">${escapeHtml(t('{workouts} workouts in {days} days', { workouts: tv.slots.length, days: themeDays(tv) }))}</span><span class="plan-tile-last">${escapeHtml(tv.tag)}</span></button></div>`; }).join('');
   // feat 456 — recommended split as a full-rotation table: one row per day (rest days included), description
   // collapsed except the row being looked at. Unfilled slots are called out below rather than faked onto a day.
   const layout = splitDayLayout(split, cfg.days, cfg.sessions);
@@ -46092,23 +46040,18 @@ function renderSplitPlannerPage(main) {
   // feat 282 — a >7-day program is a rotating cycle (Day 1…N) rather than a Mon–Sun week.
   const progIsRot = prog && programMode(prog) === 'rotation';
   const cycle = progIsRot ? programCycleDays() : null;
+  const pgDay = (key, i, label, today, plan, st) => `<button type="button" class="pg-day${today ? ' today' : ''}${plan ? '' : ' rest'}${st ? ' pg-' + st : ''}" data-pg-${key}="${i}" data-day="${escapeAttr(label)}">
+          <span class="plan-pics one"${plan ? ` data-plan-type="${escapeAttr(plan.id)}"` : ''}></span><span class="pg-dow">${escapeHtml(label)}${today ? ' · ' + escapeHtml(t('today')) : ''}${st && PG_ICON[st] ? ` <span class="pg-status pg-${st}">${PG_ICON[st]}</span>` : ''}</span>
+          <span class="pg-plan">${escapeHtml(plan ? plan.name : t('Rest'))}</span></button>`;   // feat 993
   const agendaRows = progIsRot
     ? (cycle ? cycle.rows.map(r => {
         const st = r.status;
-        return `<button class="pg-day ${r.isToday ? 'today' : ''} ${r.planId ? '' : 'rest'}${st ? ' pg-' + st : ''}" data-pg-rot="${r.idx}" title="${escapeAttr(t('Tap to change this day'))}">
-          <span class="pg-dow">Day ${r.day}${r.isToday ? ' · today' : ''}</span>
-          <span class="pg-plan">${r.planId && r.plan ? escapeHtml(r.plan.name) : 'rest'}</span>
-          ${st ? `<span class="pg-status pg-${st}">${PG_ICON[st] || ''}</span>` : ''}
-        </button>`;
+        return pgDay('rot', r.idx, t('Day {n}', { n: r.day }), r.isToday, r.planId && r.plan, st);
       }).join('') : '')
     : dowOrder().map(d => {
         const entry = programForDow(d), isToday = d === todayDow;
         const st = entry ? (adhByDow[d] || (isToday ? 'today' : 'upcoming')) : null;
-        return `<button class="pg-day ${isToday ? 'today' : ''} ${entry ? '' : 'rest'}${st ? ' pg-' + st : ''}" data-pg-dow="${d}" title="${escapeAttr(t('Tap to change this day'))}">
-          <span class="pg-dow">${dowName(d)}${isToday ? ' · today' : ''}</span>
-          <span class="pg-plan">${entry ? escapeHtml(entry.plan.name) : 'rest'}</span>
-          ${st ? `<span class="pg-status pg-${st}">${PG_ICON[st] || ''}</span>` : ''}
-        </button>`;
+        return pgDay('dow', d, dowName(d), isToday, entry && entry.plan, st);
       }).join('');
   const follow = !!(prog && prog.follow); // feat 530
   const todayDone = follow ? !!(todayEntry && todayEntry.done) : progIsRot ? !!(cycle && cycle.rows.some(r => r.isToday && r.status === 'done')) : adhByDow[todayDow] === 'done';
@@ -46130,7 +46073,7 @@ function renderSplitPlannerPage(main) {
         ? `<div class="pg-today"><div><div class="pg-today-lbl">${t('Today · {todayLbl}{p2}', { todayLbl: (todayLbl), p2: (todayDone ? t(' · done ✓') : '') })}</div><div class="pg-today-name">${escapeHtml(todayEntry.plan.name)}</div></div>${todayDone ? '' : `<button class="sp-use" data-plan-use="${escapeAttr(todayEntry.planId)}">${t('▶ Start')}</button>`}</div>`
         : `<div class="pg-today rest"><div class="pg-today-name">${t('Rest day. Nothing is scheduled today.')}</div></div>`}
       <div class="pg-week">${agendaRows}</div>
-      <div class="sp-legend">${t('{p1}✓ done · ✗ missed · today highlighted. Tap any day to reassign it (cycles through your split\'s sessions and rest).', { p1: (progIsRot ? `A rotating ${prog.splitLen}-day split: it repeats from day 1, whatever the weekday. ` : '') })}</div>
+      <div class="sp-legend">${(progIsRot ? t('The {n} days repeat from day 1, whatever the weekday.', { n: prog.splitLen }) + ' ' : '') + t('Tap a day to start it, preview it or change it.')}</div>
       </div>
     </div>` : '';
   // feat 232 — periodization card: enable a mesocycle, see the week ramp, restart the block.
@@ -46149,6 +46092,9 @@ function renderSplitPlannerPage(main) {
       </div>
     </div>`;
   main.innerHTML = `
+    ${programCard}
+    ${prog ? `<button type="button" class="drawer-btn sp-change-btn" id="sp-change-btn" aria-expanded="${!isColl('change')}">${escapeHtml(isColl('change') ? t('Change program') : t('Hide the set-up'))}</button>` : ''}
+    <div id="sp-change"${prog && isColl('change') ? ' hidden' : ''}>
     <div class="card sp-sec ${isColl('inputs') ? 'collapsed' : ''}">
       <div class="card-title sp-sec-head" data-sp-coll="inputs">${t('{p1} 🗓️ Split Planner', { p1: (chev('inputs')) })}</div>
       <div class="sp-sec-body">
@@ -46163,7 +46109,7 @@ function renderSplitPlannerPage(main) {
     <div class="card sp-sec ${isColl('themes') ? 'collapsed' : ''}">
       <div class="card-title sp-sec-head" data-sp-coll="themes">${t('{p1} ✨ Themed splits <span class="sp-sec-count">{length}{p3}</span>', { p1: (chev('themes')), length: (themesShown.length), p3: (tf !== 'all' ? t(' of {length}', { length: (THEMED_SPLITS.length) }) : '') })}</div>
       <div class="sp-sec-body">
-      <div class="sp-intro">Each split combines plans that go well together. Pick one to shape the recommendation below, and tap it again to clear it. ${theme ? `<b>${escapeHtml(theme.name)}</b>: ${escapeHtml(theme.blurb)}` : 'Each day is filled from your plans.'}</div>
+      <div class="sp-intro">${t('Each split combines plans that go well together. Tap one to see its days below, and tap it again to clear it.')}</div>
       <div class="sp-theme-tools">
         <input type="search" class="sp-theme-search" id="sp-theme-search" placeholder="${escapeAttr(t('🔎 Search splits…'))}" value="${escapeAttr(_spThemeSearch)}" autocomplete="off">
         <div class="sp-theme-filters">${themeFilterChips}</div>
@@ -46171,11 +46117,11 @@ function renderSplitPlannerPage(main) {
       <div class="sp-themes">${themeChips || '<div class="sp-theme-none">No splits match this filter.</div>'}</div>
       </div>
     </div>
-    <div class="card sp-sec ${isColl('recommended') ? 'collapsed' : ''}">
+    <div class="card sp-sec ${isColl('recommended') ? 'collapsed' : ''}" id="sp-rec">
       <div class="card-title" style="display:flex;justify-content:space-between;align-items:center;"><span class="sp-sec-head" data-sp-coll="recommended">${chev('recommended')} ${theme ? '🎬 ' + escapeHtml(theme.name) : 'Recommended split'}</span><button class="sp-save" id="pg-save">${prog ? '↻ Reschedule' : '📅 Save as program'}</button></div>
-      <div class="sp-sec-body">${split.some(s => s.plan) ? `<button type="button" class="drawer-btn pv-prog" id="sp-preview">▶ ${t('Preview')}</button>` : ''}<div class="sp-days">${splitRows}</div></div>
+      <div class="sp-sec-body">${theme ? `<div class="sp-intro">${escapeHtml(theme.blurb)}</div>` : ''}${split.some(s => s.plan) ? `<button type="button" class="drawer-btn pv-prog" id="sp-preview">▶ ${t('Preview')}</button>` : ''}<div class="sp-days">${splitRows}</div></div>
     </div>
-    ${programCard}
+    </div>
     ${mesoCard}
     <div class="card sp-sec ${isColl('coverage') ? 'collapsed' : ''}">
       <div class="card-title sp-sec-head" data-sp-coll="coverage">${chev('coverage')} Coverage vs targets${meso ? ` <span class="ms-cov-tag ms-${meso.phase.toLowerCase()}">${t('week {week} · {p2}%', { week: (meso.week), p2: (Math.round(meso.vol * 100)) })}</span>` : ''}</div>
@@ -46190,22 +46136,13 @@ function renderSplitPlannerPage(main) {
     const id = b.dataset.spTheme; cfg.theme = (cfg.theme === id) ? null : id;
     const t = cfg.theme ? themedSplit(cfg.theme) : null;
     if (t) { cfg.sessions = t.slots.length; cfg.days = Math.min(28, Math.max(t.slots.length, themeDays(t))); } // feat 283 — a theme carries its own split length
-    saveState(); renderSplitPlannerPage(main);
+    saveState(); renderSplitPlannerPage(main); if (t) main.querySelector('#sp-rec').scrollIntoView({ block: 'start' });
   }));
   // feat 283 — collapse/expand a section (persisted); themed-split length filter; live text search
   main.querySelectorAll('[data-sp-coll]').forEach(el => el.addEventListener('click', () => {
     const k = el.dataset.spColl, u = spUICfg(); u.collapse[k] = !u.collapse[k]; saveState(); renderSplitPlannerPage(main);
   }));
   main.querySelectorAll('[data-theme-filter]').forEach(b => b.addEventListener('click', () => { spUICfg().themeFilter = b.dataset.themeFilter; _spThemeSearch = ''; saveState(); renderSplitPlannerPage(main); }));
-  // feat 456 — sortable themed-split columns + one-at-a-time row expansion (both tables)
-  main.querySelectorAll('[data-theme-sort]').forEach(b => b.addEventListener('click', () => {
-    const u = spUICfg(), v = b.dataset.themeSort;
-    if (u.themeSort === v) u.themeSortDesc = !u.themeSortDesc; else { u.themeSort = v; u.themeSortDesc = false; }
-    saveState(); renderSplitPlannerPage(main);
-  }));
-  main.querySelectorAll('[data-sp-theme-exp]').forEach(b => b.addEventListener('click', () => {
-    _spExpandTheme = (_spExpandTheme === b.dataset.spThemeExp) ? null : b.dataset.spThemeExp; renderSplitPlannerPage(main);
-  }));
   main.querySelectorAll('[data-sp-day]').forEach(b => b.addEventListener('click', () => {
     _spExpandDay = (_spExpandDay === b.dataset.spDay) ? null : b.dataset.spDay; renderSplitPlannerPage(main);
   }));
@@ -46217,13 +46154,17 @@ function renderSplitPlannerPage(main) {
   });
   main.querySelectorAll('[data-sp-days]').forEach(b => b.addEventListener('click', () => { cfg.days = +b.dataset.spDays; saveState(); renderSplitPlannerPage(main); }));
   main.querySelectorAll('[data-sp-min]').forEach(b => b.addEventListener('click', () => { cfg.minutes = +b.dataset.spMin; saveState(); renderSplitPlannerPage(main); }));
-  main.querySelector('#pg-save')?.addEventListener('click', () => { saveProgramFromSplit(); renderSplitPlannerPage(main); }); // feat 230
+  const keep = state.program, back = () => { state.program = keep; saveState(); renderCurrentPage(); };
+  main.querySelector('#pg-save')?.addEventListener('click', () => { saveProgramFromSplit(); ui.collapse.change = true; saveState(); renderSplitPlannerPage(main); window.scrollTo(0, 0); if (keep) undoToast(t('Your program has changed'), back); }); // feat 230
+  main.querySelector('#sp-change-btn')?.addEventListener('click', () => { ui.collapse.change = !ui.collapse.change; saveState(); renderSplitPlannerPage(main); });
+  main.querySelectorAll('[data-plan-view]').forEach(b => b.addEventListener('click', () => openPlanView(b.dataset.planView))); main.querySelectorAll('[data-plan-edit]').forEach(b => b.addEventListener('click', () => openPlanFull(b.dataset.planEdit)));
+  planPicsBind(main); paintSeen(main.querySelectorAll('[data-theme-pics]'), el => { const th = themedSplit(el.dataset.themePics), ps = buildRecommendedSplit({ sessions: th.slots.length, minutes: cfg.minutes, slots: th.slots, planIds: th.plans }).map(x => x.plan).filter(Boolean), us = [...new Set(ps)].slice(0, 3).map(x => stepPick(x, planMainSteps(x, 1)[0])).filter(Boolean); el.innerHTML = us.map(() => '<i></i>').join(''); return us.map((u, k) => () => { el.children[k].innerHTML = `<img alt="" src="${rsStill(u)}">`; }); });
+  const wk = main.querySelector('.pg-week'), td = wk && wk.querySelector('.today'); if (td) wk.scrollLeft = td.offsetLeft - wk.offsetLeft - 8;
   main.querySelector('#pg-preview')?.addEventListener('click', () => openProgramPreview(t('Your program'), pvDays));   // feat 983
   main.querySelector('#sp-preview')?.addEventListener('click', () => openProgramPreview(theme ? theme.name : t('Recommended split'), layout.map((x, k) => ({ label: x.key[0] === 'd' ? t('Day {n}', { n: k + 1 }) : x.label, plan: x.s && x.s.plan }))));
-  main.querySelector('#pg-clear')?.addEventListener('click', () => { clearProgram(); renderSplitPlannerPage(main); });
+  main.querySelector('#pg-clear')?.addEventListener('click', () => { clearProgram(); renderSplitPlannerPage(main); undoToast(t('Program cleared'), back); });
   main.querySelectorAll('[data-pg-follow]').forEach(b => b.addEventListener('click', () => { const p = getProgram(); if (!p) return; p.follow = b.dataset.pgFollow === '1'; saveState(); renderSplitPlannerPage(main); })); // feat 530
-  main.querySelectorAll('[data-pg-dow]').forEach(b => b.addEventListener('click', () => { cycleProgramDay(+b.dataset.pgDow); renderSplitPlannerPage(main); }));
-  main.querySelectorAll('[data-pg-rot]').forEach(b => b.addEventListener('click', () => { cycleProgramRotDay(+b.dataset.pgRot); renderSplitPlannerPage(main); })); // feat 282 — rotation-day reassign
+  main.querySelectorAll('[data-pg-dow], [data-pg-rot]').forEach(b => b.addEventListener('click', () => openProgramDay(+(b.dataset.pgDow || b.dataset.pgRot), b.dataset.day)));
   main.querySelector('#ms-toggle')?.addEventListener('click', () => { const m = mesoCfg(); m.enabled = !m.enabled; if (m.enabled && !m.start) m.start = _localYmd(_weekMonday(0)); saveState(); renderSplitPlannerPage(main); }); // feat 232
   main.querySelectorAll('[data-ms-len]').forEach(b => b.addEventListener('click', () => { mesoCfg().length = +b.dataset.msLen; saveState(); renderSplitPlannerPage(main); }));
   main.querySelector('#ms-restart')?.addEventListener('click', () => { mesoRestart(); renderSplitPlannerPage(main); });
@@ -46287,9 +46228,7 @@ const _plansLenActive = () => _plansLenRange.min > PLAN_LEN_MIN || _plansLenRang
 let _plansQueueOnly = false; // feat 479 — show only the try-later queue
 let _plansFavOnly = false; // feat 178 — show only favorited plans
 let _plansPage = 0; // feat 240 — paginate the (filtered) plan list
-/* feat 456 — the plan list is a sortable table with collapsed descriptions. Sorting by anything other than
-   'cat' drops the category headers and shows one flat table (a grouped list can't be sorted end-to-end).
-   `_plansExpandId` is the ONE row whose description is showing — tapping another row moves it. */
+// feat 456 — sorting by anything other than 'cat' drops the category headers: a grouped list cannot be sorted end to end
 const PLAN_SORTS = [
   { id: 'cat',       label: 'Category', cmp: null },  // null = keep the grouped, favourites-first order
   { id: 'name',      label: 'Name',      cmp: (a, b) => a.name.localeCompare(b.name) },
@@ -46300,7 +46239,7 @@ const PLAN_SORTS = [
 ];
 function _planLastRunTs(p) { const e = findPlanExecutions(p.id); return e.recent ? new Date(e.recent.date).getTime() : 0; }
 const PLAN_CAT_DAILY = 'Plans of the Day';
-let _plansSort = 'cat', _plansSortDesc = false, _plansExpandId = null;
+let _plansSort = 'cat', _plansSortDesc = false, _plansAll = false, _plansFilterOpen = false, _plansGymOnly = false;   // feat 990 — _plansAll: the whole list instead of the shelves
 let _plansDeepLink = false; // feat 184 — openPlanFull sets this so the page render opens straight to the editor
 // feat 184 — the Plan Creator is a router page rendered into #trk-main (the #plans-panel overlay is retired).
 // openPlansOverlay opens the list; openPlanFull deep-links to one plan's editor. Both navTo the page; in-page
@@ -46512,43 +46451,27 @@ function _renderPlansOverlayInner(body) {
   }
   const plan = _plansEditId ? getPlan(_plansEditId) : null;
   if (plan && _plansRevView) { renderPlanHistory(body, plan); return; } // feat 162 — revision history sub-view
+  if (plan && _plansViewMode) { renderPlanPage(body, plan); return; }   // feat 991
   if (plan) { renderPlanEditor(body, plan); return; }
   renderPlansList(body); // feat 147 — categorized, searchable, filterable picker
 }
 // feat 147 — the plan picker: a search box + category & length filter chips, then plans grouped under
 // category headers. Categories are derived (planCategory) so no hand-maintained field is needed.
-// feat 456 — one table row per plan: the fixed columns always show, the description and the action buttons
-// only for the expanded row. Tapping the row expands it (and collapses whichever was open).
-const _planRowHtml = (p) => {
-  const open = _plansExpandId === p.id;
-  return `<div class="plan-row${open ? ' open' : ''}" data-plan-row="${escapeAttr(p.id)}">
-    <div class="plan-row-line">
-      <button type="button" class="plan-row-tap" data-plan-expand="${escapeAttr(p.id)}" aria-expanded="${open}">
-        <span class="plan-c-name plan-row-name">${(p.source==='daily'&&p.dailyDate)?`<span class="plan-day-tag">🗓️ ${escapeHtml(coworkFmtDay(p.dailyDate))}</span> `:''}${escapeHtml(p.name)}</span>
-        <span class="plan-c-cat">${escapeHtml(planCategory(p))}</span>
-        <span class="plan-c-int" title="Intensity ${planIntensity(p)}/5">${intensityDots(p)}</span>
-        <span class="plan-c-min">${planMinutes(p)}m</span>
-        <span class="plan-c-sets" data-long="${escapeAttr(t.n('{n} set', '{n} sets', planTotalSets(p), { n: planTotalSets(p) }))}">${planTotalSets(p)}</span>
-      </button>
-      ${favStarHtml(isFavPlan(p.id), `data-fav-plan="${escapeAttr(p.id)}"`)}
-      ${(() => { const on = isQueuedPlan(p.id); return `<button type="button" class="plan-queue-btn${on ? ' on' : ''}" data-queue-plan="${escapeAttr(p.id)}" aria-pressed="${on}" title="${on ? 'Remove from the try-later queue' : 'Queue this to try later'}">⏳</button>`; })()}
-      <button type="button" class="plan-c-chev" data-plan-expand="${escapeAttr(p.id)}" aria-expanded="${open}" aria-label="${escapeAttr(t('Show details'))}">${open ? '▾' : '▸'}</button>
-    </div>
-    ${open ? `<div class="plan-row-detail">
-      ${p.desc ? `<div class="plan-row-desc">${escapeHtml(p.desc)}</div>` : ''}
-      <div class="plan-row-sub">${p.steps.length} step${p.steps.length===1?'':'s'} · ~${planTotalSets(p)} sets · ~${planMinutes(p)} min${(() => { const i = planLastRunInfo(p.id); return ' · ' + (i ? escapeHtml(t('{count}× done', { count: i.count }) + ' · ' + planLastRunText(i, true)) : escapeHtml(t('Not run yet'))); })()}</div>
-      <div class="plan-row-actions">
-        ${p.media ? `<button class="drawer-btn" data-plan-media="${p.id}" title="${escapeAttr(t('Watch attached video'))}">🎬</button>` : ''}
-        <button class="drawer-btn" data-plan-use="${p.id}">${t('Use')}</button>
-        ${planPreviewBtn(p.id, 'drawer-btn')}
-        <button class="drawer-btn" data-plan-view="${p.id}" title="${escapeAttr(t('View read-only'))}">👁</button>
-        <button class="drawer-btn" data-plan-edit="${p.id}">${t('Edit')}</button>
-        <button class="drawer-btn danger" data-plan-del="${p.id}">${t('Del')}</button>
-      </div>
-      ${decaListsHtml(p)}
-    </div>` : ''}
-  </div>`;
-};
+/* feat 990 — a plan is a TILE: its three main lifts and its muscle map, drawn when it comes on the screen (planPicsBind), then name, time and
+   when you last did it. Tapping it opens the plan's own page. */
+const _planRowHtml = p => { const n = planTotalSets(p), i = planLastRunInfo(p.id);
+  return `<div class="plan-row" data-plan-row="${escapeAttr(p.id)}"><button type="button" class="plan-tile" data-plan-view="${escapeAttr(p.id)}"><span class="plan-pics" data-plan-pics="${escapeAttr(p.id)}" aria-hidden="true"></span>
+    <span class="plan-c-name plan-row-name">${(p.source==='daily'&&p.dailyDate)?`<span class="plan-day-tag">🗓️ ${escapeHtml(coworkFmtDay(p.dailyDate))}</span> `:''}${escapeHtml(p.name)}</span>
+    <span class="plan-tile-meta">${escapeHtml(t('{n} min', { n: planMinutes(p) }) + ' · ' + t.n('{n} set', '{n} sets', n, { n }))}</span>
+    <span class="plan-tile-last">${escapeHtml(i ? t('{count}× done', { count: i.count }) + ' · ' + (i.days === 0 ? t('today') : i.days === 1 ? t('yesterday') : t.n('{n} day ago', '{n} days ago', i.days, { n: i.days })) : t('Not run yet'))}</span></button>
+    ${favStarHtml(isFavPlan(p.id), `data-fav-plan="${escapeAttr(p.id)}"`)}</div>`; };
+// the exercise a step shows when it is only looked at: the coach's choice, kept until the step or the gym changes
+function stepPick(plan, i) { const key = _pvKey(plan, i, null), sig = JSON.stringify([plan.steps[i], '', (getActiveGym() || {}).id || '']); let c = _pvPicks.get(key); if (!c || c.sig !== sig) { const x = stepPreviewList(plan, i, null)[0]; if (!x) return null; _pvPicks.set(key, c = { u: x.u, sig }); } return c.u; }
+function planPicsBind(root) {
+  paintSeen(root.querySelectorAll('[data-plan-pics]'), el => { const plan = getPlan(el.dataset.planPics); if (!plan) return; const hero = el.dataset.move === '1', steps = planMainSteps(plan, 3).sort((a, b) => a - b); el.innerHTML = steps.map((x, k) => hero && !k ? `<canvas width="${PV_W}" height="${PV_H}"></canvas>` : '<i></i>').join('') + '<i class="map"></i>'; const at = [...el.children];
+    return [...steps.map((si, k) => () => { const u = stepPick(plan, si); if (!u) return; if (hero && !k) pvLoop(at[k], u); else at[k].innerHTML = `<img alt="" src="${rsStill(u)}">`; }), () => { const acc = planMuscleAcc(plan); if (Object.keys(acc).length) at[at.length - 1].innerHTML = pvMapHtml(acc, _pvTop(acc)); }]; });
+  paintSeen(root.querySelectorAll('[data-plan-type]'), el => { const plan = getPlan(el.dataset.planType), u = plan && stepPick(plan, planMainSteps(plan, 1)[0]); if (u) el.innerHTML = `<i><img alt="" src="${rsStill(u)}"></i>`; });
+}
 /* feat 479 — the queue panel: the front of the list is the next thing you intend to do, so it gets a
    one-tap Use. Everything else is reorder / drop. Hidden entirely when the queue is empty — an empty
    to-do list is not worth a card. */
@@ -46576,24 +46499,25 @@ function planQueueHtml() {
     <div class="pq-note">${t('Queued plans drop off once you have run them.')}</div>
   </div>`;
 }
-const PLAN_TABLE_HEAD = `<div class="plan-thead"><span class="plan-c-name">${t('Plan')}</span><span class="plan-c-cat">${t('Category')}</span><span class="plan-c-int">${t('Int')}</span><span class="plan-c-min">${t('Time')}</span><span class="plan-c-sets">${t('Sets')}</span><span class="plan-c-chev"></span></div>`;
+
 // feat 226 — the Quick Pick block at the top of the picker: a time selector + the top-3 recommendations
 // for that budget and your recent training. Shown only on the unfiltered list (it's a starting point).
 function quickPickHtml() {
   const mins = planPickMinutes();
-  const recs = recommendPlans(mins, 3, _qpShuffle);
+  const recs = recommendPlans(mins, 3, _qpShuffle), day = !_qpShuffle && !getActiveSession() && programToday();   // feat 990 — today's day of your program comes first
+  if (day && day.plan) { const k = recs.findIndex(x => x.plan.id === day.plan.id); if (k >= 0) recs.splice(k, 1); else recs.pop(); recs.unshift({ plan: day.plan, day: true, reason: t('Today in your program') + ' · ' + t('{n} min', { n: planMinutes(day.plan) }) }); }
   if (!recs.length) return '';
   const times = PLAN_PICK_TIMES.map(m => `<button class="qp-time ${mins === m ? 'active' : ''}" data-pick-min="${m}" aria-pressed="${mins === m}">${m}<span class="qp-time-u">m</span></button>`).join('');
-  const recCards = recs.map(r => {
+  const recCards = recs.map((r, k) => {
     const li = planLastRunInfo(r.plan.id); // feat 395 — how often / how recently you've run it; feat 596 — + workout days since and the volume
     const usage = escapeHtml(li ? t('{count}× done', { count: li.count }) + ' · ' + planLastRunText(li, true) : t('Not run yet'));
-    return `<div class="qp-rec">
+    return `<div class="qp-rec${k ? '' : ' qp-hero'}"><button type="button" class="qp-pics" data-plan-view="${escapeAttr(r.plan.id)}" aria-label="${escapeAttr(t('Open this plan'))}"><span class="plan-pics" data-plan-pics="${escapeAttr(r.plan.id)}"${k ? '' : ' data-move="1"'}></span></button>
       <div class="qp-rec-main"><div class="qp-rec-name">${escapeHtml(r.plan.name)}${isFavPlan(r.plan.id) ? ' <span class="qp-fav">★</span>' : ''}</div><div class="qp-rec-reason">${escapeHtml(r.reason)}</div><div class="qp-rec-usage">${usage}</div></div>
-      <button class="qp-use" data-plan-use="${escapeAttr(r.plan.id)}">${t('Use')}</button>
+      <button class="qp-use" data-plan-use="${escapeAttr(r.plan.id)}">${k ? t('Use') : t('Start')}</button>${k ? '' : planPreviewBtn(r.plan.id, 'qp-shuffle qp-see')}
     </div>`;
   }).join('');
   return `<div class="quick-pick" id="quick-pick">
-    <div class="qp-head"><span class="qp-title">${t('⚡ Quick Pick')}</span><button class="qp-shuffle" id="qp-shuffle" title="${escapeAttr(t('Show me other options'))}">${t('🔀 Shuffle')}</button></div>
+    <div class="qp-head"><span class="qp-title">${t('For you')}</span><button class="qp-shuffle" id="qp-shuffle" title="${escapeAttr(t('Show me other options'))}">${t('Show others')}</button></div>
     <div class="qp-q">${t('How long have you got?')}</div>
     <div class="qp-times" id="qp-times">${times}</div>
     <div class="qp-recs">${recCards}</div>
@@ -46611,6 +46535,7 @@ function renderPlansList(body) {
     // they stay one tap away on their own chip (and a search still finds them).
     if (!_plansCatFilter.size && !q && planCategory(p) === PLAN_CAT_DAILY) return false;
     if (_plansQueueOnly && !isQueuedPlan(p.id)) return false; // feat 479
+    if (_plansGymOnly && p.steps.some(stepImpossibleInGym)) return false;   // feat 990
     if (_plansCatFilter.size && !_plansCatFilter.has(planCategory(p))) return false; // feat 373 — multi-select (empty = all)
     if (_plansLenActive()) { // feat 374 — minute range; a thumb at the slider extreme means "open-ended" on that side
       const m = planMinutes(p);
@@ -46653,11 +46578,12 @@ function renderPlansList(body) {
   if (_plansPage >= pageCount) _plansPage = pageCount - 1;
   if (_plansPage < 0) _plansPage = 0;
   const pageItems = ordered.slice(_plansPage * PLANS_PER_PAGE, _plansPage * PLANS_PER_PAGE + PLANS_PER_PAGE);
-  let pageRows = PLAN_TABLE_HEAD, _lastCat = null;
+  let pageRows = '', _lastCat = null;
   pageItems.forEach(p => {
     if (!flatSort) { const c = planCategory(p); if (c !== _lastCat) { pageRows += `<div class="plan-cat-head">${escapeHtml(c)} <span class="plan-cat-count">${groups[c].length}</span></div>`; _lastCat = c; } }
     pageRows += _planRowHtml(p);
   });
+  pageRows = `<div class="plan-tiles">${pageRows}</div>`;
   const sortChips = `<div class="plan-sort"><span class="plan-sort-lbl">Sort</span>${PLAN_SORTS.map(s =>
     `<button class="plan-chip ${_plansSort === s.id ? 'active' : ''}" data-plan-sort="${s.id}">${escapeHtml(s.label)}${_plansSort === s.id && s.cmp ? (_plansSortDesc ? ' ↓' : ' ↑') : ''}</button>`).join('')}</div>`;
   const pagerHtml = pageCount > 1
@@ -46669,16 +46595,27 @@ function renderPlansList(body) {
       ? '<div class="plan-list-empty">No plans match. <button class="plan-clear-filters" id="plan-clear-filters">Clear filters</button></div>'
       : `${pagerHtml}${pageRows}${pagerHtml}`);
   // feat 226 — Quick Pick only on the unfiltered landing view (hidden once you search/filter/favourite-only).
-  const qN = planQueueCount(); // feat 479
-  const showQuickPick = plans.length > 0 && !q && _plansCatFilter.size === 0 && !_plansLenActive() && !_plansFavOnly && !_plansQueueOnly;
-  const queueHtml = planQueueHtml(); // feat 479
-  body.innerHTML = `${queueHtml}${showQuickPick ? quickPickHtml() : ''}<div class="plan-list-intro">${t('Plans are optional suggestions. You can log anything you like, and change or abandon a plan in the middle of a workout. Tap <b>Use</b> to start one or attach it to today\'s workout.')}</div>
-    <input type="search" id="plans-search" class="plans-search" placeholder="${escapeAttr(t('🔍 Search plans by name or theme…'))}" value="${escapeAttr(_plansSearch)}" autocomplete="off" autocapitalize="off" spellcheck="false">
-    <div class="plan-chips">${favN ? `<button class="plan-chip fav-chip ${_plansFavOnly?'active':''}" data-plan-fav="1" title="${escapeAttr(t('Show favorites only'))}">${t('★ Favorites <span class="plan-chip-n">{favN}</span>', { favN: (favN) })}</button>` : ''}${qN ? `<button class="plan-chip queue-chip ${_plansQueueOnly?'active':''}" data-plan-queued="1" title="${escapeAttr(t('Show the try-later queue only'))}">${t('⏳ Queued <span class="plan-chip-n">{qN}</span>', { qN: (qN) })}</button>` : ''}${catChip('all','All',plans.filter(p => planCategory(p)!==PLAN_CAT_DAILY).length)}${present.map(c => catChip(c, c, plans.filter(p => planCategory(p)===c).length)).join('')}</div>
+  const qN = planQueueCount(), gym = getActiveGym(); // feat 479
+  const picked = _plansCatFilter.size + [_plansLenActive(), _plansFavOnly, _plansQueueOnly, _plansGymOnly, flatSort].filter(Boolean).length, landing = plans.length > 0 && !q && !picked && !_plansAll;
+  /* feat 990 — SHELVES: a library too big to page through opens with a few plans of each kind. A small one just shows itself. */
+  const shelf = (title, list, all) => list.length ? `<section class="plan-shelf"><div class="plan-shelf-head"><b>${escapeHtml(title)}</b>${all || ''}</div><div class="plan-shelf-row">${list.map(_planRowHtml).join('')}</div></section>` : '';
+  const shelved = landing && filtered.length > 40, lastRun = new Map(); if (shelved) plans.forEach(p => { const at = _planLastRunTs(p); if (at) lastRun.set(p, at); });
+  const daily = plans.filter(p => planCategory(p) === PLAN_CAT_DAILY).sort((a, b) => (b.dailyDate || '').localeCompare(a.dailyDate || ''));
+  const shelves = !shelved ? '' : shelf(t('Favorites'), plans.filter(p => isFavPlan(p.id)).slice(0, 12), `<button type="button" class="plan-chip" data-plan-fav="1">${t('Show all')}</button>`)
+    + shelf(t('Done lately'), [...lastRun.keys()].sort((a, b) => lastRun.get(b) - lastRun.get(a)).slice(0, 8), `<button type="button" class="plan-chip" data-plan-sort="recent">${t('Show all')}</button>`)
+    + shelf(t('Your own plans'), plans.filter(p => !/^seed-/.test(p.id) && p.source !== 'daily').slice(-20).reverse())
+    + shelf(t('Plans of the Day'), daily.slice(0, 7), `<button type="button" class="plan-chip" data-plan-cat="${PLAN_CAT_DAILY}">${t('Show all')}</button>`)
+    + `<section class="plan-shelf"><div class="plan-shelf-head"><b>${t('By type')}</b></div><div class="plan-types">${groupCats.map(c => `<button type="button" class="plan-type" data-plan-cat="${escapeAttr(c)}"><span class="plan-pics one" data-plan-type="${escapeAttr(groups[c][0].id)}"></span><b>${escapeHtml(c)}</b><span>${escapeHtml(t.n('{n} plan', '{n} plans', groups[c].length, { n: groups[c].length }))}</span></button>`).join('')}<button type="button" class="plan-type" id="plan-all-btn"><b>${t('All plans')}</b><span>${escapeHtml(t.n('{n} plan', '{n} plans', filtered.length, { n: filtered.length }))}</span></button></div></section>`;
+  const filters = `<div class="plan-filters"${_plansFilterOpen ? '' : ' hidden'}>
+    <div class="plan-chips">${favN ? `<button class="plan-chip fav-chip ${_plansFavOnly?'active':''}" data-plan-fav="1" title="${escapeAttr(t('Show favorites only'))}">${t('★ Favorites <span class="plan-chip-n">{favN}</span>', { favN: (favN) })}</button>` : ''}${qN ? `<button class="plan-chip queue-chip ${_plansQueueOnly?'active':''}" data-plan-queued="1" title="${escapeAttr(t('Show queued plans only'))}">${t('⏳ Queued <span class="plan-chip-n">{qN}</span>', { qN: (qN) })}</button>` : ''}${gym ? `<button class="plan-chip ${_plansGymOnly ? 'active' : ''}" id="plan-gym-only" aria-pressed="${_plansGymOnly}">${escapeHtml(t('Only what {gym} has', { gym: gym.name }))}</button>` : ''}${catChip('all', t('All'), plans.filter(p => planCategory(p) !== PLAN_CAT_DAILY).length)}${present.map(c => catChip(c, c, plans.filter(p => planCategory(p) === c).length)).join('')}</div>
     ${sortChips}
-    ${lenSliderHtml}
-    ${(_plansCatFilter.size || _plansLenActive() || q || _plansFavOnly || _plansQueueOnly) ? `<div class="plan-filter-note">${t('{length} of {length_} plans', { length: (filtered.length), length_: (plans.length) })}</div>` : ''}
-    ${listHtml}
+    ${lenSliderHtml}</div>`;
+  body.innerHTML = `${landing ? quickPickHtml() : ''}${planQueueHtml()}
+    <div class="plan-find"><input type="search" id="plans-search" class="plans-search" placeholder="${escapeAttr(t('🔍 Search plans by name or theme…'))}" value="${escapeAttr(_plansSearch)}" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" class="plan-chip${picked ? ' active' : ''}" id="plan-filter-btn" aria-expanded="${_plansFilterOpen}">${escapeHtml(picked ? t('Filter ({n})', { n: picked }) : t('Filter'))}</button></div>
+    ${filters}
+    ${picked || q || _plansAll ? `<div class="plan-filter-note">${t('{length} of {length_} plans', { length: (filtered.length), length_: (plans.length) })}${filtered.length ? ` <button type="button" class="plan-chip" id="plan-clear-filters">${t('Back to all kinds')}</button>` : ''}</div>` : ''}
+    ${shelved ? shelves : listHtml}
+    <div class="plan-list-intro">${t('Plans are optional suggestions. You can log anything you like, and change or abandon a plan in the middle of a workout.')}</div>
     <div class="plan-new-row"><button class="drawer-btn" id="plan-new-btn">${t('＋ New plan')}</button>${_freestyleSessions().length ? `<button class="drawer-btn" id="plan-new-from-workout">${t('＋ From a past workout')}</button>` : ''}<button class="drawer-btn" id="plan-req-new">${t('🤝 Ask cowork for a plan')}</button></div>
     ${planRequestsHtml()}`;
   bindPlansList(body);
@@ -46738,10 +46675,10 @@ function bindPlansList(body) {
     if (_plansSort === v) _plansSortDesc = !_plansSortDesc; else { _plansSort = v; _plansSortDesc = false; }
     _plansPage = 0; renderPlansOverlay();
   }));
-  body.querySelectorAll('[data-plan-expand]').forEach(b => b.addEventListener('click', () => {
-    _plansExpandId = (_plansExpandId === b.dataset.planExpand) ? null : b.dataset.planExpand;
-    renderPlansOverlay();
-  }));
+  planPicsBind(body);
+  body.querySelector('#plan-filter-btn')?.addEventListener('click', () => { _plansFilterOpen = !_plansFilterOpen; renderPlansOverlay(); document.getElementById('plan-filter-btn')?.focus(); });
+  body.querySelector('#plan-gym-only')?.addEventListener('click', () => { _plansGymOnly = !_plansGymOnly; _plansPage = 0; renderPlansOverlay(); });
+  body.querySelector('#plan-all-btn')?.addEventListener('click', () => { _plansAll = true; _plansPage = 0; renderPlansOverlay(); window.scrollTo(0, 0); });
   body.querySelectorAll('[data-plan-cat]').forEach(b => b.addEventListener('click', () => { // feat 373 — multi-select
     const v = b.dataset.planCat;
     if (v === 'all') _plansCatFilter.clear();
@@ -46770,16 +46707,16 @@ function bindPlansList(body) {
   body.querySelectorAll('[data-queue-plan]').forEach(b => b.addEventListener('click', (e) => { e.stopPropagation(); toggleQueuePlan(b.dataset.queuePlan); renderPlansOverlay(); }));
   body.querySelectorAll('[data-queue-up]').forEach(b => b.addEventListener('click', (e) => { e.stopPropagation(); queueMovePlan(b.dataset.queueUp, -1); renderPlansOverlay(); }));
   body.querySelectorAll('[data-queue-down]').forEach(b => b.addEventListener('click', (e) => { e.stopPropagation(); queueMovePlan(b.dataset.queueDown, 1); renderPlansOverlay(); }));
-  body.querySelectorAll('[data-queue-open]').forEach(b => b.addEventListener('click', (e) => { e.stopPropagation(); _plansExpandId = b.dataset.queueOpen; renderPlansOverlay(); }));
+  body.querySelectorAll('[data-queue-open]').forEach(b => b.addEventListener('click', (e) => { e.stopPropagation(); planPageOpen(b.dataset.queueOpen); }));
   body.querySelector('#pq-clear')?.addEventListener('click', () => {
     holdFirst(body.querySelector('#pq-clear')).then(ok => { if (!ok) return; const was = _deepClone(state.planQueue); queueClearPlans(); renderPlansOverlay(); undoToast(t('Queue cleared'), () => { state.planQueue = was; saveState(); renderPlansOverlay(); }); });
   });
   body.querySelector('[data-plan-queued]')?.addEventListener('click', () => { _plansQueueOnly = !_plansQueueOnly; _plansPage = 0; renderPlansOverlay(); });
   body.querySelector('#plan-clear-filters')?.addEventListener('click', () => {
-    _plansQueueOnly = false; /* feat 479 */ _plansSearch = ''; _plansCatFilter = new Set(); _plansLenRange = { min: PLAN_LEN_MIN, max: PLAN_LEN_MAX }; _plansFavOnly = false; _plansPage = 0; renderPlansOverlay(); });
+    _plansQueueOnly = _plansGymOnly = _plansAll = _plansSortDesc = false; _plansSort = 'cat'; /* feat 479 */ _plansSearch = ''; _plansCatFilter = new Set(); _plansLenRange = { min: PLAN_LEN_MIN, max: PLAN_LEN_MAX }; _plansFavOnly = false; _plansPage = 0; renderPlansOverlay(); });
   body.querySelectorAll('[data-plan-media]').forEach(b => b.addEventListener('click', () => openPlanMedia(b.dataset.planMedia)));
   body.querySelectorAll('[data-plan-use]').forEach(b => b.addEventListener('click', () => planUseForWorkout(b.dataset.planUse)));
-  body.querySelectorAll('[data-plan-view]').forEach(b => b.addEventListener('click', () => { _plansEditId = b.dataset.planView; _plansViewMode = true; _plansRevView = false; renderPlansOverlay(); })); // feat 276 — read-only view
+  body.querySelectorAll('[data-plan-view]').forEach(b => b.addEventListener('click', () => planPageOpen(b.dataset.planView)));
   body.querySelectorAll('[data-plan-edit]').forEach(b => b.addEventListener('click', () => { _plansEditId = b.dataset.planEdit; _plansViewMode = false; renderPlansOverlay(); }));
   body.querySelectorAll('[data-plan-del]').forEach(b => b.addEventListener('click', () => { holdFirst(b).then(ok => { const p = getPlan(b.dataset.planDel); if (ok && p) deleteWithUndo('plan', p.name, p, () => { tombstonePlan(p.id); state.plans = (state.plans || []).filter(x => x.id !== p.id); }); }); })); // feat 328 — tombstone so the delete propagates and isn't resurrected by a cross-device merge
   body.querySelector('#plan-new-btn')?.addEventListener('click', () => { const p = { id: newUuid(), name: 'New Plan', steps: [{ id:newUuid(), sets:3, options:[] }] }; state.plans = state.plans || []; state.plans.push(p); saveState(); _plansEditId = p.id; renderPlansOverlay(); });
@@ -46825,6 +46762,8 @@ function renderPlanExecutionView(body, plan, session) {
   const isActive = session === getActiveSession();
   const u = state.unit;
   const detail = computePlanExecutionDetail(session, plan); // feat 163
+  const before = isActive ? null : findPlanExecutions(plan.id, session.id).all.find(x => new Date(x.date) < new Date(session.date)) || null;   // feat 992 — the run before this one
+  const setsOf = ex => ex.sets.map(x => fmtSetFor(ex.varUuid, x.w === '' || x.w == null ? 'BW' : x.w, x.r, x.u)).join(' · ');
   const alloc = planStepAllocation(session, plan);   // its `savedBy` covers saved sets only, which is what is listed
   const stepsHtml = (plan.steps || []).map((st, i) => {
     const ds = detail && detail.stepStats[i]; // feat 163 — per-step timing
@@ -46850,6 +46789,7 @@ function renderPlanExecutionView(body, plan, session) {
       return `<div class="pexec-used">
         <div class="pexec-used-name">✅ ${escapeHtml(displayName(ex.varUuid, ex.subUuid))}${spot}</div>
         <div class="pexec-used-sets">${t.n('{length} set · {setsTxt} {u}', '{length} sets · {setsTxt} {u}', (ex.sets.length), { length: (ex.sets.length), setsTxt: (escapeHtml(setsTxt)), u: (top > 0 && !/^(time|distance)$/.test(exMode(ex.varUuid).mode) ? u : '') })}</div>
+        ${(o => o ? `<div class="pexec-used-meta pexec-was">${escapeHtml(t('Last run: {sets}', { sets: setsOf(o) }))}</div>` : '')(before && before.exercises.find(x => x.varUuid === ex.varUuid && (x.subUuid || null) === (ex.subUuid || null) && (x.sets || []).length))}
         ${top > 0 ? `<div class="pexec-used-meta">${t('top {top}{u}{p3}', { top: (top), u: (u), p3: (orm ? ` · ~1RM ${Math.round(orm)}${u}` : '') })}</div>` : ''}
       </div>`;
     }).join('') : `<div class="pexec-none">${isActive && i === curIdx ? '⏳ logging now…' : (ss.started ? 'logged then cleared' : 'not logged')}</div>`;
@@ -46858,15 +46798,15 @@ function renderPlanExecutionView(body, plan, session) {
     const effortBadge = ef.applicable ? `<span class="pexec-effort ${ef.hit ? 'hit' : 'miss'}">💪 ${ef.hit ? 'target met' : `${ef.top || 0}/${ef.sug}${u}`}</span>` : '';
     // feat 163 — per-step time line: estimated vs actual, %active under tension
     const timeHtml = ds ? `<div class="pexec-time">⏱ est ${ds.estMin}m${ds.actualMin != null ? ` · actual <b>${ds.actualMin}m</b>` : ''}${ds.pctActive != null ? ` · ${ds.pctActive}% active` : ''}${(ds.actualMin != null && ds.estMin) ? ` <span class="pexec-tdelta ${ds.actualMin > ds.estMin ? 'over' : 'under'}">${ds.actualMin > ds.estMin ? '+' : ''}${ds.actualMin - ds.estMin}m</span>` : ''}</div>` : '';
-    return `<div class="pexec-step ${statusCls}">
+    const pic = used.length ? used[0].varUuid : stepPick(plan, i);
+    return `<div class="pexec-step ${statusCls}">${pic ? `<span class="pexec-pic" data-pexec-pic="${escapeAttr(pic)}" aria-hidden="true"></span>` : ''}<div class="pexec-step-main">
       <div class="pexec-step-head"><span class="pexec-step-num">${t('Step {p1}', { p1: (i + 1) })}</span><span class="pexec-status ${statusCls}">${statusTxt}</span></div>
       <div class="pexec-planned">📋 ${escapeHtml(planned)} <span class="pexec-load ${load}">${load}</span> · <b>${ss.logged}/${st.sets}</b> sets ${effortBadge}</div>
-      ${timeHtml}
-      <div class="pexec-satisfied"><div class="pexec-sat-lbl">${t('Satisfied by')}</div>${usedHtml}</div>
+      </div>${used.length || timeHtml ? `<details class="pexec-more"${isActive ? ' open' : ''}><summary>${t('Sets')}</summary>${timeHtml}<div class="pexec-satisfied">${usedHtml}</div></details>` : ''}
     </div>`;
   // feat 176 — interleave an ADVISORY suggested-rest divider between steps. Purely a guide (load-based); the
   // plan tracks no order, so nothing is ever measured against it.
-  }).map((card, i) => i === 0 || plan.steps[i].secs != null || plan.steps[i - 1].secs != null ? card : _stepRestDividerHtml((plan.steps[i - 1]), (plan.steps[i])) + card);
+  }).map((card, i) => !isActive || i === 0 || plan.steps[i].secs != null || plan.steps[i - 1].secs != null ? card : _stepRestDividerHtml((plan.steps[i - 1]), (plan.steps[i])) + card);
   const statsHtml = (detail && detail.hasTiming) ? _planExecStatsHtml(detail, plan) : ''; // feat 163
   const finishHtml = (!isActive && detail) ? _planExecFinishHtml(detail) : ''; // feat 164 — incomplete/skipped recap on a finished run
   const when = isActive ? 'This session (live)' : fmtDate(session.date);
@@ -46876,9 +46816,11 @@ function renderPlanExecutionView(body, plan, session) {
       <div class="pexec-when">${escapeHtml(when)}${session.planRev ? ` · <span class="pexec-rev">${t('rev {planRev}', { planRev: (session.planRev) })}</span>` : ''}${sum.complete ? ' · <b class="pexec-complete">complete 🎉</b>' : ''}</div>
     </div>
     <div class="pexec-rollup"><b>${sum.stepsDone}/${sum.stepsTotal}</b> steps${sum.stepsFull < sum.stepsDone ? ` <span class="pexec-fullhint">${t('({stepsFull} full)', { stepsFull: (sum.stepsFull) })}</span>` : ''} · <b>${sum.setsDone}/${sum.setsTarget}</b> sets${sum.workTotal ? t(' · <b title="{tip}">{pct}%</b> of the effort', { pct: sum.workPct, tip: escapeAttr(t('Sets weighed by how hard their step is: heavy 3, moderate 2, light 1')) }) : ''}${sum.effortApplicable ? t(' · 💪 {effortHits}/{effortApplicable} at target weight', { effortHits: (sum.effortHits), effortApplicable: (sum.effortApplicable) }) : ''}</div>
+    ${before ? _planExecCompareHtml(session, before) : ''}
     ${finishHtml}
-    ${statsHtml}
-    ${planPartsHtml(plan, stepsHtml, 'pexec-steps', curIdx, i => !stepStatus(session, plan.steps[i], plan).satisfied)}`;
+    ${planPartsHtml(plan, stepsHtml, 'pexec-steps', curIdx, i => !stepStatus(session, plan.steps[i], plan).satisfied)}
+    ${statsHtml}`;
+  paintSeen(body.querySelectorAll('[data-pexec-pic]'), el => { el.innerHTML = `<img alt="" src="${rsStill(el.dataset.pexecPic)}">`; });
   body.querySelector('#plan-exec-back')?.addEventListener('click', () => { _plansExecId = null; _plansExecSessionDate = null; navBack(); }); // feat 183 — page back
 }
 // feat 176 — advisory rest between two steps, by the heavier of their loads. Guidance only — never tracked,
@@ -46902,6 +46844,13 @@ function _planExecFinishHtml(detail) {
   </div>`;
 }
 // feat 163 — the analytics panel: ETC drift (vs original) + sparkline, time breakdown, actual sequence, off-plan.
+// feat 992 — this run beside the one before it: score, sets, how long it took, and the exercises whose best set went up
+function _planExecCompareHtml(now, was) {
+  const mins = s => Math.round((new Date(s.endedAt) - new Date(s.date)) / 6e4), best = ex => Math.max(0, ...(ex.sets || []).map(x => estimated1RM(+x.w || 0, +x.r || 0) || 0));
+  const row = (label, a, b) => a > 0 && b > 0 ? `<div><span>${escapeHtml(label)}</span><b>${appFont.fmt.number(a)}</b><span>${escapeHtml(t('before: {n}', { n: appFont.fmt.number(b) }))}</span></div>` : '';
+  const up = now.exercises.filter(ex => exMode(ex.varUuid).mode !== 'time' && was.exercises.some(x => x.varUuid === ex.varUuid && (x.subUuid || null) === (ex.subUuid || null) && best(x) > 0 && best(ex) > best(x) * 1.001));
+  return `<div class="pexec-vs"><h3>${escapeHtml(t('Compared with {day}', { day: fmtDate(was.date) }))}</h3><div class="pexec-vs-grid">${row(t('Score'), _execScore(now), _execScore(was))}${row(t('Sets'), _execSets(now), _execSets(was))}${row(t('Minutes'), mins(now), mins(was))}</div>${up.length ? `<p>${escapeHtml(t('Stronger on: {list}', { list: up.map(x => displayName(x.varUuid, x.subUuid)).join(', ') }))}</p>` : ''}</div>`;
+}
 function _planExecStatsHtml(detail, plan) {
   const tv = detail.totals, e = detail.eta;
   const deltaTxt = e.deltaMin === 0 ? 'on estimate' : `${e.deltaMin > 0 ? '+' : ''}${e.deltaMin}m vs est`;
@@ -46925,9 +46874,45 @@ function _planExecStatsHtml(detail, plan) {
     ${off.count ? `<div class="pexec-offplan">${t.n('🔀 <b>Off-plan:</b> {count} exercise', '🔀 <b>Off-plan:</b> {count} exercises', (off.count), { count: (off.count) })} · ${t.n('{sets} set{p2} <span class="pexec-offplan-names">{p3}{p4}</span>', '{sets} sets{p2} <span class="pexec-offplan-names">{p3}{p4}</span>', (off.sets), { sets: (off.sets), p2: (off.activeSec ? t(' · {activeSec} active', { activeSec: (_fmtDur(off.activeSec)) }) : ''), p3: (escapeHtml(off.names.slice(0, 4).join(', '))), p4: (off.names.length > 4 ? '…' : '') })}</div>` : ''}
   </div>`;
 }
+/* feat 991 — THE PAGE OF A PLAN: what it is, one tap to start or preview it, every step as a tile, the muscles, what you need, your past
+   runs, and everything you can do with it. It shows the plan as it will run, with its warm-up and stretches. */
+let _plansListY = 0;
+function planPageOpen(id) { if (!_plansEditId) _plansListY = window.scrollY; _plansEditId = id; _plansViewMode = true; _plansRevView = false; renderPlansOverlay(); window.scrollTo(0, 0); }
+function planNeeds(P) {   // the kinds of equipment of the exercises its tiles show
+  const names = { barbell: t('Barbell'), dumbbell: t('Dumbbells'), kettlebell: t('Kettlebell'), cable: t('Cable station'), machine: t('Machines'), bodyweight: t('Bodyweight or bands') }, us = P.steps.map((st, i) => stepPick(P, i)).filter(Boolean);
+  return Object.keys(names).filter(k => us.some(u => varMatchesEquip(u, k))).map(k => names[k]);
+}
+function renderPlanPage(body, plan) {
+  ensurePlanRevisioned(plan); const P = planShown(plan), acc = planMuscleAcc(P), fav = isFavPlan(plan.id), qd = isQueuedPlan(plan.id), id = escapeAttr(plan.id), live = getActiveSession(), runs = (state.sessions || []).filter(s => s.planId === plan.id && s.endedAt).sort((a, b) => new Date(b.date) - new Date(a.date));
+  const act = (attr, label, cls) => `<button type="button" class="drawer-btn${cls || ''}" ${attr}>${escapeHtml(label)}</button>`;
+  body.innerHTML = `<div class="plan-page">
+    <button class="drawer-btn" id="plan-back-btn">${t('← All plans')}</button>
+    <h2 class="plan-page-name">${escapeHtml(plan.name)}</h2>
+    <div class="plan-page-meta">${escapeHtml([planCategory(plan), t('{n} min', { n: planMinutes(plan) }), t.n('{n} set', '{n} sets', planTotalSets(P), { n: planTotalSets(P) }), t('effort {n} of 5', { n: planIntensity(plan) })].join(' · '))}<br>${escapeHtml(planLastRunText(planLastRunInfo(plan.id)))}</div>
+    ${plan.desc ? `<p class="plan-page-desc" data-clamp="5">${escapeHtml(plan.desc)}</p>` : ''}
+    <div class="plan-page-go"><button type="button" class="now-log" data-plan-use="${id}">${escapeHtml(live && !live.endedAt ? t('Use in this workout') : t('Start'))}</button>${planPreviewBtn(plan.id, 'drawer-btn')}</div>
+    <div class="plan-page-acts">${act(`data-fav-plan="${id}" aria-pressed="${fav}"`, fav ? t('★ Favorite') : t('☆ Favorite'))}${act(`data-queue-plan="${id}" aria-pressed="${qd}"`, qd ? t('Remove from queue') : t('Add to queue'))}${act('id="plan-ro-edit"', t('Edit'))}${act('id="plan-copy"', t('Copy'))}${act('id="plan-history-btn"', t('History'))}${plan.media ? act(`data-plan-media="${id}"`, t('Watch the video')) : ''}${act(`data-plan-del="${id}"`, t('Delete'), ' danger')}</div>
+    ${decaListsHtml(plan)}
+    <h3>${t('Steps')}</h3>
+    ${planPartsHtml(P, P.steps.map((st, i) => `<div class="pp-step">${stepPicHtml(P, i)}<b>${escapeHtml(st.options.length ? st.options.map(optionLabel).join(' / ') : t('No exercise yet'))}</b><span>${escapeHtml(t.n('{n} set', '{n} sets', st.sets || 0, { n: st.sets || 0 }))}${st.secs || st.bookend ? '' : ' · ' + escapeHtml({ heavy: t('heavy'), light: t('light') }[st.load] || t('moderate'))}</span>${st.desc ? `<small>${escapeHtml(st.desc)}</small>` : ''}</div>`), 'pp-steps', P.steps.findIndex(st => !st.bookend), () => true)}
+    ${Object.keys(acc).length ? `<h3>${t('Muscles')}</h3><div class="plan-page-map"></div>` : ''}
+    <div class="plan-page-needs" hidden><h3>${t('What you need')}</h3><p></p></div>
+    ${runs.length ? `<h3>${t('Your past runs')}</h3><div class="plan-page-runs">${runs.slice(0, 6).map(s => `<button type="button" data-plan-run="${escapeAttr(s.date)}"><b>${escapeHtml(fmtDate(s.date))}</b><span>${escapeHtml(t.n('{n} set', '{n} sets', _execSets(s), { n: _execSets(s) }))}</span><span>${escapeHtml(s.finalScore && s.finalScore.grade ? s.finalScore.grade + ' · ' + s.finalScore.points : '')}</span></button>`).join('')}</div>` : ''}
+    ${planSiblingsHtml(plan)}</div>`;
+  const on = (q, f) => body.querySelector(q)?.addEventListener('click', f), y = _plansListY;
+  on('#plan-back-btn', () => { _plansEditId = null; _plansViewMode = false; renderPlansOverlay(); window.scrollTo(0, y); });
+  on('[data-plan-use]', () => planUseForWorkout(plan.id)); on('[data-fav-plan]', () => { toggleFavPlan(plan.id); renderPlansOverlay(); }); on('[data-queue-plan]', () => { toggleQueuePlan(plan.id); renderPlansOverlay(); });
+  on('#plan-ro-edit', () => { _plansViewMode = false; renderPlansOverlay(); window.scrollTo(0, 0); }); on('#plan-history-btn', () => { _plansRevView = true; renderPlansOverlay(); }); on('[data-plan-media]', () => openPlanMedia(plan.id));
+  on('#plan-copy', () => { const c = { id: newUuid(), name: t('{name} (copy)', { name: plan.name }), desc: plan.desc || '', intensity: plan.intensity, minPct: plan.minPct, author: 'You', steps: _deepClone(plan.steps).map(st => ({ ...st, id: newUuid() })) }; state.plans.push(c); saveState(); planPageOpen(c.id); toast(t('Copied. This one is yours to change.')); });
+  on('[data-plan-del]', e => { holdFirst(e.currentTarget).then(ok => { if (!ok) return; _plansEditId = null; _plansViewMode = false; deleteWithUndo('plan', plan.name, plan, () => { tombstonePlan(plan.id); state.plans = (state.plans || []).filter(x => x.id !== plan.id); }); renderPlansOverlay(); }); });
+  body.querySelectorAll('[data-plan-run]').forEach(b => b.addEventListener('click', () => openPlanExecution(plan.id, b.dataset.planRun)));
+  body.querySelectorAll('[data-plan-sib]').forEach(b => b.addEventListener('click', () => planPageOpen(b.dataset.planSib)));   // feat 277
+  stepPicBind(body, P); const page = body.firstElementChild;
+  setTimeout(() => { if (!page.isConnected) return; const m = page.querySelector('.plan-page-map'); if (m) m.innerHTML = pvMapHtml(acc, _pvTop(acc)); const need = planNeeds(P), el = page.querySelector('.plan-page-needs'); if (need.length) { el.hidden = false; el.querySelector('p').textContent = need.join(', '); } }, 50);
+}
 function renderPlanEditor(body, plan) {
   if (_plansAddOptStep != null) { renderOptionPicker(body, plan); return; }
-  const ro = !!_plansViewMode, P = ro ? planShown(plan) : plan; // feat 276 — read-only view: same layout, inputs disabled, no commit/edit controls · feat 986
+  const P = plan;
   ensurePlanRevisioned(plan); // feat 162 — guarantee author + a revision baseline before drawing the bar
   const dirty = planIsDirty(plan);
   const revBar = `<div class="plan-rev-bar">
@@ -46937,12 +46922,10 @@ function renderPlanEditor(body, plan) {
         <button class="prb-btn" id="plan-revert-btn" ${dirty ? '' : 'disabled'}>${t('↩ Revert')}</button>
         <button class="prb-btn" id="plan-history-btn">${t('🕘 History ({p1})', { p1: ((plan.revisions || []).length) })}</button>
       </div></div>`;
-  const _roBanner = ro ? `<div class="plan-ro-banner">👁 <b>Read-only view</b>. Nothing here can be changed. <button class="drawer-btn" id="plan-ro-edit">${t('✎ Edit plan')}</button></div>
-    <div class="pud-last">🕑 ${escapeHtml(planLastRunText(planLastRunInfo(plan.id)))}</div>` : ''; // feat 276 · feat 596
   const _content = `<button class="drawer-btn" id="plan-back-btn">${t('← All plans')}</button> ${planPreviewBtn(plan.id, 'drawer-btn')}
     ${revBar}
     <input type="text" id="plan-name-input" value="${escapeAttr(plan.name)}" placeholder="${escapeAttr(t('Plan name'))}" style="width:100%;margin:10px 0 6px;padding:9px 11px;font-size:15px;border-radius:8px;font-family:inherit;background:var(--input-bg);border:1px solid var(--border2);color:var(--text);">
-    ${ro && plan.desc ? `<div class="plan-card-desc" style="margin:0 0 10px;">${escapeHtml(plan.desc)}</div>` : ''}<textarea id="plan-desc-input"${ro ? ' hidden' : ''} placeholder="${escapeAttr(t('Plan description: theme and benefits (optional)'))}" rows="2" style="width:100%;margin:0 0 10px;padding:8px 11px;font-size:12.5px;line-height:1.5;border-radius:8px;font-family:inherit;background:var(--input-bg);border:1px solid var(--border2);color:var(--text2);resize:vertical;">${escapeHtml(plan.desc||'')}</textarea>
+    <textarea id="plan-desc-input" placeholder="${escapeAttr(t('Plan description: theme and benefits (optional)'))}" rows="2" style="width:100%;margin:0 0 10px;padding:8px 11px;font-size:12.5px;line-height:1.5;border-radius:8px;font-family:inherit;background:var(--input-bg);border:1px solid var(--border2);color:var(--text2);resize:vertical;">${escapeHtml(plan.desc||'')}</textarea>
     <div class="plan-media-edit">${plan.media
       ? `<div class="plan-media-attached"><span class="pme-info">${t('{platform} {platform_} video attached', { platform: (mediaPlatformIcon(plan.media.platform)), platform_: (mediaPlatformName(plan.media.platform)) })}</span><button class="drawer-btn" id="plan-media-view">${t('▶ Preview')}</button><button class="drawer-btn danger" id="plan-media-del" aria-label="${escapeAttr(t('Remove'))}">🗑</button></div>`
       : `<div class="plan-media-add"><input type="url" id="plan-media-input" inputmode="url" placeholder="${escapeAttr(t('🎬 Attach a video (YouTube, Shorts, TikTok, Reel)'))}" autocomplete="off" autocapitalize="off" spellcheck="false" style="flex:1;min-width:0;padding:8px 10px;font-size:12.5px;border-radius:8px;font-family:inherit;background:var(--input-bg);border:1px solid var(--border2);color:var(--text);"><button class="drawer-btn" id="plan-media-add-btn">${t('Attach')}</button></div>`
@@ -46964,25 +46947,22 @@ function renderPlanEditor(body, plan) {
       <div class="plan-edit-row"><div class="plan-edit-sets"><span>${t('Suggested sets')}</span><input type="number" data-step-sets="${i}" value="${st.sets}" min="1" max="20" style="width:56px;padding:5px 7px;font-size:13px;border-radius:6px;text-align:center;font-family:inherit;background:var(--input-bg);border:1px solid var(--border2);color:var(--text);"></div>
       <div class="plan-edit-sets" title="${escapeAttr(t('How much of this step must be done, in %. Leave it blank to use the default of the plan or the app.'))}"><span>${t('Min done')}</span><input type="number" data-step-minpct="${i}" value="${st.minPct != null ? st.minPct : ''}" min="0" max="100" placeholder="${(plan.minPct != null && !isNaN(+plan.minPct)) ? +plan.minPct : planMinPctDefault()}" style="width:56px;padding:5px 7px;font-size:13px;border-radius:6px;text-align:center;font-family:inherit;background:var(--input-bg);border:1px solid var(--border2);color:var(--text);">%<span class="pei-hint">${t('≥ {p1}/{p2} sets', { p1: (stepMinSets(plan, st)), p2: (st.sets || 0) })}</span></div>
       <div class="plan-edit-load"><span>${t('Load vs baseline')}</span>${['light','moderate','heavy'].map(l => `<button class="pel-pill ${l} ${(st.load||'moderate')===l ? 'active' : ''}" data-step-load="${i}:${l}">${l}</button>`).join('')}</div></div>
-      ${ro ? `<div class="plan-step-desc">${escapeHtml(st.desc || '')}</div>` : `<input type="text" data-step-desc="${i}" value="${escapeAttr(st.desc||'')}" placeholder="${escapeAttr(t('Step note (optional)'))}" style="width:100%;margin-top:6px;padding:5px 8px;font-size:12px;border-radius:6px;font-family:inherit;background:var(--input-bg);border:1px solid var(--border2);color:var(--text2);">`}
+      ${`<input type="text" data-step-desc="${i}" value="${escapeAttr(st.desc||'')}" placeholder="${escapeAttr(t('Step note (optional)'))}" style="width:100%;margin-top:6px;padding:5px 8px;font-size:12px;border-radius:6px;font-family:inherit;background:var(--input-bg);border:1px solid var(--border2);color:var(--text2);">`}
     </div>`), 'plan-edit-steps', null, () => true)}
     <button class="drawer-btn" id="plan-add-step-btn" style="margin-top:8px;">${t('+ Add step')}</button>
     ${planSiblingsHtml(plan)}`;
-  body.innerHTML = `<div class="plan-editor">${_roBanner}${ro ? `<div class="plan-ro-wrap">${_content}</div>` : _content}</div>`; // feat 276 · feat 571 — one readable column
+  body.innerHTML = `<div class="plan-editor">${_content}</div>`; // feat 276 · feat 571 — one readable column
   bindPlanEditor(body, plan);
 }
 function bindPlanEditor(body, plan) {
-  const ro = !!_plansViewMode; // feat 276
-  stepPicBind(body, ro ? planShown(plan) : plan);   // feat 982
+  stepPicBind(body, plan);   // feat 982
   // feat 571 — every edit stamps the draft, so a sync keeps the newer draft instead of the cloud's older copy
   const save = () => { plan.draftAt = new Date().toISOString(); saveState(); };
   let _typeT = null; const typed = () => { plan.draftAt = new Date().toISOString(); clearTimeout(_typeT); _typeT = setTimeout(() => saveState(), 700); };
   body.querySelector('#plan-back-btn')?.addEventListener('click', () => { _plansEditId = null; _plansRevView = false; _plansViewMode = false; renderPlansOverlay(); });
   body.querySelector('#plan-history-btn')?.addEventListener('click', () => { _plansRevView = true; renderPlansOverlay(); }); // history is safe to browse read-only
   body.querySelector('#plan-media-view')?.addEventListener('click', () => openPlanMedia(plan.id));
-  body.querySelector('#plan-ro-edit')?.addEventListener('click', () => { _plansViewMode = false; renderPlansOverlay(); }); // feat 276 — switch into edit
   body.querySelectorAll('[data-plan-sib]').forEach(b => b.addEventListener('click', () => { _plansEditId = b.dataset.planSib; _plansRevView = false; renderPlansOverlay(); })); // feat 277 — open a sibling (keeps view/edit mode)
-  if (ro) { body.querySelectorAll('input, textarea').forEach(el => { el.disabled = true; }); return; } // feat 276 — read-only: no edit handlers, inputs frozen, dangerous buttons hidden by CSS
   // feat 162 — revision controls: Commit snapshots the draft, Revert discards uncommitted edits, History lists revisions.
   body.querySelector('#plan-commit-btn')?.addEventListener('click', () => { const r = commitPlanRevision(plan); renderPlansOverlay(); toast(t('✔ Committed rev {r}', { r: (r) })); });
   body.querySelector('#plan-revert-btn')?.addEventListener('click', () => {
@@ -63532,7 +63512,7 @@ document.addEventListener('keydown', e => {
 document.addEventListener('click', uiTapFeedback, true);
 
 // feat 53 — single source of truth for the build stamp; auto-rewritten by the .githooks pre-commit hook.
-const APP_BUILD = 'build 706 · 2027-01-02 13:56';
+const APP_BUILD = 'build 707 · 2027-01-02 14:20';
 
 /* ============================================================
    REST TIMER RUNTIME (feat 51) — global bar + 1s tick.

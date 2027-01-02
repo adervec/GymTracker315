@@ -480,38 +480,14 @@ test('feat 275 — unified study read-state across advice + guides, totals, nudg
   expect(r.resumeLeads).toBe(true);            // resume rotates the queue to where you left off
 });
 
-test('feat 276 — read-only plan view shows the same data with inputs frozen and no commit/edit controls', async ({ page }) => {
+test('feat 276, 991 — the page of a plan changes nothing by itself; Edit opens the editor', async ({ page }) => {
   const r = await page.evaluate(() => {
-    normalizeState();
-    const p = state.plans[0];
-    openPlanView(p.id);
-    const main = document.getElementById('trk-main');
-    const hid = (sel) => { const el = main.querySelector(sel); return el ? getComputedStyle(el).display === 'none' : true; };
-    const nameInp = main.querySelector('#plan-name-input'), setsInp = main.querySelector('[data-step-sets]');
-    const out = {
-      banner: !!main.querySelector('.plan-ro-banner'),
-      hasEditBtn: !!main.querySelector('#plan-ro-edit'),
-      nameDisabled: nameInp ? nameInp.disabled : false,
-      setsDisabled: setsInp ? setsInp.disabled : false,
-      nameMatches: nameInp ? nameInp.value === p.name : false,
-      commitHidden: hid('#plan-commit-btn'), addStepHidden: hid('#plan-add-step-btn'),
-    };
-    // switching to Edit re-enables everything
-    main.querySelector('#plan-ro-edit').click();
-    const nameInp2 = document.getElementById('trk-main').querySelector('#plan-name-input');
-    out.editableAfter = nameInp2 ? !nameInp2.disabled : false;
-    out.commitShownAfter = !(getComputedStyle(document.getElementById('trk-main').querySelector('#plan-commit-btn')).display === 'none');
-    return out;
+    normalizeState(); const p = state.plans[0], was = JSON.stringify(p.steps); openPlanView(p.id);
+    const main = document.getElementById('trk-main'), out = { name: main.querySelector('.plan-page-name').textContent === p.name, inputs: main.querySelectorAll('input, textarea').length, commit: !!main.querySelector('#plan-commit-btn') };
+    main.querySelector('#plan-ro-edit').click(); const inp = main.querySelector('#plan-name-input');
+    return { ...out, editable: !!inp && !inp.disabled, after: !!main.querySelector('#plan-commit-btn'), same: JSON.stringify(p.steps) === was };
   });
-  expect(r.banner).toBe(true);
-  expect(r.hasEditBtn).toBe(true);
-  expect(r.nameDisabled).toBe(true);
-  expect(r.setsDisabled).toBe(true);
-  expect(r.nameMatches).toBe(true);      // identical data to the editor
-  expect(r.commitHidden).toBe(true);     // the commit button can't be pressed
-  expect(r.addStepHidden).toBe(true);
-  expect(r.editableAfter).toBe(true);    // ✎ Edit unlocks it
-  expect(r.commitShownAfter).toBe(true);
+  expect(r).toEqual({ name: true, inputs: 0, commit: false, editable: true, after: true, same: true });
 });
 
 test('feat 277 — plan siblings: same exercise signature, different volume → colour-coded by effort', async ({ page }) => {

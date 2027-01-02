@@ -2,6 +2,11 @@
  {
   "date": "2027-01-02",
   "items": [
+   "Plans are easier to pick. The page opens with one plan for you, moving, with its time and muscles: today’s program day, or the best fit for your time. Below it are your favorites, what you did lately, your own plans and one tile for each type.",
+   "Every plan is a tile with pictures of its main lifts and its muscle map. One Filter button holds type, length, sorting and “Only what your gym has”.",
+   "Each plan has its own page: Start and Preview on top, every step as a picture, the muscles, what you need and your past runs. Edit, copy, queue, favorite and delete are named buttons there.",
+   "The Split Planner opens with your program: its days stand side by side with pictures, today marked and finished days ticked. Tap a day to start it, preview it, swap it with another day or put another plan there. A new set-up is behind “Change program”, and the themed splits are tiles.",
+   "The report of a finished plan compares the run with the one before: score, sets, minutes and the exercises you got stronger on. Each step has a picture, and its sets open with a tap.",
    "During a plan, the Workout and Plan tabs open with the exercise you are on: it moves, and under it are the set, the suggested weight, what you did last time and the next exercise. One button logs the set. You can also do it later, swap it or see all steps.",
    "“Short on time?” asks how many minutes you have left and suggests which sets to leave out, small lifts first. Nothing changes until you agree, and you can put the sets back.",
    "The time of a plan now includes its warm-up and stretches. The suggested weight no longer runs off the edge, and the plan buttons are bigger.",

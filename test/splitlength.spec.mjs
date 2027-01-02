@@ -9,7 +9,7 @@ const APP = '/gym-tracker.html';
 test.beforeEach(async ({ page }) => {
   await page.goto(APP, { waitUntil: 'load' });
   await page.waitForFunction(() => typeof buildProgramFromSplit === 'function' && typeof scheduledPlanIdForDate === 'function'
-    && typeof rotationDayIndex === 'function' && typeof cycleProgramRotDay === 'function'
+    && typeof rotationDayIndex === 'function' && typeof setProgramDays === 'function'
     && typeof renderSplitPlannerPage === 'function' && typeof normalizeState === 'function', null, { timeout: 15000 });
 });
 
@@ -65,12 +65,12 @@ test('scheduledPlanIdForDate rotates by the cycle length; rest days are null; it
   expect(r.idx4).toBe(4);
 });
 
-test('cycleProgramRotDay cycles a rotation slot Rest → each pool plan → Rest', async ({ page }) => {
+test('feat 993 — a day of a longer cycle can be changed', async ({ page }) => {
   const r = await page.evaluate(() => {
     state.program = { name: 't', createdAt: '', sessions: 2, minutes: 60, mode: 'rotation', splitLen: 8,
       start: '2026-06-15', pool: ['A', 'B'], rotation: new Array(8).fill(null) };
     const seq = [];
-    for (let i = 0; i < 3; i++) { cycleProgramRotDay(0); seq.push(state.program.rotation[0]); }
+    ['A', 'B', null].forEach(id => { setProgramDays([[0, id]]); seq.push(state.program.rotation[0]); });
     return seq;
   });
   expect(r).toEqual(['A', 'B', null]);

@@ -55,18 +55,13 @@ test('programForDow / programToday resolve the scheduled plan; rest days are nul
   expect(r.todayPlanIsReal).toBe(true);
 });
 
-test('cycleProgramDay rotates a day through Rest → each pool plan → Rest', async ({ page }) => {
+test('feat 993 — a day takes another plan, two days swap, and both can be undone; the order of the plans follows the days', async ({ page }) => {
   const r = await page.evaluate(() => {
-    state.program = buildProgramFromSplit(buildRecommendedSplit({ sessions: 3, minutes: 60 }), 3, 60);
-    const pool = state.program.pool, d = 2; // Tuesday starts as rest
-    const seq = [];
-    state.program.week[d] = null;
-    for (let i = 0; i < pool.length + 1; i++) { cycleProgramDay(d); seq.push(state.program.week[d]); }
-    return { pool, seq };
+    state.program = buildProgramFromSplit(buildRecommendedSplit({ sessions: 3, minutes: 60 }), 3, 60); const [a, b, c] = state.program.pool, was = JSON.stringify(state.program);
+    const undo = setProgramDays([[2, 'seed-legs']]), one = [state.program.week[2], state.program.pool.join() === [...new Set([a, 'seed-legs', b, c])].join()]; undo(); const back = JSON.stringify(state.program) === was;
+    setProgramDays([[1, b], [3, a]]); const swapped = state.program.week[1] === b && state.program.week[3] === a && state.program.pool[0] === b; setProgramDays([1, 3, 5].map(i => [i, null])); return { one, back, swapped, rest: state.program.week.every(x => !x), pool: state.program.pool.length };
   });
-  // rest → pool[0] → pool[1] → pool[2] → back to rest
-  expect(r.seq.slice(0, r.pool.length)).toEqual(r.pool);
-  expect(r.seq[r.pool.length]).toBeNull();
+  expect(r).toEqual({ one: ['seed-legs', true], back: true, swapped: true, rest: true, pool: 3 });
 });
 
 test('programNextUp finds the next scheduled session within the coming week', async ({ page }) => {
@@ -108,13 +103,14 @@ test('the planner saves a program, renders a 7-day agenda, and Clear removes it'
   expect(r.after.inKeys).toBe(true);
 });
 
-test('tapping an agenda day reassigns it; the planner re-renders', async ({ page }) => {
-  const r = await page.evaluate(() => {
+test('feat 993 — tapping a day opens its sheet; another plan can be put there', async ({ page }) => {
+  const r = await page.evaluate(async () => {
     state.program = buildProgramFromSplit(buildRecommendedSplit({ sessions: 3, minutes: 60 }), 3, 60);
     state.splitPlan = { sessions: 3, days: 5, minutes: 60 };
     navTo('split-planner');
     const before = state.program.week[2]; // Tuesday (rest)
-    document.querySelector('#trk-main .pg-day[data-pg-dow="2"]').click();
+    const step = async q => { await new Promise(f => setTimeout(f, 60)); const S = [...document.querySelectorAll('.choice-backdrop')].pop(); [...S.querySelectorAll('.choice-btn')].find(q).click(); await new Promise(f => setTimeout(f, 60)); };
+    document.querySelector('#trk-main .pg-day[data-pg-dow="2"]').click(); await step(b => b.textContent === 'Put a plan on this day'); await step(b => b.textContent.startsWith(getPlan(state.program.pool[0]).name));
     return { before, after: state.program.week[2], poolHas: state.program.pool.includes(state.program.week[2]) };
   });
   expect(r.before).toBeNull();   // was a rest day

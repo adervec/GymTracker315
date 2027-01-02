@@ -45,7 +45,7 @@ test('the execution view lists the variations that satisfied each step, with set
   expect(r.panelOpen).toBe(true);
   expect(r.hasBack).toBe(true);
   expect(r.stepCount).toBe(3);
-  expect(r.html).toContain('Satisfied by');
+  expect(r.html).toContain('pexec-used-name');
   expect(r.html).toContain(r.nameA);            // the variation logged for step 0
   expect(r.html).toContain(r.nameB);            // the variation logged for step 1
   expect(r.html).toContain('100×5');            // a logged set detail
@@ -94,7 +94,7 @@ test('the current-step HUD bar opens the execution view (feat 156)', async ({ pa
     document.getElementById('plan-step-bar').click(); // wired at init to openPlanExecution → navTo('plan-detail')
     const body = document.getElementById('trk-main');
     return { panelOpen: currentPage === 'plan-detail',
-      isExec: body.innerHTML.includes('Satisfied by') && !!body.querySelector('#plan-exec-back') };
+      isExec: !!body.querySelector('.pexec-step .pexec-used') && !!body.querySelector('#plan-exec-back') };
   }, a);
   expect(r.panelOpen).toBe(true);
   expect(r.isExec).toBe(true); // the execution view (not the plan editor)
