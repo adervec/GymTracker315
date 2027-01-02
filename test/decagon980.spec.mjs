@@ -94,7 +94,8 @@ test('one part is open at a time: the one you are in, or one you opened; the thr
   // the lists are there before you start, too, and no other plan shows them
   await page.evaluate(() => { openPlansOverlay(); _plansSearch = 'golden decagon'; _plansExpandId = 'seed-deca-3'; renderPlansOverlay(); }); await expect(page.locator('[data-deca]')).toHaveCount(3);
   await page.evaluate(() => { _plansEditId = 'seed-deca-3'; _plansViewMode = true; renderPlansOverlay(); }); await expect(page.locator('[data-deca]')).toHaveCount(3); await expect(page.locator('.plan-part[open]')).toHaveCount(1);
-  await page.evaluate(() => { _plansEditId = 'seed-hex-push'; renderPlansOverlay(); }); await expect(page.locator('[data-deca]')).toHaveCount(0); await expect(page.locator('.plan-part')).toHaveCount(0);
+  await page.evaluate(() => { _plansEditId = 'seed-express'; renderPlansOverlay(); });   // feat 986 - the longer plans have parts too
+  await expect(page.locator('[data-deca]')).toHaveCount(0); await expect(page.locator('.plan-part')).toHaveCount(0);
 });
 
 test('a step moved over the edge of a part joins that part, and the plan knows it was changed', async ({ page }) => {
@@ -370,8 +371,8 @@ test('two runs on one day: the one you tap is the one you correct', async ({ pag
   expect(await page.evaluate(() => { const was = pending.cardio.elapsedMin; pending.cardio.elapsedMin = '55'; saveCardio(); return [was, ...state.sessions[0].exercises.map(x => x.cardio.elapsedMin)]; })).toEqual([50, 20, 55]);
 });
 
-test('a core set done first does not send you away from the bench after one set', async ({ page }) => {
-  expect(await page.evaluate(() => { const s = open980('seed-push', at(8), [sets('plank', 1, at(8, 5), ''), sets('bb-flat-bench', 1, at(8, 10))]); s.bookends = { warmup: false, cooldown: true }; const P = getActivePlan(), i = currentPlanStepIndex(s, P); return [P.steps.some(x => x.bookend === 'cooldown' && stepStatus(s, x, P).logged > 0), optionMatchesVar(P.steps[i].options[0], U('bb-flat-bench'))]; })).toEqual([true, true]);
+test('a stretch done first does not send you away from the bench after one set', async ({ page }) => {
+  expect(await page.evaluate(() => { const s = open980('seed-push', at(8), [sets('wall-pec-stretch', 1, at(8, 5), ''), sets('bb-flat-bench', 1, at(8, 10))]); s.bookends = { warmup: false, cooldown: true }; const P = getActivePlan(), i = currentPlanStepIndex(s, P); return [P.steps.some(x => x.bookend === 'cooldown' && stepStatus(s, x, P).logged > 0), optionMatchesVar(P.steps[i].options[0], U('bb-flat-bench'))]; })).toEqual([true, true]);
 });
 
 test('the grade follows a set you correct, an exercise you delete and its return, and a run keeps the workout open', async ({ page }) => {

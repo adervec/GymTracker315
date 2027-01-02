@@ -3353,6 +3353,12 @@ body.workout-active.on-workout-page .topbar-shortcut-row { display: flex; } /* f
   .pv-strip { display: flex; gap: 2px; } .pv-strip button { flex: 1; min-width: 0; height: 32px; padding: 0; border: 0; background: none; cursor: pointer; display: flex; align-items: center; }
   .pv-strip i { display: block; width: 100%; height: 6px; border-radius: 3px; overflow: hidden; background: var(--border2); } .pv-strip i b { display: block; height: 100%; width: 0; background: var(--accent); }
   .pv-ctl { display: flex; gap: 8px; align-items: center; } .pv-ctl .choice-btn { flex: 1; min-height: 44px; } .pv-tour .pv-steps:empty { display: none; } .pv-tour .pv-steps button:only-child { grid-column: 1 / -1; }
+  #motion-modal.pv-wide { width: min(920px, calc(100vw - 22px)); }
+  .pv-mode { display: flex; margin-bottom: 8px; } .pv-mode button { flex: 1; min-height: 44px; }
+  .pv-all { max-height: calc(100dvh - 130px); overflow-y: auto; overscroll-behavior: contain; position: relative; } .pv-all.rs-body { padding-top: 0; } .pv-allbar { position: sticky; top: 0; z-index: 1; display: flex; gap: 8px; padding: 8px 0; background: var(--bg2); } .pv-allbar .pv-mode { flex: 1; margin: 0; } .pv-allbar .choice-btn { min-height: 44px; width: auto; }
+  .pv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; } .pv-part { grid-column: 1 / -1; margin-top: 8px; font-size: 13px; font-weight: 700; color: var(--text2); }
+  .pv-tile { display: flex; flex-direction: column; align-items: stretch; min-width: 0; padding: 0 0 8px; font: inherit; text-align: center; border: 1px solid var(--border2); border-radius: 10px; background: var(--bg3); color: var(--text); cursor: pointer; overflow: hidden; } .pv-tile canvas { display: block; width: 100%; height: auto; background: #1c1f24; } .pv-tile.none canvas { opacity: .3; }
+  .pv-tile b { display: block; margin: 6px 6px 2px; font-size: 13px; line-height: 1.25; min-height: 2.5em; } .pv-tile span { margin-top: auto; font-size: 12px; color: var(--text3); }
   .pv-ex { display: flex; align-items: center; gap: 8px; margin-top: 10px; } .pv-name { flex: 1; min-width: 0; text-align: center; }
   .pv-name b { display: block; font-size: 15px; color: var(--text); } .pv-name span { font-size: 12px; color: var(--text3); }
   .pv-arrow { flex: none; width: 44px; height: 44px; font: inherit; font-size: 24px; line-height: 1; border-radius: 10px; border: 1px solid var(--border2); background: var(--bg3); color: var(--text); cursor: pointer; }
@@ -13430,7 +13436,7 @@ const PENDING_KEY = 'overload_tracker_pending_v2';
 const SETTINGS_KEYS = ['pickerSearchScope','coworkReview','unit','tipsExpanded','tipsMode','maxWeightLb','maxWeightHard','alwaysConfirm','theme','autoSave','autoLoad','workoutControls',
   'profile','dashboard','longPressConfirm','bpLog','runRecovery','bodyComp','bodyCompUnit','muscleWeights','muscleWeightPreset',
   'hiddenVars','hiddenMovements','customVariations','gyms','activeGymId','gymMemberships','glossaryHighlight','glossaryAsPage','settingsCollapse','lang',
-  'readonly','warnStaleBodyweight','warnOtherBiometrics','biometricStaleDays','measureNag','rsFitAnim','heatAvatar','calcMode','ttsTips','ttsVoice','coachPersona','coachVoices','coachAuto','reflectPills','metronome','annunciation','plans','seededPlanIds','hrDevice',
+  'readonly','warnStaleBodyweight','warnOtherBiometrics','biometricStaleDays','measureNag','rsFitAnim','pvGrid','heatAvatar','calcMode','ttsTips','ttsVoice','coachPersona','coachVoices','coachAuto','reflectPills','metronome','annunciation','plans','seededPlanIds','hrDevice',
   'hiddenCategories','cardioGoals','bioAutoLoad','sound','exerciseMedia','refView','stravaActivities','exerciseSetup','pinProfiles','stravaAutoLoad','uiFeedback','trackerPress','restCues','audioHeadphonesOnly','anatomyChart','planDefaults','trendExclude','hideBranding','favoritePlans','favoriteVars','avatar','planPickMinutes','splitPlan','program','meso','mediaWatched','brandMark','aiExport','glossaryRead','studyRead','studyPod','studyNudge','spUI','holdCue','cowork','podOptions','profileSavedAt','timelapse','planQueue','restCuePins','targetSort','fuzzySearch','rsAvatar','rsFigure','rsAvatars','rsFilter','stepLen','distUnit','exerciseNotes','exerciseMaxW','wtRungs','wtHideProj','appMilestones'];
 
 /* ---- feat 328 — cross-device sync policy ---------------------------------------------------------
@@ -13448,7 +13454,7 @@ const DEVICE_LOCAL_KEYS = new Set(['theme','themeChosen','sound','metronome','an
   'autoSave','autoLoad','bioAutoLoad','stravaAutoLoad','aiExport','cowork','hrDevice','activeGymId',
   'dashboard','workoutControls','settingsCollapse','refView','glossaryAsPage','glossaryHighlight','spUI','holdCue',
   'anatomyChart','tipsExpanded','tipsMode','calcMode','alwaysConfirm','longPressConfirm','lang','readonly',
-  'brandMark','hideBranding','maxWeightLb','maxWeightHard','warnStaleBodyweight','warnOtherBiometrics','biometricStaleDays','measureNag','rsFitAnim','heatAvatar','studyNudge','timelapse']);
+  'brandMark','hideBranding','maxWeightLb','maxWeightHard','warnStaleBodyweight','warnOtherBiometrics','biometricStaleDays','measureNag','rsFitAnim','pvGrid','heatAvatar','studyNudge','timelapse']);
 /* feat 962 — every one of these carries the time it was changed: `state.syncAt['unit']` for a setting, `state.syncAt['favoriteVars/<id>']` for one entry (a time without an entry = it was removed). Before, a push first
    took in the cloud copy whole, so a change made a second ago was undone by its own push, and a removal never reached the other device. saveState finds what changed by comparing with the last save, so no writer has to remember it. */
 const SYNC_ROWS = new Set(['bpLog','gyms','customVariations','analysisRequests','planRequests','mediaSources','savedSupersets']);   // lists of rows with an id
@@ -13747,6 +13753,7 @@ let state = {
   warnStaleBodyweight: true,    // warn at workout start if bodyweight is missing / stale
   warnOtherBiometrics: false,   // also warn for other biometrics (body fat, muscle, etc.) — default off
   biometricStaleDays: 14,       // a reading older than this counts as "stale" (~2 weeks)
+  pvGrid: false,   // feat 985 - a plan's preview opens as a grid
   rsFitAnim: false, heatAvatar: false,   // feat 916 - my build in exercise animations; the muscle map on my avatar
   runRecovery: true,            // feat 973 - runs lower the readiness of the leg muscles
   measureNag: {},               // feat 915 - reminder interval in days for one measurement (0 = never); absent = the default
@@ -40216,9 +40223,9 @@ function stepPicBind(root, plan, S) {
   if (typeof IntersectionObserver !== 'function') { all.forEach(ask); return; }
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); ask(e.target); } }), { rootMargin: '200px' }); all.forEach(b => io.observe(b));
 }
-function openStepPreview(plan, si, S) {
+function openStepPreview(plan, si, S, back) {
   const modal = document.getElementById('motion-modal'); let i = si, k = 0, list = []; if (!modal) return;
-  _pvTour = null;   // feat 983
+  _pvTour = null; modal.classList.remove('pv-wide');   // feat 983
   const still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches, N = plan.steps.length;
   const go = (n, x) => { if (n !== i || !x) { i = n; list = stepPreviewList(plan, i, S); } k = x || 0; draw(); };
   const draw = () => {
@@ -40233,10 +40240,11 @@ function openStepPreview(plan, si, S) {
         <div class="pv-dose">${escapeHtml(t.n('{n} set', '{n} sets', st.sets || 0, { n: st.sets || 0 }))} · ${escapeHtml(load)}</div>
         ${st.desc ? `<div class="plan-step-desc">${escapeHtml(st.desc)}</div>` : ''}
         ${S && it ? `<button type="button" class="choice-btn primary pv-use" data-pv="use">${t('Use this one')}</button>` : ''}
+        ${back ? `<button type="button" class="choice-btn pv-use" data-pv="bk">${t('Back to all steps')}</button>` : ''}
         ${N > 1 ? `<div class="pv-steps"><button type="button" class="choice-btn" data-pv="ps"${i ? '' : ' disabled'}>‹ ${t('Previous step')}</button><button type="button" class="choice-btn" data-pv="ns"${i < N - 1 ? '' : ' disabled'}>${t('Next step')} ›</button></div>` : ''}
       </div>`;
     modal.onclick = e => { const b = e.target.closest('[data-pv]'); if (!b) return;
-      ({ px: () => go(i, (k + n - 1) % n), nx: () => go(i, (k + 1) % n), ps: () => go(i - 1), ns: () => go(i + 1), use: () => { closeMotionCarousel(); startExerciseFromPlanOption({ type: 'variation', uuid: it.u }, st.load, i); } })[b.dataset.pv](); };
+      ({ px: () => go(i, (k + n - 1) % n), nx: () => go(i, (k + 1) % n), ps: () => go(i - 1), ns: () => go(i + 1), bk: () => back(), use: () => { closeMotionCarousel(); startExerciseFromPlanOption({ type: 'variation', uuid: it.u }, st.load, i); } })[b.dataset.pv](); };
     rsBind(modal);
     const el = modal.querySelector('.rs'); if (el && still) { el._rsT = rsKeyTimes(repStudioFor(it.u))[1]; rsSetPlaying(el, false); rsPaint(el); }
     if (was) (modal.querySelector(`[data-pv="${was}"]:not(:disabled)`) || modal.querySelector('.media-close')).focus({ preventScroll: true });
@@ -40264,11 +40272,13 @@ function pvMapHtml(acc, top, cls) {   // the two figures, front and back, as ima
 let _pvTour = null;   // the tour that is running; a new one, or closing the sheet, ends it
 function openPreviewTour(T) {   // { title, slides: [{ seg, sec, plan, si, S } | { seg, sec, card, sub, acc }], top, fill, more: [label, fn(slide)], foot: [label, fn] }
   const modal = document.getElementById('motion-modal'), L = T.slides; if (!modal || !L.length) return;
+  if (T.grid && state.pvGrid) { openPreviewGrid(T); return; }   // feat 985
+  modal.classList.remove('pv-wide');
   const still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches, me = _pvTour = {}, segs = L.reduce((a, x, i) => { if (!a.length || L[i - 1].seg !== x.seg) a.push(i); return a; }, []);
   let i = 0, acc = 0, dur = 0, on = !still, last = 0, x0 = null;
   modal.onclick = null;
   modal.innerHTML = `<div class="media-head"><div class="media-title">${escapeHtml(T.title)}</div><button class="media-close" onclick="closeMotionCarousel()" aria-label="${escapeAttr(t('Close'))}">✕</button></div>
-    <div class="media-body rs-body pv-tour"><div class="pv-stage"></div><div class="pv-say" aria-live="polite"></div>
+    <div class="media-body rs-body pv-tour">${T.grid ? pvModeHtml(false) : ''}<div class="pv-stage"></div><div class="pv-say" aria-live="polite"></div>
       <div class="pv-strip">${segs.map((at, k) => `<button type="button" data-pv-at="${at}" aria-label="${escapeAttr(L[at].name || t('Step {a} of {b}', { a: k + 1, b: segs.length }))}"${segs.length > 20 ? ' tabindex="-1"' : ''}><i><b></b></i></button>`).join('')}</div>
       <div class="pv-ctl"><button type="button" class="pv-arrow" data-pv-go="-1" aria-label="${escapeAttr(t('Previous'))}">‹</button><button type="button" class="choice-btn primary" data-pv-play></button><button type="button" class="pv-arrow" data-pv-go="1" aria-label="${escapeAttr(t('Next'))}">›</button></div>
       ${T.fill ? '<div class="pv-fill"></div>' : ''}
@@ -40293,17 +40303,51 @@ function openPreviewTour(T) {   // { title, slides: [{ seg, sec, plan, si, S } |
     if (on && modal.classList.contains('open')) { acc += dt; if (acc >= dur) { if (i < L.length - 1) show(i + 1); else { acc = dur; play(false); bar(); } } else bar(); }
     requestAnimationFrame(tick); };
   modal.onclick = e => { const b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.pvAt) show(+b.dataset.pvAt); else if (b.dataset.pvGo) go(+b.dataset.pvGo); else if (b.hasAttribute('data-pv-play')) { if (!on && i === L.length - 1) { on = true; show(0); } else play(!on); }
+    if (b.dataset.pvMode) pvSetMode(b.dataset.pvMode, T); else if (b.dataset.pvAt) show(+b.dataset.pvAt); else if (b.dataset.pvGo) go(+b.dataset.pvGo); else if (b.hasAttribute('data-pv-play')) { if (!on && i === L.length - 1) { on = true; show(0); } else play(!on); }
     else if (b.hasAttribute('data-pv-more')) { play(false); T.more[1](L[i]); } else if (b.hasAttribute('data-pv-foot')) T.foot[1](); };
   modal.onkeydown = e => { if (_pvTour !== me) return; const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) { e.preventDefault(); go(getComputedStyle(modal).direction === 'rtl' ? -d : d); } };
   stage.addEventListener('pointerdown', e => { x0 = e.clientX; }); stage.addEventListener('pointerup', e => { const d = x0 == null ? 0 : e.clientX - x0; x0 = null; if (Math.abs(d) > 40) go((d < 0 ? 1 : -1) * (getComputedStyle(modal).direction === 'rtl' ? -1 : 1)); });
   document.getElementById('motion-backdrop').classList.add('open'); modal.classList.add('open', 'pv-over'); show(0); q('[data-pv-go="1"]').focus({ preventScroll: true }); requestAnimationFrame(tick);
 }
+/* feat 985 — ALL AT ONCE: the steps as a grid of tiles that all move. Drawing one figure takes about 20 ms, so a screenful cannot be
+   drawn live. Each tile on the screen gets its rep as PV_N small pictures instead, made one at a time between frames and in an
+   order that gives a rough loop first and a smooth one later. Tiles far off the screen give their pictures back. */
+const PV_N = 24, PV_W = 240, PV_H = 218, PV_KEEP = 18;
+const PV_ORDER = [...Array(PV_N).keys()].sort((a, b) => { const k = i => i % 12 === 0 ? 0 : i % 6 === 0 ? 1 : i % 3 === 0 ? 2 : 3; return k(a) - k(b) || a - b; });
+function pvModeHtml(grid) { return `<div class="rs-seg pv-mode" role="group" aria-label="${escapeAttr(t('View'))}">${[['one', t('One by one'), !grid], ['all', t('All at once'), grid]].map(([v, l, on]) => `<button type="button" class="${on ? 'active' : ''}" aria-pressed="${on}" data-pv-mode="${v}">${l}</button>`).join('')}</div>`; }
+function pvSetMode(v, T) { const on = v === 'all'; if (!!state.pvGrid !== on) { state.pvGrid = on; saveState(); } openPreviewTour(T); const b = document.querySelector(`#motion-modal [data-pv-mode="${v}"]`); if (b) b.focus({ preventScroll: true }); }
+function openPreviewGrid(T, top) {
+  const modal = document.getElementById('motion-modal'), me = _pvTour = {}, still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const live = () => _pvTour === me && modal.classList.contains('open');
+  let head = null, on = !still, time = 0, last = 0, busy = false;
+  modal.innerHTML = `<div class="media-head"><div class="media-title">${escapeHtml(T.title)}</div><button class="media-close" onclick="closeMotionCarousel()" aria-label="${escapeAttr(t('Close'))}">✕</button></div>
+    <div class="media-body rs-body pv-all"><div class="pv-allbar">${pvModeHtml(true)}${still ? '' : '<button type="button" class="choice-btn" data-pv-play></button>'}</div>
+      <div class="pv-grid">${T.grid.map((x, i) => { const st = x.plan.steps[x.si], h = x.head !== head && x.head ? `<div class="pv-part">${escapeHtml(x.head)}</div>` : ''; head = x.head;
+        return `${h}<button type="button" class="pv-tile" data-pv-tile="${i}"><canvas width="${PV_W}" height="${PV_H}" aria-hidden="true"></canvas><b>${escapeHtml(optionLabel(st.options[0]))}</b><span>${escapeHtml(t.n('{n} set', '{n} sets', st.sets || 0, { n: st.sets || 0 }))}</span></button>`; }).join('')}</div></div>`;
+  const body = modal.querySelector('.pv-all'), play = modal.querySelector('[data-pv-play]'), say = () => { if (play) play.textContent = on ? '⏸ ' + t('Pause') : '▶ ' + t('Play'); };
+  const tiles = [...modal.querySelectorAll('.pv-tile')].map((el, i) => ({ el, x: T.grid[i], g: el.querySelector('canvas').getContext('2d'), fr: [], n: 0, seen: false, at: -1 }));
+  const pick = a => { if (a.picked) return; a.picked = true; const it = stepPreviewList(a.x.plan, a.x.si, a.x.S)[0]; if (!it) { a.el.classList.add('none'); a.n = PV_N; return; } a.u = it.u; a.spec = repStudioFor(it.u); a.R = rsTotal(a.spec); a.el.querySelector('b').textContent = displayName(it.u); };
+  const draw = a => { const k = Math.floor(time / Math.min(4, a.R) % 1 * PV_N); let j = k; for (let d = 0; d < PV_N && !a.fr[j = (k - d + PV_N) % PV_N]; d++); if (a.fr[j] && a.at !== j) { a.at = j; a.g.clearRect(0, 0, PV_W, PV_H); a.g.drawImage(a.fr[j], 0, 0); } };
+  const make = async a => { pick(a); if (!a.u) return; const k = PV_ORDER[a.n++], v = a.spec.view0 && a.spec.view0 !== 'reel' ? a.spec.view0 : 'three', im = new Image();
+    im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(rsStageSvg(a.spec, still ? rsKeyTimes(a.spec)[1] : a.R * k / PV_N, v, { noPath: true }).replace('<svg ', `<svg width="${PV_W}" height="${PV_H}" `));
+    try { await im.decode(); } catch (_) { return; }
+    const c = document.createElement('canvas'); c.width = PV_W; c.height = PV_H; c.getContext('2d').drawImage(im, 0, 0, PV_W, PV_H); a.fr[k] = c; a.at = -1; if (!on) draw(a); };
+  const pump = async () => { if (busy) return; busy = true;
+    for (;;) { if (!live()) break; const a = tiles.filter(x => x.seen && x.n < (still ? 1 : PV_N)).sort((p, q) => p.n - q.n)[0]; if (!a) break; await make(a); await new Promise(r => setTimeout(r, 0)); }
+    busy = false; };
+  const io = new IntersectionObserver(es => { if (!live()) { io.disconnect(); return; } es.forEach(e => { tiles[+e.target.dataset.pvTile].seen = e.isIntersecting; });
+    const full = tiles.filter(a => a.n && a.u), spare = full.filter(a => !a.seen); spare.slice(0, Math.max(0, full.length - PV_KEEP)).forEach(a => { a.fr = []; a.n = 0; a.at = -1; }); pump(); }, { root: body, rootMargin: '60px' });
+  const tick = ts => { if (!live()) return; if (on) { time += Math.min(0.1, (ts - (last || ts)) / 1000); tiles.forEach(a => { if (a.seen && a.u) draw(a); }); } last = ts; requestAnimationFrame(tick); };
+  modal.onkeydown = null;
+  modal.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.pvMode) pvSetMode(b.dataset.pvMode, T); else if (b === play) { on = !on; say(); }
+    else if (b.dataset.pvTile) { const x = T.grid[+b.dataset.pvTile], y = body.scrollTop; openStepPreview(x.plan, x.si, x.S, () => openPreviewGrid(T, y)); } };
+  document.getElementById('motion-backdrop').classList.add('open'); modal.classList.add('open', 'pv-over', 'pv-wide'); say(); if (top) body.scrollTop = top; tiles.forEach(a => io.observe(a.el)); requestAnimationFrame(tick);
+}
 function openPlanPreview(plan, S, whole) {
-  if (!plan) return;
+  if (!plan) return; if (!S) plan = planShown(plan);   // feat 986
   const all = plan.steps.map((st, i) => i).filter(i => (plan.steps[i].options || []).length), long = all.length > PV_LONG, main = long ? planMainSteps(plan, 8) : all, list = whole || !long ? all : main, acc = planMuscleAcc(plan);
   if (!all.length) { toast(t('This plan has no exercises yet')); return; }
-  openPreviewTour({ title: plan.name, fill: true, top: _pvTop(acc),
+  openPreviewTour({ title: plan.name, fill: true, top: _pvTop(acc), grid: all.map(i => ({ head: plan.steps[i].head || '', plan, si: i, S })),
     slides: [...list.map(i => ({ seg: i, sec: 4, plan, si: i, S })), { seg: 'end', sec: 1, card: t('The whole plan'), sub: t.n('{n} set', '{n} sets', planTotalSets(plan), { n: planTotalSets(plan) }) + ' · ' + t('about {n} min', { n: estimatePlanMinutes(plan) }), acc }],
     more: [t('More about this step'), x => openStepPreview(x.plan, x.si, x.S)],
     foot: long ? [whole ? t('Only the main lifts') : t.n('Show all {n} step', 'Show all {n} steps', all.length, { n: all.length }), () => openPlanPreview(plan, S, !whole)] : null });
@@ -40313,7 +40357,8 @@ function openProgramPreview(title, days) {   // days: [{ label, plan or nothing 
   const slides = days.flatMap((d, k) => d.plan ? [{ seg: k, name: d.label, sec: 2, card: d.label, sub: d.plan.name + ' · ' + t('about {n} min', { n: estimatePlanMinutes(d.plan) }), acc: d.acc, top: _pvTop(d.acc), open: d.plan },
     ...planMainSteps(d.plan, 3).map(si => ({ seg: k, name: d.label, sec: 1.8, plan: d.plan, si }))] : [{ seg: k, name: d.label, sec: 1, card: d.label, sub: t('Rest') }]);
   slides.push({ seg: 'end', sec: 1, card: t('The whole program'), sub: t.n('{n} workout', '{n} workouts', days.filter(d => d.plan).length, { n: days.filter(d => d.plan).length }), acc });
-  openPreviewTour({ title, slides, top: _pvTop(acc), more: [t('Preview this day'), x => openPlanPreview(x.plan || x.open)] });
+  const grid = slides.filter(x => x.plan).map(x => ({ head: x.name + ' · ' + x.plan.name, plan: x.plan, si: x.si }));
+  openPreviewTour({ title, slides, top: _pvTop(acc), grid, more: [t('Preview this day'), x => openPlanPreview(x.plan || x.open)] });
 }
 // the buttons: on a plan (the one being trained is previewed as it runs, with its warm-up and volume) and on the Split Planner
 function planPreviewBtn(id, cls, live) { return `<button type="button" class="${cls}" data-plan-preview="${escapeAttr(id)}"${live ? ' data-live="1"' : ''}>▶ ${t('Preview')}</button>`; }
@@ -40481,7 +40526,7 @@ function closeMotionCarousel() {
   _pvTour = null;   // feat 983
   document.getElementById('motion-backdrop')?.classList.remove('open');
   const modal = document.getElementById('motion-modal');
-  modal?.classList.remove('open', 'pv-over');
+  modal?.classList.remove('open', 'pv-over', 'pv-wide');
   setTimeout(() => { if (modal && !modal.classList.contains('open')) modal.innerHTML = ''; }, 230); // stop the stages so the rAF loop can sleep
 }
 function openExerciseMedia(uuid, fallbackTitle, movementId) {
@@ -44376,9 +44421,44 @@ function planBookendDefaults() { const pd = state.planDefaults || {}; return { w
 // feat 980 — a plan that brings its own warm-up and stretches keeps them, minus what was switched off for this workout
 function ownBookends(plan, side) { return !!plan && (plan.steps || []).some(st => side ? st.bookend === side : st.bookend === 'warmup' || st.bookend === 'cooldown'); }
 function _withoutOff(plan, b) { return ownBookends(plan) ? { ...plan, steps: plan.steps.filter(st => !b || b[st.bookend] !== false), _bookended: true } : plan; }
+/* feat 986 - EVERY LIFTING PLAN IN PARTS, as the Golden Decagon has them: a warm-up, self-massage on a long day, the main work, and
+   stretches. They are picked by the muscles the plan trains most, out of the Decagon's own steps with their notes, and there are more
+   of them the longer the plan is. Nothing is stored in the plan. Each list runs from the first choice to the next. */
+const PART_MOVES = {
+  chest: [['shoulder-passthrough', 'tspine-rotation'], ['lacrosse-pec'], ['wall-pec-stretch', 'open-book-stretch']],
+  back: [['tspine-rotation', 'arm-circles'], ['foam-lats', 'foam-upper-back'], ['rack-lat-stretch', 'prayer-lat-stretch']],
+  shoulders: [['shoulder-passthrough', 'half-kneeling-wall-tspine-rotation'], ['foam-upper-back'], ['cow-face-arms', 'thread-needle']],
+  biceps: [['arm-circles'], [], ['wall-biceps-stretch']], triceps: [['arm-circles', 'shoulder-passthrough'], ['ms-triceps-smash'], ['cow-face-arms']], forearms: [['arm-circles'], [], ['wrist-flexor-stretch', 'wrist-extensor-stretch']],
+  quads: [['world-greatest-stretch', 'knee-to-wall-ankle-stretch'], ['foam-quads'], ['couch-stretch']], hamstrings: [['hip-hinge-stick', 'leg-swings'], ['foam-hamstrings'], ['lying-hamstring-stretch', 'seated-forward-fold']],
+  glutes: [['hip-switch-90-90', 'cossack-flow'], ['foam-glutes'], ['90-90-stretch', 'pigeon-pose']], hips: [['cossack-flow'], ['foam-adductors'], ['kneeling-adductor-rock']], calves: [['knee-to-wall-ankle-stretch'], ['foam-calves'], ['wall-calf-stretch', 'bent-knee-calf-stretch']],
+  core: [['tspine-rotation'], [], ['supine-spinal-twist']], neck: [[], [], ['upper-trap-stretch']] };
+let _partLib = null; const _partMemo = new Map();
+function planParts(plan) {   // { warmup: steps, cooldown: steps }, both empty for a plan with its own, a stretching plan or one with nothing to go by
+  const none = { warmup: [], cooldown: [] }; if (!plan || ownBookends(plan) || emomPlan(plan) || !scalesLiftsOnly(plan)) return none;
+  const sig = JSON.stringify((plan.steps || []).map(st => [st.sets, st.options])), was = _partMemo.get(plan.id); if (was && was.sig === sig) return was.parts;
+  if (!_partLib) { _partLib = {}; SEED_PLANS.filter(p => /^seed-deca-/.test(p.id)).forEach(p => p.steps.forEach(st => { const v = st.bookend && VAR_INDEX.get(st.options[0].uuid); if (v && !_partLib[v.variation.id]) _partLib[v.variation.id] = st; })); }
+  const acc = planMuscleAcc(plan), by = {};
+  plan.steps.forEach(st => { if (_stepRepContrib(st)) return; const L = [...stepQualifyingVarSet(st)], some = L.filter((u, i) => i % Math.ceil(L.length / 12) === 0);   // a step that names a muscle or a part of the gym: the average of what it allows
+    some.forEach(u => { const c = toMuscleContrib(muscleContribForVar(u) || {}); for (const m in c) acc[m] = (acc[m] || 0) + c[m] * (st.sets || 0) / some.length; }); });
+  for (const m in acc) { const g = (MUSCLE_INDEX[m] || {}).group; if (PART_MOVES[g]) by[g] = (by[g] || 0) + acc[m]; }
+  const all = Object.values(by).reduce((a, x) => a + x, 0), ranked = Object.keys(by).filter(g => by[g] >= all * 0.07).sort((a, b) => by[b] - by[a]), legs = g => /^(quads|hamstrings|glutes|hips|calves)$/.test(g), low = ranked.filter(legs), up = ranked.filter(g => !legs(g)), share = low.reduce((a, g) => a + by[g], 0) / (all || 1), mixed = share > 0.25 && share < 0.75,
+    top = mixed ? ranked.flatMap((g, i) => (legs(ranked[0]) ? [low[i], up[i]] : [up[i], low[i]]).filter(Boolean)) : ranked, min = estimatePlanMinutes(plan), long = min >= 75;
+  const take = (k, n) => { const out = []; for (let j = 0; j < 2; j++) top.forEach(g => { const id = PART_MOVES[g][k][j]; if (id && _partLib[id] && out.length < n && !out.includes(id)) out.push(id); }); return out; };
+  const made = (ids, side, head, sets) => ids.map(id => ({ ..._partLib[id], id: 'part-' + side + '-' + id, bookend: side, head, sets }));
+  const parts = { warmup: [...made(take(0, long ? 3 : 2), 'warmup', 'Warm-up', 1), ...made(take(1, min >= 120 ? 2 : long ? 1 : 0), 'warmup', 'Self-massage (optional)', 1)], cooldown: made(take(2, long ? 5 : 3), 'cooldown', 'Stretch', long ? 2 : 1) };
+  if (_partMemo.size > 400) _partMemo.clear(); _partMemo.set(plan.id, { sig, parts }); return parts;
+}
+// a built-in plan of 40 minutes or more starts with its parts on, until you switch one off on the start sheet
+function partsByDefault(plan) { const off = (state.planDefaults || {}).partsOff || {}, on = !!plan && /^seed-/.test(plan.id || '') && estimatePlanMinutes(plan) >= 40, p = on ? planParts(plan) : {}; return { auto: !!(p.warmup || []).length, warmup: !!(p.warmup || []).length && !off.warmup, cooldown: !!(p.cooldown || []).length && !off.cooldown }; }
+function planShown(plan) { const b = partsByDefault(plan); if (!b.warmup && !b.cooldown) return plan; const p = _withBookends(plan, b); delete p._bookended; return p; }   // as it will run, for looking at
 function _withBookends(plan, b) {   // the side it does not bring comes from the app
-  const p = _withoutOff(plan, b), add = (side, block) => b && b[side] && !ownBookends(plan, side) ? block.map(st => ({ ...st, bookend: side })) : [], warm = add('warmup', WARMUP_BLOCK), cool = add('cooldown', COOLDOWN_BLOCK);
-  return warm.length || cool.length ? { ...p, steps: [...warm, ...(p.steps || []), ...cool], _bookended: true } : p;
+  const p = _withoutOff(plan, b), parts = planParts(getPlan(plan.id) || plan), add = (side, block) => b && b[side] && !ownBookends(plan, side) ? parts[side].length ? parts[side] : block.map(st => ({ ...st, bookend: side })) : [], warm = add('warmup', WARMUP_BLOCK), cool = add('cooldown', COOLDOWN_BLOCK);
+  const main = p.steps || [], named = warm.concat(cool).some(st => st.head) && !main.some(st => st.head) ? main.map(st => ({ ...st, head: 'Main work' })) : main;
+  return warm.length || cool.length ? { ...p, steps: [...warm, ...named, ...cool], _bookended: true } : p;
+}
+function _withDoneParts(plan, s) {   // a finished workout: the added stretches you did belong to the plan, those you left out are no fault
+  const b = s.bookends; if (!b || ownBookends(plan) || !(b.warmup || b.cooldown)) return plan; const did = new Set((s.exercises || []).map(x => x.varUuid)), parts = planParts(getPlan(plan.id) || plan), of = side => b[side] ? parts[side].filter(st => did.has(st.options[0].uuid)) : [], w = of('warmup'), c = of('cooldown');
+  return w.length || c.length ? { ...plan, steps: [...w, ...plan.steps, ...c] } : plan;
 }
 // feat 398 — half/double a plan's volume for this execution by scaling every step's set count (min 1). Bookends are
 // added AFTER scaling so the warm-up / cool-down stay fixed. Applied at every session→plan resolution (HUD + scoring).
@@ -44393,7 +44473,7 @@ function _scalePlan(plan, scale) {
   return { ...plan, steps: (plan.steps || []).map(st => st.bookend || only && fixedStep(st) ? st : { ...st, sets: Math.max(1, Math.round((st.sets || 0) * scale)) }) };
 }
 // the plan as this workout ran it: its revision, its volume and, when it has them, its own warm-up and stretches without the ones switched off
-function planAsRun(plan, s) { return _withoutOff(_scalePlan(planAtRevision(plan, s.planRev), s.planScale), s.bookends); }
+function planAsRun(plan, s) { return _withDoneParts(_withoutOff(_scalePlan(planAtRevision(plan, s.planRev), s.planScale), s.bookends), s); }
 function getActivePlan() {
   const s = getActiveSession();
   if (!s || !s.planId) return null;
@@ -46267,7 +46347,7 @@ function planLastRunText(i, short) {
     : t('Last done {when} · {since} · at {scale} volume · {count}× in all', { when, since, scale: planScaleLabel(i.scale), count: i.count });
 }
 function planUseDialog(plan) {
-  const pd = planBookendDefaults(), def = { warmup: pd.warmup || ownBookends(plan, 'warmup'), cooldown: pd.cooldown || ownBookends(plan, 'cooldown') }, own = ownBookends(plan, 'warmup') && ownBookends(plan, 'cooldown');   // feat 980
+  const pd = planBookendDefaults(), auto = partsByDefault(plan), def = { warmup: pd.warmup || auto.warmup || ownBookends(plan, 'warmup'), cooldown: pd.cooldown || auto.cooldown || ownBookends(plan, 'cooldown') }, own = auto.auto || ownBookends(plan, 'warmup') && ownBookends(plan, 'cooldown');   // feat 980 · 986
   return new Promise(resolve => {
     const back = document.createElement('div'); back.className = 'choice-backdrop';
     const sheet = document.createElement('div'); sheet.className = 'choice-sheet';
@@ -46342,6 +46422,7 @@ async function planUseForWorkout(id) {
   const plan = getPlan(id); if (!plan) return;
   const choice = await planUseDialog(plan); // feat 398 — confirm warm-up / cool-down / volume before starting
   if (!choice) return; // cancelled
+  if (partsByDefault(plan).auto) state.planDefaults = { ...(state.planDefaults || {}), partsOff: { warmup: !choice.warmup, cooldown: !choice.cooldown } };   // feat 986 - the next plan starts the same way
   let s = getActiveSession();
   if (s && s.planId !== id && allDay(s)) { keepDraft(); if (s.exercises.length) { closeWorkout(s, 'manual'); s = null; } }   // feat 980 — a day at home you go on from ends at its last set; its sets are not the next plan's
   if (!s) { startWorkout(); s = getActiveSession(); }   // start a workout if not already in one
@@ -46792,7 +46873,7 @@ function _planExecStatsHtml(detail, plan) {
 }
 function renderPlanEditor(body, plan) {
   if (_plansAddOptStep != null) { renderOptionPicker(body, plan); return; }
-  const ro = !!_plansViewMode; // feat 276 — read-only view: same layout, inputs disabled, no commit/edit controls
+  const ro = !!_plansViewMode, P = ro ? planShown(plan) : plan; // feat 276 — read-only view: same layout, inputs disabled, no commit/edit controls · feat 986
   ensurePlanRevisioned(plan); // feat 162 — guarantee author + a revision baseline before drawing the bar
   const dirty = planIsDirty(plan);
   const revBar = `<div class="plan-rev-bar">
@@ -46815,14 +46896,14 @@ function renderPlanEditor(body, plan) {
     <div class="plan-edit-intensity"><span class="pei-lbl">Intensity</span>${[1,2,3,4,5].map(n => `<button class="pei-pill ${planIntensity(plan) === n ? 'active' : ''}" data-plan-intensity="${n}">${n}</button>`).join('')}<span class="pei-hint">1 easy · 5 brutal</span></div>
     <div class="plan-edit-intensity"><span class="pei-lbl">${t('Min completion')}</span><input type="number" id="plan-minpct-input" value="${plan.minPct != null ? plan.minPct : ''}" min="0" max="100" placeholder="${planMinPctDefault()}" style="width:58px;padding:5px 7px;font-size:13px;border-radius:6px;text-align:center;font-family:inherit;background:var(--input-bg);border:1px solid var(--border2);color:var(--text);">%<span class="pei-hint">${t('of a step\'s sets are enough to count the step as done · leave blank for the app default ({p1}%)', { p1: (planMinPctDefault()) })}</span></div>
     ${decaListsHtml(plan)}
-    ${planPartsHtml(plan, plan.steps.map((st, i) => `<div class="plan-edit-step">
+    ${planPartsHtml(P, P.steps.map((st, i) => `<div class="plan-edit-step">
       <div class="plan-edit-step-head"><span class="plan-edit-step-num">${t('Step {p1}', { p1: (i+1) })}</span>
         <div class="plan-edit-step-btns">
           <button data-step-up="${i}" ${i===0?'disabled':''}>↑</button>
-          <button data-step-down="${i}" ${i===plan.steps.length-1?'disabled':''}>↓</button>
+          <button data-step-down="${i}" ${i===P.steps.length-1?'disabled':''}>↓</button>
           <button data-step-del="${i}" class="danger">✕</button>
         </div></div>
-      <div class="plan-edit-opts">${stepPicHtml(plan, i)}
+      <div class="plan-edit-opts">${stepPicHtml(P, i)}
         ${st.options.map((o, oi) => `<span class="plan-edit-opt">${escapeHtml(optionLabel(o))}<button data-opt-del="${i}:${oi}" aria-label="${escapeAttr(t('remove'))}">×</button></span>`).join('')}
         <button class="plan-edit-add-opt" data-add-opt="${i}">${t('+ exercise')}</button>
       </div>
@@ -46838,7 +46919,7 @@ function renderPlanEditor(body, plan) {
 }
 function bindPlanEditor(body, plan) {
   const ro = !!_plansViewMode; // feat 276
-  stepPicBind(body, plan);   // feat 982
+  stepPicBind(body, ro ? planShown(plan) : plan);   // feat 982
   // feat 571 — every edit stamps the draft, so a sync keeps the newer draft instead of the cloud's older copy
   const save = () => { plan.draftAt = new Date().toISOString(); saveState(); };
   let _typeT = null; const typed = () => { plan.draftAt = new Date().toISOString(); clearTimeout(_typeT); _typeT = setTimeout(() => saveState(), 700); };
@@ -63362,7 +63443,7 @@ document.addEventListener('keydown', e => {
 document.addEventListener('click', uiTapFeedback, true);
 
 // feat 53 — single source of truth for the build stamp; auto-rewritten by the .githooks pre-commit hook.
-const APP_BUILD = 'build 703 · 2027-01-02 12:01';
+const APP_BUILD = 'build 705 · 2027-01-02 13:13';
 
 /* ============================================================
    REST TIMER RUNTIME (feat 51) — global bar + 1s tick.

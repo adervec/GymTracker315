@@ -2880,6 +2880,13 @@ They share variation **UUIDs**.
   extras (`repStudioHtml(uuid, true)`) in the motion sheet. Order of the exercises (`stepPreviewList`): logged in this
   workout for this step, the coach's order, the rest. It builds its list the way the picker does, so the two always agree on
   the coach's choice. `coachChoiceForStep` takes any plan through its fourth argument. With reduced motion it opens paused.
+- **All at once (feat 985, `openPreviewGrid`, `state.pvGrid`).** The preview as a grid of moving tiles. A figure costs about 20 ms to draw,
+  so each visible tile gets its rep as 24 small canvases, made one at a time in an order that loops roughly first and smoothly later;
+  tiles out of sight give theirs back (`PV_KEEP`). Reduced motion: one still each.
+- **Plans in parts (feat 986, `planParts`, `partsByDefault`, `PART_MOVES`).** A built-in lifting plan of 40 minutes or more runs with a
+  warm-up, self-massage (75 minutes and up) and stretches, picked by the muscles it trains from the Decagon's own steps. They are added
+  when the plan runs or is shown (`planShown`), never stored. `planDefaults.partsOff` remembers what was switched off on the start
+  sheet. A finished workout is judged with the added stretches that were done, and never for those that were not.
 - **The volume is for the lifts (feat 984, `_scalePlan`, `fixedStep`, `scalesLiftsOnly`).** `planScale` leaves every bookend step and every
   step of a `FIXED_FAMS` family (stretching, rolling, breathing, face and eye drills) at its own sets. When such steps are at least half
   of a plan, the whole plan scales. The start sheet says so in one line.

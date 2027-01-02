@@ -43,9 +43,9 @@ test('getActivePlan prepends warm-up + appends cool-down when the session opts i
     const plain = getActivePlan().steps.length;                         // no bookends
     state.sessions[0].bookends = { warmup: true, cooldown: true };
     const aug = getActivePlan();
-    return { plain, augLen: aug.steps.length, w: WARMUP_BLOCK.length, c: COOLDOWN_BLOCK.length,
+    return { plain, augLen: aug.steps.length, w: planParts(getPlan('p-test')).warmup.length, c: planParts(getPlan('p-test')).cooldown.length,   // feat 986
       firstBookend: aug.steps[0].bookend, lastBookend: aug.steps[aug.steps.length - 1].bookend,
-      middleMain: aug.steps[WARMUP_BLOCK.length].options[0].familyId, storedUnchanged: getPlan('p-test').steps.length };
+      middleMain: aug.steps[planParts(getPlan('p-test')).warmup.length].options[0].familyId, storedUnchanged: getPlan('p-test').steps.length };
   });
   expect(r.plain).toBe(2);
   expect(r.augLen).toBe(2 + r.w + r.c);
