@@ -2893,6 +2893,13 @@ They share variation **UUIDs**.
   changes nothing by itself. A copy gets new ids, so the original keeps its past runs.
 - **The program first (feat 993, `openProgramDay`, `setProgramDays`).** A tap on a day opens a sheet instead of stepping through the plans. Every change can be
   undone. `pool` is rebuilt in the order of the days, because "By what I did" follows it. A program set to rest on every day keeps its last pool.
+- **Save a preview (feat 994, `pvSave`, `pvScenes`, `pvVideo`, `pvGif`).** The preview sheet saves what it shows, in the view it shows it in, as a video (MP4 first,
+  WebM where the browser cannot make MP4) or a GIF. `pvScenes` lays the preview out in time and `paint(sec)` draws any moment on one canvas; only the scene being drawn
+  keeps its pictures. MediaRecorder records as it plays, so the recorder pauses while the next scene is drawn and the file keeps an even pace. A GIF holds 300 frames and
+  60 seconds at most; a longer preview is sped up to fit. The grid puts nine steps on a screen at most. Sync is held while it works, Cancel stops it. `rsGifMake` is the
+  one GIF maker, shared with the export of a single exercise. The format is chosen inside the sheet: a dialog would open underneath it.
+- **Compare plans (feat 995, `renderPlanCompare`, `planCompareAdd`).** Two or three plans in columns: time, sets, effort, heavy sets, last run, sets for each muscle group
+  on one scale, equipment, the exercises all of them have, and those only one has. The list to choose from starts with sibling plans and plans done lately.
 - **The report of a run (feat 992, `_planExecCompareHtml`).** Beside the run before it, of any revision. "Stronger on" compares the best estimated 1RM of the
   same exercise with the same grip. Rest suggestions show only while the workout runs.
 - **All at once (feat 985, `openPreviewGrid`, `state.pvGrid`).** The preview as a grid of moving tiles. A figure costs about 20 ms to draw,

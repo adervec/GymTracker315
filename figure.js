@@ -17222,14 +17222,12 @@ async function rsGifFrame(ctx, spec, t, views, cell, opt) {
     ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillRect(0, 0, views.length * W, fs * 1.9); ctx.fillStyle = '#f2f2f2'; ctx.textAlign = 'start'; ctx.fillText(opt.title || '', fs * 0.6, fs * 0.45, views.length * W * 0.62);
     ctx.textAlign = 'end'; ctx.fillStyle = '#ffd84a'; ctx.fillText(at.phase.label, views.length * W - fs * 0.6, fs * 0.45, views.length * W * 0.34); }
 }
-/* One GIF from one or more views side by side. onProgress(0–1). Returns a Blob. */
-async function rsGifBuild(spec, views, opt, onProgress) {
-  const wide = v => v === 'front' || v === 'back', W = opt.size, H = Math.round(W * 300 / (views.every(wide) ? 360 : 330));
-  const cv = document.createElement('canvas'); cv.width = W * views.length; cv.height = H; const ctx = cv.getContext('2d', { willReadFrequently: true });
-  const times = rsGifTimes(spec, opt.fps, opt.speed, views.includes('reel')), n = times.length;
+/* A GIF of n frames. paint(i) draws frame i on the canvas, delay(i) is its time in 1/100 s. onProgress(0–1); stop() true ends it with an error. */
+async function rsGifMake(cv, ctx, n, paint, delay, onProgress, stop) {
+  const H = cv.height, halt = () => { if (stop && stop()) throw new Error('stopped'); };
   // pass 1: the palette, from a sample of the frames
   const hist = new Uint32Array(32768), step = Math.max(1, Math.floor(n / 10));
-  for (let i = 0; i < n; i += step) { await rsGifFrame(ctx, spec, times[i][0], views, [W, H], opt); const d = ctx.getImageData(0, 0, cv.width, H).data;
+  for (let i = 0; i < n; i += step) { halt(); await paint(i); const d = ctx.getImageData(0, 0, cv.width, H).data;
     for (let q = 0; q < d.length; q += 8) hist[((d[q] >> 3) << 10) | ((d[q + 1] >> 3) << 5) | (d[q + 2] >> 3)]++;
     if (onProgress) onProgress(0.25 * i / n); }
   const bins = []; for (let i = 0; i < 32768; i++) if (hist[i]) bins.push(i); bins.sort((a, c) => hist[c] - hist[a]);
@@ -17241,13 +17239,19 @@ async function rsGifBuild(spec, views, opt, onProgress) {
     for (let j = 0; j < np; j++) { const dr = pal[j * 3] - c[0], dg = pal[j * 3 + 1] - c[1], db = pal[j * 3 + 2] - c[2], dd = dr * dr + dg * dg + db * db; if (dd < bd) { bd = dd; best = j; } } near[bin] = best; return best; };
   // pass 2: every frame, reduced to the palette
   const frames = [];
-  for (let i = 0; i < n; i++) { await rsGifFrame(ctx, spec, times[i][0], views, [W, H], opt); const d = ctx.getImageData(0, 0, cv.width, H).data, idx = new Uint8Array(cv.width * H);
+  for (let i = 0; i < n; i++) { halt(); await paint(i); const d = ctx.getImageData(0, 0, cv.width, H).data, idx = new Uint8Array(cv.width * H);
     for (let q = 0, k = 0; q < d.length; q += 4, k++) idx[k] = pick(((d[q] >> 3) << 10) | ((d[q + 1] >> 3) << 5) | (d[q + 2] >> 3));
-    frames.push({ idx, delay: times[i][1] }); if (onProgress) onProgress(0.25 + 0.7 * (i + 1) / n);
+    frames.push({ idx, delay: delay(i) }); if (onProgress) onProgress(0.25 + 0.7 * (i + 1) / n);
     if (i % 4 === 3) await new Promise(r => setTimeout(r, 0)); }
   let ideal = 0, used = 0; frames.forEach(f => { ideal += f.delay; const d = Math.max(2, Math.round(ideal - used)); f.delay = d; used += d; });   // rounding to 1/100 s must not stretch the loop
   const bytes = rsGifEncode(cv.width, H, frames, pal); if (onProgress) onProgress(1);
   return new Blob([bytes], { type: 'image/gif' });
+}
+/* One GIF from one or more views side by side. onProgress(0–1). Returns a Blob. */
+async function rsGifBuild(spec, views, opt, onProgress) {
+  const wide = v => v === 'front' || v === 'back', W = opt.size, H = Math.round(W * 300 / (views.every(wide) ? 360 : 330));
+  const cv = document.createElement('canvas'); cv.width = W * views.length; cv.height = H; const ctx = cv.getContext('2d', { willReadFrequently: true }), times = rsGifTimes(spec, opt.fps, opt.speed, views.includes('reel'));
+  return rsGifMake(cv, ctx, times.length, i => rsGifFrame(ctx, spec, times[i][0], views, [W, H], opt), i => times[i][1], onProgress);
 }
 
 const mk = (motion, equip, opts) => { const f = RS_MOTIONS[motion]; if (!f) throw new Error('figure: no movement "' + motion + '"'); const o = Object.assign({}, opts), s = f(equip || 'none', o); s.rig = true; s.motion = motion; if (!s.equip) s.equip = 'none'; rsApplyMods(s, o); return s; };

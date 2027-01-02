@@ -2914,6 +2914,8 @@ body.workout-active.on-workout-page .topbar-shortcut-row { display: flex; } /* f
   .plan-page h3 { font-size: 15px; margin: 20px 0 8px; } .plan-page-name { font-size: 22px; line-height: 1.2; margin: 12px 0 4px; } .plan-page-meta { font-size: 13px; color: var(--text2); line-height: 1.5; } .plan-page-desc { font-size: 14px; line-height: 1.55; margin: 10px 0; }
   .plan-page-go { display: grid; grid-template-columns: 2fr 1fr; gap: 8px; margin: 12px 0 8px; } .plan-page-go .now-log { margin: 0; } .plan-page-acts { display: grid; grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); gap: 8px; margin-bottom: 10px; } .plan-page .drawer-btn { min-height: 44px; }
   .pp-steps { display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 10px; } .pp-step { display: flex; flex-direction: column; gap: 3px; min-width: 0; padding-bottom: 8px; background: var(--bg2); border: 1px solid var(--border2); border-radius: 12px; overflow: hidden; } .pp-step > :not(.step-pic) { padding-inline: 10px; } .pp-step b { font-size: 13.5px; line-height: 1.25; margin-top: 5px; } .pp-step span { font-size: 12px; color: var(--text2); } .pp-step small { font-size: 12px; line-height: 1.4; color: var(--text3); } .pp-step .step-pic { width: 100%; height: auto; aspect-ratio: 1.1; border: 0; border-radius: 0; }
+  .cmp { display: grid; gap: 8px; align-items: start; } .cmp-head { min-width: 0; height: 100%; } .cmp h3, .cmp-k, .cmp-all { grid-column: 1 / -1; } .cmp h3 { margin: 14px 0 0; } .cmp-k { font-size: 12px; color: var(--text2); margin-bottom: -5px; } .cmp-all { font-size: 13px; line-height: 1.5; margin: 0; }
+  .cmp-v { min-width: 0; font-size: 16px; font-weight: 700; overflow-wrap: anywhere; } .cmp-v.small { font-size: 12.5px; font-weight: 400; line-height: 1.4; } .cmp-v.list span, .cmp-v[data-cmp-need] span { display: block; margin-bottom: 4px; } .cmp-v.bar { font-size: 13px; } .cmp-v.bar i { display: block; height: 7px; border-radius: 4px; background: var(--accent); } .cmp-add { width: 100%; margin-top: 12px; }
   .plan-page-map { min-height: 210px; } .plan-page-map .pv-map { display: flex; justify-content: center; gap: 14px; } .plan-page-map img { height: 210px; width: auto; } .plan-page-runs { display: grid; gap: 8px; } .plan-page-runs button { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 48px; padding: 8px 12px; background: var(--bg2); border: 1px solid var(--border2); border-radius: 10px; color: var(--text); font: inherit; font-size: 13.5px; cursor: pointer; }
   .plan-sort { display: flex; align-items: center; gap: 6px; overflow-x: auto; padding-bottom: 6px; -webkit-overflow-scrolling: touch; }
   .plan-sort-lbl { flex-shrink: 0; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text3); }
@@ -3312,6 +3314,7 @@ body.workout-active.on-workout-page .topbar-shortcut-row { display: flex; } /* f
   .pv-strip i { display: block; width: 100%; height: 6px; border-radius: 3px; overflow: hidden; background: var(--border2); } .pv-strip i b { display: block; height: 100%; width: 0; background: var(--accent); }
   .pv-ctl { display: flex; gap: 8px; align-items: center; } .pv-ctl .choice-btn { flex: 1; min-height: 44px; } .pv-tour .pv-steps:empty { display: none; } .pv-tour .pv-steps button:only-child { grid-column: 1 / -1; }
   #motion-modal.pv-wide { width: min(920px, calc(100vw - 22px)); }
+  .pv-out { text-align: center; } .pv-out canvas, .pv-out video, .pv-out img { max-width: 100%; max-height: 62dvh; border-radius: 10px; } .pv-out p { font-size: 13px; color: var(--text2); margin: 6px 0 0; } .pv-save .rs-wprog { margin: 12px 0; } .pv-save .choice-btn { min-height: 44px; } .pv-save .pv-steps button:last-child, .pv-save .pv-steps button:first-child:nth-last-child(2) { grid-column: 1 / -1; } .pv-save > h3 { margin: 4px 0 8px; } .pv-save > p { font-size: 14px; line-height: 1.5; margin: 0 0 12px; } .pv-allbar [data-pv-save] { min-height: 44px; }
   .pv-mode { display: flex; margin-bottom: 8px; } .pv-mode button { flex: 1; min-height: 44px; }
   .pv-all { max-height: calc(100dvh - 130px); overflow-y: auto; overscroll-behavior: contain; position: relative; } .pv-all.rs-body { padding-top: 0; } .pv-allbar { position: sticky; top: 0; z-index: 1; display: flex; gap: 8px; padding: 8px 0; background: var(--bg2); } .pv-allbar .pv-mode { flex: 1; margin: 0; } .pv-allbar .choice-btn { min-height: 44px; width: auto; }
   .pv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; } .pv-part { grid-column: 1 / -1; margin-top: 8px; font-size: 13px; font-weight: 700; color: var(--text2); }
@@ -40261,7 +40264,7 @@ function openPreviewTour(T) {   // { title, slides: [{ seg, sec, plan, si, S } |
       <div class="pv-strip">${segs.map((at, k) => `<button type="button" data-pv-at="${at}" aria-label="${escapeAttr(L[at].name || t('Step {a} of {b}', { a: k + 1, b: segs.length }))}"${segs.length > 20 ? ' tabindex="-1"' : ''}><i><b></b></i></button>`).join('')}</div>
       <div class="pv-ctl"><button type="button" class="pv-arrow" data-pv-go="-1" aria-label="${escapeAttr(t('Previous'))}">‹</button><button type="button" class="choice-btn primary" data-pv-play></button><button type="button" class="pv-arrow" data-pv-go="1" aria-label="${escapeAttr(t('Next'))}">›</button></div>
       ${T.fill ? '<div class="pv-fill"></div>' : ''}
-      <div class="pv-steps">${T.more ? `<button type="button" class="choice-btn" data-pv-more>${escapeHtml(T.more[0])}</button>` : ''}${T.foot ? `<button type="button" class="choice-btn" data-pv-foot>${escapeHtml(T.foot[0])}</button>` : ''}</div></div>`;
+      <div class="pv-steps">${T.more ? `<button type="button" class="choice-btn" data-pv-more>${escapeHtml(T.more[0])}</button>` : ''}${T.foot ? `<button type="button" class="choice-btn" data-pv-foot>${escapeHtml(T.foot[0])}</button>` : ''}<button type="button" class="choice-btn" data-pv-save>${escapeHtml(t('Save as video or GIF'))}</button></div></div>`;
   const q = s => modal.querySelector(s), stage = q('.pv-stage');
   const play = v => { on = v; const b = q('[data-pv-play]'); b.textContent = on ? '⏸ ' + t('Pause') : i === L.length - 1 && !still ? '↻ ' + t('Play again') : '▶ ' + t('Play'); b.hidden = still; const el = stage.querySelector('.rs'); if (el) rsSetPlaying(el, on && !still); };
   const show = n => {
@@ -40283,7 +40286,7 @@ function openPreviewTour(T) {   // { title, slides: [{ seg, sec, plan, si, S } |
     requestAnimationFrame(tick); };
   modal.onclick = e => { const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.pvMode) pvSetMode(b.dataset.pvMode, T); else if (b.dataset.pvAt) show(+b.dataset.pvAt); else if (b.dataset.pvGo) go(+b.dataset.pvGo); else if (b.hasAttribute('data-pv-play')) { if (!on && i === L.length - 1) { on = true; show(0); } else play(!on); }
-    else if (b.hasAttribute('data-pv-more')) { play(false); T.more[1](L[i]); } else if (b.hasAttribute('data-pv-foot')) T.foot[1](); };
+    else if (b.hasAttribute('data-pv-more')) { play(false); T.more[1](L[i]); } else if (b.hasAttribute('data-pv-foot')) T.foot[1](); else if (b.hasAttribute('data-pv-save')) { play(false); pvSave(T); } };
   modal.onkeydown = e => { if (_pvTour !== me) return; const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) { e.preventDefault(); go(getComputedStyle(modal).direction === 'rtl' ? -d : d); } };
   stage.addEventListener('pointerdown', e => { x0 = e.clientX; }); stage.addEventListener('pointerup', e => { const d = x0 == null ? 0 : e.clientX - x0; x0 = null; if (Math.abs(d) > 40) go((d < 0 ? 1 : -1) * (getComputedStyle(modal).direction === 'rtl' ? -1 : 1)); });
   document.getElementById('motion-backdrop').classList.add('open'); modal.classList.add('open', 'pv-over'); show(0); q('[data-pv-go="1"]').focus({ preventScroll: true }); requestAnimationFrame(tick);
@@ -40293,11 +40296,11 @@ function openPreviewTour(T) {   // { title, slides: [{ seg, sec, plan, si, S } |
    order that gives a rough loop first and a smooth one later. Tiles far off the screen give their pictures back. */
 const PV_N = 24, PV_W = 240, PV_H = 218, PV_KEEP = 18;
 const PV_ORDER = [...Array(PV_N).keys()].sort((a, b) => { const k = i => i % 12 === 0 ? 0 : i % 6 === 0 ? 1 : i % 3 === 0 ? 2 : 3; return k(a) - k(b) || a - b; });
-async function pvFrame(spec, R, k, still) {   // picture k of a rep
+async function pvFrame(spec, R, k, still, W = PV_W, H = PV_H, N = PV_N) {   // picture k of a rep, of N
   const v = spec.view0 && spec.view0 !== 'reel' ? spec.view0 : 'three', im = new Image();
-  im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(rsStageSvg(spec, still ? rsKeyTimes(spec)[1] : R * k / PV_N, v, { noPath: true }).replace('<svg ', `<svg width="${PV_W}" height="${PV_H}" `));
+  im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(rsStageSvg(spec, still ? rsKeyTimes(spec)[1] : R * k / N, v, { noPath: true }).replace('<svg ', `<svg width="${W}" height="${H}" `));
   try { await im.decode(); } catch (_) { return null; }
-  const c = document.createElement('canvas'); c.width = PV_W; c.height = PV_H; c.getContext('2d').drawImage(im, 0, 0, PV_W, PV_H); return c;
+  const c = document.createElement('canvas'); c.width = W; c.height = H; c.getContext('2d').drawImage(im, 0, 0, W, H); return c;
 }
 const _pvLoops = new Map();   // feat 988 — the pictures of the last three exercises shown, so a redrawn page goes on at once
 function pvLoop(cv, u) {   // one exercise moving in a canvas, for as long as the canvas is on the page
@@ -40316,7 +40319,7 @@ function openPreviewGrid(T, top) {
   const x0 = T.grid[0], at0 = x0 && x0.S ? currentPlanStepIndex(x0.S, x0.plan) : -1, cur = T.grid.findIndex(x => x.S && x.si === at0);   // feat 988 — in a workout: done ones ticked, the one you are on lit
   let head = null, on = !still, time = 0, last = 0, busy = false;
   modal.innerHTML = `<div class="media-head"><div class="media-title">${escapeHtml(T.title)}</div><button class="media-close" onclick="closeMotionCarousel()" aria-label="${escapeAttr(t('Close'))}">✕</button></div>
-    <div class="media-body rs-body pv-all"><div class="pv-allbar">${pvModeHtml(true)}${still ? '' : '<button type="button" class="choice-btn" data-pv-play></button>'}</div>
+    <div class="media-body rs-body pv-all"><div class="pv-allbar">${pvModeHtml(true)}${still ? '' : '<button type="button" class="choice-btn" data-pv-play></button>'}<button type="button" class="choice-btn" data-pv-save>${escapeHtml(t('Save as video or GIF'))}</button></div>
       <div class="pv-grid">${T.grid.map((x, i) => { const st = x.plan.steps[x.si], h = x.head !== head && x.head ? `<div class="pv-part">${escapeHtml(x.head)}</div>` : ''; head = x.head;
         const cls = !x.S ? '' : i === cur ? ' current' : stepStatus(x.S, st, x.plan).done ? ' done' : '';
         return `${h}<button type="button" class="pv-tile${cls}" data-pv-tile="${i}"><canvas width="${PV_W}" height="${PV_H}" aria-hidden="true"></canvas><b>${escapeHtml(optionLabel(st.options[0]))}</b><span>${escapeHtml(t.n('{n} set', '{n} sets', st.sets || 0, { n: st.sets || 0 }))}</span></button>`; }).join('')}</div></div>`;
@@ -40332,9 +40335,56 @@ function openPreviewGrid(T, top) {
     const full = tiles.filter(a => a.n && a.u), spare = full.filter(a => !a.seen); spare.slice(0, Math.max(0, full.length - PV_KEEP)).forEach(a => { a.fr = []; a.n = 0; a.at = -1; }); pump(); }, { root: body, rootMargin: '60px' });
   const tick = ts => { if (!live()) return; if (on) { time += Math.min(0.1, (ts - (last || ts)) / 1000); tiles.forEach(a => { if (a.seen && a.u) draw(a); }); } last = ts; requestAnimationFrame(tick); };
   modal.onkeydown = null;
-  modal.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.pvMode) pvSetMode(b.dataset.pvMode, T); else if (b === play) { on = !on; say(); }
+  modal.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.pvMode) pvSetMode(b.dataset.pvMode, T); else if (b === play) { on = !on; say(); } else if (b.hasAttribute('data-pv-save')) { on = false; say(); pvSave(T); }
     else if (b.dataset.pvTile) { const x = T.grid[+b.dataset.pvTile], y = body.scrollTop; openStepPreview(x.plan, x.si, x.S, () => openPreviewGrid(T, y)); } };
   document.getElementById('motion-backdrop').classList.add('open'); modal.classList.add('open', 'pv-over', 'pv-wide'); say(); if (top) body.scrollTop = top; tiles.forEach(a => io.observe(a.el)); requestAnimationFrame(tick);
+}
+/* feat 994 — SAVE A PREVIEW as a video or a GIF, made on the device. pvScenes lays the preview out in time: the slides one after another, or the
+   grid up to nine tiles at a time. paint(sec) draws any moment. Only the scene being drawn keeps its pictures. The video is recorded as it plays
+   (MediaRecorder has no other way) and the recorder pauses while the next scene is drawn; a GIF is drawn frame by frame. */
+const PV_GRID_MAX = 9, PV_GIF_FRAMES = 300;
+function pvScenes(T, W) {
+  const H = Math.round(W * 1.15 / 2) * 2, top = Math.round(W * 0.1), foot = Math.round(W * 0.14), cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d', { willReadFrequently: true }), font = getComputedStyle(document.body).fontFamily || 'sans-serif';
+  const text = (str, x, y, size, color, max, bold) => { g.fillStyle = color; g.textAlign = 'center'; g.textBaseline = 'middle'; let z = size; do g.font = `${bold ? 700 : 400} ${z}px ${font}`; while (g.measureText(str).width > max && --z > size * 0.6); while (g.measureText(str).width > max && str.length > 4) str = str.slice(0, -2).trimEnd() + '…'; g.fillText(str, x, y); };
+  const sets = st => t.n('{n} set', '{n} sets', st.sets || 0, { n: st.sets || 0 }), pictures = (u, w, h) => { const spec = repStudioFor(u), R = rsTotal(spec), N = Math.max(12, Math.min(48, Math.round(R * 10))), fr = []; return { R, N, at: k => fr[k] || (fr[k] = pvFrame(spec, R, k, false, w, h, N)) }; };
+  const pages = T.grid ? Math.ceil(T.grid.length / PV_GRID_MAX) : 0, each = pages && Math.ceil(T.grid.length / pages);
+  const list = state.pvGrid && T.grid ? Array.from({ length: pages }, (_, p) => { const part = T.grid.slice(p * each, (p + 1) * each), cols = part.length < 3 ? part.length : part.length < 5 ? 2 : 3, rows = Math.ceil(part.length / cols), cap = Math.round(W * 0.06), w = Math.floor(Math.min(W / cols, ((H - top) / rows - cap) * 1.1)), h = Math.floor(w / 1.1), y0 = top + (H - top - rows * (h + cap)) / 2;
+      return { sec: 4, open: () => { const P = part.map(x => { const it = stepPreviewList(x.plan, x.si, x.S)[0]; return { name: it ? displayName(it.u) : optionLabel(x.plan.steps[x.si].options[0]), m: it && pictures(it.u, w, h) }; });
+        return async sec => { for (let i = 0; i < P.length; i++) { const x = (i % cols + 0.5) * W / cols, y = y0 + Math.floor(i / cols) * (h + cap), m = P[i].m, im = m && await m.at(Math.floor(sec / Math.min(4, m.R) % 1 * m.N)); if (im) g.drawImage(im, x - w / 2, y); text(P[i].name, x, y + h + cap / 2, W * 0.038, '#e9ebee', W / cols - 8, true); } }; } }; })
+    : T.slides.map(x => { if (x.card) return { sec: x.sec + 0.6, open: () => { const box = document.createElement('div'); if (x.acc) box.innerHTML = pvMapHtml(x.acc, x.top || T.top); const ims = Promise.all([...box.querySelectorAll('img')].map(async im => { try { await im.decode(); } catch (_) { return null; } return im; }));
+        return async () => { const A = (await ims).filter(Boolean), y = A.length ? H * 0.2 : H * 0.45, mh = H * 0.62, mw = mh * 300 / 564; text(x.card, W / 2, y, W * 0.065, '#fff', W * 0.9, true); text(x.sub || '', W / 2, y + W * 0.07, W * 0.036, '#cfd3da', W * 0.92); A.forEach((im, k) => g.drawImage(im, W / 2 + (k - 1) * mw + (k ? 6 : -6), H * 0.33, mw, mh)); }; } };
+      const it = stepPreviewList(x.plan, x.si, x.S)[0], st = x.plan.steps[x.si], R = it ? rsTotal(repStudioFor(it.u)) : x.sec, sp = Math.max(1, R / (x.sec * 1.25)), sec = it ? Math.max(1, Math.round(x.sec * sp / R)) * R / sp : 0;
+      return { sec, open: () => { const h = H - top - foot, w = Math.round(Math.min(W, h * 1.1)), m = pictures(it.u, w, Math.round(w / 1.1)), name = displayName(it.u); return async at => { const im = await m.at(Math.floor(at * sp / R % 1 * m.N)); if (im) g.drawImage(im, (W - w) / 2, top); text(name, W / 2, H - foot * 0.66, W * 0.045, '#fff', W * 0.94, true); text([x.name || st.head, sets(st)].filter(Boolean).join(' · '), W / 2, H - foot * 0.25, W * 0.032, '#cfd3da', W * 0.94); }; } }; }).filter(x => x.sec);
+  let from = 0; list.forEach(x => { x.from = from; from += x.sec; }); let cur = null, draw = null;
+  const paint = async sec => { const x = list.filter(y => y.from <= sec + 1e-6).pop() || list[0]; if (x !== cur) { cur = x; draw = x.open(); } g.fillStyle = '#1c1f24'; g.fillRect(0, 0, W, H); await draw(Math.max(0, sec - x.from)); text(T.title, W / 2, top / 2, W * 0.04, '#ffd84a', W * 0.94, true); };
+  return { cv, g, list, total: from, paint };
+}
+async function pvVideo(P, onProgress, stop) {
+  const mime = timelapseVideoMime(), stream = P.cv.captureStream(0), track = stream.getVideoTracks()[0], rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 2500000 }), parts = [], FPS = 15, n = ms => new Promise(f => setTimeout(f, ms));
+  rec.ondataavailable = e => { if (e.data && e.data.size) parts.push(e.data); }; const ended = new Promise((ok, no) => { rec.onstop = ok; rec.onerror = () => no(new Error('the recorder failed')); });
+  try { rec.start(); rec.pause();
+    for (const x of P.list) { const k = Math.max(1, Math.round(x.sec * FPS)); for (let i = 0; i < k; i++) { if (stop()) throw new Error('stopped'); await P.paint(x.from + i / k * x.sec); if (i % 3 === 0) await n(0); }   // its pictures first
+      await P.paint(x.from); rec.resume(); const t0 = performance.now(); for (;;) { if (stop()) throw new Error('stopped'); const at = (performance.now() - t0) / 1000; if (at >= x.sec) break; await P.paint(x.from + at); track.requestFrame(); onProgress((x.from + at) / P.total); await n(1000 / FPS); } rec.pause(); }
+    rec.stop(); await ended; } finally { if (rec.state !== 'inactive') rec.stop(); track.stop(); }
+  if (!parts.length) throw new Error('nothing was recorded'); return new Blob(parts, { type: mime });
+}
+function pvGif(P, onProgress, stop) { const sec = Math.min(60, P.total), n = Math.max(2, Math.min(PV_GIF_FRAMES, Math.round(sec * 10))); return rsGifMake(P.cv, P.g, n, i => P.paint(i / n * P.total), () => sec * 100 / n, onProgress, stop); }   // a minute and 300 frames at most, so a phone has the room
+function pvSave(T) {   // asks for the format in the same sheet, then makes the file there
+  const modal = document.getElementById('motion-modal'), len = pvScenes(T, 320).total, video = timelapseVideoSupported(), ext = video && timelapseVideoExt(timelapseVideoMime()), me = _pvTour = {}, stop = () => _pvTour !== me || !modal.classList.contains('open'); let url = null, file = null;
+  const time = n => t('{n} seconds', { n: Math.round(n) }), page = html => { modal.innerHTML = `<div class="media-head"><div class="media-title">${escapeHtml(T.title)}</div><button class="media-close" onclick="closeMotionCarousel()" aria-label="${escapeAttr(t('Close'))}">✕</button></div><div class="media-body rs-body pv-save">${html}</div>`; };
+  modal.classList.remove('pv-wide'); modal.onkeydown = null;
+  page(`<h3>${escapeHtml(t('Save this preview'))}</h3><p>${escapeHtml(t('It is made on this device and is not uploaded. Keep the app open until it is ready.'))}</p><div class="pv-steps">${video ? `<button type="button" class="choice-btn primary" data-pv-make="video">${escapeHtml(t('Video'))} (${ext.toUpperCase()}) · ${escapeHtml(time(len))}</button>` : ''}<button type="button" class="choice-btn" data-pv-make="gif">GIF · ${escapeHtml(time(Math.min(60, len)))}</button><button type="button" class="choice-btn" data-pv-back>${escapeHtml(t('Back to the preview'))}</button></div>`);
+  modal.onclick = async e => { const b = e.target.closest('button'); if (!b) return; if (b.hasAttribute('data-pv-back')) { openPreviewTour(T); if (url) URL.revokeObjectURL(url); } else if (b.dataset.pvMake) make(b.dataset.pvMake); else if (b.hasAttribute('data-pv-get')) downloadBlob(file, file.name);
+    else if (b.hasAttribute('data-pv-share')) try { await navigator.share({ files: [file], title: T.title }); } catch (x) { if (!x || x.name !== 'AbortError') downloadBlob(file, file.name); } };
+  modal.querySelector('[data-pv-make]').focus({ preventScroll: true });
+  const make = async kind => { const P = pvScenes(T, kind === 'video' ? 480 : 320), free = appFont.cloud && appFont.cloud.hold ? appFont.cloud.hold('saving a preview') : () => {};
+  page(`<div class="pv-out"></div><div class="rs-wprog" role="progressbar" aria-label="${escapeAttr(t('Save this preview'))}" aria-valuemin="0" aria-valuemax="100"><span style="width:0"></span></div><div class="pv-steps"><button type="button" class="choice-btn" data-pv-back>${escapeHtml(t('Cancel'))}</button></div>`);
+  const out = modal.querySelector('.pv-out'), bar = modal.querySelector('.rs-wprog'); out.appendChild(P.cv);
+  const say = k => { const v = Math.round(k * 100); bar.firstElementChild.style.width = v + '%'; bar.setAttribute('aria-valuenow', v); };
+  try { const blob = await (kind === 'video' ? pvVideo : pvGif)(P, say, stop); if (stop()) return; file = new File([blob], `${T.title.replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '').toLowerCase() || 'preview'}-${appFont.fmt.isoDate(new Date())}.${kind === 'video' ? ext : 'gif'}`, { type: blob.type.split(';')[0] }); url = URL.createObjectURL(file);
+    bar.remove(); out.innerHTML = kind === 'video' ? `<video src="${url}" controls loop muted playsinline></video>` : `<img src="${url}" alt="${escapeAttr(T.title)}">`; out.insertAdjacentHTML('beforeend', `<p>${escapeHtml(appFont.fmt.bytes ? appFont.fmt.bytes(file.size) : Math.round(file.size / 1024) + ' kB')}</p>`);
+    modal.querySelector('.pv-steps').innerHTML = `<button type="button" class="choice-btn primary" data-pv-get>${escapeHtml(t('Download'))}</button>${navigator.canShare && navigator.canShare({ files: [file] }) ? `<button type="button" class="choice-btn" data-pv-share>${escapeHtml(t('Share'))}</button>` : ''}<button type="button" class="choice-btn" data-pv-back>${escapeHtml(t('Back to the preview'))}</button>`;
+  } catch (e) { if (!stop()) { logWarn('Saving a preview failed: ' + (e && e.message)); openPreviewTour(T); toast(t('The preview could not be saved on this device.')); } } finally { free(); } };
 }
 function openPlanPreview(plan, S, whole, grid) {
   if (!plan) return; if (!S) plan = planShown(plan);   // feat 986
@@ -40412,14 +40462,12 @@ async function rsGifFrame(ctx, spec, t, views, cell, opt) {
     ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillRect(0, 0, views.length * W, fs * 1.9); ctx.fillStyle = '#f2f2f2'; ctx.textAlign = 'start'; ctx.fillText(opt.title || '', fs * 0.6, fs * 0.45, views.length * W * 0.62);
     ctx.textAlign = 'end'; ctx.fillStyle = '#ffd84a'; ctx.fillText(at.phase.label, views.length * W - fs * 0.6, fs * 0.45, views.length * W * 0.34); }
 }
-/* One GIF from one or more views side by side. onProgress(0–1). Returns a Blob. */
-async function rsGifBuild(spec, views, opt, onProgress) {
-  const wide = v => v === 'front' || v === 'back', W = opt.size, H = Math.round(W * 300 / (views.every(wide) ? 360 : 330));
-  const cv = document.createElement('canvas'); cv.width = W * views.length; cv.height = H; const ctx = cv.getContext('2d', { willReadFrequently: true });
-  const times = rsGifTimes(spec, opt.fps, opt.speed, views.includes('reel')), n = times.length;
+/* A GIF of n frames. paint(i) draws frame i on the canvas, delay(i) is its time in 1/100 s. onProgress(0–1); stop() true ends it with an error. */
+async function rsGifMake(cv, ctx, n, paint, delay, onProgress, stop) {
+  const H = cv.height, halt = () => { if (stop && stop()) throw new Error('stopped'); };
   // pass 1: the palette, from a sample of the frames
   const hist = new Uint32Array(32768), step = Math.max(1, Math.floor(n / 10));
-  for (let i = 0; i < n; i += step) { await rsGifFrame(ctx, spec, times[i][0], views, [W, H], opt); const d = ctx.getImageData(0, 0, cv.width, H).data;
+  for (let i = 0; i < n; i += step) { halt(); await paint(i); const d = ctx.getImageData(0, 0, cv.width, H).data;
     for (let q = 0; q < d.length; q += 8) hist[((d[q] >> 3) << 10) | ((d[q + 1] >> 3) << 5) | (d[q + 2] >> 3)]++;
     if (onProgress) onProgress(0.25 * i / n); }
   const bins = []; for (let i = 0; i < 32768; i++) if (hist[i]) bins.push(i); bins.sort((a, c) => hist[c] - hist[a]);
@@ -40431,13 +40479,19 @@ async function rsGifBuild(spec, views, opt, onProgress) {
     for (let j = 0; j < np; j++) { const dr = pal[j * 3] - c[0], dg = pal[j * 3 + 1] - c[1], db = pal[j * 3 + 2] - c[2], dd = dr * dr + dg * dg + db * db; if (dd < bd) { bd = dd; best = j; } } near[bin] = best; return best; };
   // pass 2: every frame, reduced to the palette
   const frames = [];
-  for (let i = 0; i < n; i++) { await rsGifFrame(ctx, spec, times[i][0], views, [W, H], opt); const d = ctx.getImageData(0, 0, cv.width, H).data, idx = new Uint8Array(cv.width * H);
+  for (let i = 0; i < n; i++) { halt(); await paint(i); const d = ctx.getImageData(0, 0, cv.width, H).data, idx = new Uint8Array(cv.width * H);
     for (let q = 0, k = 0; q < d.length; q += 4, k++) idx[k] = pick(((d[q] >> 3) << 10) | ((d[q + 1] >> 3) << 5) | (d[q + 2] >> 3));
-    frames.push({ idx, delay: times[i][1] }); if (onProgress) onProgress(0.25 + 0.7 * (i + 1) / n);
+    frames.push({ idx, delay: delay(i) }); if (onProgress) onProgress(0.25 + 0.7 * (i + 1) / n);
     if (i % 4 === 3) await new Promise(r => setTimeout(r, 0)); }
   let ideal = 0, used = 0; frames.forEach(f => { ideal += f.delay; const d = Math.max(2, Math.round(ideal - used)); f.delay = d; used += d; });   // rounding to 1/100 s must not stretch the loop
   const bytes = rsGifEncode(cv.width, H, frames, pal); if (onProgress) onProgress(1);
   return new Blob([bytes], { type: 'image/gif' });
+}
+/* One GIF from one or more views side by side. onProgress(0–1). Returns a Blob. */
+async function rsGifBuild(spec, views, opt, onProgress) {
+  const wide = v => v === 'front' || v === 'back', W = opt.size, H = Math.round(W * 300 / (views.every(wide) ? 360 : 330));
+  const cv = document.createElement('canvas'); cv.width = W * views.length; cv.height = H; const ctx = cv.getContext('2d', { willReadFrequently: true }), times = rsGifTimes(spec, opt.fps, opt.speed, views.includes('reel'));
+  return rsGifMake(cv, ctx, times.length, i => rsGifFrame(ctx, spec, times[i][0], views, [W, H], opt), i => times[i][1], onProgress);
 }
 const RS_GIF_VIEWS = [['side', 'Side'], ['three', '3D'], ['front', 'Front'], ['back', 'Back'], ['reel', 'Reel']];   // i18n-keys: Side | 3D | Front | Back | Reel
 function rsGifWizard(el) {
@@ -45866,8 +45920,8 @@ function setProgramDays(changes) {   // [[day, plan id or null]]; the pool is th
   const order = p.week ? [1, 2, 3, 4, 5, 6, 0].map(i => D[i]) : D, pool = [...new Set(order.filter(Boolean))]; if (pool.length) p.pool = pool;
   saveState(); return () => { state.program = was; saveState(); renderCurrentPage(); };
 }
-function programSwapPlans(cur) {   // what can stand on a day: the program's own, then favorites, the queue and plans of the same kind
-  const p = getProgram(), kind = cur && planCategory(cur), ids = [...(p.pool || []), ...Object.keys(state.favoritePlans || {}).filter(isFavPlan), ...planQueue().map(e => e.id), ...(kind ? (state.plans || []).filter(x => planCategory(x) === kind).slice(0, 20).map(x => x.id) : [])];
+function plansNear(cur, first) {   // plans to choose from beside this one: the first ones given, then favorites, the queue and plans of the same kind
+  const kind = cur && planCategory(cur), ids = [...first, ...Object.keys(state.favoritePlans || {}).filter(isFavPlan), ...planQueue().map(e => e.id), ...(kind ? (state.plans || []).filter(x => planCategory(x) === kind).slice(0, 20).map(x => x.id) : [])];
   return [...new Set(ids)].map(getPlan).filter(Boolean);
 }
 function openProgramDay(i, label) {
@@ -45876,7 +45930,7 @@ function openProgramDay(i, label) {
   choiceDialog({ title: label + ' · ' + what(i), choices: [...(plan ? [{ label: t('Start'), value: 'go', style: 'primary' }, { label: t('Preview'), value: 'see' }, { label: t('Open this plan'), value: 'open' }] : []), { label: plan ? t('Another plan for this day') : t('Put a plan on this day'), value: 'plan' }, { label: t('Swap with another day'), value: 'swap' }, ...(plan ? [{ label: t('Rest on this day'), value: 'rest' }] : []), { label: t('Cancel'), value: null }] }).then(v => {
     if (v === 'go') planUseForWorkout(plan.id); else if (v === 'see') openPlanPreview(plan); else if (v === 'open') openPlanView(plan.id);
     else if (v === 'rest') put([[i, null]], t('{day} is a rest day now', { day: label }));
-    else if (v === 'plan') choiceDialog({ title: label, list: true, choices: programSwapPlans(plan).map(x => ({ label: x.name + ' · ' + t('{n} min', { n: planMinutes(x) }), value: x.id, style: plan && x.id === plan.id ? 'primary' : '' })) }).then(id => { if (id && id !== D[i]) put([[i, id]], t('{day}: {plan}', { day: label, plan: getPlan(id).name })); });
+    else if (v === 'plan') choiceDialog({ title: label, list: true, choices: plansNear(plan, p.pool || []).map(x => ({ label: x.name + ' · ' + t('{n} min', { n: planMinutes(x) }), value: x.id, style: plan && x.id === plan.id ? 'primary' : '' })) }).then(id => { if (id && id !== D[i]) put([[i, id]], t('{day}: {plan}', { day: label, plan: getPlan(id).name })); });
     else if (v === 'swap') choiceDialog({ title: t('Swap with another day'), list: true, choices: (p.week ? dowOrder() : D.map((x, k) => k)).filter(k => k !== i).map(k => ({ label: name(k) + ' · ' + what(k), value: k })) }).then(k => { if (k != null) put([[i, D[k]], [k, D[i]]], t('The days have changed places')); });
   });
 }
@@ -46256,6 +46310,7 @@ function openPlanFull(id) { // feat 138/184 — open the plan editor as a page, 
   _plansEditId = id || null; _plansAddOptStep = null; _plansOptSearch = ''; _plansExecId = null; _plansExecSessionDate = null; _plansRevView = false; _plansViewMode = false; _plansDeepLink = true; navTo('plan-creator');
 }
 function openPlanView(id) { // feat 276 — open a plan in the read-only view
+  _plansCompare = null;
   _plansEditId = id || null; _plansAddOptStep = null; _plansOptSearch = ''; _plansExecId = null; _plansExecSessionDate = null; _plansRevView = false; _plansViewMode = true; _plansDeepLink = true; navTo('plan-creator');
 }
 // feat 145 — open the detailed Plan Execution View for a plan + a session (defaults to the active session).
@@ -46452,7 +46507,7 @@ function _renderPlansOverlayInner(body) {
   }
   const plan = _plansEditId ? getPlan(_plansEditId) : null;
   if (plan && _plansRevView) { renderPlanHistory(body, plan); return; } // feat 162 — revision history sub-view
-  if (plan && _plansViewMode) { renderPlanPage(body, plan); return; }   // feat 991
+  if (plan && _plansViewMode) { if (_plansCompare && _plansCompare[0] === plan.id) renderPlanCompare(body); else renderPlanPage(body, plan); return; }   // feat 991
   if (plan) { renderPlanEditor(body, plan); return; }
   renderPlansList(body); // feat 147 — categorized, searchable, filterable picker
 }
@@ -46878,10 +46933,33 @@ function _planExecStatsHtml(detail, plan) {
 /* feat 991 — THE PAGE OF A PLAN: what it is, one tap to start or preview it, every step as a tile, the muscles, what you need, your past
    runs, and everything you can do with it. It shows the plan as it will run, with its warm-up and stretches. */
 let _plansListY = 0;
-function planPageOpen(id) { if (!_plansEditId) _plansListY = window.scrollY; _plansEditId = id; _plansViewMode = true; _plansRevView = false; renderPlansOverlay(); window.scrollTo(0, 0); }
+let _plansCompare = null;   // feat 995 — the ids of the plans side by side, the one whose page it came from first
+function planPageOpen(id) { _plansCompare = null; if (!_plansEditId) _plansListY = window.scrollY; _plansEditId = id; _plansViewMode = true; _plansRevView = false; renderPlansOverlay(); window.scrollTo(0, 0); }
 function planNeeds(P) {   // the kinds of equipment of the exercises its tiles show
   const names = { barbell: t('Barbell'), dumbbell: t('Dumbbells'), kettlebell: t('Kettlebell'), cable: t('Cable station'), machine: t('Machines'), bodyweight: t('Bodyweight or bands') }, us = P.steps.map((st, i) => stepPick(P, i)).filter(Boolean);
   return Object.keys(names).filter(k => us.some(u => varMatchesEquip(u, k))).map(k => names[k]);
+}
+function planCompareAdd(ids) {
+  const at = getPlan(ids[0]), list = plansNear(at, [...planSiblings(at).map(p => p.id), ...(state.plans || []).filter(p => _planLastRunTs(p)).sort((a, b) => _planLastRunTs(b) - _planLastRunTs(a)).slice(0, 8).map(p => p.id)]).filter(p => !ids.includes(p.id)); if (!list.length) { toast(t('There is no other plan to compare with yet')); return; }
+  choiceDialog({ title: t('Compare with'), list: true, choices: list.map(p => ({ label: p.name + ' · ' + t('{n} min', { n: planMinutes(p) }), value: p.id })) }).then(id => { if (!id) return; _plansCompare = [...ids, id]; renderPlansOverlay(); window.scrollTo(0, 0); });
+}
+function renderPlanCompare(body) {   // two or three plans side by side
+  const L = _plansCompare.map(getPlan).filter(Boolean), S = L.map(planShown), vol = L.map(p => splitGroupVolume([p])), has = L.map((p, k) => new Map(S[k].steps.filter(st => !st.bookend).flatMap((st, i) => (st.options || []).map(o => [o.type === 'movement' ? 'm' + resolveFamilyId(o.familyId) : o.type === 'variation' ? 'm' + ((VAR_INDEX.get(o.uuid) || { family: {} }).family.id) : JSON.stringify(o), optionLabel(o)]))));
+  const row = (label, f, cls) => `<div class="cmp-k">${escapeHtml(label)}</div>` + L.map((p, k) => `<div class="cmp-v${cls ? ' ' + cls : ''}">${f(p, k)}</div>`).join(''), esc = x => escapeHtml(String(x));
+  const top = MUSCLE_GROUPS_MODEL.map(g => ({ label: g.label, v: vol.map(x => Math.round((x[g.group] || 0) * 2) / 2) })).filter(g => Math.max(...g.v) >= 1).sort((a, b) => Math.max(...b.v) - Math.max(...a.v)).slice(0, 12), most = Math.max(1, ...top.flatMap(g => g.v)), all = [...has[0]].filter(([k]) => has.every(m => m.has(k))).map(x => x[1]);
+  const only = k => [...new Set([...has[k]].filter(([id]) => has.every((m, j) => j === k || !m.has(id))).map(x => x[1]))];
+  body.innerHTML = `<div class="plan-page"><button class="drawer-btn" id="plan-back-btn">${escapeHtml(t('← Back to the plan'))}</button><h2 class="plan-page-name">${escapeHtml(t('Compare plans'))}</h2>
+    <div class="cmp" style="grid-template-columns:repeat(${L.length},minmax(0,1fr))">
+      ${L.map(p => `<div class="cmp-head"><button type="button" class="plan-tile" data-cmp-open="${escapeAttr(p.id)}"><span class="plan-pics" data-plan-pics="${escapeAttr(p.id)}" aria-hidden="true"></span><span class="plan-c-name">${escapeHtml(p.name)}</span></button></div>`).join('')}
+      ${row(t('Time'), p => esc(t('{n} min', { n: planMinutes(p) })))}${row(t('Sets'), (p, k) => esc(planTotalSets(S[k])))}${row(t('Effort'), p => esc(t('{n} of 5', { n: planIntensity(p) })))}${row(t('Heavy sets'), p => esc(p.steps.filter(st => st.load === 'heavy').reduce((n, st) => n + (st.sets || 0), 0)))}${row(t('Last done'), p => esc(planLastRunText(planLastRunInfo(p.id), true)), 'small')}
+      <h3>${escapeHtml(t('Sets for each muscle group'))}</h3>${top.map(g => row(g.label, (p, k) => `<b>${esc(appFont.fmt.number(g.v[k]))}</b><i style="width:${Math.round(g.v[k] / most * 100)}%"></i>`, 'bar' + '')).join('')}
+      <h3>${escapeHtml(t('What you need'))}</h3>${L.map((p, k) => `<div class="cmp-v small" data-cmp-need="${k}"></div>`).join('')}
+      <h3>${escapeHtml(t('Exercises'))}</h3>${all.length ? `<p class="cmp-all"><b>${escapeHtml(t('In all of them:'))}</b> ${escapeHtml([...new Set(all)].join(', '))}</p>` : ''}${row(t('Only in this plan'), (p, k) => only(k).map(x => `<span>${escapeHtml(x)}</span>`).join('') || '–', 'small list')}
+      ${L.map(p => `<button type="button" class="now-log" data-plan-use="${escapeAttr(p.id)}">${escapeHtml(t('Start'))}</button>`).join('')}${L.length > 2 ? L.map((p, k) => k ? `<button type="button" class="drawer-btn" data-cmp-drop="${k}">${escapeHtml(t('Remove'))}</button>` : '<span></span>').join('') : ''}</div>
+    ${L.length < 3 ? `<button type="button" class="drawer-btn cmp-add">${escapeHtml(t('Add a third plan'))}</button>` : ''}</div>`;
+  const ids = L.map(p => p.id), page = body.firstElementChild; body.querySelector('#plan-back-btn').onclick = () => planPageOpen(ids[0]); const add = body.querySelector('.cmp-add'); if (add) add.onclick = () => planCompareAdd(ids);
+  body.querySelectorAll('[data-cmp-open]').forEach(b => b.onclick = () => planPageOpen(b.dataset.cmpOpen)); body.querySelectorAll('[data-cmp-drop]').forEach(b => b.onclick = () => { _plansCompare = ids.filter((x, k) => k !== +b.dataset.cmpDrop); renderPlansOverlay(); }); body.querySelectorAll('[data-plan-use]').forEach(b => b.onclick = () => planUseForWorkout(b.dataset.planUse));
+  planPicsBind(body); setTimeout(() => { if (page.isConnected) page.querySelectorAll('[data-cmp-need]').forEach((el, k) => { el.innerHTML = planNeeds(S[k]).map(x => `<span>${escapeHtml(x)}</span>`).join('') || '–'; }); }, 50);
 }
 function renderPlanPage(body, plan) {
   ensurePlanRevisioned(plan); const P = planShown(plan), acc = planMuscleAcc(P), fav = isFavPlan(plan.id), qd = isQueuedPlan(plan.id), id = escapeAttr(plan.id), live = getActiveSession(), runs = (state.sessions || []).filter(s => s.planId === plan.id && s.endedAt).sort((a, b) => new Date(b.date) - new Date(a.date));
@@ -46892,7 +46970,7 @@ function renderPlanPage(body, plan) {
     <div class="plan-page-meta">${escapeHtml([planCategory(plan), t('{n} min', { n: planMinutes(plan) }), t.n('{n} set', '{n} sets', planTotalSets(P), { n: planTotalSets(P) }), t('effort {n} of 5', { n: planIntensity(plan) })].join(' · '))}<br>${escapeHtml(planLastRunText(planLastRunInfo(plan.id)))}</div>
     ${plan.desc ? `<p class="plan-page-desc" data-clamp="5">${escapeHtml(plan.desc)}</p>` : ''}
     <div class="plan-page-go"><button type="button" class="now-log" data-plan-use="${id}">${escapeHtml(live && !live.endedAt ? t('Use in this workout') : t('Start'))}</button>${planPreviewBtn(plan.id, 'drawer-btn')}</div>
-    <div class="plan-page-acts">${act(`data-fav-plan="${id}" aria-pressed="${fav}"`, fav ? t('★ Favorite') : t('☆ Favorite'))}${act(`data-queue-plan="${id}" aria-pressed="${qd}"`, qd ? t('Remove from queue') : t('Add to queue'))}${act('id="plan-ro-edit"', t('Edit'))}${act('id="plan-copy"', t('Copy'))}${act('id="plan-history-btn"', t('History'))}${plan.media ? act(`data-plan-media="${id}"`, t('Watch the video')) : ''}${act(`data-plan-del="${id}"`, t('Delete'), ' danger')}</div>
+    <div class="plan-page-acts">${act(`data-fav-plan="${id}" aria-pressed="${fav}"`, fav ? t('★ Favorite') : t('☆ Favorite'))}${act(`data-queue-plan="${id}" aria-pressed="${qd}"`, qd ? t('Remove from queue') : t('Add to queue'))}${act('id="plan-ro-edit"', t('Edit'))}${act('id="plan-copy"', t('Copy'))}${act('id="plan-history-btn"', t('History'))}${act('id="plan-compare"', t('Compare'))}${plan.media ? act(`data-plan-media="${id}"`, t('Watch the video')) : ''}${act(`data-plan-del="${id}"`, t('Delete'), ' danger')}</div>
     ${decaListsHtml(plan)}
     <h3>${t('Steps')}</h3>
     ${planPartsHtml(P, P.steps.map((st, i) => `<div class="pp-step">${stepPicHtml(P, i)}<b>${escapeHtml(st.options.length ? st.options.map(optionLabel).join(' / ') : t('No exercise yet'))}</b><span>${escapeHtml(t.n('{n} set', '{n} sets', st.sets || 0, { n: st.sets || 0 }))}${st.secs || st.bookend ? '' : ' · ' + escapeHtml({ heavy: t('heavy'), light: t('light') }[st.load] || t('moderate'))}</span>${st.desc ? `<small>${escapeHtml(st.desc)}</small>` : ''}</div>`), 'pp-steps', P.steps.findIndex(st => !st.bookend), () => true)}
@@ -46904,6 +46982,7 @@ function renderPlanPage(body, plan) {
   on('#plan-back-btn', () => { _plansEditId = null; _plansViewMode = false; renderPlansOverlay(); window.scrollTo(0, y); });
   on('[data-plan-use]', () => planUseForWorkout(plan.id)); on('[data-fav-plan]', () => { toggleFavPlan(plan.id); renderPlansOverlay(); }); on('[data-queue-plan]', () => { toggleQueuePlan(plan.id); renderPlansOverlay(); });
   on('#plan-ro-edit', () => { _plansViewMode = false; renderPlansOverlay(); window.scrollTo(0, 0); }); on('#plan-history-btn', () => { _plansRevView = true; renderPlansOverlay(); }); on('[data-plan-media]', () => openPlanMedia(plan.id));
+  on('#plan-compare', () => planCompareAdd([plan.id]));
   on('#plan-copy', () => { const c = { id: newUuid(), name: t('{name} (copy)', { name: plan.name }), desc: plan.desc || '', intensity: plan.intensity, minPct: plan.minPct, author: 'You', steps: _deepClone(plan.steps).map(st => ({ ...st, id: newUuid() })) }; state.plans.push(c); saveState(); planPageOpen(c.id); toast(t('Copied. This one is yours to change.')); });
   on('[data-plan-del]', e => { holdFirst(e.currentTarget).then(ok => { if (!ok) return; _plansEditId = null; _plansViewMode = false; deleteWithUndo('plan', plan.name, plan, () => { tombstonePlan(plan.id); state.plans = (state.plans || []).filter(x => x.id !== plan.id); }); renderPlansOverlay(); }); });
   body.querySelectorAll('[data-plan-run]').forEach(b => b.addEventListener('click', () => openPlanExecution(plan.id, b.dataset.planRun)));
@@ -63513,7 +63592,7 @@ document.addEventListener('keydown', e => {
 document.addEventListener('click', uiTapFeedback, true);
 
 // feat 53 — single source of truth for the build stamp; auto-rewritten by the .githooks pre-commit hook.
-const APP_BUILD = 'build 709 · 2027-01-02 14:57';
+const APP_BUILD = 'build 710 · 2027-01-02 16:05';
 
 /* ============================================================
    REST TIMER RUNTIME (feat 51) — global bar + 1s tick.
