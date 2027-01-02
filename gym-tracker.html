@@ -2664,7 +2664,7 @@ body.workout-active.on-workout-page .topbar-shortcut-row { display: flex; } /* f
   /* feat 255 — themed split picker */
   /* feat 456 — themed splits as a sortable table (was an auto-fill card grid) */
   .sp-themes { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; } .sp-theme { min-width: 0; } .sp-theme.active .plan-tile { border-color: var(--accent); background: var(--accent-bg); } .plan-pics.three { grid-template-columns: repeat(3, 1fr); aspect-ratio: 2.2; }
-  .pv-prog, #plan-exec-back, button.sp-c-chev { min-height: 44px; }
+  .pv-prog, #plan-exec-back, button.sp-c-chev, .sp-day-tap, .plan-new-row .drawer-btn { min-height: 44px; }
   .sp-change-btn { display: block; width: 100%; min-height: 48px; margin: 0 0 14px; } .sp-save, .sp-clear, .sp-use { min-height: 44px; } .sp-theme-search { min-height: 44px; }
   /* feat 283 — collapsible split-planner sections + themed-split search/filter */
   .sp-sec-head { cursor: pointer; -webkit-tap-highlight-color: transparent; user-select: none; }
@@ -3358,6 +3358,7 @@ body.workout-active.on-workout-page .topbar-shortcut-row { display: flex; } /* f
   .now-acts button { background: var(--bg3); border: 1px solid var(--border2); color: var(--text); padding: 6px; }
   .now-log { width: 100%; min-height: 52px; margin-top: 10px; font-size: 16px; background: var(--accent); color: var(--on-accent, #0a0a0a); border: 0; }
   .now-next { display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 10px; padding: 0; background: none; border: 0; color: var(--text2); text-align: start; } .now-next b { color: var(--text); } .now-next .step-pic { flex: none; }
+  @media (min-width: 700px) { .now-card { display: grid; grid-template-columns: 270px 1fr; column-gap: 16px; align-content: start; } .now-top { display: contents; } .now-fig { grid-row: 1 / span 6; align-self: start; } .now-card > :not(.now-top), .now-main { grid-column: 2; } .now-main { min-height: 0; } }
   body:has(.now-card) #trk-fab.empty { background: var(--bg2) !important; color: var(--accent-ink); border: 1px solid var(--accent-border); opacity: 1; }
   .cut-list { margin: 0 0 12px; padding: 0; list-style: none; font-size: 14px; max-height: 45vh; overflow: auto; } .cut-list li { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--border2); } .cut-list span { white-space: nowrap; color: var(--text2); }
   .pv-tile.done { opacity: .6; } .pv-tile.done b::before { content: '✓ '; color: var(--good-ink); } .pv-tile.current { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-border); }
@@ -63512,7 +63513,7 @@ document.addEventListener('keydown', e => {
 document.addEventListener('click', uiTapFeedback, true);
 
 // feat 53 — single source of truth for the build stamp; auto-rewritten by the .githooks pre-commit hook.
-const APP_BUILD = 'build 708 · 2027-01-02 14:36';
+const APP_BUILD = 'build 709 · 2027-01-02 14:57';
 
 /* ============================================================
    REST TIMER RUNTIME (feat 51) — global bar + 1s tick.

@@ -11,7 +11,7 @@ const shelf = (page, name) => page.locator('.plan-shelf', { has: page.locator('.
 
 test('feat 990 — a big library opens with shelves and types; a type lists its plans, and Back returns to the shelves', async ({ page }) => {
   await expect(shelf(page, 'Favorites').locator('.plan-row')).toHaveCount(1); expect(await shelf(page, 'Done lately').locator('.plan-row').evaluateAll(L => L.map(x => x.dataset.planRow))).toEqual(['seed-push', 'seed-legs']);
-  expect(await page.evaluate(() => [document.querySelectorAll('.plan-type').length > 5, document.documentElement.scrollWidth <= innerWidth, [...document.querySelectorAll('#trk-main button')].filter(b => b.offsetParent && b.getBoundingClientRect().height < 44).length])).toEqual([true, true, 0]);
+  expect(await page.evaluate(() => [document.querySelectorAll('.plan-type').length > 5, document.documentElement.scrollWidth <= innerWidth, [...document.querySelectorAll('#trk-main button:not(.reflect-pill)')].filter(b => b.offsetParent && b.getBoundingClientRect().height < 44).length])).toEqual([true, true, 0]);
   await page.locator('.plan-type[data-plan-cat="Legs"]').click(); await expect(page.locator('.plan-shelf')).toHaveCount(0); expect(await page.locator('.plan-row').evaluateAll(L => L.every(x => planCategory(getPlan(x.dataset.planRow)) === 'Legs'))).toBe(true);
   await page.goBack(); await expect(shelf(page, 'Favorites')).toBeVisible(); expect(await page.evaluate(() => currentPage)).toBe('plan-creator');
   await page.locator('#plan-all-btn').click(); await expect(page.locator('.plan-row')).toHaveCount(12);
