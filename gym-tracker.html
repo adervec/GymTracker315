@@ -3339,6 +3339,15 @@ body.workout-active.on-workout-page .topbar-shortcut-row { display: flex; } /* f
   .plan-steps { display: flex; flex-direction: column; gap: 5px; }
   .plan-step { padding: 6px 8px; border-radius: 7px; background: var(--bg3); border: 1px solid transparent; cursor: pointer; }
   .plan-step:hover { border-color: var(--border2); }
+  .plan-step:has(> .step-pic) { display: flex; gap: 10px; align-items: flex-start; } .plan-step-body { flex: 1; min-width: 0; }   /* feat 982 */
+  .step-pic { position: relative; flex: none; width: 62px; height: 56px; padding: 0; border: 1px solid var(--border2); border-radius: 8px; overflow: hidden; background: #1c1f24; cursor: pointer; }
+  .step-pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .step-pic::after { content: '▶'; position: absolute; inset-inline-end: 2px; bottom: 2px; font-size: 9px; line-height: 15px; width: 15px; text-align: center; border-radius: 4px; background: rgba(0,0,0,.6); color: #fff; }
+  .pv-ex { display: flex; align-items: center; gap: 8px; margin-top: 10px; } .pv-name { flex: 1; min-width: 0; text-align: center; }
+  .pv-name b { display: block; font-size: 15px; color: var(--text); } .pv-name span { font-size: 12px; color: var(--text3); }
+  .pv-arrow { flex: none; width: 44px; height: 44px; font: inherit; font-size: 24px; line-height: 1; border-radius: 10px; border: 1px solid var(--border2); background: var(--bg3); color: var(--text); cursor: pointer; }
+  .pv-dose { font-size: 13px; font-weight: 600; color: var(--text2); margin-top: 8px; } .pv-none { padding: 40px 10px; text-align: center; color: var(--text3); }
+  .pv-use { width: 100%; margin-top: 12px; } .pv-steps { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; } .pv-steps button:disabled { opacity: .4; }
   .plan-step.current { border-color: var(--accent-border); background: var(--accent-bg); }
   .plan-step.done { opacity: 0.6; }
   .plan-step-top { display: flex; align-items: center; gap: 8px; margin-bottom: 3px; }
@@ -39989,27 +39998,27 @@ function rsKeyView(spec, keys) {
   let along = 0, across = 0; P.forEach(Q => Q.forEach((q, i) => { const a = P[0][i]; along = Math.max(along, Math.hypot(q[0] - a[0], q[1] - a[1])); across = Math.max(across, Math.abs((q[2] || 0) - (a[2] || 0))); }));
   return across > 2 * along ? 'three' : 'side';
 }
-function repStudioHtml(uuid) {
+function repStudioHtml(uuid, lite) {   // lite (feat 982): the stage and its controls only
   const info = VAR_INDEX.get(uuid), spec = repStudioFor(uuid); if (!spec) return '';
   const T = rsTotal(spec), keys = rsKeyTimes(spec), kv = rsKeyView(spec, keys), load = rsLoadText(spec);
   let acc = 0; const ticks = spec.phases.map(p => { acc += p.sec; return acc; }).slice(0, -1).map(x => `<i style="inset-inline-start:${(x / T * 100).toFixed(2)}%"></i>`).join('');
   const lg = (cls, label) => `<span class="rs-lg"><i class="${cls}"></i>${label}</span>`;
   return `<div class="rs" data-rs="${escapeAttr(info.variation.id)}" data-view="${spec.view0 || 'three'}" data-playing="1" data-speed="1">
     <div class="rs-top"><div class="rs-seg" role="group" aria-label="${escapeAttr(t('View'))}">${[['side', t('Side')], ['three', t('3D')], ['front', t('Front')], ['back', t('Back')], ['reel', t('Reel')]].map(([v, l]) => `<button type="button" class="${v === (spec.view0 || 'three') ? 'active' : ''}" data-rs-view="${v}">${l}</button>`).join('')}</div>
-      <div class="rs-seg" role="group" aria-label="${escapeAttr(t('Figure'))}">${[['m', t('Male')], ['f', t('Female')]].map(([v, l]) => `<button type="button" class="${v === rsFigure() ? 'active' : ''}" data-rs-fig="${v}">${l}</button>`).join('')}</div>
+      ${lite ? '' : `<div class="rs-seg" role="group" aria-label="${escapeAttr(t('Figure'))}">${[['m', t('Male')], ['f', t('Female')]].map(([v, l]) => `<button type="button" class="${v === rsFigure() ? 'active' : ''}" data-rs-fig="${v}">${l}</button>`).join('')}</div>`}
       <button type="button" class="rs-speed" data-rs-speed title="${escapeAttr(t('Playback speed'))}">1×</button>
-      <button type="button" class="rs-speed rs-av-btn" data-rs-av aria-expanded="false" title="${escapeAttr(t('Skin, hair and hat'))}">🎨 ${t('Look')}</button>
-      <button type="button" class="rs-speed rs-flt-btn" data-rs-flt aria-haspopup="dialog" title="${escapeAttr(t('Filter'))}">◐ ${escapeHtml(rsFilter() === 'none' ? t('Filter') : t(RS_FILTER_LABEL[rsFilter()]))}</button></div>
+      ${lite ? '' : `<button type="button" class="rs-speed rs-av-btn" data-rs-av aria-expanded="false" title="${escapeAttr(t('Skin, hair and hat'))}">🎨 ${t('Look')}</button>
+      <button type="button" class="rs-speed rs-flt-btn" data-rs-flt aria-haspopup="dialog" title="${escapeAttr(t('Filter'))}">◐ ${escapeHtml(rsFilter() === 'none' ? t('Filter') : t(RS_FILTER_LABEL[rsFilter()]))}</button>`}</div>
     <div class="rs-stage" aria-live="off"></div>
-    <div class="rs-av" data-rs-avp hidden></div>
-    <div class="rs-legend">${lg('lg-man', t('Lifter'))}${lg('lg-muscle', t('Working muscle'))}${spec.rig && (spec.equip === 'none' || spec.equip === 'machine') ? '' : lg('lg-bar', t('Bar')) + lg('lg-plate', t('Weight'))}${(spec.face || spec.hcu ? spec.fthings || spec.hthings : spec.rack || spec.equip === 'cable' || spec.equip === 'machine' || spec.props) ? lg('lg-machine', t('Equipment')) : ''}${spec.noPath ? '' : lg('lg-path', spec.rig && spec.equip !== 'barbell' ? t('Path') : t('Bar path'))}</div>
+    ${lite ? '' : `<div class="rs-av" data-rs-avp hidden></div>
+    <div class="rs-legend">${lg('lg-man', t('Lifter'))}${lg('lg-muscle', t('Working muscle'))}${spec.rig && (spec.equip === 'none' || spec.equip === 'machine') ? '' : lg('lg-bar', t('Bar')) + lg('lg-plate', t('Weight'))}${(spec.face || spec.hcu ? spec.fthings || spec.hthings : spec.rack || spec.equip === 'cable' || spec.equip === 'machine' || spec.props) ? lg('lg-machine', t('Equipment')) : ''}${spec.noPath ? '' : lg('lg-path', spec.rig && spec.equip !== 'barbell' ? t('Path') : t('Bar path'))}</div>`}
     <div class="rs-ctl"><button type="button" class="rs-play" data-rs-play aria-label="${escapeAttr(t('Pause'))}">⏸</button>
       <div class="rs-bar" data-rs-bar role="slider" tabindex="0" aria-label="${escapeAttr(t('Position in the rep'))}" aria-valuemin="0" aria-valuemax="${T.toFixed(1)}" aria-valuenow="0"><span class="rs-fill"></span>${ticks}</div>
-      <span class="rs-time" data-rs-time></span></div>
+      <span class="rs-time" data-rs-time></span></div>${lite ? '' : `
     <div class="rs-phases">${spec.phases.map((p, i, P) => i && P[i - 1].cue === p.cue ? '' : `<button type="button" class="rs-ph" data-rs-phase="${i}"><b>${escapeHtml(p.label)}</b><span>${escapeHtml(p.cue)}</span><i>${P.slice(i).reduce((a, q) => a[1] && q.cue === p.cue ? [a[0] + q.sec, true] : [a[0], false], [0, true])[0].toFixed(1)} s</i></button>`).join('')}</div>
     <div class="rs-keys">${[t('Start'), t('Middle'), t('End')].map((l, i) => `<button type="button" class="rs-key" data-rs-key="${keys[i].toFixed(3)}"><span class="rs-key-svg">${rsStageSvg(spec, keys[i], kv, { noPath: true })}</span><span>${l}</span></button>`).join('')}</div>
     <div class="rs-note"><span>${load ? t('One rep at a medium-heavy load ({load}): {sec} s.', { load, sec: T.toFixed(1) }) : t('One rep: {sec} s.', { sec: T.toFixed(1) })}</span><button type="button" class="rs-gif" data-rs-gif>🎞 ${t('Export as a GIF')}</button></div>
-    <div class="rs-wiz" hidden></div>
+    <div class="rs-wiz" hidden></div>`}
   </div>`;
 }
 // paint one player at its own time; called by the loop and after every control
@@ -40137,7 +40146,7 @@ function rsBind(root) {
     ['pointerup', 'pointercancel'].forEach(ev => bar.addEventListener(ev, () => { bar._drag = false; }));
     bar.addEventListener('keydown', e => { if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return; e.preventDefault(); el._rsT = _rsClamp((el._rsT % T) + (e.key === 'ArrowRight' ? 0.1 : -0.1), 0, T - 0.001); rsSetPlaying(el, false); rsPaint(el); });
     el.querySelectorAll('[data-rs-phase]').forEach(b => b.addEventListener('click', () => { let acc = 0; for (let i = 0; i < +b.dataset.rsPhase; i++) acc += spec.phases[i].sec; el._rsT = acc + 0.001; rsSetPlaying(el, false); rsPaint(el); }));
-    el.querySelector('[data-rs-gif]').addEventListener('click', () => { const h = el.querySelector('.rs-wiz'); if (!h.hidden) { h.hidden = true; return; } if (el._gif && !el._gif.busy) el._gif.step = 1; rsGifWizard(el); h.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
+    el.querySelector('[data-rs-gif]')?.addEventListener('click', () => { const h = el.querySelector('.rs-wiz'); if (!h.hidden) { h.hidden = true; return; } if (el._gif && !el._gif.busy) el._gif.step = 1; rsGifWizard(el); h.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
     el.querySelectorAll('[data-rs-key]').forEach(b => b.addEventListener('click', () => { el._rsT = +b.dataset.rsKey; rsSetPlaying(el, false); rsPaint(el); }));
     rsPaint(el);
   });
@@ -40151,6 +40160,78 @@ function openRepStudio(uuid) {
     <div class="media-body rs-body">${repStudioHtml(uuid)}</div>`;
   document.getElementById('motion-backdrop').classList.add('open'); modal.classList.add('open');
   rsBind(modal);
+}
+/* ============================================================
+   feat 982 — STEP PREVIEW. Every plan step shows a small still of its move, and a tap plays it. A step that allows several
+   exercises shows the one logged in this workout, else the coach's choice, and the arrows go through the others in the
+   coach's order. The stills are drawn one at a time, only when they come into view, and kept; they are images, so a plan
+   of fifty steps adds fifty elements and not fifty figures.
+   ============================================================ */
+const _pvStills = new Map(), _pvPicks = new Map(); let _pvMaps = null;
+function rsStill(uuid) {
+  const spec = repStudioFor(uuid); if (!spec) return '';
+  const fig = rsFigure(), key = [uuid, fig, JSON.stringify(rsLook(fig)), rsFilter(), state.rsFitAnim ? JSON.stringify(rsBuild(fig)) : ''].join('|'); let u = _pvStills.get(key);
+  if (!u) { const k = rsKeyTimes(spec); if (_pvStills.size > 300) _pvStills.clear();
+    _pvStills.set(key, u = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(rsStageSvg(spec, k[1], spec.view0 && spec.view0 !== 'reel' ? spec.view0 : 'three', { noPath: true }).replace('<svg ', '<svg width="330" height="300" '))); }
+  return u;
+}
+// the exercises of a step, in the order they are offered: [{ u, why }]; S is the workout the plan is run in, or nothing
+function stepPreviewList(plan, si, S) {
+  const step = plan.steps[si], set = step ? stepQualifyingVarSet(step) : new Set(); if (!set.size) return [];
+  if (!_pvMaps || Date.now() - _pvMaps.at > 5000 || _pvMaps.of !== state.sessions) _pvMaps = { at: Date.now(), of: state.sessions, touch: buildTouchMap(), trend: buildVarTrendMap(), lastVar: buildFamilyLastVarMap(), vul: buildVulnerableRecordSet() };
+  const rows = FAMILIES.map(f => ({ family: f, variations: f.variations.filter(v => set.has(v.uuid) && listedAtHome(f, v)) })), own = new Set(rows.flatMap(r => r.variations.map(v => v.uuid)));   // as the picker lists them, so both show the same coach's choice
+  rows.forEach(r => { r.secondaryVars = secondaryVarsForFamily(r.family.id).filter(x => set.has(x.uuid) && !own.has(x.uuid) && VAR_INDEX.has(x.uuid)).map(x => ({ v: VAR_INDEX.get(x.uuid).variation, i: VAR_INDEX.get(x.uuid) })).filter(x => varVisibleInPicker(x.i.family, x.v)); });
+  const A = S ? planStepAllocation(S, plan) : null, out = [], seen = new Set(), add = (u, why) => { if (u && !seen.has(u) && seen.add(u)) out.push({ u, why }); };
+  if (A && A.savedBy) A.savedEx.forEach((ex, k) => { if (A.savedBy[si][k] > 0) add(ex.varUuid, 'done'); });
+  (coachChoiceForStep(rows, _pvMaps, 1e9, { plan, si, S }) || []).forEach((c, i) => add(c.v.uuid, i ? '' : 'coach'));
+  rows.forEach(r => r.variations.concat(r.secondaryVars.map(x => x.v)).forEach(v => add(v.uuid, '')));
+  if (!out.length) set.forEach(u => add(standIn(u), ''));   // nothing of it in this gym: the plan still means something
+  return out.filter(x => repStudioFor(x.u));
+}
+const _pvKey = (plan, i, S) => plan.id + '|' + i + '|' + (S ? 1 : 0);
+function stepPicHtml(plan, i, S) {
+  if (!((plan.steps[i] || {}).options || []).length) return '';
+  const c = _pvPicks.get(_pvKey(plan, i, S));   // what it showed last, at once; stepPicBind looks whether it still holds
+  return `<button type="button" class="step-pic" data-step-pic="${i}" aria-label="${escapeAttr(t('Preview of step {n}', { n: i + 1 }))}"><img alt="" width="62" height="56" src="${c && rsStill(c.u) || GEAR_BLANK}"></button>`;
+}
+function stepPicBind(root, plan, S) {
+  const all = plan ? [...root.querySelectorAll('[data-step-pic]')] : []; if (!all.length) return;
+  const done = S ? S.exercises.map(x => x.varUuid + (x.sets || []).length).join() : '', gym = (getActiveGym() || {}).id || '', q = []; let busy = false;
+  const paint = b => { const i = +b.dataset.stepPic, key = _pvKey(plan, i, S), sig = JSON.stringify([plan.steps[i], done, gym]); let c = _pvPicks.get(key);
+    if (!c || c.sig !== sig) { const p = stepPreviewList(plan, i, S)[0]; if (!p) { b.remove(); return; } _pvPicks.set(key, c = { u: p.u, sig }); }
+    const im = b.firstElementChild, src = rsStill(c.u); if (im.getAttribute('src') !== src) im.src = src; };
+  const next = () => { const b = q.shift(); if (!b) { busy = false; return; } if (b.isConnected) paint(b); setTimeout(next, 0); };   // one at a time, so a tap never waits for a screenful
+  const ask = b => { q.push(b); if (!busy) { busy = true; setTimeout(next, 0); } };
+  all.forEach(b => b.addEventListener('click', e => { e.stopPropagation(); openStepPreview(plan, +b.dataset.stepPic, S); }));
+  if (typeof IntersectionObserver !== 'function') { all.forEach(ask); return; }
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); ask(e.target); } }), { rootMargin: '200px' }); all.forEach(b => io.observe(b));
+}
+function openStepPreview(plan, si, S) {
+  const modal = document.getElementById('motion-modal'); let i = si, k = 0, list = []; if (!modal) return;
+  const still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches, N = plan.steps.length;
+  const go = (n, x) => { if (n !== i || !x) { i = n; list = stepPreviewList(plan, i, S); } k = x || 0; draw(); };
+  const draw = () => {
+    const st = plan.steps[i], it = list[k], was = modal.contains(document.activeElement) && document.activeElement.dataset.pv, n = list.length;
+    const tag = !it ? '' : it.why === 'done' ? t('Done in this workout') : it.why === 'coach' ? t('🧠 Coach\'s choice') : '', load = { light: t('Light load'), moderate: t('Moderate load'), heavy: t('Heavy load') }[st.load || 'moderate'] || '';
+    const arrow = (pv, label, ch, off) => `<button type="button" class="pv-arrow" data-pv="${pv}" aria-label="${escapeAttr(label)}"${off ? ' disabled' : ''}>${ch}</button>`;
+    modal.innerHTML = `<div class="media-head"><div class="media-title">${escapeHtml(t('Step {a} of {b}', { a: i + 1, b: N }))} · ${escapeHtml(plan.name)}</div>
+        <button class="media-close" onclick="closeMotionCarousel()" aria-label="${escapeAttr(t('Close'))}">✕</button></div>
+      <div class="media-body rs-body">
+        ${it ? repStudioHtml(it.u, true) : `<div class="pv-none">${t('There is no animation for this step yet.')}</div>`}
+        ${it ? `<div class="pv-ex">${n > 1 ? arrow('px', t('Previous exercise'), '‹') : ''}<div class="pv-name" aria-live="polite"><b>${escapeHtml(displayName(it.u))}</b><span>${[tag, n > 1 ? t('{n} of {N}', { n: k + 1, N: n }) : ''].filter(Boolean).map(escapeHtml).join(' · ')}</span></div>${n > 1 ? arrow('nx', t('Next exercise'), '›') : ''}</div>` : ''}
+        <div class="pv-dose">${escapeHtml(t.n('{n} set', '{n} sets', st.sets || 0, { n: st.sets || 0 }))} · ${escapeHtml(load)}</div>
+        ${st.desc ? `<div class="plan-step-desc">${escapeHtml(st.desc)}</div>` : ''}
+        ${S && it ? `<button type="button" class="choice-btn primary pv-use" data-pv="use">${t('Use this one')}</button>` : ''}
+        ${N > 1 ? `<div class="pv-steps"><button type="button" class="choice-btn" data-pv="ps"${i ? '' : ' disabled'}>‹ ${t('Previous step')}</button><button type="button" class="choice-btn" data-pv="ns"${i < N - 1 ? '' : ' disabled'}>${t('Next step')} ›</button></div>` : ''}
+      </div>`;
+    modal.onclick = e => { const b = e.target.closest('[data-pv]'); if (!b) return;
+      ({ px: () => go(i, (k + n - 1) % n), nx: () => go(i, (k + 1) % n), ps: () => go(i - 1), ns: () => go(i + 1), use: () => { closeMotionCarousel(); startExerciseFromPlanOption({ type: 'variation', uuid: it.u }, st.load, i); } })[b.dataset.pv](); };
+    rsBind(modal);
+    const el = modal.querySelector('.rs'); if (el && still) { el._rsT = rsKeyTimes(repStudioFor(it.u))[1]; rsSetPlaying(el, false); rsPaint(el); }
+    if (was) (modal.querySelector(`[data-pv="${was}"]:not(:disabled)`) || modal.querySelector('.media-close')).focus({ preventScroll: true });
+  };
+  go(si);
+  document.getElementById('motion-backdrop').classList.add('open'); modal.classList.add('open');
 }
 /* ============================================================
    feat 625 — EXPORT AN ANIMATION AS A GIF. A three-step wizard on every player: which views (and whether each gets
@@ -46643,7 +46724,7 @@ function renderPlanEditor(body, plan) {
           <button data-step-down="${i}" ${i===plan.steps.length-1?'disabled':''}>↓</button>
           <button data-step-del="${i}" class="danger">✕</button>
         </div></div>
-      <div class="plan-edit-opts">
+      <div class="plan-edit-opts">${stepPicHtml(plan, i)}
         ${st.options.map((o, oi) => `<span class="plan-edit-opt">${escapeHtml(optionLabel(o))}<button data-opt-del="${i}:${oi}" aria-label="${escapeAttr(t('remove'))}">×</button></span>`).join('')}
         <button class="plan-edit-add-opt" data-add-opt="${i}">${t('+ exercise')}</button>
       </div>
@@ -46659,6 +46740,7 @@ function renderPlanEditor(body, plan) {
 }
 function bindPlanEditor(body, plan) {
   const ro = !!_plansViewMode; // feat 276
+  stepPicBind(body, plan);   // feat 982
   // feat 571 — every edit stamps the draft, so a sync keeps the newer draft instead of the cloud's older copy
   const save = () => { plan.draftAt = new Date().toISOString(); saveState(); };
   let _typeT = null; const typed = () => { plan.draftAt = new Date().toISOString(); clearTimeout(_typeT); _typeT = setTimeout(() => saveState(), 700); };
@@ -46907,11 +46989,11 @@ function renderPlanGuide(session) {
     const dupBadge = dups[i] ? `<span class="plan-step-dup" title="One exercise can cover steps ${[i + 1].concat(dups[i].map(j => j + 1)).sort((a, b) => a - b).join(' & ')}. Each step still needs its own sets">${t('⧉ with {p1}', { p1: (dups[i].map(j => j + 1).join(', ')) })}</span>` : ''; // feat 213
     const skipped = stepIsSkipped(session, st); // feat 214 — skipped = sent to the back of the queue, not removed
     const skipBtn = (!s.done && st.id) ? `<button class="plan-step-skip" data-plan-skip="${i}" title="${skipped ? 'Undo the skip: this step goes back to its place' : 'Skip for now, for example when the station is busy. The step moves to the end and stays in the plan'}">${skipped ? '↩' : '⏭'}</button>` : '';
-    return `<div class="plan-step ${cls}${skipped ? ' skipped' : ''}" data-plan-step-idx="${i}">
+    return `<div class="plan-step ${cls}${skipped ? ' skipped' : ''}" data-plan-step-idx="${i}">${stepPicHtml(plan, i, session)}<div class="plan-step-body">
       <div class="plan-step-top"><span class="plan-step-num">${cls === 'done' ? '✓' : (i+1)}</span>${st.bookend === 'finisher' ? `<span class="plan-step-skiptag">${t('finisher · optional')}</span>` : ''}${setsBadge}${loadBadge}${effortBadge}${dupBadge}${skipped ? '<span class="plan-step-skiptag">skipped, now at the end</span>' : ''}${skipBtn}${impossible ? `<span class="plan-step-warn" title="${escapeAttr(t('No option is available in the current gym'))}">⚠ gym</span>` : ''}</div>
       <div class="plan-step-opts">${opts || '<span style="color:var(--text3);font-size:12px;">(no exercises)</span>'}</div>
       ${st.desc ? `<div class="plan-step-desc">${escapeHtml(st.desc)}</div>` : ''}
-    </div>`;
+    </div></div>`;
   });
   // feat 111 — comparison to prior runs of this plan (either may be absent / the same workout)
   const exec = findPlanExecutions(plan.id, session.id, session.planRev); // feat 162 — same-revision only
@@ -47298,6 +47380,7 @@ function exHistoryPreviewHtml(varUuid, subUuid) {
 // session. All selectors are guarded, so calling this on a container without a plan card is a harmless no-op.
 function bindPlanGuide(main) {
   if (!main) return;
+  stepPicBind(main, getActivePlan(), getActiveSession());   // feat 982
   main.querySelector('#plan-collapse-toggle')?.addEventListener('click', togglePlanCollapsed); // feat 127
   main.querySelector('#plan-show-all')?.addEventListener('click', togglePlanCollapsed); // feat 598
   main.querySelector('#plan-collapse-toggle')?.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); togglePlanCollapsed(); } });
@@ -59089,16 +59172,16 @@ function stepWordFit(step, list) {
   if (top > 0) rows.forEach(r => { if (r.fit > 0) out.set(r.u, r.fit / Math.max(top, 2.5)); });
   return out;
 }
-function coachChoiceForStep(results, maps, n = 1) {
-  if (modalState.planStepFilter == null) return null;
-  const plan = getActivePlan(), step = plan && plan.steps[modalState.planStepFilter]; if (!step) return null;
+function coachChoiceForStep(results, maps, n = 1, on) {   // on (feat 982): { plan, si, S }, a step of any plan, with the workout it belongs to or none; else the step the picker is on
+  on = on || { plan: getActivePlan(), si: modalState.planStepFilter, S: getActiveSession() };
+  const { plan, si, S } = on, step = plan && si != null && plan.steps[si]; if (!step) return null;
   const cand = [];
   results.forEach(r => { r.variations.forEach(v => v.uuid && cand.push({ v, fam: r.family }));
     (r.secondaryVars || []).forEach(sv => { const i = VAR_INDEX.get(sv.v.uuid); if (i) cand.push({ v: sv.v, fam: i.family }); }); });
   const seen = new Set(), list = cand.filter(c => !seen.has(c.v.uuid) && seen.add(c.v.uuid));
   if (list.length < 2) return null;
   // feat 980 — an exercise of this workout again only when its sets would count here, or the same step was asked for ever
-  const S = getActiveSession(), si = modalState.planStepFilter, had = S ? planStepAllocation(S, plan).saved[si] : 0;
+  const had = S ? planStepAllocation(S, plan).saved[si] : 0;
   const fits = list.filter(c => { const e = S && S.exercises.find(x => x.varUuid === c.v.uuid && !x.cardio); return !e || planStepAllocation({ ...S, exercises: S.exercises.map(x => x === e ? { ...e, sets: [...e.sets, ...Array(step.sets || 1).fill({ ts: new Date().toISOString() })] } : x) }, plan).saved[si] > had; });
   const named = fits.filter(c => stepNames(step, c.v.uuid));   // feat 980 — a step that names exercises is meant for one of them
   const cut90 = Date.now() - 90 * 864e5, load = step.load || 'moderate', pool = named.length ? named : fits;
@@ -63177,7 +63260,7 @@ document.addEventListener('keydown', e => {
 document.addEventListener('click', uiTapFeedback, true);
 
 // feat 53 — single source of truth for the build stamp; auto-rewritten by the .githooks pre-commit hook.
-const APP_BUILD = 'build 696 · 2027-01-01 09:44';
+const APP_BUILD = 'build 697 · 2027-01-01 21:47';
 
 /* ============================================================
    REST TIMER RUNTIME (feat 51) — global bar + 1s tick.

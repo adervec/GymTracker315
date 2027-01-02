@@ -2874,6 +2874,13 @@ They share variation **UUIDs**.
   - a light or easy step: −0.8 for an advanced exercise; a static hold the step does not ask for: −0.8;
   - the same step a second time in a plan: −2 for an exercise already done today.
 
+- **Step preview (feat 982, `openStepPreview`, `stepPicHtml`, `stepPicBind`).** Every step in the plan guide, the read-only
+  view and the editor has a still of its move (`rsStill`: the middle of the rep, an SVG in an `<img>`, kept per exercise and
+  figure). Stills are drawn one at a time and only when they come near the screen. The player is the 3D player without its
+  extras (`repStudioHtml(uuid, true)`) in the motion sheet. Order of the exercises (`stepPreviewList`): logged in this
+  workout for this step, the coach's order, the rest. It builds its list the way the picker does, so the two always agree on
+  the coach's choice. `coachChoiceForStep` takes any plan through its fourth argument. With reduced motion it opens paused.
+
   Settings offers 1, 2 or 3 choices (`planDefaults.coachChoices`, 1 by default), the best one first.
 
   The row is styled like Your usual (`.usual`), so 🎲 never draws it. Hand-weighted, a ponytail note says so.

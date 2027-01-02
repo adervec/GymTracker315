@@ -2,6 +2,13 @@
  {
   "date": "2027-01-01",
   "items": [
+   "Every step of a plan now has a small picture of its move. Tap it and the move plays, with the sets, the load and the note of the step below it.",
+   "When a step allows several exercises, the preview starts with the one you logged in this workout, or else with the coach's choice. The arrows show the others, and “Use this one” opens the exercise you see for logging."
+  ]
+ },
+ {
+  "date": "2027-01-01",
+  "items": [
    "The coach's choice now reads what the step of your plan says. A step that asks for pistol squats or a lying hamstring curl gets that exercise first. When a plan has the same step twice, the second one gets a different exercise, and a light step no longer gets a very hard one such as a Nordic curl.",
    "The coach can suggest up to three exercises for a step. Choose 1, 2 or 3 in Settings, under the cool-down block. It stays at 1 until you change it."
   ]
