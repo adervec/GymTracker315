@@ -44382,9 +44382,15 @@ function _withBookends(plan, b) {   // the side it does not bring comes from the
 }
 // feat 398 — half/double a plan's volume for this execution by scaling every step's set count (min 1). Bookends are
 // added AFTER scaling so the warm-up / cool-down stay fixed. Applied at every session→plan resolution (HUD + scoring).
+// feat 984 — the volume is for the lifts: stretching, rolling, breathing, face and eye drills keep their sets wherever they stand in
+// the plan, unless they are at least half of it (a stretching plan has nothing else to scale)
+const FIXED_FAMS = new Set(['mobility-warmup', 'static-stretch', 'foam-rolling', 'breathing', 'breath-pelvic-training', 'face-training', 'eye-training']);
+function fixedStep(st) { const o = (st.options || [])[0] || {}, v = o.type === 'variation' && VAR_INDEX.get(o.uuid); return !!st.bookend || FIXED_FAMS.has(v ? v.family.id : o.type === 'movement' ? resolveFamilyId(o.familyId) : ''); }
+function scalesLiftsOnly(plan) { const own = (plan.steps || []).filter(st => !st.bookend); return own.filter(fixedStep).length < own.length / 2; }
 function _scalePlan(plan, scale) {
   if (!plan || !scale || scale === 1) return plan;
-  return { ...plan, steps: (plan.steps || []).map(st => st.bookend ? st : { ...st, sets: Math.max(1, Math.round((st.sets || 0) * scale)) }) };
+  const only = scalesLiftsOnly(plan);
+  return { ...plan, steps: (plan.steps || []).map(st => st.bookend || only && fixedStep(st) ? st : { ...st, sets: Math.max(1, Math.round((st.sets || 0) * scale)) }) };
 }
 // the plan as this workout ran it: its revision, its volume and, when it has them, its own warm-up and stretches without the ones switched off
 function planAsRun(plan, s) { return _withoutOff(_scalePlan(planAtRevision(plan, s.planRev), s.planScale), s.bookends); }
@@ -46279,6 +46285,7 @@ function planUseDialog(plan) {
       <div class="pud-seg" id="pud-scale" role="group" aria-label="${escapeAttr(t('Volume'))}">
         ${scales.map(([v, big, lbl]) => `<button type="button" class="${v === 1 ? 'active' : ''}${lastRun && lastRun.scale === v ? ' was-last' : ''}" data-scale="${v}"${lastRun && lastRun.scale === v ? ` title="${escapeAttr(t('The volume you used last time'))}"` : ''}><b>${big}</b><span>${lbl}</span><span class="pud-eta" data-eta="${v}"></span>${lastRun && lastRun.scale === v ? `<span class="pud-was">${t('last')}</span>` : ''}</button>`).join('')}
       </div>
+      ${scalesLiftsOnly(plan) ? `<div class="pud-pace">${t('The volume changes the lifts only. Warm-up, stretches and massage stay the same.')}</div>` : ''}
       <div class="pud-by">
         <span class="pud-by-lbl">⏱ Finish by</span>
         ${[30, 45, 60, 75, 90].map(m => `<button type="button" class="drawer-pill" data-pud-min="${m}">${t('{m} min', { m: (m) })}</button>`).join('')}
@@ -63355,7 +63362,7 @@ document.addEventListener('keydown', e => {
 document.addEventListener('click', uiTapFeedback, true);
 
 // feat 53 — single source of truth for the build stamp; auto-rewritten by the .githooks pre-commit hook.
-const APP_BUILD = 'build 701 · 2027-01-02 09:29';
+const APP_BUILD = 'build 702 · 2027-01-02 11:24';
 
 /* ============================================================
    REST TIMER RUNTIME (feat 51) — global bar + 1s tick.

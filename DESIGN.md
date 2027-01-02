@@ -2880,6 +2880,9 @@ They share variation **UUIDs**.
   extras (`repStudioHtml(uuid, true)`) in the motion sheet. Order of the exercises (`stepPreviewList`): logged in this
   workout for this step, the coach's order, the rest. It builds its list the way the picker does, so the two always agree on
   the coach's choice. `coachChoiceForStep` takes any plan through its fourth argument. With reduced motion it opens paused.
+- **The volume is for the lifts (feat 984, `_scalePlan`, `fixedStep`, `scalesLiftsOnly`).** `planScale` leaves every bookend step and every
+  step of a `FIXED_FAMS` family (stretching, rolling, breathing, face and eye drills) at its own sets. When such steps are at least half
+  of a plan, the whole plan scales. The start sheet says so in one line.
 - **Plan and program preview (feat 983, `openPreviewTour`, `openPlanPreview`, `openProgramPreview`).** One player runs a list of
   slides: moves (whole reps in about 4 seconds, 1.8 in a program; a slow rep is sped up) and cards (a day, a rest day, the end)
   with the muscle map from `planMuscleAcc`, so it agrees with the Split Planner. A plan of more than 12 steps starts with
