@@ -3343,6 +3343,16 @@ body.workout-active.on-workout-page .topbar-shortcut-row { display: flex; } /* f
   .step-pic { position: relative; flex: none; width: 62px; height: 56px; padding: 0; border: 1px solid var(--border2); border-radius: 8px; overflow: hidden; background: #1c1f24; cursor: pointer; }
   .step-pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
   .step-pic::after { content: '▶'; position: absolute; inset-inline-end: 2px; bottom: 2px; font-size: 9px; line-height: 15px; width: 15px; text-align: center; border-radius: 4px; background: rgba(0,0,0,.6); color: #fff; }
+  #motion-backdrop { z-index: 10080; } #motion-modal { z-index: 10081; }   /* feat 983 — over the sheet that asks how to start a plan */
+  .pv-tour .rs-top, .pv-tour .rs-ctl { display: none; } .pv-prog { margin-bottom: 8px; }
+  .pv-stage { touch-action: pan-y; aspect-ratio: 330 / 300; } .pv-stage .rs-stage svg { pointer-events: none; }
+  .pv-card { height: 100%; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 12px; text-align: center; border-radius: 12px; border: 1px solid var(--border2); background: radial-gradient(120% 90% at 50% 20%, #2b3038, #15171b 75%); color: #f2f2f2; }
+  .pv-card b { font-size: 20px; } .pv-card > span { font-size: 13px; color: #cfd3da; }
+  .pv-map { display: flex; justify-content: center; gap: 24px; } .pv-map img { display: block; height: 200px; width: auto; } .pv-fill { min-height: 120px; margin-top: 6px; } .pv-fill .pv-map { border-radius: 10px; background: #1c1f24; } .pv-fill img { height: 120px; }
+  .pv-say { text-align: center; min-height: 42px; margin-top: 8px; } .pv-say b { display: block; font-size: 15px; color: var(--text); } .pv-say span { font-size: 12px; color: var(--text3); }
+  .pv-strip { display: flex; gap: 2px; } .pv-strip button { flex: 1; min-width: 0; height: 32px; padding: 0; border: 0; background: none; cursor: pointer; display: flex; align-items: center; }
+  .pv-strip i { display: block; width: 100%; height: 6px; border-radius: 3px; overflow: hidden; background: var(--border2); } .pv-strip i b { display: block; height: 100%; width: 0; background: var(--accent); }
+  .pv-ctl { display: flex; gap: 8px; align-items: center; } .pv-ctl .choice-btn { flex: 1; min-height: 44px; } .pv-tour .pv-steps:empty { display: none; } .pv-tour .pv-steps button:only-child { grid-column: 1 / -1; }
   .pv-ex { display: flex; align-items: center; gap: 8px; margin-top: 10px; } .pv-name { flex: 1; min-width: 0; text-align: center; }
   .pv-name b { display: block; font-size: 15px; color: var(--text); } .pv-name span { font-size: 12px; color: var(--text3); }
   .pv-arrow { flex: none; width: 44px; height: 44px; font: inherit; font-size: 24px; line-height: 1; border-radius: 10px; border: 1px solid var(--border2); background: var(--bg3); color: var(--text); cursor: pointer; }
@@ -40208,6 +40218,7 @@ function stepPicBind(root, plan, S) {
 }
 function openStepPreview(plan, si, S) {
   const modal = document.getElementById('motion-modal'); let i = si, k = 0, list = []; if (!modal) return;
+  _pvTour = null;   // feat 983
   const still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches, N = plan.steps.length;
   const go = (n, x) => { if (n !== i || !x) { i = n; list = stepPreviewList(plan, i, S); } k = x || 0; draw(); };
   const draw = () => {
@@ -40233,6 +40244,80 @@ function openStepPreview(plan, si, S) {
   go(si);
   document.getElementById('motion-backdrop').classList.add('open'); modal.classList.add('open');
 }
+/* ============================================================
+   feat 983 — PLAN PREVIEW AND PROGRAM PREVIEW: one player that goes through a list of slides by itself. A move slide plays
+   whole reps (a slow one faster) for about its share of time; a day card shows the day and the muscles it trains; the last
+   slide is the muscle map of it all. Under the figure the map fills in as the plan goes on, by the sets the volume pages
+   count. One figure at a time. With reduced motion nothing runs: you tap through still pictures.
+   ============================================================ */
+const PV_LONG = 12;   // a plan of more steps starts with its main lifts
+function planMainSteps(plan, n) {   // the steps the plan is about: not the warm-up, stretches, small or light work; the heaviest first
+  const rank = { heavy: 2, moderate: 1, light: 0 }, all = plan.steps.map((st, i) => ({ st, i })).filter(x => (x.st.options || []).length), own = all.filter(x => !x.st.bookend), lifts = own.filter(x => x.st.secs == null), hard = lifts.filter(x => (x.st.load || 'moderate') !== 'light');
+  const pool = [hard, lifts].find(L => L.length >= n) || [lifts, own].find(L => L.length >= Math.min(3, n)) || all;
+  return pool.slice().sort((a, b) => rank[b.st.load || 'moderate'] - rank[a.st.load || 'moderate'] || a.i - b.i).slice(0, n).map(x => x.i);
+}
+const _pvTop = acc => heatValuesFromAcc(acc, 'group').reduce((a, x) => Math.max(a, x && x.v || 0), 0) || 1;
+function pvMapHtml(acc, top, cls) {   // the two figures, front and back, as images
+  const m = heatGlow(heatValuesFromAcc(acc, 'group'), top);
+  return `<div class="pv-map${cls ? ' ' + cls : ''}">${['front', 'back'].map(v => `<img alt="${escapeAttr(v === 'front' ? t('Front') : t('Back'))}" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(rsMyAvatarSvg(v, m).replace(/viewBox="[^"]*"/, 'viewBox="105 3 150 282" width="300" height="564"'))}">`).join('')}</div>`;
+}
+let _pvTour = null;   // the tour that is running; a new one, or closing the sheet, ends it
+function openPreviewTour(T) {   // { title, slides: [{ seg, sec, plan, si, S } | { seg, sec, card, sub, acc }], top, fill, more: [label, fn(slide)], foot: [label, fn] }
+  const modal = document.getElementById('motion-modal'), L = T.slides; if (!modal || !L.length) return;
+  const still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches, me = _pvTour = {}, segs = L.reduce((a, x, i) => { if (!a.length || L[i - 1].seg !== x.seg) a.push(i); return a; }, []);
+  let i = 0, acc = 0, dur = 0, on = !still, last = 0, x0 = null;
+  modal.onclick = null;
+  modal.innerHTML = `<div class="media-head"><div class="media-title">${escapeHtml(T.title)}</div><button class="media-close" onclick="closeMotionCarousel()" aria-label="${escapeAttr(t('Close'))}">✕</button></div>
+    <div class="media-body rs-body pv-tour"><div class="pv-stage"></div><div class="pv-say" aria-live="polite"></div>
+      <div class="pv-strip">${segs.map((at, k) => `<button type="button" data-pv-at="${at}" aria-label="${escapeAttr(L[at].name || t('Step {a} of {b}', { a: k + 1, b: segs.length }))}"${segs.length > 20 ? ' tabindex="-1"' : ''}><i><b></b></i></button>`).join('')}</div>
+      <div class="pv-ctl"><button type="button" class="pv-arrow" data-pv-go="-1" aria-label="${escapeAttr(t('Previous'))}">‹</button><button type="button" class="choice-btn primary" data-pv-play></button><button type="button" class="pv-arrow" data-pv-go="1" aria-label="${escapeAttr(t('Next'))}">›</button></div>
+      ${T.fill ? '<div class="pv-fill"></div>' : ''}
+      <div class="pv-steps">${T.more ? `<button type="button" class="choice-btn" data-pv-more>${escapeHtml(T.more[0])}</button>` : ''}${T.foot ? `<button type="button" class="choice-btn" data-pv-foot>${escapeHtml(T.foot[0])}</button>` : ''}</div></div>`;
+  const q = s => modal.querySelector(s), stage = q('.pv-stage');
+  const play = v => { on = v; const b = q('[data-pv-play]'); b.textContent = on ? '⏸ ' + t('Pause') : i === L.length - 1 && !still ? '↻ ' + t('Play again') : '▶ ' + t('Play'); b.hidden = still; const el = stage.querySelector('.rs'); if (el) rsSetPlaying(el, on && !still); };
+  const show = n => {
+    i = Math.max(0, Math.min(L.length - 1, n)); acc = 0; const x = L[i];
+    if (x.card) { dur = x.sec; stage.innerHTML = `<div class="pv-card"><b>${escapeHtml(x.card)}</b><span>${escapeHtml(x.sub || '')}</span>${x.acc ? pvMapHtml(x.acc, x.top || T.top) : ''}</div>`; q('.pv-say').innerHTML = ''; }
+    else { const it = stepPreviewList(x.plan, x.si, x.S)[0], st = x.plan.steps[x.si]; dur = x.sec;
+      if (!it) stage.innerHTML = `<div class="pv-none">${t('There is no animation for this step yet.')}</div>`;
+      else { const spec = repStudioFor(it.u), R = rsTotal(spec), sp = Math.max(1, R / (x.sec * 1.25)); dur = Math.max(1, Math.round(x.sec * sp / R)) * R / sp;
+        stage.innerHTML = repStudioHtml(it.u, true); const el = stage.querySelector('.rs'); el.dataset.speed = sp; rsBind(stage); if (still) el._rsT = rsKeyTimes(spec)[1]; rsPaint(el); }
+      q('.pv-say').innerHTML = `<b>${escapeHtml(it ? displayName(it.u) : optionLabel(st.options[0]))}</b><span>${[x.name || st.head, t.n('{n} set', '{n} sets', st.sets || 0, { n: st.sets || 0 })].filter(Boolean).map(escapeHtml).join(' · ')}</span>`; }
+    if (T.more) q('[data-pv-more]').disabled = !(x.plan || x.open);
+    if (T.fill) { q('.pv-fill').innerHTML = x.card ? '' : q('.pv-fill').innerHTML; if (!x.card) setTimeout(() => { if (_pvTour === me && L[i] === x) q('.pv-fill').innerHTML = pvMapHtml(planMuscleAcc({ steps: L.slice(0, i + 1).filter(y => y.plan).map(y => y.plan.steps[y.si]) }), T.top); }, 60); }   // after the move has begun
+    play(on && !(i === L.length - 1 && still)); bar();
+  };
+  const bar = () => { const k = segs.filter(a => a <= i).length - 1; modal.querySelectorAll('.pv-strip button').forEach((b, j) => { const from = segs[j], to = segs[j + 1] || L.length; b.firstElementChild.firstElementChild.style.width = (j < k ? 100 : j > k ? 0 : (i - from + (dur ? Math.min(1, acc / dur) : 1)) / (to - from) * 100) + '%'; if (j === k) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); }); };
+  const go = d => { if (d < 0 || i < L.length - 1) show(i + d); };
+  const tick = ts => { if (_pvTour !== me || !modal.contains(stage)) return; const dt = Math.min(0.1, (ts - (last || ts)) / 1000); last = ts;
+    if (on && modal.classList.contains('open')) { acc += dt; if (acc >= dur) { if (i < L.length - 1) show(i + 1); else { acc = dur; play(false); bar(); } } else bar(); }
+    requestAnimationFrame(tick); };
+  modal.onclick = e => { const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.pvAt) show(+b.dataset.pvAt); else if (b.dataset.pvGo) go(+b.dataset.pvGo); else if (b.hasAttribute('data-pv-play')) { if (!on && i === L.length - 1) { on = true; show(0); } else play(!on); }
+    else if (b.hasAttribute('data-pv-more')) { play(false); T.more[1](L[i]); } else if (b.hasAttribute('data-pv-foot')) T.foot[1](); };
+  modal.onkeydown = e => { if (_pvTour !== me) return; const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) { e.preventDefault(); go(getComputedStyle(modal).direction === 'rtl' ? -d : d); } };
+  stage.addEventListener('pointerdown', e => { x0 = e.clientX; }); stage.addEventListener('pointerup', e => { const d = x0 == null ? 0 : e.clientX - x0; x0 = null; if (Math.abs(d) > 40) go((d < 0 ? 1 : -1) * (getComputedStyle(modal).direction === 'rtl' ? -1 : 1)); });
+  document.getElementById('motion-backdrop').classList.add('open'); modal.classList.add('open'); show(0); q('[data-pv-go="1"]').focus({ preventScroll: true }); requestAnimationFrame(tick);
+}
+function openPlanPreview(plan, S, whole) {
+  if (!plan) return;
+  const all = plan.steps.map((st, i) => i).filter(i => (plan.steps[i].options || []).length), long = all.length > PV_LONG, main = long ? planMainSteps(plan, 8) : all, list = whole || !long ? all : main, acc = planMuscleAcc(plan);
+  if (!all.length) { toast(t('This plan has no exercises yet')); return; }
+  openPreviewTour({ title: plan.name, fill: true, top: _pvTop(acc),
+    slides: [...list.map(i => ({ seg: i, sec: 4, plan, si: i, S })), { seg: 'end', sec: 1, card: t('The whole plan'), sub: t.n('{n} set', '{n} sets', planTotalSets(plan), { n: planTotalSets(plan) }) + ' · ' + t('about {n} min', { n: estimatePlanMinutes(plan) }), acc }],
+    more: [t('More about this step'), x => openStepPreview(x.plan, x.si, x.S)],
+    foot: long ? [whole ? t('Only the main lifts') : t.n('Show all {n} step', 'Show all {n} steps', all.length, { n: all.length }), () => openPlanPreview(plan, S, !whole)] : null });
+}
+function openProgramPreview(title, days) {   // days: [{ label, plan or nothing }]
+  const acc = {}; days.forEach(d => { if (!d.plan) return; const a = d.acc = planMuscleAcc(d.plan); for (const k in a) acc[k] = (acc[k] || 0) + a[k]; }); if (!days.some(d => d.plan)) return;
+  const slides = days.flatMap((d, k) => d.plan ? [{ seg: k, name: d.label, sec: 2, card: d.label, sub: d.plan.name + ' · ' + t('about {n} min', { n: estimatePlanMinutes(d.plan) }), acc: d.acc, top: _pvTop(d.acc), open: d.plan },
+    ...planMainSteps(d.plan, 3).map(si => ({ seg: k, name: d.label, sec: 1.8, plan: d.plan, si }))] : [{ seg: k, name: d.label, sec: 1, card: d.label, sub: t('Rest') }]);
+  slides.push({ seg: 'end', sec: 1, card: t('The whole program'), sub: t.n('{n} workout', '{n} workouts', days.filter(d => d.plan).length, { n: days.filter(d => d.plan).length }), acc });
+  openPreviewTour({ title, slides, top: _pvTop(acc), more: [t('Preview this day'), x => openPlanPreview(x.plan || x.open)] });
+}
+// the buttons: on a plan (the one being trained is previewed as it runs, with its warm-up and volume) and on the Split Planner
+function planPreviewBtn(id, cls, live) { return `<button type="button" class="${cls}" data-plan-preview="${escapeAttr(id)}"${live ? ' data-live="1"' : ''}>▶ ${t('Preview')}</button>`; }
+document.addEventListener('click', e => { const b = e.target && e.target.closest && e.target.closest('[data-plan-preview]'); if (b) openPlanPreview(b.dataset.live ? getActivePlan() : getPlan(b.dataset.planPreview), b.dataset.live ? getActiveSession() : null); });
 /* ============================================================
    feat 625 — EXPORT AN ANIMATION AS A GIF. A three-step wizard on every player: which views (and whether each gets
    its own file or they sit side by side in one), then size, smoothness, speed and what to print on it, then the
@@ -40393,6 +40478,7 @@ function openMotionCarousel(uuid) {
   motionEnsureLoop();
 }
 function closeMotionCarousel() {
+  _pvTour = null;   // feat 983
   document.getElementById('motion-backdrop')?.classList.remove('open');
   const modal = document.getElementById('motion-modal');
   modal?.classList.remove('open');
@@ -45895,11 +45981,13 @@ function renderSplitPlannerPage(main) {
   const trend = prog ? programAdherenceTrend(4) : [];
   const trendDots = trend.map(w => `<span class="pg-dot ${w.scheduled && w.done >= w.scheduled ? 'full' : (w.done ? 'part' : 'none')}" title="${w.done}/${w.scheduled} done"></span>`).join('');
   const adhLine = adh ? `<div class="pg-adh">This week <b>${adh.done}/${adh.scheduled}</b> done${adh.missed ? ` · <span class="pg-missed-txt">${t('{missed} missed', { missed: (adh.missed) })}</span>` : ''}${streak ? ` · 🔥 ${streak}-session streak` : ''}<span class="pg-trend">${trendDots}<span class="pg-trend-lbl">4 wks</span></span></div>` : '';
+  const pvDays = prog ? (progIsRot ? (cycle ? cycle.rows : []).map(x => ({ label: t('Day {n}', { n: x.day }), plan: x.planId && x.plan || null })) : dowOrder().map(d => ({ label: dowName(d), plan: (programForDow(d) || {}).plan || null }))) : [];   // feat 983
   const programCard = prog ? `
     <div class="card sp-sec ${isColl('program') ? 'collapsed' : ''}" id="sp-program">
       <div class="card-title" style="display:flex;justify-content:space-between;align-items:center;"><span class="sp-sec-head" data-sp-coll="program">${chev('program')} ${progTitle}</span><button class="sp-clear" id="pg-clear">${t('Clear')}</button></div>
       <div class="sp-sec-body">
       ${adhLine}
+      <button type="button" class="drawer-btn pv-prog" id="pg-preview">▶ ${t('Preview')}</button>
       <div class="sp-chips pg-follow">${[[false, '📅 By the calendar'], [true, '✅ By what I did']].map(([v, l]) => `<button class="sp-chip ${follow === v ? 'active' : ''}" data-pg-follow="${v ? 1 : 0}" title="${v ? 'Next session = the one after the last you finished; a missed day shifts the cycle' : 'Each day has its fixed session'}">${l}</button>`).join('')}</div>
       ${todayEntry
         ? `<div class="pg-today"><div><div class="pg-today-lbl">${t('Today · {todayLbl}{p2}', { todayLbl: (todayLbl), p2: (todayDone ? t(' · done ✓') : '') })}</div><div class="pg-today-name">${escapeHtml(todayEntry.plan.name)}</div></div>${todayDone ? '' : `<button class="sp-use" data-plan-use="${escapeAttr(todayEntry.planId)}">${t('▶ Start')}</button>`}</div>`
@@ -45948,7 +46036,7 @@ function renderSplitPlannerPage(main) {
     </div>
     <div class="card sp-sec ${isColl('recommended') ? 'collapsed' : ''}">
       <div class="card-title" style="display:flex;justify-content:space-between;align-items:center;"><span class="sp-sec-head" data-sp-coll="recommended">${chev('recommended')} ${theme ? '🎬 ' + escapeHtml(theme.name) : 'Recommended split'}</span><button class="sp-save" id="pg-save">${prog ? '↻ Reschedule' : '📅 Save as program'}</button></div>
-      <div class="sp-sec-body"><div class="sp-days">${splitRows}</div></div>
+      <div class="sp-sec-body">${split.some(s => s.plan) ? `<button type="button" class="drawer-btn pv-prog" id="sp-preview">▶ ${t('Preview')}</button>` : ''}<div class="sp-days">${splitRows}</div></div>
     </div>
     ${programCard}
     ${mesoCard}
@@ -45993,6 +46081,8 @@ function renderSplitPlannerPage(main) {
   main.querySelectorAll('[data-sp-days]').forEach(b => b.addEventListener('click', () => { cfg.days = +b.dataset.spDays; saveState(); renderSplitPlannerPage(main); }));
   main.querySelectorAll('[data-sp-min]').forEach(b => b.addEventListener('click', () => { cfg.minutes = +b.dataset.spMin; saveState(); renderSplitPlannerPage(main); }));
   main.querySelector('#pg-save')?.addEventListener('click', () => { saveProgramFromSplit(); renderSplitPlannerPage(main); }); // feat 230
+  main.querySelector('#pg-preview')?.addEventListener('click', () => openProgramPreview(t('Your program'), pvDays));   // feat 983
+  main.querySelector('#sp-preview')?.addEventListener('click', () => openProgramPreview(theme ? theme.name : t('Recommended split'), layout.map((x, k) => ({ label: x.key[0] === 'd' ? t('Day {n}', { n: k + 1 }) : x.label, plan: x.s && x.s.plan }))));
   main.querySelector('#pg-clear')?.addEventListener('click', () => { clearProgram(); renderSplitPlannerPage(main); });
   main.querySelectorAll('[data-pg-follow]').forEach(b => b.addEventListener('click', () => { const p = getProgram(); if (!p) return; p.follow = b.dataset.pgFollow === '1'; saveState(); renderSplitPlannerPage(main); })); // feat 530
   main.querySelectorAll('[data-pg-dow]').forEach(b => b.addEventListener('click', () => { cycleProgramDay(+b.dataset.pgDow); renderSplitPlannerPage(main); }));
@@ -46196,7 +46286,7 @@ function planUseDialog(plan) {
       </div>
       <div class="pud-pick" id="pud-pick"></div>
       <div class="pud-pace">${(plan.steps || []).every(st => st.secs != null) ? t('Counted from how long each exercise takes.') : pace.personal ? `Timed at your pace: ${pace.perSet.toFixed(1)} min a set (from your last ${pace.n} workouts)` : 'Counted at 2.5 minutes a set until you have 3 timed workouts'}</div>
-      <div class="choice-actions"><button class="choice-btn primary" data-pud="ok">${t('Start workout')}</button><button class="choice-btn" data-pud="cancel">${t('Cancel')}</button></div>`;
+      <div class="choice-actions"><button class="choice-btn primary" data-pud="ok">${t('Start workout')}</button>${planPreviewBtn(plan.id, 'choice-btn')}<button class="choice-btn" data-pud="cancel">${t('Cancel')}</button></div>`;
     let scale = 1, done = false, target = null;
     const finish = (val) => { if (done) return; done = true; back.classList.remove('open'); setTimeout(() => back.remove(), 200); resolve(val); };
     const bookends = () => ({ warmup: sheet.querySelector('#pud-warmup').checked, cooldown: sheet.querySelector('#pud-cooldown').checked });
@@ -46308,6 +46398,7 @@ const _planRowHtml = (p) => {
       <div class="plan-row-actions">
         ${p.media ? `<button class="drawer-btn" data-plan-media="${p.id}" title="${escapeAttr(t('Watch attached video'))}">🎬</button>` : ''}
         <button class="drawer-btn" data-plan-use="${p.id}">${t('Use')}</button>
+        ${planPreviewBtn(p.id, 'drawer-btn')}
         <button class="drawer-btn" data-plan-view="${p.id}" title="${escapeAttr(t('View read-only'))}">👁</button>
         <button class="drawer-btn" data-plan-edit="${p.id}">${t('Edit')}</button>
         <button class="drawer-btn danger" data-plan-del="${p.id}">${t('Del')}</button>
@@ -46706,7 +46797,7 @@ function renderPlanEditor(body, plan) {
       </div></div>`;
   const _roBanner = ro ? `<div class="plan-ro-banner">👁 <b>Read-only view</b>. Nothing here can be changed. <button class="drawer-btn" id="plan-ro-edit">${t('✎ Edit plan')}</button></div>
     <div class="pud-last">🕑 ${escapeHtml(planLastRunText(planLastRunInfo(plan.id)))}</div>` : ''; // feat 276 · feat 596
-  const _content = `<button class="drawer-btn" id="plan-back-btn">${t('← All plans')}</button>
+  const _content = `<button class="drawer-btn" id="plan-back-btn">${t('← All plans')}</button> ${planPreviewBtn(plan.id, 'drawer-btn')}
     ${revBar}
     <input type="text" id="plan-name-input" value="${escapeAttr(plan.name)}" placeholder="${escapeAttr(t('Plan name'))}" style="width:100%;margin:10px 0 6px;padding:9px 11px;font-size:15px;border-radius:8px;font-family:inherit;background:var(--input-bg);border:1px solid var(--border2);color:var(--text);">
     ${ro && plan.desc ? `<div class="plan-card-desc" style="margin:0 0 10px;">${escapeHtml(plan.desc)}</div>` : ''}<textarea id="plan-desc-input"${ro ? ' hidden' : ''} placeholder="${escapeAttr(t('Plan description: theme and benefits (optional)'))}" rows="2" style="width:100%;margin:0 0 10px;padding:8px 11px;font-size:12.5px;line-height:1.5;border-radius:8px;font-family:inherit;background:var(--input-bg);border:1px solid var(--border2);color:var(--text2);resize:vertical;">${escapeHtml(plan.desc||'')}</textarea>
@@ -47023,7 +47114,7 @@ function renderPlanGuide(session) {
     ${progLine}
     ${collapsed ? `<div class="plan-card-left">${hiddenNote}${stepsShown}</div>` : ''}
     <div class="plan-card-body"${collapsed ? ' hidden' : ''}>
-    <div class="plan-card-meta"><span class="plan-intensity" title="Intensity ${planIntensity(plan)}/5">${intensityDots(plan)}</span><span class="plan-est">${t('~{plan} min · {plan_} sets', { plan: (estimatePlanMinutes(plan)), plan_: (planTotalSets(plan)) })}</span>${plan.media ? `<button class="plan-watch" id="plan-watch-btn">${t('🎬 Watch')}</button>` : ''}</div>
+    <div class="plan-card-meta"><span class="plan-intensity" title="Intensity ${planIntensity(plan)}/5">${intensityDots(plan)}</span><span class="plan-est">${t('~{plan} min · {plan_} sets', { plan: (estimatePlanMinutes(plan)), plan_: (planTotalSets(plan)) })}</span>${planPreviewBtn(plan.id, 'plan-watch', true)}${plan.media ? `<button class="plan-watch" id="plan-watch-btn">${t('🎬 Watch')}</button>` : ''}</div>
     ${compareHtml}
     ${plan.desc ? `<div class="plan-card-desc">${escapeHtml(plan.desc)}</div>` : ''}
     ${decaListsHtml(plan)}
@@ -50312,9 +50403,13 @@ function anatomyHeatmapSvg(values) {
 const RS_HEAT_TERM = [[/^pec/i, 'pecs'], [/^delts/i, 'delts'], [/^bis/i, 'biceps'], [/^forearms/i, 'forearms'], [/^core/i, 'abs'], [/^obliques/i, 'obliques'], [/^adductors/i, 'adductors'], [/^quads/i, 'quads'],
   [/^tibialis ant/i, 'shins'], [/^traps/i, 'traps'], [/^lats/i, 'lats'], [/^tris/i, 'triceps'], [/^erectors/i, 'erectors'], [/^glutes/i, 'glutes'], [/^hams/i, 'hams'], [/^calves/i, 'calves'],
   [/^neck/i, 'neck'], [/^jaw/i, 'jaw'], [/^hip flexors/i, 'hipFlexors'], [/^peroneals/i, 'peroneals'], [/^toe flexors/i, 'toeFlex'], [/^toe extensors/i, 'toeExt'], [/^rotator cuff/i, 'cuff'], [/^serratus/i, 'serratus']];   // feat 960
+function heatGlow(values, top) {   // how bright each muscle of the figure is; top (feat 983): the sets that count as full, else the most in the list
+  const m = {}; let max = top || 0; if (!top) values.forEach(x => { if (x && x.v > max) max = x.v; });
+  values.forEach(x => { const r = x && x.v > 0 && RS_HEAT_TERM.find(q => q[0].test(x.term)); if (r) m[r[1]] = Math.max(m[r[1]] || 0, Math.min(1, x.v / max)); });
+  return m;
+}
 function avatarHeatSvg(values) {
-  const m = {}; let max = 0; values.forEach(x => { if (x && x.v > max) max = x.v; });
-  values.forEach(x => { const r = x && x.v > 0 && RS_HEAT_TERM.find(q => q[0].test(x.term)); if (r) m[r[1]] = Math.max(m[r[1]] || 0, x.v / max); });
+  const m = heatGlow(values);
   return `<div class="hm-avatar">${rsMyAvatarSvg('front', m)}${rsMyAvatarSvg('back', m)}</div>`;
 }
 document.addEventListener('click', e => { const b = e.target && e.target.closest && e.target.closest('[data-hm-avatar]'); if (b) { state.heatAvatar = !state.heatAvatar; saveState(); render(); } });
@@ -63260,7 +63355,7 @@ document.addEventListener('keydown', e => {
 document.addEventListener('click', uiTapFeedback, true);
 
 // feat 53 — single source of truth for the build stamp; auto-rewritten by the .githooks pre-commit hook.
-const APP_BUILD = 'build 697 · 2027-01-01 21:47';
+const APP_BUILD = 'build 698 · 2027-01-01 22:19';
 
 /* ============================================================
    REST TIMER RUNTIME (feat 51) — global bar + 1s tick.

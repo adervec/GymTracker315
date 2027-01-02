@@ -1,6 +1,7 @@
 // feat 982 — every plan step shows a still of its move, and a tap plays it.
 import { test, expect } from '@playwright/test';
 
+test.setTimeout(75000);   // the moves play in their own time, and a busy machine draws them slowly
 const ready = async page => {
   await page.goto('/gym-tracker.html', { waitUntil: 'load' });
   await page.waitForFunction(() => typeof openStepPreview === 'function' && typeof VAR_INDEX !== 'undefined' && VAR_INDEX.size > 0 && document.getElementById('trk-main'), null, { timeout: 15000 });

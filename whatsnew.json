@@ -3,7 +3,9 @@
   "date": "2027-01-01",
   "items": [
    "Every step of a plan now has a small picture of its move. Tap it and the move plays, with the sets, the load and the note of the step below it.",
-   "When a step allows several exercises, the preview starts with the one you logged in this workout, or else with the coach's choice. The arrows show the others, and “Use this one” opens the exercise you see for logging."
+   "When a step allows several exercises, the preview starts with the one you logged in this workout, or else with the coach's choice. The arrows show the others, and “Use this one” opens the exercise you see for logging.",
+   "Press “Preview” on a plan and it plays its steps one after another, about four seconds each, while a small muscle map fills in. A long plan starts with its main lifts, and one tap shows all of it. You find the button in the list of plans, on the plan itself and where you start a workout.",
+   "The Split Planner has a “Preview” as well. It goes through your split or your saved program day by day, with the muscles and the three main moves of each day. Ten days take a little over a minute."
   ]
  },
  {

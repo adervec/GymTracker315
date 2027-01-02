@@ -461,6 +461,7 @@
  "Date and time": "Date and time",
  "Date of birth": "Date of birth",
  "Day": "Day",
+ "Day {n}": "Day {n}",
  "Days in the split": "Days in the split",
  "Days since the record at this weight": "Days since the record at this weight",
  "Days since you last did this weight": "Days since you last did this weight",
@@ -1014,6 +1015,7 @@
  "Monocle": "Monocle",
  "Monospace": "Monospace",
  "Month": "Month",
+ "More about this step": "More about this step",
  "More filters": "More filters",
  "More preferences": "More preferences",
  "Morning": "Morning",
@@ -1197,6 +1199,7 @@
  "One sentence on how this lift has been trending, added to the first set start.": "One sentence on how this lift has been trending, added to the first set start.",
  "One variable at a time, about 10% at a time.{p1}": "One variable at a time, about 10% at a time.{p1}",
  "Only exercises missing links": "Only exercises missing links",
+ "Only the main lifts": "Only the main lifts",
  "Only this step": "Only this step",
  "Open": "Open",
  "Open full trends for this exercise": "Open full trends for this exercise",
@@ -1305,6 +1308,7 @@
  "Plates per side (tap to add · tap ×N to remove)": "Plates per side (tap to add · tap ×N to remove)",
  "Play": "Play",
  "Play a coach brief of 30 to 60 seconds on this movement": "Play a coach brief of 30 to 60 seconds on this movement",
+ "Play again": "Play again",
  "Playback order": "Playback order",
  "Playback speed": "Playback speed",
  "Plays sound only through headphones and never on the phone speaker. Haptics still work. <b>{p1} {p2}</b>{p3}": "Plays sound only through headphones and never on the phone speaker. Haptics still work. <b>{p1} {p2}</b>{p3}",
@@ -1319,7 +1323,9 @@
  "Prepare": "Prepare",
  "Preset": "Preset",
  "Press <span class=\"help-kbd\">Esc</span> to close whatever is open on top of the page.": "Press <span class=\"help-kbd\">Esc</span> to close whatever is open on top of the page.",
+ "Preview": "Preview",
  "Preview of step {n}": "Preview of step {n}",
+ "Preview this day": "Preview this day",
  "Previous": "Previous",
  "Previous chart": "Previous chart",
  "Previous exercise": "Previous exercise",
@@ -1372,6 +1378,7 @@
  "Recent load: the last week or so": "Recent load: the last week or so",
  "Recently deleted": "Recently deleted",
  "Recommended rest": "Recommended rest",
+ "Recommended split": "Recommended split",
  "Record a body measurement.": "Record a body measurement.",
  "Record ten body measurements.": "Record ten body measurements.",
  "Recording": "Recording",
@@ -1736,6 +1743,8 @@
  "The weight must be 0 or more": "The weight must be 0 or more",
  "The weight must be more than 0": "The weight must be more than 0",
  "The weighting says how hard or how often a muscle should be trained (1.0 is the AI default). It scales that muscle's MEV/MAV/MRV targets.": "The weighting says how hard or how often a muscle should be trained (1.0 is the AI default). It scales that muscle's MEV/MAV/MRV targets.",
+ "The whole plan": "The whole plan",
+ "The whole program": "The whole program",
  "Theme": "Theme",
  "There are no complete training weeks yet. Log a few sessions and check back next week.": "There are no complete training weeks yet. Log a few sessions and check back next week.",
  "There is already a decimal point": "There is already a decimal point",
@@ -1761,6 +1770,7 @@
  "This month <span class=\"cowork-log-sub\">runs per day · red = a failure</span>": "This month <span class=\"cowork-log-sub\">runs per day · red = a failure</span>",
  "This must be more than 0": "This must be more than 0",
  "This plan has its own warm-up and cool-down. Turn off what you want to leave out, and choose the volume.": "This plan has its own warm-up and cool-down. Turn off what you want to leave out, and choose the volume.",
+ "This plan has no exercises yet": "This plan has no exercises yet",
  "This reading is very high. Rest for 5 minutes and measure again. If you have chest pain, back pain, shortness of breath, numbness, weakness, changed vision or trouble speaking, call the emergency number now. If it stays this high without any of these, call a doctor today, and do not train.": "This reading is very high. Rest for 5 minutes and measure again. If you have chest pain, back pain, shortness of breath, numbness, weakness, changed vision or trouble speaking, call the emergency number now. If it stays this high without any of these, call a doctor today, and do not train.",
  "This week": "This week",
  "This workout": "This workout",
@@ -2023,11 +2033,13 @@
  "Your legs are also recovering from a {min} min run ({when}). It was about {x} times the load of your usual run.": "Your legs are also recovering from a {min} min run ({when}). It was about {x} times the load of your usual run.",
  "Your own plan": "Your own plan",
  "Your pace has drifted since minute {n}": "Your pace has drifted since minute {n}",
+ "Your program": "Your program",
  "Your saved ones: tap to start.": "Your saved ones: tap to start.",
  "Your step length here": "Your step length here",
  "Your training and body composition for each <b>complete</b> {p1}, with the change from the {p2} before. The current one is still in progress.": "Your training and body composition for each <b>complete</b> {p1}, with the change from the {p2} before. The current one is still in progress.",
  "Zoom in": "Zoom in",
  "Zoom out": "Zoom out",
+ "about {n} min": "about {n} min",
  "after training, not in the average": "after training, not in the average",
  "always plays": "always plays",
  "as if at {w}": "as if at {w}",
@@ -2812,6 +2824,10 @@
   "one": "No plan in your library yet for: <b>{p1}</b>. {length} session will be left unscheduled.",
   "other": "No plan in your library yet for: <b>{p1}</b>. {length} sessions will be left unscheduled."
  },
+ "Show all {n} step|Show all {n} steps": {
+  "one": "Show all {n} step",
+  "other": "Show all {n} steps"
+ },
  "Sound pack saved: {n} clip|Sound pack saved: {n} clips": {
   "one": "Sound pack saved: {n} clip",
   "other": "Sound pack saved: {n} clips"
@@ -2991,6 +3007,10 @@
  "{n} workout day since|{n} workout days since": {
   "one": "{n} workout day since",
   "other": "{n} workout days since"
+ },
+ "{n} workout|{n} workouts": {
+  "one": "{n} workout",
+  "other": "{n} workouts"
  },
  "{p1} {d} {p3} session than {p4}|{p1} {d} {p3} sessions than {p4}": {
   "one": "{p1} {d} {p3} session than {p4}",

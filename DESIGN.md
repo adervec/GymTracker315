@@ -2880,6 +2880,11 @@ They share variation **UUIDs**.
   extras (`repStudioHtml(uuid, true)`) in the motion sheet. Order of the exercises (`stepPreviewList`): logged in this
   workout for this step, the coach's order, the rest. It builds its list the way the picker does, so the two always agree on
   the coach's choice. `coachChoiceForStep` takes any plan through its fourth argument. With reduced motion it opens paused.
+- **Plan and program preview (feat 983, `openPreviewTour`, `openPlanPreview`, `openProgramPreview`).** One player runs a list of
+  slides: moves (whole reps in about 4 seconds, 1.8 in a program; a slow rep is sped up) and cards (a day, a rest day, the end)
+  with the muscle map from `planMuscleAcc`, so it agrees with the Split Planner. A plan of more than 12 steps starts with
+  `planMainSteps`: no warm-up or stretches, the eight heaviest, heaviest first. One figure on screen at a time; closing the
+  sheet ends the tour (`_pvTour`). With reduced motion nothing runs and the arrows go from still to still.
 
   Settings offers 1, 2 or 3 choices (`planDefaults.coachChoices`, 1 by default), the best one first.
 
