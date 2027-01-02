@@ -3343,7 +3343,7 @@ body.workout-active.on-workout-page .topbar-shortcut-row { display: flex; } /* f
   .step-pic { position: relative; flex: none; width: 62px; height: 56px; padding: 0; border: 1px solid var(--border2); border-radius: 8px; overflow: hidden; background: #1c1f24; cursor: pointer; }
   .step-pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
   .step-pic::after { content: '▶'; position: absolute; inset-inline-end: 2px; bottom: 2px; font-size: 9px; line-height: 15px; width: 15px; text-align: center; border-radius: 4px; background: rgba(0,0,0,.6); color: #fff; }
-  #motion-backdrop { z-index: 10080; } #motion-modal { z-index: 10081; }   /* feat 983 — over the sheet that asks how to start a plan */
+  #motion-modal.pv-over { z-index: 10081; } #motion-backdrop:has(+ #motion-modal.pv-over) { z-index: 10080; }   /* feat 983 — a preview lies over the sheet that asks how to start a plan; the full player stays under its own lists */
   .pv-tour .rs-top, .pv-tour .rs-ctl { display: none; } .pv-prog { margin-bottom: 8px; }
   .pv-stage { touch-action: pan-y; aspect-ratio: 330 / 300; } .pv-stage .rs-stage svg { pointer-events: none; }
   .pv-card { height: 100%; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 12px; text-align: center; border-radius: 12px; border: 1px solid var(--border2); background: radial-gradient(120% 90% at 50% 20%, #2b3038, #15171b 75%); color: #f2f2f2; }
@@ -40297,7 +40297,7 @@ function openPreviewTour(T) {   // { title, slides: [{ seg, sec, plan, si, S } |
     else if (b.hasAttribute('data-pv-more')) { play(false); T.more[1](L[i]); } else if (b.hasAttribute('data-pv-foot')) T.foot[1](); };
   modal.onkeydown = e => { if (_pvTour !== me) return; const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) { e.preventDefault(); go(getComputedStyle(modal).direction === 'rtl' ? -d : d); } };
   stage.addEventListener('pointerdown', e => { x0 = e.clientX; }); stage.addEventListener('pointerup', e => { const d = x0 == null ? 0 : e.clientX - x0; x0 = null; if (Math.abs(d) > 40) go((d < 0 ? 1 : -1) * (getComputedStyle(modal).direction === 'rtl' ? -1 : 1)); });
-  document.getElementById('motion-backdrop').classList.add('open'); modal.classList.add('open'); show(0); q('[data-pv-go="1"]').focus({ preventScroll: true }); requestAnimationFrame(tick);
+  document.getElementById('motion-backdrop').classList.add('open'); modal.classList.add('open', 'pv-over'); show(0); q('[data-pv-go="1"]').focus({ preventScroll: true }); requestAnimationFrame(tick);
 }
 function openPlanPreview(plan, S, whole) {
   if (!plan) return;
@@ -40481,7 +40481,7 @@ function closeMotionCarousel() {
   _pvTour = null;   // feat 983
   document.getElementById('motion-backdrop')?.classList.remove('open');
   const modal = document.getElementById('motion-modal');
-  modal?.classList.remove('open');
+  modal?.classList.remove('open', 'pv-over');
   setTimeout(() => { if (modal && !modal.classList.contains('open')) modal.innerHTML = ''; }, 230); // stop the stages so the rAF loop can sleep
 }
 function openExerciseMedia(uuid, fallbackTitle, movementId) {
@@ -63355,7 +63355,7 @@ document.addEventListener('keydown', e => {
 document.addEventListener('click', uiTapFeedback, true);
 
 // feat 53 — single source of truth for the build stamp; auto-rewritten by the .githooks pre-commit hook.
-const APP_BUILD = 'build 699 · 2027-01-02 08:33';
+const APP_BUILD = 'build 700 · 2027-01-02 08:58';
 
 /* ============================================================
    REST TIMER RUNTIME (feat 51) — global bar + 1s tick.

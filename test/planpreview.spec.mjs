@@ -61,3 +61,11 @@ test('feat 983 — every built-in plan can be previewed', async ({ page }) => {
   const bad = await page.evaluate(() => SEED_PLANS.filter(p => { const m = planMainSteps(p, 3); return !m.length || !m.every(i => (p.steps[i].options || []).some(o => [...stepQualifyingVarSet({ options: [o] })].some(repStudioFor))); }).map(p => p.id));
   expect(bad).toEqual([]);
 });
+
+test('feat 983 — a preview opens over the sheet that starts a plan, and the full player stays under its own lists', async ({ page }) => {
+  await ready(page); await page.evaluate(() => { planUseDialog(getPlan('seed-deca-1')); });
+  await page.locator('.choice-sheet [data-plan-preview]').click(); await page.locator('[data-pv-go="1"]').click(); expect((await now(page)).at).toBe(1);   // a real click: nothing lies over it
+  await page.locator('#motion-modal .media-close').click(); await page.locator('.choice-sheet [data-pud="cancel"]').click(); await expect(page.locator('.choice-backdrop')).toHaveCount(0);
+  await page.evaluate(() => openRepStudio([...VAR_INDEX.keys()].find(u => repStudioFor(u)))); await page.locator('#motion-modal [data-rs-flt]').click();
+  await page.locator('.choice-list .choice-btn').nth(1).click(); await expect(page.locator('#motion-modal')).toHaveClass(/open/);
+});
